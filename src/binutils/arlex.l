@@ -23,6 +23,12 @@ Foundation, Inc., 51 Franklin St., 5th Floor, Boston, MA 02110-1301, USA */
 
 /* Contributed by Steve Chamberlain <sac@cygnus.com>.  */
 
+#if defined(__GNUC__) && defined(__GNUC_MINOR__)
+# if (__GNUC__ >= 15) && (__GNUC_MINOR__ >= 4)
+#  pragma GCC warning "-Wtrailing-whitespace=any"
+# endif /* __GNUC__ >= 15.1+ */
+#endif /* __GNUC__ && __GNUC_MINOR__ */
+
 #ifndef DONTDECLARE_MALLOC
 # define DONTDECLARE_MALLOC 1
 #endif /* !DONTDECLARE_MALLOC */

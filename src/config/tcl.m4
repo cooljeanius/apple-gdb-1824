@@ -2288,7 +2288,6 @@ int main() {
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_MISSING_POSIX_HEADERS],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_MSG_CHECKING([dirent.h])
     AC_LINK_IFELSE([AC_LANG_SOURCE([[#include <sys/types.h>
 #include <dirent.h>]],[[
@@ -2867,7 +2866,6 @@ AC_DEFUN([SC_TCL_64BIT_FLAGS],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETHOSTBYADDR_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_CHECK_FUNC([gethostbyaddr_r],[
     AC_CHECK_HEADERS_ONCE([netdb.h])
@@ -2937,7 +2935,6 @@ AC_DEFUN([SC_TCL_GETHOSTBYADDR_R],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETHOSTBYNAME_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_CHECK_FUNC([gethostbyname_r],[
     AC_CHECK_HEADERS_ONCE([netdb.h])
@@ -3014,7 +3011,6 @@ AC_DEFUN([SC_TCL_GETHOSTBYNAME_R],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETPWUID_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_REQUIRE([AC_TYPE_UID_T])
     AC_CHECK_FUNC([getpwuid_r],[
@@ -3077,7 +3073,6 @@ AC_DEFUN([SC_TCL_GETPWUID_R],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETPWNAM_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_CHECK_FUNC([getpwnam_r],[
     AC_CHECK_HEADERS_ONCE([pwd.h])
@@ -3139,7 +3134,6 @@ AC_DEFUN([SC_TCL_GETPWNAM_R],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETGRGID_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_REQUIRE([AC_TYPE_UID_T])
     AC_REQUIRE([AC_TYPE_GETGROUPS])
@@ -3202,7 +3196,6 @@ AC_DEFUN([SC_TCL_GETGRGID_R],[
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_TCL_GETGRNAM_R],[
-    AC_REQUIRE([AC_HEADER_STDC])
     AC_REQUIRE([AC_PROG_CC])
     AC_REQUIRE([AC_TYPE_GETGROUPS])
     AC_CHECK_FUNC([getgrnam_r],[

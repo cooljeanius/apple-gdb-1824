@@ -14,7 +14,7 @@ AC_PROG_INSTALL
 #
 # Look for various header files
 #
-AC_CHECK_HEADERS([ctype.h stdio.h])
+AC_CHECK_HEADERS([ctype.h])
 
 #
 # Look for various functions

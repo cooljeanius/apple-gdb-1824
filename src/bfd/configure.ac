@@ -81,13 +81,7 @@ else
   test -n "${AR}" && export AR
 fi
 AC_CHECK_TOOLS([RANLIB],[ranlib granlib],[:])dnl
-  ## keep autoscan happy:
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}" || unset RANLIB
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && export RANLIB
-fi
+  ## (the other RANLIB macro is obsolete)
 AC_PATH_PROG([SANDBOX_EXEC],[sandbox-exec],[],[/usr/bin])dnl
 AC_PATH_PROGS([MAKE_BIN],[make gmake gnumake remake "xcrun make"])
 if test -n "${SANDBOX_EXEC}" -a -n "${MAKE_BIN}"; then
@@ -648,14 +642,13 @@ AC_CHECK_HEADERS([ctype.h errno.h fcntl.h gettext.h iconv.h libgen.h \
                   libgettext.h libintl.h limits.h mach.h mach/mach.h \
                   mach-o/loader.h malloca.h malloc/malloc.h math.h \
                   mingw/fcntl.h mingw/malloc.h mingw/sys/types.h \
-                  realloc.h signal.h stdarg.h stddef.h stdio.h sys/acl.h \
+                  realloc.h signal.h stdarg.h stddef.h sys/acl.h \
                   sys/core.h sys/errno.h sys/file.h sys/malloc.h \
                   sys/paccess.h sys/param.h sys/region.h sys/resource.h \
                   sys/signal.h sys/socket.h sys/time.h sys/user.h \
-                  sys/utsname.h time.h uniconv.h wchar.h wctype.h \
+                  sys/utsname.h time.h uniconv.h wctype.h \
                   windef.h windows.h])dnl
 GCC_HEADER_STDINT([bfd_stdint.h],[stdint.h])dnl
-AC_HEADER_TIME
 AC_HEADER_DIRENT
 AC_HEADER_STAT
 ACX_HEADER_STRING

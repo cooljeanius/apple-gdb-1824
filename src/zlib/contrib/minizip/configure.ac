@@ -111,7 +111,7 @@ AC_EXEEXT
 AC_CHECK_LIB([z],[gzopen])dnl
 
 # Checks for header files.
-AC_CHECK_HEADERS([fcntl.h stddef.h stdio.h unix.h utime.h])
+AC_CHECK_HEADERS([fcntl.h stddef.h unix.h utime.h])
 AC_SUBST([HAVE_UNISTD_H],[0])
 unset ac_cv_header_unistd_h
 AC_CHECK_HEADERS([unistd.h],[HAVE_UNISTD_H=1],[])

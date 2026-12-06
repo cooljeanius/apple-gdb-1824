@@ -3065,7 +3065,6 @@ as_fn_append ac_header_c_list " wchar.h wchar_h HAVE_WCHAR_H"
 as_fn_append ac_header_c_list " minix/config.h minix_config_h HAVE_MINIX_CONFIG_H"
 as_fn_append ac_header_c_list " sys/param.h sys_param_h HAVE_SYS_PARAM_H"
 as_fn_append ac_func_c_list " getpagesize HAVE_GETPAGESIZE"
-as_fn_append ac_header_c_list " sys/time.h sys_time_h HAVE_SYS_TIME_H"
 
 # Auxiliary files required by this configure script.
 ac_aux_files="ltmain.sh ar-lib compile missing install-sh depcomp mkinstalldirs config.guess config.sub"
@@ -25768,17 +25767,7 @@ if test $ac_cv_header_stdbool_h = yes; then
 printf '%s\n' "#define HAVE_STDBOOL_H 1" >>confdefs.h
 
 fi
-
-
-# Obsolete code to be removed.
-if test $ac_cv_header_sys_time_h = yes; then
-
-printf '%s\n' "#define TIME_WITH_SYS_TIME 1" >>confdefs.h
-
-fi
-# End of obsolete code.
-
-ac_fn_c_check_header_compile "$LINENO" "Carbon/Carbon.h" "ac_cv_header_Carbon_Carbon_h" "$ac_includes_default"
+ ac_fn_c_check_header_compile "$LINENO" "Carbon/Carbon.h" "ac_cv_header_Carbon_Carbon_h" "$ac_includes_default"
 if test "x$ac_cv_header_Carbon_Carbon_h" = xyes
 then :
   printf '%s\n' "#define HAVE_CARBON_CARBON_H 1" >>confdefs.h
@@ -25890,12 +25879,6 @@ ac_fn_c_check_header_compile "$LINENO" "stddef.h" "ac_cv_header_stddef_h" "$ac_i
 if test "x$ac_cv_header_stddef_h" = xyes
 then :
   printf '%s\n' "#define HAVE_STDDEF_H 1" >>confdefs.h
-
-fi
-ac_fn_c_check_header_compile "$LINENO" "stdio.h" "ac_cv_header_stdio_h" "$ac_includes_default"
-if test "x$ac_cv_header_stdio_h" = xyes
-then :
-  printf '%s\n' "#define HAVE_STDIO_H 1" >>confdefs.h
 
 fi
 ac_fn_c_check_header_compile "$LINENO" "sys/sysctl.h" "ac_cv_header_sys_sysctl_h" "$ac_includes_default"
@@ -27146,7 +27129,7 @@ then :
 fi
   ## just in case:
 if test "x${ac_cv_func_strerror}" = "x"; then
-  test -z "${ac_cv_func_strerror}"
+  test -z "${ac_cv_func_strerror}" || unset ac_cv_func_strerror
   ac_fn_c_check_func "$LINENO" "strerror" "ac_cv_func_strerror"
 if test "x$ac_cv_func_strerror" = xyes
 then :

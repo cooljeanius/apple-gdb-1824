@@ -124,12 +124,12 @@ extern const bfd_target mach_o_fat_vec;
 # ifndef bfd_mach_o_mkobject
 #  define bfd_mach_o_mkobject bfd_mach_o_gen_mkobject
 # endif /* !bfd_mach_o_mkobject */
-#endif /* !RENAME_BFD_MACH_O_SYMBOLS */
+#endif /* RENAME_BFD_MACH_O_SYMBOLS */
 
 #ifndef bfd_mach_o_mkarchive
 # define bfd_mach_o_mkarchive _bfd_noarchive_mkarchive
 #endif /* !bfd_mach_o_mkarchive */
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_read_ar_hdr _bfd_noarchive_read_ar_hdr
 # define bfd_mach_o_slurp_armap _bfd_noarchive_slurp_armap
 # define bfd_mach_o_slurp_extended_name_table _bfd_noarchive_slurp_extended_name_table
@@ -137,7 +137,7 @@ extern const bfd_target mach_o_fat_vec;
 # define bfd_mach_o_truncate_arname _bfd_noarchive_truncate_arname
 # define bfd_mach_o_write_armap _bfd_noarchive_write_armap
 # define bfd_mach_o_get_elt_at_index _bfd_noarchive_get_elt_at_index
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #define bfd_mach_o_generic_stat_arch_elt _bfd_noarchive_generic_stat_arch_elt
 #ifndef bfd_mach_o_update_armap_timestamp
 # define bfd_mach_o_update_armap_timestamp _bfd_noarchive_update_armap_timestamp
@@ -154,43 +154,43 @@ extern const bfd_target mach_o_fat_vec;
 # define bfd_mach_o_get_lineno _bfd_nosymbols_get_lineno
 #endif /* !bfd_mach_o_get_lineno */
 #define bfd_mach_o_find_nearest_line _bfd_nosymbols_find_nearest_line
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_find_inliner_info _bfd_nosymbols_find_inliner_info
 # define bfd_mach_o_bfd_make_debug_symbol _bfd_nosymbols_bfd_make_debug_symbol
 # define bfd_mach_o_read_minisymbols _bfd_generic_read_minisymbols
 # define bfd_mach_o_minisymbol_to_symbol _bfd_generic_minisymbol_to_symbol
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #define bfd_mach_o_get_reloc_upper_bound _bfd_norelocs_get_reloc_upper_bound
 #define bfd_mach_o_canonicalize_reloc _bfd_norelocs_canonicalize_reloc
 #define bfd_mach_o_bfd_reloc_type_lookup _bfd_norelocs_bfd_reloc_type_lookup
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_bfd_get_relocated_section_contents bfd_generic_get_relocated_section_contents
 # define bfd_mach_o_bfd_relax_section bfd_generic_relax_section
 # define bfd_mach_o_bfd_link_hash_table_create _bfd_generic_link_hash_table_create
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #define bfd_mach_o_bfd_link_hash_table_free _bfd_generic_link_hash_table_free
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_bfd_link_add_symbols _bfd_generic_link_add_symbols
 # define bfd_mach_o_bfd_link_just_syms _bfd_generic_link_just_syms
 # define bfd_mach_o_bfd_final_link _bfd_generic_final_link
 # define bfd_mach_o_bfd_link_split_section _bfd_generic_link_split_section
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #define bfd_mach_o_set_arch_mach bfd_default_set_arch_mach
 #ifndef bfd_mach_o_bfd_merge_private_bfd_data
 # define bfd_mach_o_bfd_merge_private_bfd_data _bfd_generic_bfd_merge_private_bfd_data
 #endif /* !bfd_mach_o_bfd_merge_private_bfd_data */
 #define bfd_mach_o_bfd_set_private_flags _bfd_generic_bfd_set_private_flags
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_bfd_print_private_bfd_data _bfd_generic_bfd_print_private_bfd_data
 # define bfd_mach_o_get_section_contents _bfd_generic_get_section_contents
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #define bfd_mach_o_set_section_contents _bfd_generic_set_section_contents
-#if 0 /* FIXME: only ifdef-ing out for '-Wunused-macros' */
+#if !defined(USING_WUNUSED_MACROS) && defined(__ZERO__)
 # define bfd_mach_o_bfd_gc_sections bfd_generic_gc_sections
 # define bfd_mach_o_bfd_merge_sections bfd_generic_merge_sections
 # define bfd_mach_o_bfd_is_group_section bfd_generic_is_group_section
 # define bfd_mach_o_bfd_discard_group bfd_generic_discard_group
-#endif /* 0 */
+#endif /* !USING_WUNUSED_MACROS && 0 */
 #ifndef bfd_mach_o_section_already_linked
 # define bfd_mach_o_section_already_linked _bfd_generic_section_already_linked
 #endif /* !bfd_mach_o_section_already_linked */

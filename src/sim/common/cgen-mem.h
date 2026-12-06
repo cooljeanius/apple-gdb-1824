@@ -110,7 +110,7 @@ DECLARE_GETIMEM (UDI, 8) /* TAGS: GETIMEMUDI */
 
 /* Floating point support.
 
-   ??? One can specify that the integer memory ops should be used instead,
+   ???: One can specify that the integer memory ops should be used instead,
    and treat fp values as just a series of bits.  One might even bubble
    that notion up into the description language.  However, that departs from
    gcc.  One could cross over from gcc's notion and a "series of bits" notion
@@ -183,11 +183,11 @@ DECLARE_GETT (USI, 4) /* TAGS: GETTUSI */
 DECLARE_GETT (DI, 8)  /* TAGS: GETTDI */
 DECLARE_GETT (UDI, 8) /* TAGS: GETTUDI */
 
-#if 0 /* ??? defered until necessary */
+#if defined(IT_IS_NOW_NECESSARY) /* ???: defered until necessary */
 DECLARE_GETT (SF, 4)  /* TAGS: GETTSF */
 DECLARE_GETT (DF, 8)  /* TAGS: GETTDF */
 DECLARE_GETT (TF, 16) /* TAGS: GETTTF */
-#endif
+#endif /* 0 */
 
 #undef DECLARE_GETT
 
@@ -218,11 +218,11 @@ DECLARE_SETT (USI, 4) /* TAGS: SETTUSI */
 DECLARE_SETT (DI, 8)  /* TAGS: SETTDI */
 DECLARE_SETT (UDI, 8) /* TAGS: SETTUDI */
 
-#if 0 /* ??? defered until necessary */
+#if defined(IT_IS_NOW_NECESSARY) /* ???: defered until necessary */
 DECLARE_SETT (SF, 4)  /* TAGS: SETTSF */
 DECLARE_SETT (DF, 8)  /* TAGS: SETTDF */
 DECLARE_SETT (TF, 16) /* TAGS: SETTTF */
-#endif
+#endif /* 0 */
 
 #undef DECLARE_SETT
 

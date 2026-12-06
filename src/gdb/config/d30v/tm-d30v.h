@@ -20,7 +20,7 @@
    Boston, MA 02111-1307, USA.  */
 
 #ifndef TM_D30V_H
-#define TM_D30V_H
+#define TM_D30V_H 1
 
 #include "regcache.h"
 
@@ -226,8 +226,8 @@ void d30v_init_frame_pc (int fromleaf, struct frame_info *prev);
 #define INIT_FRAME_PC_FIRST(fromleaf, prev)	d30v_init_frame_pc(fromleaf, prev)
 #define INIT_FRAME_PC(fromleaf, prev)	/* nada */
 
-/* Immediately after a function call, return the saved pc.  We can't */
-/* use frame->return_pc beause that is determined by reading R62 off the */
+/* Immediately after a function call, return the saved pc.  We cannot */
+/* use frame->return_pc because that is determined by reading R62 off the */
 /* stack and that may not be written yet. */
 
 #define SAVED_PC_AFTER_CALL(frame) (read_register(LR_REGNUM))
@@ -305,7 +305,9 @@ extern void d30v_pop_frame (void);
 #define REGISTER_SIZE 4
 
 /* Need to handle SP special, as we need to select between spu and spi.  */
-#if 0				/* XXX until the simulator is fixed */
+/* XXX: ifdef-ed out until the simulator is fixed: */
+#if defined(THE_SIMULATOR_IS_NOW_FIXED) && defined(PSW_REGNUM) && \
+    defined(PSW_SM) && defined(SPU_REGNUM) && defined(SPI_REGNUM)
 #define TARGET_READ_SP() ((read_register (PSW_REGNUM) & PSW_SM) \
 			  ? read_register (SPU_REGNUM) \
 			  : read_register (SPI_REGNUM))
@@ -313,7 +315,7 @@ extern void d30v_pop_frame (void);
 #define TARGET_WRITE_SP(val) ((read_register (PSW_REGNUM) & PSW_SM) \
 			  ? write_register (SPU_REGNUM, (val)) \
 			  : write_register (SPI_REGNUM, (val)))
-#endif /* 0 */
+#endif /* THE_SIMULATOR_IS_NOW_FIXED && PSW_REGNUM && PSW_SM && SP[UI]_REGNUM */
 
 #define STACK_ALIGN(len)	(((len) + 7 ) & ~7)
 

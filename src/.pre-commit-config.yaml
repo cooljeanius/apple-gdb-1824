@@ -43,13 +43,13 @@ default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 repos:
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.3.1
+    rev: 26.10.1
     hooks:
       - id: black
         types_or: [file]
         files: '^src/gdb/.*\.py(\.in)?$'
   - repo: https://github.com/pycqa/flake8
-    rev: 7.3.0
+    rev: 7.5.0
     hooks:
       - id: flake8
         types_or: [file]
@@ -63,13 +63,13 @@ repos:
         files: '^gdb/.*\.py(\.in)?$'
         args: [--config, gdb/setup.cfg]
   - repo: https://github.com/pycqa/isort
-    rev: 9.0.0a3
+    rev: 9.0.2
     hooks:
       - id: isort
         types_or: [file]
         files: '^src/gdb/.*\.py(\.in)?$'
   - repo: https://github.com/codespell-project/codespell
-    rev: v2.4.2
+    rev: v2.4.3
     hooks:
     - id: codespell
       files: '^src/(gdb/(tui|target|data-directory|po|system-gdbinit|mi|syscalls|arch|regformats|python|guile|config|cli|testsuite/gdb.(dap|gdb|go|guile|mi|modula2|objc|opencl|opt|pascal|perf|reverse|rocm|server|stabs|xml)))/'
@@ -88,7 +88,10 @@ repos:
         language: python
         entry: src/gdb/check-include-guards.py
         # All gdb header files, but not headers in the test suite.
-        files: '^src/(gdb(support|server)?)/.*\.h$'
+        # Note that this should actually start with 'src/' here, but that would require
+        # updating the script to adjust the expected pattern it requests, and I still
+        # need to figure out how to do that:
+        files: '^(gdb(support|server)?)/.*\.h$'
         exclude: '.*/testsuite/.*'
       - id: check-gnu-style
         name: check-gnu-style
@@ -114,10 +117,38 @@ repos:
         additional_dependencies: ["pyyaml"]
         always_run: true
         require_serial: true
+      - id: shellcheck
+        name: shellcheck
+        files: '^src/(gdb|gdbsupport|gdbserver)/'
+        types: ['shell']
+        language: unsupported_script
+        # The gdb/contrib/shellcheck.sh script requires shellcheck 0.11.0
+        # (preferred) or 0.10.0.  Not pinning this to a single version is a
+        # compromise to deal with the fact that users themselves need to
+        # provide the dependency, which may be non-trivial.
+        entry: gdb/contrib/shellcheck.sh
+        stages: [manual]
+      - id: pre-commit-config-check
+        name: pre-commit-config-check
+        language: python
+        entry: gdb/contrib/pre-commit.py
+        args: [--config-check]
+        additional_dependencies: ["pyyaml"]
+        files: '^\.pre-commit-config.yaml$'
   - repo: https://github.com/nmoroze/tclint
-    rev: v0.8.0
+    rev: v0.9.0
     hooks:
       - id: tclint
         args: [--trust-plugins]
         types_or: [file]
         files: '^src/gdb/testsuite/.*\.(exp|tcl)$'
+  - repo: https://github.com/adrienverge/yamllint.git
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        files: '^\.pre-commit-config.yaml$'
+        # By default warnings do NOT cause yamllint to return non-zero, so they:
+        # - do NOT cause the hook to fail, and
+        # - are hidden unless pre-commit runs in verbose mode.
+        # Enable strict mode to make sure we see and fix warnings.
+        args: [--strict]

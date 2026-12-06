@@ -58,17 +58,9 @@ AC_CHECK_LIB([pthread],[pthread_exit])dnl
 AC_FUNC_MMAP
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  m4_ifdef([AC_HEADER_STDC],[
-    AC_REQUIRE([AC_HEADER_STDC])dnl
-  ],[
-    AC_CHECK_HEADERS_ONCE([stdlib.h])dnl
-  ])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_CHECK_HEADERS([errno.h fcntl.h limits.h mach/mach.h malloc.h \
                   malloc/malloc.h math.h pthread.h setjmp.h signal.h \
-                  stddef.h stdio.h])dnl
+                  stddef.h])dnl
 
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h

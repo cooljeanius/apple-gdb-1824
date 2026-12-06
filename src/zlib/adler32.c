@@ -66,10 +66,7 @@ local uLong adler32_combine_ OF((uLong adler1, uLong adler2, z_off64_t len2));
 #endif /* NO_DIVIDE */
 
 /* ========================================================================= */
-uLong ZEXPORT adler32(adler, buf, len)
-    uLong adler;
-    const Bytef *buf;
-    uInt len;
+uLong ZEXPORT adler32(uLong adler, const Bytef *buf, uInt len)
 {
     unsigned long sum2;
     unsigned n;
@@ -83,18 +80,18 @@ uLong ZEXPORT adler32(adler, buf, len)
         adler += buf[0];
         if (adler >= BASE) {
             adler -= BASE;
-		}
+	}
         sum2 += adler;
         if (sum2 >= BASE) {
             sum2 -= BASE;
-		}
+	}
         return adler | (sum2 << 16);
     }
 
     /* initial Adler-32 value (deferred check for len == 1 speed): */
     if (buf == Z_NULL) {
         return 1L;
-	}
+    }
 
     /* in case short lengths are provided, keep it somewhat fast: */
     if (len < 16) {
@@ -104,7 +101,7 @@ uLong ZEXPORT adler32(adler, buf, len)
         }
         if (adler >= BASE) {
             adler -= BASE;
-		}
+	}
         MOD28(sum2);            /* only added so many BASE's */
         return adler | (sum2 << 16);
     }
@@ -141,56 +138,47 @@ uLong ZEXPORT adler32(adler, buf, len)
 }
 
 /* ========================================================================= */
-local uLong adler32_combine_(adler1, adler2, len2)
-    uLong adler1;
-    uLong adler2;
-    z_off64_t len2;
+local uLong adler32_combine_(uLong adler1, uLong adler2, z_off64_t len2)
 {
     unsigned long sum1;
     unsigned long sum2;
-    unsigned rem;
+    unsigned int rem;
 
     /* for negative len, return invalid adler32 as a clue for debugging: */
     if (len2 < 0) {
         return 0xffffffffUL;
-	}
+    }
 
     /* the derivation of this formula is left as an exercise for the reader */
     MOD63(len2);                /* assumes len2 >= 0 */
-    rem = (unsigned)len2;
+    rem = (unsigned int)len2;
     sum1 = (adler1 & 0xffff);
     sum2 = (rem * sum1);
     MOD(sum2);
     sum1 += ((adler2 & 0xffff) + BASE - 1);
     sum2 += (((adler1 >> 16) & 0xffff) + ((adler2 >> 16) & 0xffff) + BASE - rem);
     if (sum1 >= BASE) {
-		sum1 -= BASE;
-	}
+	sum1 -= BASE;
+    }
     if (sum1 >= BASE) {
-		sum1 -= BASE;
-	}
+	sum1 -= BASE;
+    }
     if (sum2 >= (BASE << 1)) {
-		sum2 -= (BASE << 1);
-	}
+	sum2 -= (BASE << 1);
+    }
     if (sum2 >= BASE) {
-		sum2 -= BASE;
-	}
+	sum2 -= BASE;
+    }
     return sum1 | (sum2 << 16);
 }
 
 /* ========================================================================= */
-uLong ZEXPORT adler32_combine(adler1, adler2, len2)
-    uLong adler1;
-    uLong adler2;
-    z_off_t len2;
+uLong ZEXPORT adler32_combine(uLong adler1, uLong adler2, z_off_t len2)
 {
     return adler32_combine_(adler1, adler2, len2);
 }
 
-uLong ZEXPORT adler32_combine64(adler1, adler2, len2)
-    uLong adler1;
-    uLong adler2;
-    z_off64_t len2;
+uLong ZEXPORT adler32_combine64(uLong adler1, uLong adler2, z_off64_t len2)
 {
     return adler32_combine_(adler1, adler2, len2);
 }

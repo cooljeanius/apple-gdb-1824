@@ -7,14 +7,14 @@
 ; the application independent part of CGEN (i.e. the code loaded by read.scm)
 ; and the application dependent part (i.e. sim-*.scm).
 ; `send' is not intended to appear in sim-*.scm.
-; [It still does but that's to be fixed.]
+; [It still does but that is to be fixed.]
 
 ; Specify which application.
 (set! APPLICATION 'SIMULATOR)
 
 ; Cover functions for various methods.
 
-; Return the C type of something.  This isn't always a mode.
+; Return the C type of something.  This is NOT always a mode.
 
 (define (gen-type self) (send self 'gen-type))
 
@@ -32,7 +32,7 @@
 ; Currently supported options:
 ; with-scache
 ;	generate code to use the scache
-;	This is an all or nothing option, either scache is used or it's not.
+;	This is an all or nothing option, either scache is used or it is not.
 ; with-profile fn|sw
 ;	generate code to do profiling in the semantic function
 ;	code (fn) or in the semantic switch (sw)
@@ -124,7 +124,7 @@
 )
 
 ; #t if the cpu can execute insns parallely.
-; This one isn't passed on the command line, but we follow the convention
+; This one is NOT passed on the command line, but we follow the convention
 ; of prefixing these things with `with-'.
 ; While processing operand reading (or writing), parallel execution support
 ; needs to be turned off, so it is up to the appropriate cgen-foo.c proc to
@@ -136,7 +136,7 @@
 ; Kind of parallel support.
 ; If 'read, read pre-processing is done.
 ; If 'write, write post-processing is done.
-; ??? At present we always use write post-processing, though the previous
+; ???: At present we always use write post-processing, though the previous
 ; version used read pre-processing.  Not sure supporting both is useful
 ; in the long run.
 (define -with-parallel-kind 'write)
@@ -164,7 +164,7 @@
 ; Return C code to fetch a value from instruction memory.
 ; PC-VAR is the C expression containing the address of the start of the
 ; instruction.
-; ??? Aligned/unaligned support?
+; ???: Aligned/unaligned support?
 
 (define (gen-ifetch pc-var bitoffset bitsize)
   (string-append "GETIMEM"
@@ -435,8 +435,8 @@
 ; ACCESS-MACRO is the runtime C macro to use to fetch indices computed
 ; during semantic evaluation.
 ;
-; ??? This wouldn't be necessary if gen-set-quiet were a virtual method.
-; At this point I'm reluctant to willy nilly make methods virtual.
+; ???: This would NOT be necessary if gen-set-quiet were a virtual method.
+; At this point I am reluctant to willy nilly make methods virtual.
 
 (method-make!
  <hw-pc> 'gen-write
@@ -467,7 +467,7 @@
 
 ; For parallel instructions supported by queueing outputs for later update,
 ; return a boolean indicating if an index needs to be recorded.
-; An example of when the index isn't needed is if the index can be determined
+; An example of when the index is NOT needed is if the index can be determined
 ; during extraction.
 
 (method-make!
@@ -1910,7 +1910,7 @@ struct scache {
        in any called inline functions.  */
     vpc = @prefix@_pbb_begin (current_cpu, FAST_P);
 #else
-#if 0 /* cgen engine can't handle dynamic fast/full switching yet.  */
+#if 0 /* cgen engine cannot handle dynamic fast/full switching yet.  */
     vpc = @prefix@_pbb_begin (current_cpu, STATE_RUN_FAST_P (CPU_STATE (current_cpu)));
 #else
     vpc = @prefix@_pbb_begin (current_cpu, 0);

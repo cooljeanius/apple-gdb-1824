@@ -3542,7 +3542,7 @@ case "${host}" in
 -Wnonportable-cfstrings -Wfour-char-constants \
 -Wno-unused-const-variable ${stdflag}"
     case "${host}" in
-      *64*-apple-darwin9.*.* | *64*-apple-darwin1[[0123456789]].*.*)
+      *64*-apple-darwin9.*.* | *64*-apple-darwin[[12]][[0123456789]].*.*)
         build_warnings="${build_warnings} -Wshorten-64-to-32"
       ;;
     esac

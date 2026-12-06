@@ -112,6 +112,10 @@ fi
 
 # Checks for programs.
 AM_PROG_AR
+AC_DEFUN([AC_REQUIRE_PROG_AR],[
+  AC_REQUIRE([AC_PROG_AR])dnl
+])dnl
+AC_REQUIRE_PROG_AR
 AC_PROG_CPP
 AC_PROG_CXX
 AC_DEFUN([AC_REQUIRE_GREPS],[
@@ -167,19 +171,27 @@ AC_CHECK_LIB([iberty],[xmalloc],[],[
 ])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STAT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_CHECK_HEADERS([argz.h bits/libc-lock.h byteswap.h ctype.h errno.h \
                   fcntl.h gcc/sys-types.h iconv.h io.h langinfo.h \
                   libiconv.h libintl.h limits.h locale.h malloc.h \
                   malloc/malloc.h nl_types.h php_iconv.h stddef.h \
-                  stdio.h sys/malloc.h sys/mman.h sys/param.h \
-                  uniconv.h wchar.h])dnl
+                  sys/malloc.h sys/mman.h uniconv.h])dnl
 AC_CHECK_HEADERS_ONCE([sys/types.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_sys_param_h}" = "x"; then
+  test -z "${ac_cv_header_sys_param_h}" || unset ac_cv_header_sys_param_h
+  AC_CHECK_HEADERS([sys/param.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN
@@ -210,7 +222,8 @@ AC_CHECK_TYPES([iconv_t],[],[],[
 AC_MSG_CHECKING([compiler flags])
 AC_MSG_RESULT([ ])
 ACX_PROG_CC_WARNING_OPTS([-Wtraditional-conversion -Wnested-externs \
-  -Wmissing-parameter-type -Wold-style-declaration -Wfatal-errors],
+  -Wmissing-parameter-type -Wold-style-declaration -Wfatal-errors \
+  -Wno-gnu-line-marker -Wno-error=int-conversion],
                          [EXTRA_ANSIFICATION_FLAGS])dnl
 
 # Checks for library functions.

@@ -475,9 +475,9 @@ _bfd_io_close(bfd *abfd)
       struct bfd_in_memory *b = (struct bfd_in_memory *)abfd->iostream;
       BFD_ASSERT(b != NULL);
 
-#if 0
+#if defined(HAVE_MUNMAP) && defined(USE_MUNMAP) && defined(__ZERO__)
       ret = munmap(b->buffer, b->size);
-#endif /* 0 */
+#endif /* HAVE_MUNMAP && USE_MUNMAP && 0 */
 
       abfd->iostream = NULL;
       BFD_ASSERT(ret == 0);

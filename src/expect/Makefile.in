@@ -561,6 +561,13 @@ Dbgconfigure:
 	 autoconf Dbgconfig.in > Dbgconfigure ; \
 	 chmod a+x Dbgconfigure)
 
+Dbgconfigure_simple: Dbgconfig.in
+	autoconf -f -Wall Dbgconfig.in -o Dbgconfigure
+.PHONY: Dbgconfigure_simple
+
+Dbg_cf.h.in: # only add a dependency here once we have maintainer mode
+	autoheader -f -Wall Dbgconfig.in
+
 ################################################
 # Various "clean" targets follow GNU conventions
 ################################################

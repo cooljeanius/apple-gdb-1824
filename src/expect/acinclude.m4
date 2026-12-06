@@ -11,12 +11,11 @@ dnl# CYGNUS LOCAL: This gets the right posix flag for gcc
 AC_DEFUN([CY_AC_TCL_LYNX_POSIX],
 [AC_REQUIRE([AC_PROG_CC])dnl
 AC_REQUIRE([AC_PROG_CPP])dnl
-AC_REQUIRE([AC_PROG_EGREP])dnl
 # Do the actual checking for LynxOS now:
 AC_MSG_CHECKING([if running LynxOS])
 AC_CACHE_VAL([ac_cv_os_lynx],
 [AC_EGREP_CPP([LynxOSthing],
-[#line 19 "acinclude.m4"
+[#line 18 "acinclude.m4"
 /*
  * The old Lynx "cc" only defines "Lynx", but the newer one uses "__Lynx__"
  */
@@ -30,7 +29,7 @@ if test "x${ac_cv_os_lynx}" = "xyes" ; then
   AC_DEFINE([LYNX],[1],[Define to 1 for LynxOS])
   AC_MSG_CHECKING([whether -mposix or -X is available])
   AC_CACHE_VAL([ac_cv_c_posix_flag],
-  [AC_COMPILE_IFELSE([AC_LANG_SOURCE([[]],[[#line 33 "acinclude.m4"
+  [AC_COMPILE_IFELSE([AC_LANG_SOURCE([[]],[[#line 32 "acinclude.m4"
   /*
    * This flag varies depending on how old the compiler is.
    * -X is for the old "cc" and "gcc" (based on 1.42).
@@ -60,9 +59,9 @@ AC_MSG_CHECKING([whether the compiler (${CC}) actually works])
 AC_COMPILE_IFELSE([AC_LANG_SOURCE([[]],[[/* do NOT need anything here */]])],
         [c_compiles=yes],[c_compiles=no])
 # Now do the linking test:
-AC_LINK_IFELSE([AC_LANG_PROGRAM([[#line 63 "acinclude.m4"
+AC_LINK_IFELSE([AC_LANG_PROGRAM([[#line 62 "acinclude.m4"
 #include <stdio.h>
-]],[[#line 65 "acinclude.m4"
+]],[[#line 64 "acinclude.m4"
 int main(void) {
     return 0;
 }
@@ -506,6 +505,7 @@ AC_DEFUN([CY_AC_LOAD_TKCONFIG],[
 
 AC_DEFUN([CY_AC_PATH_ITCLH],[
 AC_MSG_CHECKING([for Itcl private headers, while using "${srcdir}" as srcdir])
+AC_MSG_RESULT([ ])
 if test x"${ac_cv_c_itclh}" = x""; then
   for i in ${srcdir}/../itcl ${srcdir}/../../itcl ${srcdir}/../../../itcl ; do
     if test -f ${i}/itcl/generic/itcl.h ; then
@@ -517,13 +517,13 @@ fi
 if test x"${ac_cv_c_itclh}" = x""; then
   ITCLHDIR="# no Itcl private headers found"
   ITCLLIB="# no Itcl private headers found"
-  AC_MSG_RESULT([ ])
   AC_MSG_WARN([Cannot find Itcl private headers])
   no_itcl=true
 else
   ITCLHDIR="-I${ac_cv_c_itclh}"
-# should always be here
+# should always be here:
   ITCLLIB="../itcl/src/libitcl.a"
+  AC_MSG_RESULT([found in ${ac_cv_c_itclh}])
 fi
 
 AC_SUBST([ITCLHDIR])dnl
@@ -560,7 +560,6 @@ AC_DEFUN([CY_AC_EXEEXT],[
 AC_REQUIRE([AC_EXEEXT])dnl
 AC_REQUIRE([AC_PROG_CC])dnl
 AC_REQUIRE([AC_PROG_CPP])dnl
-AC_REQUIRE([AC_PROG_GREP])dnl
 AC_REQUIRE([AC_PROG_SED])dnl
 AC_REQUIRE([AC_CANONICAL_TARGET])dnl
 AC_REQUIRE([CY_AC_CYGWIN])dnl
@@ -577,7 +576,7 @@ if test "x${CYGWIN}" = "xyes"; then
 ac_cv_exeext=.exe
 else
 cat > ac_c_test.c << 'EOF'
-#line 580 "acinclude.m4"
+#line 579 "acinclude.m4"
 int main() {
 /* Nothing needed here */
 }
@@ -594,7 +593,7 @@ test x"${ac_cv_exeext}" = x && ac_cv_exeext=no
 fi
 ])
 EXEEXT=""
-test x"${ac_cv_exeext}" != xno && EXEEXT=${ac_cv_exeext}
+test x"${ac_cv_exeext}" != x"no" && EXEEXT=${ac_cv_exeext}
 AC_MSG_RESULT([${ac_cv_exeext}])
 AC_SUBST([EXEEXT])dnl
 # Done with exeext check

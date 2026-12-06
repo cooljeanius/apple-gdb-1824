@@ -110,7 +110,7 @@ def check_header(filename: str):
         force_rewrite = True
     if force_rewrite:
         contents[i] = "#ifndef " + expected + "\n"
-        updated = (i, "wrong symbol in ifndef")
+        updated = (i, "wrong symbol in ifndef; expected " + expected + "\n")
     i += 1
     if i == len(contents):
         failure(filename, i, "premature EOF")

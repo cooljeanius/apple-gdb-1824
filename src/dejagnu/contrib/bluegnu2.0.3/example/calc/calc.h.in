@@ -3,6 +3,9 @@
 /* Define to 1 if you have the 'atoi' function. */
 #undef HAVE_ATOI
 
+/* Define to 1 if you have the <calc.h> header file. */
+#undef HAVE_CALC_H
+
 /* Define to 1 if you have the <ctype.h> header file. */
 #undef HAVE_CTYPE_H
 

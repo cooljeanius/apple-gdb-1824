@@ -765,6 +765,7 @@ SED
 am_aux_dir
 am__xargs_n
 am__rm_f_notfound
+AM_JOBSERVER
 AM_BACKSLASH
 AM_DEFAULT_VERBOSITY
 AM_DEFAULT_V
@@ -781,6 +782,7 @@ AMDEP_FALSE
 AMDEP_TRUE
 am__include
 DEPDIR
+am__tar_ignore_stderr
 am__untar
 am__tar
 AMTAR
@@ -877,6 +879,7 @@ ac_user_opts='
 enable_option_checking
 enable_dependency_tracking
 enable_silent_rules
+enable_jobserver
 enable_fast_install
 enable_shared
 enable_static
@@ -1558,6 +1561,7 @@ Optional Features:
                           speeds up one-time build
   --enable-silent-rules   less verbose build output (undo: "make V=1")
   --disable-silent-rules  verbose build output (undo: "make V=0")
+  --enable-jobserver      let compilers and linkers use the GNU make jobserver
   --enable-fast-install[=PKGS]
                           optimize for fast installation [default=no]
   --enable-shared[=PKGS]  build shared libraries [default=no]
@@ -3372,10 +3376,10 @@ as_fn_append ac_header_c_list " nl_types.h nl_types_h HAVE_NL_TYPES_H"
 as_fn_append ac_header_c_list " malloc.h malloc_h HAVE_MALLOC_H"
 as_fn_append ac_header_c_list " values.h values_h HAVE_VALUES_H"
 as_fn_append ac_header_c_list " time.h time_h HAVE_TIME_H"
-as_fn_append ac_header_c_list " sys/time.h sys_time_h HAVE_SYS_TIME_H"
 as_fn_append ac_header_c_list " vfork.h vfork_h HAVE_VFORK_H"
 as_fn_append ac_func_c_list " fork HAVE_FORK"
 as_fn_append ac_func_c_list " vfork HAVE_VFORK"
+as_fn_append ac_header_c_list " sys/time.h sys_time_h HAVE_SYS_TIME_H"
 as_fn_append ac_func_c_list " alarm HAVE_ALARM"
 as_fn_append ac_header_c_list " utime.h utime_h HAVE_UTIME_H"
 as_fn_append ac_func_c_list " vprintf HAVE_VPRINTF"
@@ -4838,7 +4842,7 @@ _ACEOF
   rm -f -r a.out a.exe b.out conftest.$ac_ext conftest.$ac_objext \
     conftest.dSYM conftest1.$ac_ext conftest1.$ac_objext conftest1.dSYM \
     conftest2.$ac_ext conftest2.$ac_objext conftest2.dSYM
-  unset am_i ;;
+  { am_i=; unset am_i;} ;;
 esac
 fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $am_cv_prog_cc_c_o" >&5
@@ -5232,7 +5236,7 @@ if test -f ${srcdir}/config.status; then
 printf '%s\n' "$as_me: config.status is already present, moving it aside" >&6;}
   mv -vf ${srcdir}/config.status ${srcdir}/config.status~
 fi
-am__api_version='1.18'
+am__api_version='1.20'
 
 
   # Find a good install program.  We prefer a C program (faster),
@@ -5496,7 +5500,15 @@ printf '%s\n' "$am_cv_filesystem_timestamp_resolution" >&6; }
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether build environment is sane" >&5
 printf %s "checking whether build environment is sane... " >&6; }
 # Reject unsafe characters in $srcdir or the absolute working directory
-# name.  Accept space and tab only in the latter.
+# name.  Accept space and tab only in the latter.  Also reject ':', ';'
+# and '|' in $srcdir (`make' defect). '|' separates order-only prerequisites,
+# ';' breaks the dependency-tracking setup in config.status, and ':' separates
+# VPATH entries.  (Autoconf's search for auxiliary files usually fails on
+# ':' before we get here, though.)
+# Reject '<' and '>' in $srcdir as well: unquoted source paths in compiler
+# commands would be interpreted as shell redirections, possibly clobbering
+# files in the build directory.  Likewise reject '(' and ')', which are
+# shell syntax errors in those commands.
 am_lf='
 '
 case `pwd` in
@@ -5506,7 +5518,7 @@ printf '%s\n' "no" >&6; }
     as_fn_error $? "unsafe absolute working directory name" "$LINENO" 5;;
 esac
 case $srcdir in
-  *[\\\"\#\$\&\'\`$am_lf\ \	]*)
+  *[\\\"\#\$\&\'\`$am_lf\ \	:\;\|\<\>\(\)]*)
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf '%s\n' "no" >&6; }
     as_fn_error $? "unsafe srcdir value: '$srcdir'" "$LINENO" 5;;
@@ -5548,14 +5560,11 @@ fi
 # If we didn't sleep, we still need to ensure time stamps of config.status and
 # generated files are strictly newer.
 am_sleep_pid=
-if test -e conftest.file || grep 'slept: no' conftest.file >/dev/null 2>&1
+if grep 'slept: no' conftest.file >/dev/null 2>&1
 then :
-
-else case e in #(
-  e)   ( sleep "$am_cv_filesystem_timestamp_resolution" ) &
+    ( sleep "$am_cv_filesystem_timestamp_resolution" ) &
   am_sleep_pid=$!
- ;;
-esac
+
 fi
 
 rm -f conftest.file
@@ -5936,6 +5945,35 @@ fi
 printf '%s\n' "$am_cv_make_support_nested_variables" >&6; }
 AM_BACKSLASH='\'
 
+# Check whether --enable-jobserver was given.
+if test ${enable_jobserver+y}
+then :
+  enableval=$enable_jobserver;
+else case e in #(
+  e) enable_jobserver=no ;;
+esac
+fi
+
+AM_JOBSERVER=
+case $enable_jobserver in #(
+  yes) :
+
+    if ${MAKE-make} --version 2>/dev/null | grep 'GNU Make' >/dev/null
+then :
+
+else case e in #(
+  e) as_fn_error $? "--enable-jobserver requires GNU make" "$LINENO" 5 ;;
+esac
+fi
+                    AM_JOBSERVER='$(if $(findstring n,$(firstword -$(MAKEFLAGS)))$(findstring q,$(firstword -$(MAKEFLAGS)))$(findstring t,$(firstword -$(MAKEFLAGS))),,+)'
+   ;; #(
+  no) :
+     ;; #(
+  *) :
+    as_fn_error $? "bad value '$enable_jobserver' for --enable-jobserver" "$LINENO" 5 ;;
+esac
+
+
 am__rm_f_notfound=
 if (rm -f && rm -fr && rm -rf) 2>/dev/null
 then :
@@ -5968,7 +6006,7 @@ if test "$am_cv_xargs_n_works" = yes
 then :
   am__xargs_n='xargs -n'
 else case e in #(
-  e)   am__xargs_n='am__xargs_n () { shift; sed "s/ /\\n/g" | while read am__xargs_n_arg; do "" "$am__xargs_n_arg"; done; }'
+  e)   am__xargs_n='$(SHELL) -c '\''shift; tr " " "\\012" | while read am__xargs_n_arg; do test -z "$$am__xargs_n_arg" || "$" "$$am__xargs_n_arg"; done'\'' am__xargs_n'
  ;;
 esac
 fi
@@ -6027,10 +6065,15 @@ mkdir_p='$(MKDIR_P)'
 
 # We need awk for the "check" target (and possibly the TAP driver).  The
 # system "awk" is bad on some platforms.
-# Always define AMTAR for backward compatibility.  Yes, it's still used
-# in the wild :-(  We should find a proper way to deprecate it ...
+# Always define AMTAR for backward compatibility.  It's still used
+# in the wild, let's not break things.
 AMTAR='$${TAR-tar}'
 
+
+# The dist rules treat anything $(am__tar) writes to standard error as
+# a failure (automake bug#19614).  Set this to "yes" for archivers that
+# write there when all is well; cpio reports a block count.
+am__tar_ignore_stderr=no
 
 # We'll loop over all known methods to create a tar archive until one works.
 _am_tools='gnutar plaintar pax cpio none'
@@ -6082,14 +6125,17 @@ printf %s "checking how to create a ustar tar archive... " >&6; }
   _am_tools=${am_cv_prog_tar_ustar-$_am_tools}
 
   for _am_tool in $_am_tools; do
+    am__tar_ignore_stderr=no
     case $_am_tool in
     gnutar)
       for _am_tar in tar gnutar gtar; do
-        { echo "$as_me:$LINENO: $_am_tar --version" >&5
+        if { echo "$as_me:$LINENO: $_am_tar --version" >&5
    ($_am_tar --version) >&5 2>&5
    ac_status=$?
    echo "$as_me:$LINENO: \$? = $ac_status" >&5
-   (exit $ac_status); } && break
+   (exit $ac_status); }; then
+          ($_am_tar --version) 2>&1 | grep -i busybox >/dev/null || break
+        fi
       done
       am__tar="$_am_tar --format=ustar -chf - "'"$$tardir"'
       am__tar_="$_am_tar --format=ustar -chf - "'"$tardir"'
@@ -6097,8 +6143,11 @@ printf %s "checking how to create a ustar tar archive... " >&6; }
       ;;
     plaintar)
       # Must skip GNU tar: if it does not support --format= it doesn't create
-      # ustar tarball either.
-      (tar --version) >/dev/null 2>&1 && continue
+      # ustar tarball either.  The same goes for bsdtar, whose default format
+      # is not ustar.  BusyBox tar, which lacks --format=, is fine here.
+      if (tar --version) >/dev/null 2>&1; then
+        (tar --version) 2>&1 | grep -i busybox >/dev/null || continue
+      fi
       am__tar='tar chf - "$$tardir"'
       am__tar_='tar chf - "$tardir"'
       am__untar='tar xf -'
@@ -6112,6 +6161,7 @@ printf %s "checking how to create a ustar tar archive... " >&6; }
       am__tar='find "$$tardir" -print | cpio -o -H ustar -L'
       am__tar_='find "$tardir" -print | cpio -o -H ustar -L'
       am__untar='cpio -i -H ustar -d'
+      am__tar_ignore_stderr=yes
       ;;
     none)
       am__tar=false
@@ -6160,6 +6210,7 @@ fi
 
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $am_cv_prog_tar_ustar" >&5
 printf '%s\n' "$am_cv_prog_tar_ustar" >&6; }
+
 
 
 
@@ -6319,7 +6370,15 @@ fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether build environment is sane" >&5
 printf %s "checking whether build environment is sane... " >&6; }
 # Reject unsafe characters in $srcdir or the absolute working directory
-# name.  Accept space and tab only in the latter.
+# name.  Accept space and tab only in the latter.  Also reject ':', ';'
+# and '|' in $srcdir (`make' defect). '|' separates order-only prerequisites,
+# ';' breaks the dependency-tracking setup in config.status, and ':' separates
+# VPATH entries.  (Autoconf's search for auxiliary files usually fails on
+# ':' before we get here, though.)
+# Reject '<' and '>' in $srcdir as well: unquoted source paths in compiler
+# commands would be interpreted as shell redirections, possibly clobbering
+# files in the build directory.  Likewise reject '(' and ')', which are
+# shell syntax errors in those commands.
 am_lf='
 '
 case `pwd` in
@@ -6329,7 +6388,7 @@ printf '%s\n' "no" >&6; }
     as_fn_error $? "unsafe absolute working directory name" "$LINENO" 5;;
 esac
 case $srcdir in
-  *[\\\"\#\$\&\'\`$am_lf\ \	]*)
+  *[\\\"\#\$\&\'\`$am_lf\ \	:\;\|\<\>\(\)]*)
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
 printf '%s\n' "no" >&6; }
     as_fn_error $? "unsafe srcdir value: '$srcdir'" "$LINENO" 5;;
@@ -6371,14 +6430,11 @@ fi
 # If we didn't sleep, we still need to ensure time stamps of config.status and
 # generated files are strictly newer.
 am_sleep_pid=
-if test -e conftest.file || grep 'slept: no' conftest.file >/dev/null 2>&1
+if grep 'slept: no' conftest.file >/dev/null 2>&1
 then :
-
-else case e in #(
-  e)   ( sleep "$am_cv_filesystem_timestamp_resolution" ) &
+    ( sleep "$am_cv_filesystem_timestamp_resolution" ) &
   am_sleep_pid=$!
- ;;
-esac
+
 fi
 
 rm -f conftest.file
@@ -6905,6 +6961,7 @@ fi
 if test -d conftest.dSYM; then
   rm -rf conftest.dSYM 2>/dev/null || rmdir conftest.dSYM 2>/dev/null
 fi
+unset ac_cv_path_SED
 case `pwd` in
   *\ * | *\	*)
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: Libtool does not cope well with whitespace in \`pwd\`" >&5
@@ -21784,8 +21841,9 @@ else
 fi
 
 
-if test "x${ac_cv_prog_AR}" = "x"; then
+if test "x${ac_cv_prog_AR}" = "x" && test "x${AR}" = "x"; then
   test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  test -z "${AR}" || unset AR
   if test -n "$ac_tool_prefix"; then
   # Extract the first word of "${ac_tool_prefix}ar", so it can be a program name with args.
 set dummy ${ac_tool_prefix}ar; ac_word=$2
@@ -22740,7 +22798,7 @@ _ACEOF
   rm -f -r a.out a.exe b.out conftest.$ac_ext conftest.$ac_objext \
     conftest.dSYM conftest1.$ac_ext conftest1.$ac_objext conftest1.dSYM \
     conftest2.$ac_ext conftest2.$ac_objext conftest2.dSYM
-  unset am_i ;;
+  { am_i=; unset am_i;} ;;
 esac
 fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $am_cv_prog_cc_c_o" >&5
@@ -23463,88 +23521,7 @@ fi
 # keep alphabetical:
 ALL_LINGUAS="bg da es fi fr hr id it ja ro ru rw sk sr sv tr uk vi zh_CN zh_TW"
 
-  # Autoupdate added the next two lines to ensure that your configure
-# script's behavior did not change.  They are probably safe to remove.
-
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for egrep" >&5
-printf %s "checking for egrep... " >&6; }
-if test ${ac_cv_path_EGREP+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if echo a | $GREP -E '(a|b)' >/dev/null 2>&1
-   then ac_cv_path_EGREP="$GREP -E"
-   else
-     if test -z "$EGREP"; then
-  ac_path_EGREP_found=false
-  # Loop through the user's path and test for each of PROGNAME-LIST
-  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH$PATH_SEPARATOR/usr/xpg4/bin
-do
-  IFS=$as_save_IFS
-  case $as_dir in #(((
-    '') as_dir=./ ;;
-    */) ;;
-    *) as_dir=$as_dir/ ;;
-  esac
-    for ac_prog in egrep
-   do
-    for ac_exec_ext in '' $ac_executable_extensions; do
-      ac_path_EGREP="$as_dir$ac_prog$ac_exec_ext"
-      as_fn_executable_p "$ac_path_EGREP" || continue
-# Check for GNU ac_path_EGREP and select it if it is found.
-  # Check for GNU $ac_path_EGREP
-case `"$ac_path_EGREP" --version 2>&1` in #(
-*GNU*)
-  ac_cv_path_EGREP="$ac_path_EGREP" ac_path_EGREP_found=:;;
-#(
-*)
-  ac_count=0
-  printf %s 0123456789 >"conftest.in"
-  while :
-  do
-    cat "conftest.in" "conftest.in" >"conftest.tmp"
-    mv "conftest.tmp" "conftest.in"
-    cp "conftest.in" "conftest.nl"
-    printf '%s\n' 'EGREP' >> "conftest.nl"
-    "$ac_path_EGREP" 'EGREP$' < "conftest.nl" >"conftest.out" 2>/dev/null || break
-    diff "conftest.out" "conftest.nl" >/dev/null 2>&1 || break
-    as_fn_arith $ac_count + 1 && ac_count=$as_val
-    if test $ac_count -gt ${ac_path_EGREP_max-0}; then
-      # Best one so far, save it but keep looking for a better one
-      ac_cv_path_EGREP="$ac_path_EGREP"
-      ac_path_EGREP_max=$ac_count
-    fi
-    # 10*(2^10) chars as input seems more than enough
-    test $ac_count -gt 10 && break
-  done
-  rm -f conftest.in conftest.tmp conftest.nl conftest.out;;
-esac
-
-      $ac_path_EGREP_found && break 3
-    done
-  done
-  done
-IFS=$as_save_IFS
-  if test -z "$ac_cv_path_EGREP"; then
-    as_fn_error $? "no acceptable egrep could be found in $PATH$PATH_SEPARATOR/usr/xpg4/bin" "$LINENO" 5
-  fi
-else
-  ac_cv_path_EGREP=$EGREP
-fi
-
-   fi ;;
-esac
-fi
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_cv_path_EGREP" >&5
-printf '%s\n' "$ac_cv_path_EGREP" >&6; }
- EGREP="$ac_cv_path_EGREP"
-
-         EGREP_TRADITIONAL=$EGREP
- ac_cv_path_EGREP_TRADITIONAL=$EGREP
-
-
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for an ANSI C-conforming const" >&5
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for an ANSI C-conforming const" >&5
 printf %s "checking for an ANSI C-conforming const... " >&6; }
 if test ${ac_cv_c_const+y}
 then :
@@ -24870,117 +24847,6 @@ printf '%s\n' "$as_me: sourcing ../bfd/configure.host" >&6;}
 
 # More programs:
 AR=${AR-ar}
-  ## do check for ranlib if necessary though:
-if test "x${RANLIB}" = "x" && test "x${ac_cv_prog_ac_ct_RANLIB}" = "x"; then
-  test -z "${RANLIB}" && test -z "${ac_cv_prog_ac_ct_RANLIB}"
-  if test -n "$ac_tool_prefix"; then
-  # Extract the first word of "${ac_tool_prefix}ranlib", so it can be a program name with args.
-set dummy ${ac_tool_prefix}ranlib; ac_word=$2
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-printf %s "checking for $ac_word... " >&6; }
-if test ${ac_cv_prog_RANLIB+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if test -n "$RANLIB"; then
-  ac_cv_prog_RANLIB="$RANLIB" # Let the user override the test.
-else
-as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH
-do
-  IFS=$as_save_IFS
-  case $as_dir in #(((
-    '') as_dir=./ ;;
-    */) ;;
-    *) as_dir=$as_dir/ ;;
-  esac
-    for ac_exec_ext in '' $ac_executable_extensions; do
-  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
-    ac_cv_prog_RANLIB="${ac_tool_prefix}ranlib"
-    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
-    break 2
-  fi
-done
-  done
-IFS=$as_save_IFS
-
-fi ;;
-esac
-fi
-RANLIB=$ac_cv_prog_RANLIB
-if test -n "$RANLIB"; then
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $RANLIB" >&5
-printf '%s\n' "$RANLIB" >&6; }
-else
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf '%s\n' "no" >&6; }
-fi
-
-
-fi
-if test -z "$ac_cv_prog_RANLIB"; then
-  ac_ct_RANLIB=$RANLIB
-  # Extract the first word of "ranlib", so it can be a program name with args.
-set dummy ranlib; ac_word=$2
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
-printf %s "checking for $ac_word... " >&6; }
-if test ${ac_cv_prog_ac_ct_RANLIB+y}
-then :
-  printf %s "(cached) " >&6
-else case e in #(
-  e) if test -n "$ac_ct_RANLIB"; then
-  ac_cv_prog_ac_ct_RANLIB="$ac_ct_RANLIB" # Let the user override the test.
-else
-as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH
-do
-  IFS=$as_save_IFS
-  case $as_dir in #(((
-    '') as_dir=./ ;;
-    */) ;;
-    *) as_dir=$as_dir/ ;;
-  esac
-    for ac_exec_ext in '' $ac_executable_extensions; do
-  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
-    ac_cv_prog_ac_ct_RANLIB="ranlib"
-    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
-    break 2
-  fi
-done
-  done
-IFS=$as_save_IFS
-
-fi ;;
-esac
-fi
-ac_ct_RANLIB=$ac_cv_prog_ac_ct_RANLIB
-if test -n "$ac_ct_RANLIB"; then
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ac_ct_RANLIB" >&5
-printf '%s\n' "$ac_ct_RANLIB" >&6; }
-else
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
-printf '%s\n' "no" >&6; }
-fi
-
-  if test "x$ac_ct_RANLIB" = x; then
-    RANLIB=":"
-  else
-    case $cross_compiling:$ac_tool_warned in
-yes:)
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: using cross tools not prefixed with host triplet" >&5
-printf '%s\n' "$as_me: WARNING: using cross tools not prefixed with host triplet" >&2;}
-ac_tool_warned=yes ;;
-esac
-    RANLIB=$ac_ct_RANLIB
-  fi
-else
-  RANLIB="$ac_cv_prog_RANLIB"
-fi
-
-else
-  test -n "${RANLIB}" && echo "RANLIB is '${RANLIB}'"
-  test -n "${ac_cv_prog_ac_ct_RANLIB}"
-fi
 
 # Installed binaries are usually stripped using 'strip' when the user
 # run "make install-strip".  However 'strip' might not be the right
@@ -27475,7 +27341,7 @@ esac
 fi  ## check arch when "main()" is the only function for which we check:
 ARCHLESS_LDFLAGS="${LDFLAGS}"
 LDFLAGS="${LDFLAGS} ${LD_ARCHFLAGS}"
-# OK to use 'main' here:
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for main in -lcc_dynamic" >&5
 printf %s "checking for main in -lcc_dynamic... " >&6; }
 if test ${ac_cv_lib_cc_dynamic_main+y}
@@ -27518,8 +27384,10 @@ then :
 
 fi
 
-# OK to use 'main' here:
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for main in -lgcc" >&5
+if test "x${GCC}" = "xyes" && test "x${ac_cv_lib_gcc_main}" = "x"; then
+  test -z "${ac_cv_lib_gcc_main}" || unset ac_cv_lib_gcc_main
+  # OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for main in -lgcc" >&5
 printf %s "checking for main in -lgcc... " >&6; }
 if test ${ac_cv_lib_gcc_main+y}
 then :
@@ -27561,7 +27429,8 @@ then :
 
 fi
 
-# OK to use 'main' here:
+fi
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for main in -lcurses" >&5
 printf %s "checking for main in -lcurses... " >&6; }
 if test ${ac_cv_lib_curses_main+y}
@@ -28102,8 +27971,7 @@ unset ac_cv_header_sys_param_h
 unset ac_cv_header_sys_time_h
 unset ac_cv_header_unistd_h
 unset ac_cv_header_utime_h
-
-   ac_fn_c_check_header_compile "$LINENO" "AvailabilityMacros.h" "ac_cv_header_AvailabilityMacros_h" "$ac_includes_default"
+ac_fn_c_check_header_compile "$LINENO" "AvailabilityMacros.h" "ac_cv_header_AvailabilityMacros_h" "$ac_includes_default"
 if test "x$ac_cv_header_AvailabilityMacros_h" = xyes
 then :
   printf '%s\n' "#define HAVE_AVAILABILITYMACROS_H 1" >>confdefs.h
@@ -28241,12 +28109,6 @@ then :
   printf '%s\n' "#define HAVE_STDDEF_H 1" >>confdefs.h
 
 fi
-ac_fn_c_check_header_compile "$LINENO" "stdio.h" "ac_cv_header_stdio_h" "$ac_includes_default"
-if test "x$ac_cv_header_stdio_h" = xyes
-then :
-  printf '%s\n' "#define HAVE_STDIO_H 1" >>confdefs.h
-
-fi
 ac_fn_c_check_header_compile "$LINENO" "sys/file.h" "ac_cv_header_sys_file_h" "$ac_includes_default"
 if test "x$ac_cv_header_sys_file_h" = xyes
 then :
@@ -28281,12 +28143,6 @@ ac_fn_c_check_header_compile "$LINENO" "varargs.h" "ac_cv_header_varargs_h" "$ac
 if test "x$ac_cv_header_varargs_h" = xyes
 then :
   printf '%s\n' "#define HAVE_VARARGS_H 1" >>confdefs.h
-
-fi
-ac_fn_c_check_header_compile "$LINENO" "wchar.h" "ac_cv_header_wchar_h" "$ac_includes_default"
-if test "x$ac_cv_header_wchar_h" = xyes
-then :
-  printf '%s\n' "#define HAVE_WCHAR_H 1" >>confdefs.h
 
 fi
 ac_fn_c_check_header_compile "$LINENO" "wctype.h" "ac_cv_header_wctype_h" "$ac_includes_default"
@@ -28386,16 +28242,6 @@ if test $ac_cv_header_stat_broken = yes; then
 printf '%s\n' "#define STAT_MACROS_BROKEN 1" >>confdefs.h
 
 fi
-
-
-
-# Obsolete code to be removed.
-if test $ac_cv_header_sys_time_h = yes; then
-
-printf '%s\n' "#define TIME_WITH_SYS_TIME 1" >>confdefs.h
-
-fi
-# End of obsolete code.
 
 
 
@@ -30906,6 +30752,7 @@ test $ac_cv_func_memcmp_working = no && case " $LIBOBJS " in
   *) LIBOBJS="$LIBOBJS memcmp.$ac_objext"
  ;;
 esac
+
 
 
 

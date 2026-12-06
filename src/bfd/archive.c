@@ -128,7 +128,7 @@ DESCRIPTION
  */
 
 #if defined(HAVE_CONFIG_H) && !defined(__CONFIG_H__) && \
-    !defined(__BFD_CONFIG_H__) && !defined(__BFD_H_SEEN__) && 0
+    !defined(__BFD_CONFIG_H__) && !defined(__BFD_H_SEEN__) && defined(__ZERO__)
 # include "config.h"
 #endif /* HAVE_CONFIG_H && !__CONFIG_H__ && !__BFD_CONFIG_H__ && !__BFD_H_SEEN__ && 0 */
 
@@ -559,13 +559,13 @@ _bfd_get_elt_at_filepos(bfd *archive, file_ptr filepos)
    tdata.mach_o_fat_data) so referring to the containing bfd (a
    mach_o_fat_data file) here where we expect generic .a file
    (aout_ar_data) will cause problems.  */
-#if 0  /* APPLE LOCAL */
+#if !defined(__APPLE__) && !defined(APPLE_LOCAL) && defined(__ZERO__)
   if (archive->my_archive)
     {
       filepos += archive->origin;
       archive = archive->my_archive;
     }
-#endif /* APPLE LOCAL */
+#endif /* !APPLE_LOCAL && 0 */
 
   n_nfd = _bfd_look_for_bfd_in_cache(archive, filepos);
   if (n_nfd)
@@ -672,10 +672,10 @@ bfd_generic_openr_next_archived_file(bfd *archive, bfd *last_file)
    tdata.mach_o_fat_data) so referring to the containing bfd (a
    mach_o_fat_data file) here where we expect generic .a file
    (aout_ar_data) will cause problems.  */
-#if 0 /* APPLE LOCAL */
+#if !defined(__APPLE__) && !defined(APPLE_LOCAL) && defined(__ZERO__)
       if (archive->my_archive)
 	filestart -= archive->origin;
-#endif /* APPLE LOCAL */
+#endif /* !APPLE_LOCAL && 0 */
       /* Pad to an even boundary...
 	 Note that last_file->origin can be odd in the case of
 	 BSD-4.4-style element with a long odd size.  */

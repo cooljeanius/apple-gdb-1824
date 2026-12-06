@@ -39,7 +39,7 @@ dnl# This is a hack because autoconf finds the AC\_INIT from
 dnl# config/override.m4 first if it is present.
 dnl# Feel free to re-define to whichever version of autoconf
 dnl# that you are using:
-m4_define([_GCC_AUTOCONF_VERSION],[2.72])
+m4_define([_GCC_AUTOCONF_VERSION],[2.73])
 dnl# OK, now that we have that out of the way, we can actually get started:
 AC_INIT([apple-gdb-src],[1824],[gclayton@apple.com])
 dnl# bug report address is email address of last person to touch this
@@ -2114,50 +2114,45 @@ AC_SUBST([extra_mpc_mpfr_configure_flags])dnl
 AC_SUBST([extra_isl_gmp_configure_flags])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_DIRENT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_HEADER_SYS_WAIT
-AC_HEADER_TIME
 unset ac_cv_header_netdb_h
 unset ac_cv_header_sys_time_h
 AC_CHECK_HEADERS([fcntl.h langinfo.h libintl.h limits.h locale.h \
                   mach/mach.h malloc.h malloc/malloc.h netdb.h \
-                  netinet/in.h signal.h stddef.h stdio.h \
-                  sys/file.h sys/ioctl.h sys/param.h sys/time.h])dnl
+                  netinet/in.h signal.h stddef.h sys/file.h \
+                  sys/ioctl.h sys/param.h sys/time.h])dnl
 
 if test "x${ac_cv_header_inttypes_h}" = "x"; then
-  test -z "${ac_cv_header_inttypes_h}"
+  test -z "${ac_cv_header_inttypes_h}" || unset ac_cv_header_inttypes_h
   AC_CHECK_HEADERS([inttypes.h])
 fi
 if test "x${ac_cv_header_stdint_h}" = "x"; then
-  test -z "${ac_cv_header_stdint_h}"
+  test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h
   AC_CHECK_HEADERS([stdint.h])
 fi
 if test "x${ac_cv_header_sys_socket_h}" = "x"; then
-  test -z "${ac_cv_header_sys_socket_h}"
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
   AC_CHECK_HEADERS([sys/socket.h])
 fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
-  test -z "${ac_cv_header_unistd_h}"
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
 fi
 if test "x${ac_cv_header_wchar_h}" = "x"; then
-  test -z "${ac_cv_header_wchar_h}"
+  test -z "${ac_cv_header_wchar_h}" || unset ac_cv_header_wchar_h
   AC_CHECK_HEADERS([wchar.h])
 fi
 if test "x${ac_cv_header_wctype_h}" = "x"; then
-  test -z "${ac_cv_header_wctype_h}"
+  test -z "${ac_cv_header_wctype_h}" || unset ac_cv_header_wctype_h
   AC_CHECK_HEADERS([wctype.h])
 fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN
 if test "x${ac_cv_c_const}" = "x"; then
-  test -z "${ac_cv_c_const}"
+  test -z "${ac_cv_c_const}" || unset ac_cv_c_const
   AC_C_CONST
 fi
 AC_C_INLINE

@@ -17,14 +17,17 @@ MY_CC=${CC-cc}
 #
 # Look for various header files
 #
+AC_CHECK_HEADERS([calc.h])
 unset ac_cv_header_stdlib_h
-AC_CHECK_HEADER([stdlib.h],[],[AC_DEFINE([HAVE_STDLIB_H],[1],[Define to 1 if we have stdlib.h])])
-AC_CHECK_HEADERS([ctype.h stdio.h])dnl
+AC_CHECK_HEADER([stdlib.h],[],
+                [AC_DEFINE([HAVE_STDLIB_H],[1],[Define to 1 if we have stdlib.h])])
+AC_CHECK_HEADERS([ctype.h])dnl
 
 #
 # Look for various functions
 #
-AC_CHECK_FUNC([strcmp],[AC_DEFINE([HAVE_STRCMP],[1],[Define to 1 if we have the strcmp function])])
+AC_CHECK_FUNC([strcmp],
+              [AC_DEFINE([HAVE_STRCMP],[1],[Define to 1 if we have the strcmp function])])
 AC_CHECK_FUNCS([atoi fflush fgets printf])dnl
 
 # Checks for declarations

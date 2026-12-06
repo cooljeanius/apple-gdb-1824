@@ -11,3 +11,5 @@ rclex.c linguist-generated
 rcparse.[ch] linguist-generated
 sysinfo.[ch] linguist-generated
 syslex.c linguist-generated
+
+arlex.c -whitespace

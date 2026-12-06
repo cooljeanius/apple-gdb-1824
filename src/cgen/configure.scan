@@ -1,10 +1,13 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.72])
+AC_PREREQ([2.73])
 AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
 
 # Checks for programs.
+AC_PROG_AWK
+AC_PROG_INSTALL
+AC_PROG_MKDIR_P
 
 # Checks for libraries.
 
@@ -15,5 +18,6 @@ AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
 # Checks for library functions.
 
 AC_CONFIG_FILES([Makefile
-                 doc/Makefile])
+                 doc/Makefile
+                 testsuite/Makefile])
 AC_OUTPUT

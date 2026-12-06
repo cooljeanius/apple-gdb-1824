@@ -1,4 +1,4 @@
-# check that the sim doesn't die immediately.
+# check that the sim does NOT die immediately.
 # mach: avr
 
 .include "testutils.inc"

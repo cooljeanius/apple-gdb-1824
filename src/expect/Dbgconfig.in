@@ -29,6 +29,7 @@ AC_PROG_INSTALL
 # Tcl sets TCL_RANLIB appropriately for shared library if --enable-shared
 AC_PROG_RANLIB
 UNSHARED_RANLIB=${RANLIB}
+echo "UNSHARED_RANLIB is '${UNSHARED_RANLIB}'"
 
 # This is for LynxOS, which needs a flag to force true POSIX when
 # building. It is weirder than that, cause the flag varies depending
@@ -94,7 +95,7 @@ AC_CHECK_HEADERS([stdlib.h],[],
                             [Define to 1 if you have no <stdlib.h> header])
 ])dnl
 AC_HEADER_MAJOR
-AC_CHECK_HEADERS([fcntl.h sgtty.h stdio.h sys/file.h sys/ioctl.h \
+AC_CHECK_HEADERS([fcntl.h sgtty.h sys/file.h sys/ioctl.h \
                   sys/time.h termio.h termios.h utmp.h])dnl
 
 # Modify the autoheader-created header:

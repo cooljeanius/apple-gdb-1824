@@ -231,12 +231,11 @@ AC_CHECK_LIB([z],[gzopen])dnl
 # Checks for header files.
 AC_HEADER_DIRENT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 AC_CHECK_HEADERS([Carbon/Carbon.h CHUD/CHUD.h direct.h fcntl.h io.h \
                   limits.h locale.h mach/host_info.h mach/mach.h \
                   mach/mach_error.h mach/mach_syscalls.h mach/mach_time.h \
                   mach/mach_types.h mach/message.h malloc.h \
-                  malloc/malloc.h math.h stdarg.h stddef.h stdio.h \
+                  malloc/malloc.h math.h stdarg.h stddef.h \
                   sys/sysctl.h sys/time.h unix.h utime.h windows.h])dnl
   ## probably unnecessary:
 if test "x${ac_cv_header_stdint_h}" = "x"; then
@@ -306,7 +305,7 @@ AC_CHECK_FUNCS([access atexit chmod exit fdopen fprintf fseeko ftruncate \
                 system utime vsnprintf vsprintf])dnl
   ## just in case:
 if test "x${ac_cv_func_strerror}" = "x"; then
-  test -z "${ac_cv_func_strerror}"
+  test -z "${ac_cv_func_strerror}" || unset ac_cv_func_strerror
   AC_CHECK_FUNCS([strerror])
 fi
 

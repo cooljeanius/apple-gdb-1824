@@ -98,6 +98,7 @@ AC_PROG_CXX
 if test -d conftest.dSYM; then
   rm -rf conftest.dSYM 2>/dev/null || rmdir conftest.dSYM 2>/dev/null
 fi
+unset ac_cv_path_SED
 LT_INIT([disable-fast-install disable-shared dlopen static win32-dll])dnl
 LT_LANG([C])dnl
 LT_LANG([C++])dnl
@@ -203,8 +204,9 @@ m4_ifdef([ACX_LARGEFILE],[
 AC_MSG_CHECKING([programs])
 AC_MSG_RESULT([ ])
 AM_PROG_AS
-if test "x${ac_cv_prog_AR}" = "x"; then
+if test "x${ac_cv_prog_AR}" = "x" && test "x${AR}" = "x"; then
   test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  test -z "${AR}" || unset AR
   AC_PROG_AR
 fi
 if test "x${CC}" = "x"; then
@@ -316,14 +318,6 @@ AC_SUBST([HDEFINES])dnl
 AR=${AR-ar}
 AC_SUBST([AR])dnl
 dnl# (skip actually checking for ar, because we build it here)
-  ## do check for ranlib if necessary though:
-if test "x${RANLIB}" = "x" && test "x${ac_cv_prog_ac_ct_RANLIB}" = "x"; then
-  test -z "${RANLIB}" && test -z "${ac_cv_prog_ac_ct_RANLIB}"
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && echo "RANLIB is '${RANLIB}'"
-  test -n "${ac_cv_prog_ac_ct_RANLIB}"
-fi
 AC_PROG_INSTALL
 AM_PROG_INSTALL_STRIP
 AC_PROG_LN_S
@@ -338,9 +332,6 @@ AC_DEFUN([AM_REQUIRE_EXTRA_AUTOMAKE_CHECKS],[
   AC_REQUIRE([AM_OUTPUT_DEPENDENCY_COMMANDS])dnl
   AC_REQUIRE([AM_MISSING_HAS_RUN])dnl
   AC_REQUIRE([AM_MAINTAINER_MODE])dnl
-  AC_REQUIRE([AC_PROG_GREP])dnl
-  AC_REQUIRE([AC_PROG_EGREP])dnl
-  AC_REQUIRE([AC_PROG_FGREP])dnl
   AC_REQUIRE([AM_MAKE_INCLUDE])dnl
   AC_REQUIRE([AM_SANITY_CHECK])dnl
   AC_REQUIRE([AC_PROG_AWK])dnl
@@ -441,11 +432,14 @@ AS_IF([test "x${GCC}" = "xyes" && test "x${CC}" != "xclang" && test -d ../libssp
   ## check arch when "main()" is the only function for which we check:
 ARCHLESS_LDFLAGS="${LDFLAGS}"
 LDFLAGS="${LDFLAGS} ${LD_ARCHFLAGS}"
-# OK to use 'main' here:
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 AC_CHECK_LIB([cc_dynamic],[main])
-# OK to use 'main' here:
-AC_CHECK_LIB([gcc],[main])
-# OK to use 'main' here:
+if test "x${GCC}" = "xyes" && test "x${ac_cv_lib_gcc_main}" = "x"; then
+  test -z "${ac_cv_lib_gcc_main}" || unset ac_cv_lib_gcc_main
+  # OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
+  AC_CHECK_LIB([gcc],[main])
+fi
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 AC_CHECK_LIB([curses],[main])
   ## reset these:
 LDFLAGS="${ARCHLESS_LDFLAGS}"
@@ -518,21 +512,16 @@ unset ac_cv_header_sys_param_h
 unset ac_cv_header_sys_time_h
 unset ac_cv_header_unistd_h
 unset ac_cv_header_utime_h
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC dnl# should be called anyways, but whatever...
 AC_CHECK_HEADERS([AvailabilityMacros.h assert.h binary-io.h errno.h \
                   fcntl.h gettext.h iconv.h langinfo.h libgen.h libgettext.h \
                   libintl.h limits.h locale.h mach/i386/thread_status.h \
                   mach/mach.h mach-o/loader.h malloc.h malloc/malloc.h \
                   math.h mingw/fcntl.h mingw/sys/types.h stdarg.h stddef.h \
-                  stdio.h sys/file.h sys/ioctl.h sys/param.h sys/time.h \
-                  utime.h varargs.h wchar.h wctype.h])dnl
+                  sys/file.h sys/ioctl.h sys/param.h sys/time.h \
+                  utime.h varargs.h wctype.h])dnl
 AC_CHECK_HEADERS_ONCE([time.h])dnl
 AC_HEADER_SYS_WAIT
 AC_HEADER_STAT
-AC_HEADER_TIME
 m4_ifdef([ACX_HEADER_STRING],[
   ACX_HEADER_STRING
 ],[

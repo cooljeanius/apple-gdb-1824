@@ -173,6 +173,19 @@ AC_PROG_RANLIB
 UNSHARED_RANLIB=${RANLIB}
 
 # Other programs
+m4_ifdef([AM_PROG_AR],[
+  AM_PROG_AR
+  m4_ifdef([AC_PROG_AR],[
+    if test "x${AR}" = "x" && test "x${ac_cv_prog_AR}" = "x"; then
+      test -z "${AR}" || unset AR
+      test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+      AC_PROG_AR
+    fi
+  ])dnl
+],[
+  AC_CHECK_TOOL([AR],[ar])dnl
+])dnl
+  ## preprocessor:
 if test "x${CPP}" = "x"; then
   test -z "${CPP}" || unset CPP
   AC_PROG_CPP
@@ -189,7 +202,7 @@ if test -z "${build_alias}" -a -z "${host_alias}" -a -z "${target_alias}"; then
   AC_MSG_NOTICE([will recurse into the testsuite for Expect])
   AC_CONFIG_SUBDIRS([testsuite])
 else
-  test -d testsuite
+  test -d testsuite && test -r testsuite && stat testsuite
   AC_MSG_NOTICE([the testsuite for Expect will have to be configured and run manually])
 fi
 
@@ -214,7 +227,6 @@ return *(signal (0, 0)) (0) == 1;
 AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers (`int' or `void').])
 dnl# End what used to be AC\_TYPE\_SIGNAL
 
-AC_HEADER_TIME
 AC_HEADER_SYS_WAIT
 
 EXP_CFLAGS="${EXP_CFLAGS} ${EXP_CYGWIN_ALTTCL}"
@@ -676,8 +688,11 @@ esac
 #
 # Look for various header files
 #
+AC_MSG_CHECKING([headers])
+AC_MSG_RESULT([ ])
 AC_HEADER_MAJOR
 dnl# AC_HEADER_SYS_WAIT dnl# (already done above)
+unset ac_cv_header_sys_sysmacros_h
 AC_CHECK_HEADERS([sys/sysmacros.h],[
   AC_DEFINE([HAVE_SYSMACROS_H],[1],
             [Define to 1 if you have the sys/sysmacros.h header file.])dnl
@@ -688,9 +703,9 @@ AC_CHECK_HEADERS([stdlib.h],[],[
             [Define to 1 if there is no stdlib.h header file.])dnl
 ])dnl
 
-AC_CHECK_HEADERS([ctype.h errno.h fcntl.h ioctl.h malloc.h malloc/malloc.h math.h \
-                  mem/memory.h poll.h setjmp.h sgtty.h signal.h stdarg.h \
-                  stdio.h sys/file.h sys/ioctl.h sys/poll.h sys/time.h \
+AC_CHECK_HEADERS([ctype.h errno.h fcntl.h ioctl.h malloc.h malloc/malloc.h \
+                  math.h mem/memory.h poll.h setjmp.h sgtty.h signal.h \
+                  stdarg.h sys/file.h sys/ioctl.h sys/poll.h sys/time.h \
                   termio.h termios.h time.h utmp.h varargs/varargs.h])dnl
 
 #
@@ -699,13 +714,27 @@ AC_CHECK_HEADERS([ctype.h errno.h fcntl.h ioctl.h malloc.h malloc/malloc.h math.
 #
 CY_AC_INTTYPES_H
 
+if test "x${ac_cv_header_inttypes_h}" = "x"; then
+  test -z "${ac_cv_header_inttypes_h}" || unset ac_cv_header_inttypes_h
+  AC_CHECK_HEADERS([inttypes.h])
+fi
+
 # Oddly, some systems have stdarg but do NOT support prototypes
 # Tcl avoids the whole issue by not using stdarg on UNIX at all!
 AC_C_PROTOTYPES
 
-AC_CHECK_HEADERS([sys/fcntl.h sys/ptem.h sys/ptyio.h sys/select.h \
+AC_CHECK_HEADERS([sys/fcntl.h sys/ptem.h sys/ptyio.h \
                   sys/stropts.h sys/strpty.h sys/strredir.h \
                   sys/sysconfig.h sys/vty.h varargs.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 AC_MSG_CHECKING([for sys/bsdtypes.h])
 if test "ISC_${ISC}" = "ISC_1"; then

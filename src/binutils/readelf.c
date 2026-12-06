@@ -9782,9 +9782,9 @@ display_debug_loc (Elf_Internal_Shdr *section,
   unsigned char *section_end;
   unsigned long bytes;
   unsigned char *section_begin = start;
-  unsigned int num_loc_list = 0;
-  unsigned long last_offset = 0;
-  unsigned int first = 0;
+  unsigned int num_loc_list = 0U;
+  unsigned long last_offset = 0UL;
+  unsigned int first = 0U;
   unsigned int i;
   unsigned int j;
   int seen_first_offset = 0;
@@ -9838,6 +9838,10 @@ display_debug_loc (Elf_Internal_Shdr *section,
 	    }
 	}
     }
+
+  if (num_loc_list > 0U) {
+    ; /* ???: ??? */
+  }
 
   if (!use_debug_info)
     /* FIXME: Should we handle this case?  */
@@ -10200,6 +10204,10 @@ display_debug_ranges(Elf_Internal_Shdr *section, unsigned char *start,
 	    }
 	}
     }
+
+  if (num_range_list > 0U) {
+    ; /* ???: ??? */
+  }
 
   if (!use_debug_info)
     /* FIXME: Should we handle this case?  */

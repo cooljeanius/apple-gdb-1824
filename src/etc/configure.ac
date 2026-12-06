@@ -32,10 +32,7 @@ AC_PROG_MAKE_SET
 AM_PATH_LISPDIR
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
+AC_CHECK_HEADERS([time.h utime.h])dnl
 
 # Output.
 AC_CONFIG_FILES([Makefile])dnl

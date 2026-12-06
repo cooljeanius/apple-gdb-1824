@@ -41,7 +41,7 @@
    ucbsigvechandler.  */
 #define SIGCONTEXT_PC_OFFSET 44
 
-#if 0 /* FIXME Setjmp/longjmp are not as well documented in SunOS 5.x yet */
+#if 0 /* FIXME: Setjmp/longjmp are not as well documented in SunOS 5.x yet */
 
 /* Offsets into jmp_buf. Not defined by Sun, but at least documented in a
    comment in <machine/setjmp.h>! */
