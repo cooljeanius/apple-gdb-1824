@@ -1,4 +1,4 @@
-/* ClockServices.c	
+/* ClockServices.c
  *  This module contains routines to measure execution time of a routine.  See
  *	additional information in Clock Services.h.
  *
@@ -230,7 +230,7 @@ static ClockValue SubtractClock(const ClockValue t1, const ClockValue t0)
 #else /* TimingMethod */
 
 	ClockValue result;
-   
+
 	result.upper = t1.upper - t0.upper;
 	result.lower = t1.lower - t0.lower;
 
@@ -323,7 +323,7 @@ static double ClockToDouble(const ClockValue t)
 
 
 	/* Define structure to hold register contents. */
-	typedef struct 
+	typedef struct
 	{
 		uint32_t eax, ebx, ecx, edx;
 	} Registers;
@@ -582,7 +582,7 @@ static unsigned int GetCPUCyclesCycles(void)
 
 		Call this routine with 1 for iterations so that all instructions
 		and data are loaded into cache.
-		
+
 		Call this routine with 2 for iterations and record the time-base
 		registers before and after that call.  Let m0 be the difference.
 
@@ -873,7 +873,8 @@ static void ConsumeCPUCycles(unsigned int iterations, void *UnusedPointer)
  *	The hope is this will improve timing by preventing time-sharing threads
  *	from interrupting.
  */
-static kern_return_t set_time_constraint_policy()
+static kern_return_t
+set_time_constraint_policy (void)
 {
 	thread_time_constraint_policy_data_t info;
 	mach_msg_type_number_t count = THREAD_TIME_CONSTRAINT_POLICY_COUNT;
@@ -1026,7 +1027,7 @@ static inline unsigned int StoreConditional(void)
  *
  *	Input:
  *
- *		RoutineToBeTimedType routine. 
+ *		RoutineToBeTimedType routine.
  *			Address of a routine to measure. (See typedef of this type.)
  *
  *		unsigned int iterations.
@@ -1063,7 +1064,7 @@ static ClockValue MeasureGrossTime(
 
 
 /*	MeasureNetTime.
-	
+
 	This routine measures the net amount of time it takes to execute multiple
 	iterations in an arbitrary routine, excluding overhead such as reading the
 	clock value and loading the routine into cache.  The number of clock ticks
@@ -1277,7 +1278,7 @@ static double CPUCyclesPerTickViaSystem(void)
 "Warning, unable to get hw.cpufrequency from sysctlbyname.\n");
 			return 0;
 		}
-		
+
 		/*	Calculate expected value as number of CPU cycles in a second
 		 *	(CPUFrequency) divided by number of mach_absolute_time ticks
 		 *	in a billion nanoseconds.

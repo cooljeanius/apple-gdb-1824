@@ -772,9 +772,8 @@ int ZEXPORT gzeof (file)
 /* ===========================================================================
    Outputs a long in LSB order to the given file
 */
-local void putLong (file, x)
-    FILE *file;
-    uLong x;
+local void
+putLong (FILE *file, uLong x)
 {
     int n;
     for (n = 0; n < 4; n++) {

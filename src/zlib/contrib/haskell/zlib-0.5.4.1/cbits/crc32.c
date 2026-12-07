@@ -183,9 +183,8 @@ make_crc_table (void)
 }
 
 #ifdef MAKECRCH
-local void write_table(out, table)
-    FILE *out;
-    const unsigned long FAR *table;
+local void
+write_table (FILE *out, const unsigned long FAR *table)
 {
     int n;
 

@@ -116,7 +116,7 @@ static char *strwinerror (error)
     return buf;
 }
 
-static void 
+static void
 pwinerror (const char *s)
 {
     if (s && *s)
@@ -159,7 +159,7 @@ myalloc (void *q, unsigned n, unsigned m)
     return calloc(n, m);
 }
 
-void 
+void
 myfree (void *q, void *p)
 {
     q = Z_NULL;
@@ -178,19 +178,19 @@ gzFile gzopen OF((const char *, const char *));
 gzFile gzdopen OF((int, const char *));
 gzFile gz_open OF((const char *, int, const char *));
 
-gzFile 
+gzFile
 gzopen (const char *path, const char *mode)
 {
     return gz_open(path, -1, mode);
 }
 
-gzFile 
+gzFile
 gzdopen (int fd, const char *mode)
 {
     return gz_open(NULL, fd, mode);
 }
 
-gzFile 
+gzFile
 gz_open (const char *path, int fd, const char *mode)
 {
     gzFile gz;
@@ -228,7 +228,7 @@ gz_open (const char *path, int fd, const char *mode)
 
 int gzwrite OF((gzFile, const void *, unsigned));
 
-int 
+int
 gzwrite (gzFile gz, const void *buf, unsigned len)
 {
     z_stream *strm;
@@ -250,7 +250,7 @@ gzwrite (gzFile gz, const void *buf, unsigned len)
 
 int gzread OF((gzFile, void *, unsigned));
 
-int 
+int
 gzread (gzFile gz, void *buf, unsigned len)
 {
     int ret;
@@ -285,7 +285,7 @@ gzread (gzFile gz, void *buf, unsigned len)
 
 int gzclose OF((gzFile));
 
-int 
+int
 gzclose (gzFile gz)
 {
     z_stream *strm;
@@ -379,9 +379,8 @@ void gz_compress(FILE *in, gzFile out)
 /* Try compressing the input file at once using mmap. Return Z_OK if
  * if success, Z_ERRNO otherwise.
  */
-int gz_compress_mmap(in, out)
-    FILE   *in;
-    gzFile out;
+int
+gz_compress_mmap (FILE *in, gzFile out)
 {
     int len;
     int err;

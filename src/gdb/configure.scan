@@ -83,7 +83,6 @@ AC_CONFIG_FILES([Makefile
                  features/Makefile
                  nindy-share/Makefile
                  ruby/vendor/bundle/ruby/3.0.0/gems/gdb.rb-0.1.7/ext/Makefile
-                 ruby/vendor/bundle/ruby/3.0.0/gems/segv-handler-gdb-1.0.0/ext/segv-handler-gdb/Makefile
                  tui/Makefile])
 AC_CONFIG_SUBDIRS([doc
                    gdbserver

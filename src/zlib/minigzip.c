@@ -86,7 +86,7 @@ int  main             OF((int argc, char *argv[]));
 /* ===========================================================================
  * Display error message and exit
  */
-void 
+void
 error (const char *msg)
 {
     fprintf(stderr, "%s: %s\n", prog, msg);
@@ -97,9 +97,8 @@ error (const char *msg)
  * Compress input to output then close both files.
  */
 
-void gz_compress(in, out)
-    FILE   *in;
-    gzFile out;
+void
+gz_compress (FILE *in, gzFile out)
 {
     local char buf[BUFLEN];
     int len;
@@ -130,9 +129,8 @@ void gz_compress(in, out)
 /* Try compressing the input file at once using mmap. Return Z_OK if
  * if success, Z_ERRNO otherwise.
  */
-int gz_compress_mmap(in, out)
-    FILE   *in;
-    gzFile out;
+int
+gz_compress_mmap (FILE *in, gzFile out)
 {
     int len;
     int err;
@@ -165,9 +163,8 @@ int gz_compress_mmap(in, out)
 /* ===========================================================================
  * Uncompress input to output then close both files.
  */
-void gz_uncompress(in, out)
-    gzFile in;
-    FILE   *out;
+void
+gz_uncompress (gzFile in, FILE *out)
 {
     local char buf[BUFLEN];
     int len;
@@ -192,7 +189,7 @@ void gz_uncompress(in, out)
  * Compress the given file: create a corresponding .gz file and remove the
  * original.
  */
-void 
+void
 file_compress (char *file, char *mode)
 {
     local char outfile[MAX_NAME_LEN];
@@ -221,7 +218,7 @@ file_compress (char *file, char *mode)
 /* ===========================================================================
  * Uncompress the given file and remove the original.
  */
-void 
+void
 file_uncompress (char *file)
 {
     local char buf[MAX_NAME_LEN];
@@ -266,7 +263,7 @@ file_uncompress (char *file)
  *   -1 to -9 : compression level
  */
 
-int 
+int
 main (int argc, char *argv[])
 {
     int uncompr = 0;
