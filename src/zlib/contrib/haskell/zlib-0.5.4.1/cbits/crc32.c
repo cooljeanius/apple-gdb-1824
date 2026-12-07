@@ -105,7 +105,7 @@ local void make_crc_table OF((void));
   allow for word-at-a-time CRC calculation for both big-endian and little-
   endian machines, where a word is four bytes.
 */
-local void 
+local void
 make_crc_table (void)
 {
     unsigned long c;
@@ -262,10 +262,8 @@ unsigned long ZEXPORT crc32(crc, buf, len)
 #define DOLIT32 DOLIT4; DOLIT4; DOLIT4; DOLIT4; DOLIT4; DOLIT4; DOLIT4; DOLIT4
 
 /* ========================================================================= */
-local unsigned long crc32_little(crc, buf, len)
-    unsigned long crc;
-    const unsigned char FAR *buf;
-    unsigned len;
+local unsigned long
+crc32_little (unsigned long crc, const unsigned char FAR *buf, unsigned len)
 {
     register u4 c;
     register const u4 FAR *buf4;
@@ -302,10 +300,8 @@ local unsigned long crc32_little(crc, buf, len)
 #define DOBIG32 DOBIG4; DOBIG4; DOBIG4; DOBIG4; DOBIG4; DOBIG4; DOBIG4; DOBIG4
 
 /* ========================================================================= */
-local unsigned long crc32_big(crc, buf, len)
-    unsigned long crc;
-    const unsigned char FAR *buf;
-    unsigned len;
+local unsigned long
+crc32_big (unsigned long crc, const unsigned char FAR *buf, unsigned len)
 {
     register u4 c;
     register const u4 FAR *buf4;
@@ -342,7 +338,7 @@ local unsigned long crc32_big(crc, buf, len)
 #define GF2_DIM 32      /* dimension of GF(2) vectors (length of CRC) */
 
 /* ========================================================================= */
-local unsigned long 
+local unsigned long
 gf2_matrix_times (unsigned long *mat, unsigned long vec)
 {
     unsigned long sum;
@@ -358,7 +354,7 @@ gf2_matrix_times (unsigned long *mat, unsigned long vec)
 }
 
 /* ========================================================================= */
-local void 
+local void
 gf2_matrix_square (unsigned long *square, unsigned long *mat)
 {
     int n;
@@ -368,10 +364,8 @@ gf2_matrix_square (unsigned long *square, unsigned long *mat)
 }
 
 /* ========================================================================= */
-local uLong crc32_combine_(crc1, crc2, len2)
-    uLong crc1;
-    uLong crc2;
-    z_off64_t len2;
+local uLong
+crc32_combine_ (uLong crc1, uLong crc2, z_off64_t len2)
 {
     int n;
     unsigned long row;

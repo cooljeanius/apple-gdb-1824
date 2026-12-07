@@ -189,10 +189,6 @@ if test "x${ac_cv_prog_make_make_set}" = "x"; then
   AC_PROG_MAKE_SET
 fi
 AC_PROG_MKDIR_P
-if test "x${RANLIB}" = "x" && test "x${ac_cv_prog_ac_ct_RANLIB}" = "x"; then
-  test -z "${RANLIB}" && test -z "${ac_cv_prog_ac_ct_RANLIB}"
-  AC_PROG_RANLIB
-fi
 AC_PROG_OBJC
 CMAKE_FIND_BINARY
 AC_SYS_INTERPRETER

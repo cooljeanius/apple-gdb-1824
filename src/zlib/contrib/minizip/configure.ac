@@ -36,10 +36,6 @@ fi
 # Checks for programs and libtool stuff:
 AC_PROG_CPP
 AC_PROG_CXX
-AC_DEFUN([AC_REQUIRE_RANLIB],[
-  AC_REQUIRE([AC_PROG_RANLIB])dnl
-])dnl
-AC_REQUIRE_RANLIB
 if test -d conftest.dSYM; then
   rm -rf conftest.dSYM 2>/dev/null || rmdir conftest.dSYM 2>/dev/null
 fi

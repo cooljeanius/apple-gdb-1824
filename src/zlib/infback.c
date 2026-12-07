@@ -79,8 +79,8 @@ int stream_size;
    used for threaded applications, since the rewriting of the tables and virgin
    may not be thread-safe.
  */
-local void fixedtables(state)
-struct inflate_state FAR *state;
+local void
+fixedtables (struct inflate_state FAR *state)
 {
 #ifdef BUILDFIXED
     static int virgin = 1;
