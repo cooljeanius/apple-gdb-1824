@@ -10,7 +10,7 @@ dnl# END CYGNUS LOCAL
 
 m4_include([../config/warnings.m4])dnl
 
-AC_PREREQ([2.69])
+AC_PREREQ([2.73])
 AC_INIT([expect],[5.26],[libes@nist.gov])
 AC_CONFIG_SRCDIR([expect.h])dnl
 
@@ -227,6 +227,16 @@ return *(signal (0, 0)) (0) == 1;
 AC_DEFINE_UNQUOTED([RETSIGTYPE],[$ac_cv_type_signal],[Define as the return type of signal handlers (`int' or `void').])
 dnl# End what used to be AC\_TYPE\_SIGNAL
 
+dnl# Begin what used to be AC\_HEADER\_TIME
+AC_CHECK_HEADERS_ONCE([sys/time.h])
+# Obsolete code to be removed, once that is possible:
+if test "x${ac_cv_header_sys_time_h}" = "xyes"; then
+  AC_DEFINE([TIME_WITH_SYS_TIME],[1],
+            [Define to 1 if you can safely include both <sys/time.h> and <time.h>.
+             This macro has been obsoleted in upstream autoconf, but is still necessary here.])
+fi
+# End of obsolete code.
+dnl# End what used to be AC\_HEADER\_TIME
 AC_HEADER_SYS_WAIT
 
 EXP_CFLAGS="${EXP_CFLAGS} ${EXP_CYGWIN_ALTTCL}"
@@ -703,6 +713,7 @@ AC_CHECK_HEADERS([stdlib.h],[],[
             [Define to 1 if there is no stdlib.h header file.])dnl
 ])dnl
 
+unset ac_cv_header_sys_time_h
 AC_CHECK_HEADERS([ctype.h errno.h fcntl.h ioctl.h malloc.h malloc/malloc.h \
                   math.h mem/memory.h poll.h setjmp.h sgtty.h signal.h \
                   stdarg.h sys/file.h sys/ioctl.h sys/poll.h sys/time.h \

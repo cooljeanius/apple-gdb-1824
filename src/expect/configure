@@ -2725,6 +2725,7 @@ as_fn_append ac_header_c_list " sys/types.h sys_types_h HAVE_SYS_TYPES_H"
 as_fn_append ac_header_c_list " unistd.h unistd_h HAVE_UNISTD_H"
 as_fn_append ac_header_c_list " wchar.h wchar_h HAVE_WCHAR_H"
 as_fn_append ac_header_c_list " minix/config.h minix_config_h HAVE_MINIX_CONFIG_H"
+as_fn_append ac_header_c_list " sys/time.h sys_time_h HAVE_SYS_TIME_H"
 as_fn_append ac_header_c_list " vfork.h vfork_h HAVE_VFORK_H"
 as_fn_append ac_func_c_list " fork HAVE_FORK"
 as_fn_append ac_func_c_list " vfork HAVE_VFORK"
@@ -7369,6 +7370,15 @@ printf '%s\n' "$ac_cv_type_signal" >&6; }
 printf '%s\n' "#define RETSIGTYPE $ac_cv_type_signal" >>confdefs.h
 
 
+
+
+# Obsolete code to be removed, once that is possible:
+if test "x${ac_cv_header_sys_time_h}" = "xyes"; then
+
+printf '%s\n' "#define TIME_WITH_SYS_TIME 1" >>confdefs.h
+
+fi
+# End of obsolete code.
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for sys/wait.h that is POSIX.1 compatible" >&5
 printf %s "checking for sys/wait.h that is POSIX.1 compatible... " >&6; }
 if test ${ac_cv_header_sys_wait_h+y}
@@ -10077,6 +10087,7 @@ esac
 fi
 
 done
+unset ac_cv_header_sys_time_h
 ac_fn_c_check_header_compile "$LINENO" "ctype.h" "ac_cv_header_ctype_h" "$ac_includes_default"
 if test "x$ac_cv_header_ctype_h" = xyes
 then :

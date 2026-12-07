@@ -462,6 +462,11 @@
 /* Define to 1 if stty reads stdout */
 #undef STTY_READS_STDOUT
 
+/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. This
+   macro has been obsoleted in upstream autoconf, but is still necessary here.
+   */
+#undef TIME_WITH_SYS_TIME
+
 /* Define to 1 if your <sys/time.h> declares 'struct tm'. */
 #undef TM_IN_SYS_TIME
 
