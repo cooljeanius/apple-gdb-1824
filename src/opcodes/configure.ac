@@ -75,15 +75,6 @@ else
   ## dummy
 fi
 AC_CHECK_TOOLS([RANLIB],[ranlib granlib],[:])dnl
-  ## keep autoscan happy:
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}"
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && export RANLIB
-  AC_SUBST([RANLIB])dnl
-  ## dummy comment
-fi
 AM_PROG_AS
 
 AC_DEFUN([AC_REQUIRE_SED],[
@@ -118,6 +109,7 @@ AC_DISABLE_SHARED
 AC_PROG_CXX
 AC_MSG_CHECKING([libtool things])
 AC_MSG_RESULT([ ])
+unset ac_cv_path_SED
 LT_INIT([disable-fast-install disable-shared dlopen static win32-dll])dnl
 LT_LANG([C])dnl
 dnl# https://lists.gnu.org/archive/html/libtool/2026-01/msg00001.html
@@ -266,12 +258,13 @@ AC_DEFUN([AC_GETTEXT_EXTRA_THINGS],
 [m4_ifdef([ZW_GNU_GETTEXT_SISTER_DIR],[
    AC_REQUIRE([ZW_GNU_GETTEXT_SISTER_DIR])dnl
  ])dnl
- dnl#FIXME: require does NOT work with conditionals like this:
- if test "x${GETTEXT_MACRO_VERSION}" = "x"; then
-   test -z "${GETTEXT_MACRO_VERSION}"
+ dnl#WIP: require does NOT work with shell conditionals like this,
+ dnl# but maybe if I use the proper macro instead...?
+ AS_IF([test "x${GETTEXT_MACRO_VERSION}" = "x"],[
+   test -z "${GETTEXT_MACRO_VERSION}" || unset GETTEXT_MACRO_VERSION
    AC_REQUIRE([AM_PO_SUBDIRS])dnl
    ## maybe handle differently?
- fi
+ ])dnl
 ])dnl
 AC_GETTEXT_EXTRA_THINGS
 
@@ -321,13 +314,13 @@ fi
 # check arch when "main()" is the only function for which we check:
 ARCHLESS_LDFLAGS="${LDFLAGS}"
 LDFLAGS="${LDFLAGS} ${LD_ARCHFLAGS}"
-# OK to use 'main' here:
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 AC_CHECK_LIB([cc_dynamic],[main],
            [SYSTEM_FRAMEWORK_LIBS="${SYSTEM_FRAMEWORK_LIBS} -lcc_dynamic"])
-# OK to use 'main' here:
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 AC_CHECK_LIB([gcc],[main],
              [SYSTEM_FRAMEWORK_LIBS="${SYSTEM_FRAMEWORK_LIBS} -lgcc"])dnl
-# OK to use 'main' here:
+# OK to use 'main' here, since we have LD_ARCHFLAGS in LDFLAGS here:
 AC_CHECK_LIB([System],[main],
             [SYSTEM_FRAMEWORK_LIBS="${SYSTEM_FRAMEWORK_LIBS} -lSystem"])dnl
   ## In case those all failed:
@@ -363,10 +356,6 @@ AC_CHECK_LIB([iconv],[iconv])dnl
 AC_MSG_CHECKING([headers])
 AC_MSG_RESULT([ ])
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 # this is also done in ../bfd/warning.m4, but make sure it is done here first:
 if test "x${acl_cv_wp}" = "x"; then
   test -z "${acl_cv_wp}" && export acl_cv_wp='-Wp,'
@@ -390,22 +379,22 @@ unset ac_cv_header_stdlib_h
 AC_CHECK_HEADERS([err.h errno.h gettext.h libgen.h libintl.h \
                   mach/mach_types.h machine/types.h \
                   malloc.h malloc/malloc.h regex.h setjmp.h stddef.h \
-                  stdio.h stdio_ext.h])dnl
+                  stdio_ext.h])dnl
 
 if test "x${ac_cv_header_inttypes_h}" = "x"; then
-  test -z "${ac_cv_header_inttypes_h}"
+  test -z "${ac_cv_header_inttypes_h}" || unset ac_cv_header_inttypes_h
   AC_CHECK_HEADERS([inttypes.h])
 fi
 if test "x${ac_cv_header_stdint_h}" = "x"; then
-  test -z "${ac_cv_header_stdint_h}"
+  test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h
   AC_CHECK_HEADERS([stdint.h])
 fi
 if test "x${ac_cv_header_strings_h}" = "x"; then
-  test -z "${ac_cv_header_strings_h}"
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
   AC_CHECK_HEADERS([strings.h])
 fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
-  test -z "${ac_cv_header_unistd_h}"
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
 fi
 
@@ -414,7 +403,7 @@ AC_MSG_CHECKING([C language characteristics that your C compiler supports])
 AC_MSG_RESULT([ ])
 AC_C_BIGENDIAN
 if test "x${ac_cv_c_const}" = "x"; then
-  test -z "${ac_cv_c_const}"
+  test -z "${ac_cv_c_const}" || unset ac_cv_c_const
   AC_C_CONST
 fi
 AC_C_PROTOTYPES
