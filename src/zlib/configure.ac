@@ -351,8 +351,8 @@ AC_SUBST([PICFLAG])dnl
 ACX_PROG_CC_WARNING_OPTS([-Wall -Wextra -Wwrite-strings -Wpointer-arith \
 -Wfloat-conversion -Wstrict-prototypes -Wmissing-prototypes -Wimplicit \
 -Wnested-externs -Wmissing-parameter-type -Wabi -Wswitch -Wparentheses \
--Wold-style-definition -Wzero-length-bounds -Wfatal-errors])
-ACX_PROG_CC_WARNING_ALMOST_PEDANTIC([-Wno-long-long])dnl
+-Wold-style-definition -Wzero-length-bounds -ferror-limit=2])
+ACX_PROG_CC_WARNING_ALMOST_PEDANTIC([-std=gnu89 -Wno-long-long])dnl
 
 # Only enable with --enable-werror-always until existing warnings are
 # corrected.

@@ -27281,7 +27281,7 @@ save_CFLAGS="${CFLAGS}"
 for real_option in -Wall -Wextra -Wwrite-strings -Wpointer-arith \
 -Wfloat-conversion -Wstrict-prototypes -Wmissing-prototypes -Wimplicit \
 -Wnested-externs -Wmissing-parameter-type -Wabi -Wswitch -Wparentheses \
--Wold-style-definition -Wzero-length-bounds -Wfatal-errors; do
+-Wold-style-definition -Wzero-length-bounds -ferror-limit=2; do
   # Do the check with the no- prefix removed since gcc silently accepts
   # any -Wno-* option on purpose:
   case ${real_option} in
@@ -27387,14 +27387,14 @@ WARN_PEDANTIC=""
 # since gcc silently accepts any -Wno-* option on purpose:
 if test "x${GCC}" = "xyes"
 then :
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether ${CC} supports -pedantic -Wlong-long" >&5
-printf %s "checking whether ${CC} supports -pedantic -Wlong-long... " >&6; }
-if test ${acx_cv_prog_cc_pedantic__Wlong_long+y}
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether ${CC} supports -pedantic -std=gnu89 -Wlong-long" >&5
+printf %s "checking whether ${CC} supports -pedantic -std=gnu89 -Wlong-long... " >&6; }
+if test ${acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long+y}
 then :
   printf %s "(cached) " >&6
 else case e in #(
   e) save_CFLAGS="${CFLAGS}"
-CFLAGS="-pedantic -Wlong-long"
+CFLAGS="-pedantic -std=gnu89 -Wlong-long"
 cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
 
@@ -27408,20 +27408,20 @@ main (void)
 _ACEOF
 if ac_fn_c_try_compile "$LINENO"
 then :
-  acx_cv_prog_cc_pedantic__Wlong_long=yes
+  acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long=yes
 else case e in #(
-  e) acx_cv_prog_cc_pedantic__Wlong_long=no ;;
+  e) acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long=no ;;
 esac
 fi
 rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
 CFLAGS="${save_CFLAGS}" ;;
 esac
 fi
-{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $acx_cv_prog_cc_pedantic__Wlong_long" >&5
-printf '%s\n' "$acx_cv_prog_cc_pedantic__Wlong_long" >&6; }
-if test $acx_cv_prog_cc_pedantic__Wlong_long = yes
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long" >&5
+printf '%s\n' "$acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long" >&6; }
+if test $acx_cv_prog_cc_pedantic__std_gnu89__Wlong_long = yes
 then :
-  WARN_PEDANTIC="$WARN_PEDANTIC${WARN_PEDANTIC:+ }-pedantic -Wno-long-long"
+  WARN_PEDANTIC="$WARN_PEDANTIC${WARN_PEDANTIC:+ }-pedantic -std=gnu89 -Wno-long-long"
 fi
 
 fi
