@@ -92,6 +92,9 @@ if test -n "${HOST_ARCHITECTURE}"; then
   AC_SUBST([C_ARCHFLAGS])
 fi
 
+ACX_PROG_CC_WARNING_OPTS([-std=gnu89],[C_STDFLAG])
+AC_SUBST([C_STDFLAG])dnl
+
 #------------------------------------------------------------------------
 # Other programs
 #------------------------------------------------------------------------

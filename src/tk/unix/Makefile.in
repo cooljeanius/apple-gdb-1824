@@ -115,6 +115,9 @@ C_ARCHFLAGS		= @C_ARCHFLAGS@
 # warning flags
 CFLAGS_WARNING		= @CFLAGS_WARNING@
 
+# standard flag
+C_STDFLAG		= @C_STDFLAG@
+
 # The default switches for optimization or debugging
 CFLAGS_DEBUG		= @CFLAGS_DEBUG@
 CFLAGS_OPTIMIZE		= @CFLAGS_OPTIMIZE@
@@ -123,7 +126,7 @@ CFLAGS_OPTIMIZE		= @CFLAGS_OPTIMIZE@
 # debugging symbols, change the following line:
 CFLAGS			= @CFLAGS@ @CFLAGS_DEFAULT@
 ## CFLAGS should be override-able, so add a separate variable:
-ALL_CFLAGS 		= $(CFLAGS) $(C_ARCHFLAGS) $(CFLAGS_WARNING)
+ALL_CFLAGS 		= $(CFLAGS) $(C_ARCHFLAGS) $(CFLAGS_WARNING) $(C_STDFLAG)
 
 # Flags to pass to the linker
 LDFLAGS_DEBUG		= @LDFLAGS_DEBUG@
@@ -288,7 +291,7 @@ CC_SWITCHES_NO_STUBS = ${CFLAGS} ${CFLAGS_WARNING} ${SHLIB_CFLAGS} \
 -I${BMAP_DIR} -I${TCL_GENERIC_DIR} ${X11_INCLUDES} \
 ${AC_FLAGS} ${PROTO_FLAGS} \
 ${SECURITY_FLAGS} ${MEM_DEBUG_FLAGS} ${KEYSYM_FLAGS} ${NO_DEPRECATED_FLAGS} \
-${C_ARCHFLAGS}
+${C_ARCHFLAGS} ${C_STDFLAG}
 
 CC_SWITCHES = ${CC_SWITCHES_NO_STUBS} ${TCL_STUB_FLAGS} 
 
@@ -296,7 +299,7 @@ DEPEND_SWITCHES = ${CFLAGS} -I${UNIX_DIR} -I${GENERIC_DIR} \
 -I${BMAP_DIR} \
 -I${TCL_GENERIC_DIR} ${X11_INCLUDES} \
 ${AC_FLAGS} ${PROTO_FLAGS} ${SECURITY_FLAGS} ${MEM_DEBUG_FLAGS} \
-${KEYSYM_FLAGS} ${C_ARCHFLAGS}
+${KEYSYM_FLAGS} ${C_ARCHFLAGS} ${C_STDFLAG}
 
 WISH_OBJS = tkAppInit.o
 
@@ -432,7 +435,8 @@ objs: ${OBJS}
 wish: $(WISH_OBJS) $(TK_LIB_FILE) $(TK_STUB_LIB_FILE)
 	$(CC) $(LDFLAGS) $(WISH_OBJS) \
 		@TK_BUILD_LIB_SPEC@ \
-		$(WISH_LIBS) $(CC_SEARCH_FLAGS) $(C_ARCHFLAGS) -o wish
+		$(WISH_LIBS) $(CC_SEARCH_FLAGS) $(C_ARCHFLAGS) \
+		$(C_STDFLAG) -o wish
 
 # Resetting the LIB_RUNTIME_DIR below is required so that
 # the generated tktest executable gets the build directory
@@ -446,7 +450,8 @@ tktest: $(TKTEST_OBJS) $(TK_LIB_FILE)
 tktest-real:
 	${CC} $(LDFLAGS) $(TKTEST_OBJS) \
 		@TK_BUILD_LIB_SPEC@ \
-		$(WISH_LIBS) $(CC_SEARCH_FLAGS) $(C_ARCHFLAGS) -o tktest
+		$(WISH_LIBS) $(CC_SEARCH_FLAGS) $(C_ARCHFLAGS) \
+		$(C_STDFLAG) -o tktest
 
 # FIXME: This xttest rule seems to be broken in a number of ways.
 # It should use CC_SEARCH_FLAGS, it does not include the shared
