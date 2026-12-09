@@ -255,38 +255,16 @@ m4_ifdef([AM_PROG_AR],[
 dnl# Since I am partially switching to automake, I am using the AM_ENABLE_MULTILIB
 dnl# macro here when available:
 m4_ifdef([AM_ENABLE_MULTILIB],[
-  if test "x${with_multisrctop}" = "x"; then
-    test -z "${with_multisrctop}" || echo "inconsistent test for with_multisrctop"
-    if test -d .. && test -e ../config-ml.in; then
-      echo "setting with_multisrctop to ../" && export with_multisrctop="../"
-    elif test -d ../.. && test -r ../../config-ml.in; then
-      echo "setting with_multisrctop to ../../" && export with_multisrctop="../../"
-    elif test -d ../src && test -r ../src/config-ml.in; then
-      echo "with_multisrctop is now ../src/" && export with_multisrctop="../src/"
-    elif test -d ../../src && test -r ../../src/config-ml.in; then
-      echo "with_multisrctop is ../../src/" && export with_multisrctop="../../src/"
-    elif test -n "${libiberty_topdir}" && test -d "${libiberty_topdir}" && test -r ${libiberty_topdir}/config-ml.in; then
-      AC_MSG_NOTICE([setting with_multisrctop to ${libiberty_topdir}/ here])
-      export with_multisrctop="${libiberty_topdir}/"
-    elif test -n "${srcdir}" && test -d "${srcdir}" && test -r ${srcdir}/../config-ml.in; then
-      AC_MSG_NOTICE([setting with_multisrctop to ${srcdir}/../ (i.e. srcdir/../)])
-      export with_multisrctop="${srcdir}/../"
-    else
-      AC_MSG_WARN([we need config-ml.in, but it seems to be missing in all the directories we checked])
-    fi
-  else
-    test -n "${with_multisrctop}" && echo "with_multisrctop is ${with_multisrctop}"
-  fi
-  dnl# So, apparently we cannot use the usual "([],[..])" argument here that other
-  dnl# subdirectories use, because, well, this whole mess is annoying...
-  AM_ENABLE_MULTILIB
+  dnl# I had a problem using the the usual "([],[..])" argument here previously,
+  dnl# but I forget what it was, so how about we try putting it back:
+  AM_ENABLE_MULTILIB([],[..])
   if test "x${multi_basedir}" = "x"; then
     test -z "${multi_basedir}" || echo "inconsistent test for multi_basedir"
     if test -n "${with_multisubdir}" && test -d "${with_multisubdir}"; then
-      echo "setting multi_basedir to with_multisubdir: ${with_multisubdir}"
+      echo "setting multi_basedir to with_multisubdir: '${with_multisubdir}'"
       export multi_basedir="${with_multisubdir}"
     elif test -n "${libiberty_topdir}" && test -d "${libiberty_topdir}"; then
-      echo "setting multi_basedir to libiberty_topdir: ${libiberty_topdir}"
+      echo "setting multi_basedir to libiberty_topdir: '${libiberty_topdir}'"
       export multi_basedir="${libiberty_topdir}"
     elif test -d ..; then
       echo "setting multi_basedir to .." && export multi_basedir=..
@@ -294,7 +272,7 @@ m4_ifdef([AM_ENABLE_MULTILIB],[
       AC_MSG_WARN([unsure what to set multi_basedir to])
     fi
   else
-    test -n "${multi_basedir}" && echo "multi_basedir was set to ${multi_basedir}"
+    test -n "${multi_basedir}" && echo "multi_basedir was set to '${multi_basedir}'"
   fi
   AC_SUBST([multi_basedir])dnl
 ],[

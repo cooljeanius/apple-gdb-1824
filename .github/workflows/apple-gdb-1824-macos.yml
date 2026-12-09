@@ -124,10 +124,16 @@ jobs:
     - run: if test -d .. && test -w .. && test ! -e ../gdb; then (sync && echo "symlinking source directory" && sync && pushd .. && sync && ln -sv apple-gdb-1824 gdb && sync && readlink gdb && sync && popd && sync && sleep 1); else (sync && stat .. && sync && ls .. && sync && sleep 1); fi
     - run: if test -d .. && test -w .. && test ! -e ../build; then (sync && echo "ensuring a separate build directory exists for ant" && sync && pushd .. && sync && mkdir -pv build && sync && stat build && sync && popd && sync && sleep 1); else (sync && stat .. && sync && ls .. && sync && sleep 1); fi
     - run: (if test -n "$(type ant 2>/dev/null)" && test -x "$(which ant)" && test -r build.xml; then if test ! -d build; then mkdir build; elif test ! -d "${HOME}"/work/apple-gdb-1824/build; then mkdir -pv "${HOME}"/work/apple-gdb-1824/build; fi; ant; else (echo "ant missing" && sync); fi) || (if test -x ./gradlew; then (./gradlew build --scan || ./gradlew build || ./gradlew assemble || ./gradlew); elif test -r ./gradlew; then sh ./gradlew; elif test -e ./gradlew; then stat ./gradlew; else echo "gradlewrapper missing"; fi) || (if test -x "$(which gradle)"; then gradle; else echo "gradle missing"; fi) || (if test -x ~rc/bin/buildit; then sudo ~rc/bin/buildit "$(pwd)" -arch ppc -arch i386 -arch armv5 -target cross -project gdb -release RELEASENAME RC_CROSS_ARCHS=armv6; else echo "buildit missing"; fi) || ls
+      env:
+        lt_cv_apple_cc_single_mod: no
     - run: (if test -x ./gradlew; then (./gradlew build --scan || ./gradlew build || ./gradlew assemble || ./gradlew); elif test -r ./gradlew; then sh ./gradlew; elif test -e ./gradlew; then stat ./gradlew; else echo "gradlewrapper missing" >&2; fi) || (if test -x "$(which gradle)"; then gradle; else echo "gradle missing"; fi) || (if test -x ~rc/bin/buildit; then sudo ~rc/bin/buildit "$(pwd)" -arch ppc -arch i386 -arch armv5 -target cross -project gdb -release RELEASENAME RC_CROSS_ARCHS=armv6; else echo "buildit missing"; fi) || ls
     - run: cd src && ./configure --disable-werror --disable-opts-test --enable-carbon-framework --enable-debug-symbols-framework --enable-64-bit-bfd --enable-silent-rules --disable-dependency-tracking CC="${{ matrix.compiler }} -std=gnu11" OBJC="${{ matrix.compiler }}"
     - run: cd src && make configure-zlib
+      env:
+        lt_cv_apple_cc_single_mod: no
     - run: cd src && make configure-bfd
+      env:
+        lt_cv_apple_cc_single_mod: no
     - run: cd src && sync && make -C bfd headers && sync
     - run: cd src && if test ! -e bfd/bfd.h; then (sync && make -C bfd bfd.h); else (sync && stat bfd/bfd.h); fi && sync && find . -name bfd.h -print && sync
     - run: cd src && make -C bfd diststuff
@@ -138,7 +144,10 @@ jobs:
     - run: cd src && make all-opcodes CFLAGS='-std=gnu11 -g -O2'
       env:
         CFLAGS: '-std=gnu11 -g -O2'
+        lt_cv_apple_cc_single_mod: no
     - run: cd src && make configure-binutils
+      env:
+        lt_cv_apple_cc_single_mod: no
     - name: Backup that annoying arparse.h header
       run: |
         cd src/binutils
@@ -207,12 +216,17 @@ jobs:
     - run: cd src && make all-libdecnumber
     - run: cd src && make all-mmalloc
     - run: cd src && make configure-readline
+      env:
+        lt_cv_apple_cc_single_mod: no
     - run: cd src && for dir in libtool_gnu sim utils tcl expect dejagnu itcl tk libgui; do if test -e ${dir}/configure; then (echo "configuring in ${dir}" && make configure-${dir} && ls ${dir}/config*); elif test -d ${dir}; then ls ${dir}/configure*; else echo "skipping configuring in ${dir}"; fi; done
+      env:
+        lt_cv_apple_cc_single_mod: no
     - run: cd src && for dir in sim utils tcl expect dejagnu; do if test -e ${dir}/Makefile; then (echo "building in ${dir}" && make -C ${dir}); elif test -d ${dir}; then ls ${dir}/Makefile*; else echo "skipping ${dir}"; fi; done
     - run: cd src && (make all-readline || (pushd readline && (make depend || make stamp-framework-headers) && popd) || make am--refresh)
     - run: cd src && make configure-gdb CFLAGS='-std=gnu11 -g -O2'
       env:
         CFLAGS: '-std=gnu11 -g -O2'
+        lt_cv_apple_cc_single_mod: no
     # FIXME: get the executable to link properly for aarch64:
     - run: cd src/gdb && make libgdb_a
     - name: bootstrap libtool

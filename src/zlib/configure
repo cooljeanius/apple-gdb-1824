@@ -29338,6 +29338,7 @@ printf '%s\n' "$as_me: executing $ac_file commands" >&6;}
 # Makefile.
 case " ${CONFIG_FILES} " in
  *" Makefile "*)
+   echo "multi_basedir is '${multi_basedir}'; using that"
    echo "Sourcing ${multi_basedir}/config-ml.in"
    ac_file=Makefile . ${multi_basedir}/config-ml.in
    ;;

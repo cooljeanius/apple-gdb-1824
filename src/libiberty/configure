@@ -6841,31 +6841,6 @@ fi
   fi
 
 
-  if test "x${with_multisrctop}" = "x"; then
-    test -z "${with_multisrctop}" || echo "inconsistent test for with_multisrctop"
-    if test -d .. && test -e ../config-ml.in; then
-      echo "setting with_multisrctop to ../" && export with_multisrctop="../"
-    elif test -d ../.. && test -r ../../config-ml.in; then
-      echo "setting with_multisrctop to ../../" && export with_multisrctop="../../"
-    elif test -d ../src && test -r ../src/config-ml.in; then
-      echo "with_multisrctop is now ../src/" && export with_multisrctop="../src/"
-    elif test -d ../../src && test -r ../../src/config-ml.in; then
-      echo "with_multisrctop is ../../src/" && export with_multisrctop="../../src/"
-    elif test -n "${libiberty_topdir}" && test -d "${libiberty_topdir}" && test -r ${libiberty_topdir}/config-ml.in; then
-      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: setting with_multisrctop to ${libiberty_topdir}/ here" >&5
-printf '%s\n' "$as_me: setting with_multisrctop to ${libiberty_topdir}/ here" >&6;}
-      export with_multisrctop="${libiberty_topdir}/"
-    elif test -n "${srcdir}" && test -d "${srcdir}" && test -r ${srcdir}/../config-ml.in; then
-      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: setting with_multisrctop to ${srcdir}/../ (i.e. srcdir/../)" >&5
-printf '%s\n' "$as_me: setting with_multisrctop to ${srcdir}/../ (i.e. srcdir/../)" >&6;}
-      export with_multisrctop="${srcdir}/../"
-    else
-      { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: we need config-ml.in, but it seems to be missing in all the directories we checked" >&5
-printf '%s\n' "$as_me: WARNING: we need config-ml.in, but it seems to be missing in all the directories we checked" >&2;}
-    fi
-  else
-    test -n "${with_multisrctop}" && echo "with_multisrctop is ${with_multisrctop}"
-  fi
 
 
 # Default to --enable-multilib usually:
@@ -6888,12 +6863,12 @@ fi
 
 if test "${srcdir}" = "."; then
   if test -n "${with_target_subdir}" && test "${with_target_subdir}" != "."; then
-    multi_basedir="${srcdir}/${with_multisrctop}../"
+    multi_basedir="${srcdir}/${with_multisrctop}../.."
   else
-    multi_basedir="${srcdir}/${with_multisrctop}"
+    multi_basedir="${srcdir}/${with_multisrctop}.."
   fi
 else
-  multi_basedir="${srcdir}/"
+  multi_basedir="${srcdir}/.."
 fi
 
 # Even if the default multilib is not a cross compilation,
@@ -6908,10 +6883,10 @@ ac_config_commands="$ac_config_commands multilib-default-1"
   if test "x${multi_basedir}" = "x"; then
     test -z "${multi_basedir}" || echo "inconsistent test for multi_basedir"
     if test -n "${with_multisubdir}" && test -d "${with_multisubdir}"; then
-      echo "setting multi_basedir to with_multisubdir: ${with_multisubdir}"
+      echo "setting multi_basedir to with_multisubdir: '${with_multisubdir}'"
       export multi_basedir="${with_multisubdir}"
     elif test -n "${libiberty_topdir}" && test -d "${libiberty_topdir}"; then
-      echo "setting multi_basedir to libiberty_topdir: ${libiberty_topdir}"
+      echo "setting multi_basedir to libiberty_topdir: '${libiberty_topdir}'"
       export multi_basedir="${libiberty_topdir}"
     elif test -d ..; then
       echo "setting multi_basedir to .." && export multi_basedir=..
@@ -6920,7 +6895,7 @@ ac_config_commands="$ac_config_commands multilib-default-1"
 printf '%s\n' "$as_me: WARNING: unsure what to set multi_basedir to" >&2;}
     fi
   else
-    test -n "${multi_basedir}" && echo "multi_basedir was set to ${multi_basedir}"
+    test -n "${multi_basedir}" && echo "multi_basedir was set to '${multi_basedir}'"
   fi
 
 # Even if the default multilib is not a cross compilation,
@@ -28728,6 +28703,7 @@ See 'config.log' for more details" "$LINENO" 5; }
 # Makefile.
 case " ${CONFIG_FILES} " in
  *" Makefile "*)
+   echo "multi_basedir is '${multi_basedir}'; using that"
    echo "Sourcing ${multi_basedir}/config-ml.in"
    ac_file=Makefile . ${multi_basedir}/config-ml.in
    ;;

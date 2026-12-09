@@ -52,9 +52,10 @@ AC_CONFIG_COMMANDS([multilib-default-1],[[
 # Only add multilib support code if we just rebuilt the top-level
 # Makefile.
 case " ${CONFIG_FILES} " in
- *" ]m4_default([$1],Makefile)[ "*)
+ *" ]]m4_default($1,Makefile)[[ "*)
+   echo "multi_basedir is '${multi_basedir}'; using that"
    echo "Sourcing ${multi_basedir}/config-ml.in"
-   ac_file=]m4_default([$1],Makefile)[ . ${multi_basedir}/config-ml.in
+   ac_file=]]m4_default($1,Makefile)[[ . ${multi_basedir}/config-ml.in
    ;;
 esac]],[[
 srcdir="${srcdir}"
