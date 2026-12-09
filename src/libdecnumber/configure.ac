@@ -48,8 +48,9 @@ if test "x${AR}" = "x"; then
   test -z "${AR}" || unset AR
   AC_CHECK_TOOLS([AR],[ar gar])dnl
   ## might want to switch around these checks...
-  if test "x${ac_cv_prog_AR}" = "x"; then
+  if test "x${ac_cv_prog_AR}" = "x" && test "x${ac_cv_prog_ac_ct_AR}" = "x"; then
     test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+    test -z "${ac_cv_prog_ac_ct_AR}" || unset ac_cv_prog_ac_ct_AR
     AC_PROG_AR
   fi
 else
@@ -57,6 +58,7 @@ else
 fi
 AC_PROG_MAKE_SET
 AC_PROG_CC
+AC_PROG_CPP
 AC_PROG_INSTALL
 AC_PROG_RANLIB
 
@@ -83,12 +85,7 @@ ACX_PROG_CC_WARNING_ALMOST_PEDANTIC([-Wno-long-long])dnl
 ACX_PROG_CC_WARNINGS_ARE_ERRORS([manual])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_PROG_CPP])dnl
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC dnl# just in case
-AC_CHECK_HEADERS([ctype.h fenv.h stddef.h string/string.h stdio.h])dnl
+AC_CHECK_HEADERS([ctype.h fenv.h stddef.h string/string.h])dnl
 GCC_HEADER_STDINT([gstdint.h])dnl
 
 if test "x${ac_cv_header_stdint_h}" = "x"; then

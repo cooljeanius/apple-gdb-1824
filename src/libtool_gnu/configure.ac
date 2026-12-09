@@ -213,11 +213,22 @@ AC_SUBST([DIST_MAKEFILE_LIST])dnl
 # Need to be sure that we have a working C compiler, otherwise even with
 # a good C compiler: if the following C++ tests fail, the whole libtool
 # build fails!
-AC_PROG_CC
+if test "x${CC}" = "x"; then
+  test -z "${CC}" || unset CC
+  AC_PROG_CC
+else
+  test -n "${CC}" && export CC="${CC}"
+  echo "CC is already set to '${CC}'"
+fi
 AM_PROG_CC_C_O
 AC_PROG_CPP
 AC_PROG_CXX
 AC_PROG_CXXCPP
+if test "x${AR}" = "x" && test "x${ac_cv_prog_AR}" = "x"; then
+  test -z "${AR}" || unset AR
+  test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  AC_PROG_AR
+fi
 
 ## ----------------------- ##
 ## Libtool initialization. ##

@@ -118,12 +118,6 @@ AC_DEFUN([AC_REQUIRE_PROG_AR],[
 AC_REQUIRE_PROG_AR
 AC_PROG_CPP
 AC_PROG_CXX
-AC_DEFUN([AC_REQUIRE_GREPS],[
-  AC_REQUIRE([AC_PROG_GREP])dnl
-  AC_REQUIRE([AC_PROG_EGREP])dnl
-  AC_REQUIRE([AC_PROG_FGREP])dnl
-])dnl
-AC_REQUIRE_GREPS
 AC_DISABLE_SHARED
 if test -d conftest.dSYM; then
   rm -rf conftest.dSYM 2>/dev/null || rmdir conftest.dSYM 2>/dev/null
@@ -137,16 +131,6 @@ AC_PROG_INSTALL
 AC_SUBST([INSTALLdir])dnl
 AC_PROG_LN_S
 AC_PROG_MKDIR_P
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}" || unset RANLIB
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && export RANLIB="${RANLIB}"
-fi
-AC_DEFUN([AC_REQUIRE_PROG_SED],[
-  AC_REQUIRE([AC_PROG_SED])dnl
-])dnl
-AC_REQUIRE_PROG_SED
 AC_PATH_PROG([ICONV_BIN],[iconv])dnl
 AC_SUBST([ICONV_BIN])dnl
 AC_PROG_YACC

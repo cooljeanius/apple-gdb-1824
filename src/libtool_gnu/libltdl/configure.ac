@@ -88,8 +88,14 @@ AM_INIT_AUTOMAKE([1.11.6 foreign subdir-objects])
 AM_MAINTAINER_MODE
 
 # Checks for programs.
+if test "x${AR}" = "x" && test "x${ac_cv_prog_AR}" = "x"; then
+  test -z "${AR}" || unset AR
+  test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  AC_PROG_AR
+fi
 AM_PROG_AS
 AC_LANG([C])dnl
+AC_PROG_CPP
 AC_PROG_CXX
 AC_PROG_INSTALL
 AC_PROG_LN_S
@@ -115,12 +121,8 @@ AC_CHECK_LIB([dld],[dld_unlink_by_file],[],[
 ])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_DIRENT
-AC_CHECK_HEADERS([stddef.h stdio.h])dnl
+AC_CHECK_HEADERS([stddef.h])dnl
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN

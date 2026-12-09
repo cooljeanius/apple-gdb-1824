@@ -153,8 +153,9 @@ if test "x${AR}" = "x" && test "x${am_cv_ar_interface}" = "x"; then
   test -z "${AR}" && test -z "${am_cv_ar_interface}" && echo "doing automake-style check for AR"
   AM_PROG_AR
 fi
-if test "x${ac_cv_prog_AR}" = "x"; then
+if test "x${ac_cv_prog_AR}" = "x" && test "x${ac_cv_prog_ac_ct_AR}" = "x"; then
   test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  test -z "${ac_cv_prog_ac_ct_AR}" || unset ac_cv_prog_ac_ct_AR
   AC_PROG_AR
 fi
 AC_PROG_INSTALL

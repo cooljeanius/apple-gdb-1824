@@ -47,10 +47,6 @@ AC_CHECK_PROG([ITCL_SH],[itcl_sh],[itcl_sh],
 AC_PATH_XTRA
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS([ctype.h getopt.h fcntl.h sys/file.h X11/Xlib.h])
