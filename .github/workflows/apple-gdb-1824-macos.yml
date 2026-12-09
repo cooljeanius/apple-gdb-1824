@@ -109,6 +109,14 @@ jobs:
       run: |
         wget https://github.com/XQuartz/XQuartz/releases/download/XQuartz-2.8.5/XQuartz-2.8.5.pkg
         sudo installer -package XQuartz-2.8.5.pkg -target /
+    - name: Set up configure environment
+      run: |
+        mkdir ~/etc
+        cd ~/etc
+        touch config.site
+        echo "export lt_cv_apple_cc_single_mod=no" >> config.site
+        echo "config.site now contains:"
+        cat config.site
     - run: cd .profile.d && test -e ./.profile_generic && test -r ./.profile_generic && test -s ./.profile_generic && sync && source ./.profile_generic && sync && (env | uniq | sort | uniq | grep -v "\*\*\*" | grep -v "PWD\=") && sync && (if test -x "$(which xcode-select)"; then stat "$(which xcode-select)" && xcode-select --print-path && xcode-select --version; else echo "no usable xcode-select found"; fi)
     - run: ./configure --enable-silent-rules --disable-dependency-tracking CC="sccache ${{ matrix.compiler }}" OBJC="sccache ${{ matrix.compiler }}"
     - run: make -ki -C libcheckpoint || make -ki -C libcheckpoint -f Makefile_orig || make -ki -C macsbug || make -ki -C macsbug/gdb_plugin_support || (if test -x "$(which ant)"; then (ant || echo "FIXME, ant build is broken!"); else echo "ant missing"; fi)
@@ -190,7 +198,7 @@ jobs:
           sync && sleep 1; \
         fi
         sync && find . -name arparse.h -type f -print && sync
-    - run: cd src && make all-binutils
+    - run: cd src && make all-binutils CFLAGS='-std=gnu11 -g -O2'
       env:
         CFLAGS: '-std=gnu11 -g -O2'
     - run: cd src && make all-cgen && make all-libiberty && make all-intl

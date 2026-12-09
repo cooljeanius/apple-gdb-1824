@@ -159,7 +159,6 @@ if test "x${ac_cv_prog_AR}" = "x"; then
 fi
 AC_PROG_INSTALL
 AC_PROG_LN_S
-AC_PROG_RANLIB
 
 unset ac_cv_prog_AWK
 
