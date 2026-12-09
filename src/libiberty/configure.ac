@@ -28,22 +28,8 @@ AC_ARG_WITH([cross-host],
 AC_ARG_WITH([newlib],
 [AS_HELP_STRING([--with-newlib],[Flag for configuring with newlib])])dnl
 
-if test "x${srcdir}" = "x."; then
-  if test -n "${with_build_subdir}"; then
-    libiberty_topdir="${srcdir}/../.."
-    with_target_subdir=""
-  elif test -z "${with_target_subdir}"; then
-    libiberty_topdir="${srcdir}/.."
-  else
-    if test "x${with_target_subdir}" != "x."; then
-      libiberty_topdir="${srcdir}/${with_multisrctop}../.."
-    else
-      libiberty_topdir="${srcdir}/${with_multisrctop}.."
-    fi
-  fi
-else
-  libiberty_topdir="${srcdir}/.."
-fi
+
+libiberty_topdir="${srcdir}/.."
 AC_SUBST([libiberty_topdir])dnl
 AC_CONFIG_AUX_DIR([config])dnl
 AC_CONFIG_MACRO_DIR([m4])dnl
@@ -89,7 +75,6 @@ else
 *** Makeinfo is missing. Info documentation will not be built.])
         ;;
       *)
-	AC_PROG_GREP
 	case x"`${MAKEINFO} --version | grep 'GNU texinfo'`" in
 	  x*\ [[1-3]].* )
 	    MAKEINFO="@echo ${MAKEINFO} is too old, 4.0 or newer required; true"
@@ -164,7 +149,6 @@ AC_DEFUN([AM_INIT_MY_AUTOMAKE_LITE],[
   dnl# the ones we care about.
   m4_pattern_allow([^AM_[A-Z]+FLAGS$])dnl
   AC_REQUIRE([AM_SET_CURRENT_AUTOMAKE_VERSION])dnl
-  AC_REQUIRE([AC_PROG_SED])dnl
 
   # test whether we have cygpath:
   if test -z "${CYGPATH_W}"; then
@@ -191,7 +175,6 @@ AC_DEFUN([AM_INIT_MY_AUTOMAKE_LITE],[
   dnl# some platforms.
   AC_REQUIRE([AM_SET_LEADING_DOT])dnl
   AC_REQUIRE([AM_SILENT_RULES])dnl
-  AC_REQUIRE([AC_PROG_GREP])dnl
   AC_REQUIRE([AM_SET_DEPDIR])dnl
   AC_REQUIRE([AM_OUTPUT_DEPENDENCY_COMMANDS])dnl
   AC_REQUIRE([AM_MAKE_INCLUDE])dnl
@@ -250,7 +233,6 @@ m4_ifdef([AC_REQUIRE_AUX_FILE],[
 dnl# These must be called before LT_INIT, because it may want
 dnl# to call AC_CHECK_PROG.
 GCC_NO_EXECUTABLES
-AC_PROG_GCC_TRADITIONAL
 AC_USE_SYSTEM_EXTENSIONS
 m4_ifdef([AM_PROG_AR],[
   if test "x${AR}" = "x" && test "x${am_cv_ar_interface}" = "x"; then
@@ -259,27 +241,15 @@ m4_ifdef([AM_PROG_AR],[
   elif test "x${ac_ct_AR}" = "x" && test "x${ac_cv_prog_AR}" = "x"; then
     test -z "${ac_ct_AR}" && test -z "${ac_cv_prog_AR}"
     AC_CHECK_TOOLS([AR],[ar gar])
+  elif test "x${AR}" = "x" && test "x${ac_cv_prog_AR}" = "x"; then
+    test -z "${AR}" && test -z "${ac_cv_prog_AR}"
+    AC_PROG_AR
   else
     test -n "${AR}" && test -n "${am_cv_ar_interface}" && test -n "${ac_ct_AR}" \
       && test -n "${ac_cv_prog_AR}" && echo "skipping check for ar"
   fi
 ],[
   AC_CHECK_TOOLS([AR],[ar gar])dnl
-])dnl
-m4_ifdef([AC_PROG_RANLIB],[
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}" || unset RANLIB
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && test -x "`which ranlib`" && echo "RANLIB is ${RANLIB}"
-fi
-],[
-if test "x${ac_cv_prog_ac_ct_RANLIB}" = "x"; then
-  test -z "${ac_cv_prog_ac_ct_RANLIB}" || unset ac_cv_prog_ac_ct_RANLIB
-  AC_CHECK_TOOLS([RANLIB],[ranlib granlib],[:])
-else
-  test -n "${ac_cv_prog_ac_ct_RANLIB}" && echo "skipping check for ranlib"
-fi
 ])dnl
 
 dnl# Since I am partially switching to automake, I am using the AM_ENABLE_MULTILIB
@@ -569,10 +539,6 @@ AC_SUBST_FILE([host_makefile_frag])dnl
 # compile (or at least preprocess) something.
 AC_MSG_CHECKING([headers])
 AC_MSG_RESULT([ ])
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STAT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_CHECK_HEADERS([alloca.h assert.h ctype.h fcntl.h float.h getopt.h \
@@ -581,28 +547,27 @@ AC_CHECK_HEADERS([alloca.h assert.h ctype.h fcntl.h float.h getopt.h \
   locale/weight.h locale/weightwc.h \
   mach/mach.h machine/hal_sysinfo.h math.h malloc.h malloc/malloc.h \
   process.h regex.h \
-  stdarg.h stddef.h stdio.h stdio_ext.h \
+  stdarg.h stddef.h stdio_ext.h \
   sys/file.h sys/mman.h sys/param.h sys/prctl.h sys/pstat.h \
   sys/resource.h sys/sysctl.h sys/sysinfo.h sys/sysmp.h sys/systemcfg.h \
   sys/table.h sys/time.h \
-  time.h wchar.h wctype.h])dnl
+  time.h wctype.h])dnl
 AC_HEADER_SYS_WAIT
-AC_HEADER_TIME
 
 if test "x${ac_cv_header_inttypes_h}" = "x"; then
-  test -z "${ac_cv_header_inttypes_h}"
+  test -z "${ac_cv_header_inttypes_h}" || unset ac_cv_header_inttypes_h
   AC_CHECK_HEADERS([inttypes.h])
 fi
 if test "x${ac_cv_header_stdint_h}" = "x"; then
-  test -z "${ac_cv_header_stdint_h}"
+  test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h
   AC_CHECK_HEADERS([stdint.h])
 fi
 if test "x${ac_cv_header_strings_h}" = "x"; then
-  test -z "${ac_cv_header_strings_h}"
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
   AC_CHECK_HEADERS([strings.h])
 fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
-  test -z "${ac_cv_header_unistd_h}"
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
 fi
 
@@ -1048,10 +1013,6 @@ if test -z "${setobjs}"; then
 fi
 
 if test -z "${setobjs}"; then
-  if test "x${SED}" = "x" -a "x${ac_cv_path_SED}" = "x"; then
-    test -z "${SED}" && test -z "${ac_cv_path_SED}"
-    AC_PROG_SED
-  fi
   case "${host}" in
     *-*-cygwin*)
       # The Cygwin library actually uses a couple of files from
