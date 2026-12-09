@@ -380,7 +380,7 @@ XSetWMNormalHints(
 }
 
 XSizeHints *
-XAllocSizeHints()
+XAllocSizeHints (void)
 {
     /*
      * Always return NULL.  Tk code checks to see if NULL

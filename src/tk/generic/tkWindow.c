@@ -2339,8 +2339,9 @@ Tk_DisplayName(tkwin)
  */
 
 static void
-UnlinkWindow(winPtr)
-    TkWindow *winPtr;			/* Child window to be unlinked. */
+UnlinkWindow (
+    TkWindow *winPtr			/* Child window to be unlinked. */
+)
 {
     TkWindow *prevPtr;
 

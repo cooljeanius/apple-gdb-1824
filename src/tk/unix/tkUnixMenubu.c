@@ -1,4 +1,4 @@
-/* 
+/*
  * tkUnixMenubu.c --
  *
  *	This file implements the Unix specific portion of the
@@ -183,16 +183,16 @@ TkpDisplayMenuButton(clientData)
         }
         if (mbPtr->bitmap != None) {
             XCopyPlane(mbPtr->display, mbPtr->bitmap, pixmap,
-                    gc, 0, 0, (unsigned) width, (unsigned) height, 
-		    x + imageXOffset, y + imageYOffset, 1);
+		       gc, 0, 0, (unsigned) width, (unsigned) height,
+		       x + imageXOffset, y + imageYOffset, 1);
         }
         if (haveText) {
-            Tk_DrawTextLayout(mbPtr->display, pixmap, gc, mbPtr->textLayout, 
+	    Tk_DrawTextLayout(mbPtr->display, pixmap, gc, mbPtr->textLayout,
 		    x  + textXOffset, y + textYOffset ,
                     0, -1);
-            Tk_UnderlineTextLayout(mbPtr->display, pixmap, gc, 
-		    mbPtr->textLayout, x + textXOffset, y + textYOffset ,
-		    mbPtr->underline);
+	    Tk_UnderlineTextLayout(mbPtr->display, pixmap, gc,
+				   mbPtr->textLayout, x + textXOffset, y + textYOffset,
+				   mbPtr->underline);
         }
     } else {
        if (mbPtr->image != NULL) {
@@ -204,16 +204,16 @@ TkpDisplayMenuButton(clientData)
            TkComputeAnchor(mbPtr->anchor, tkwin, 0, 0,
                    width + mbPtr->indicatorWidth, height, &x, &y);
            XCopyPlane(mbPtr->display, mbPtr->bitmap, pixmap,
-                   gc, 0, 0, (unsigned) width, (unsigned) height, 
-		   x + imageXOffset, y + imageYOffset, 1);
+		      gc, 0, 0, (unsigned) width, (unsigned) height,
+		      x + imageXOffset, y + imageYOffset, 1);
        } else {
            TkComputeAnchor(mbPtr->anchor, tkwin, mbPtr->padX, mbPtr->padY,
                    mbPtr->textWidth + mbPtr->indicatorWidth,
                    mbPtr->textHeight, &x, &y);
-           Tk_DrawTextLayout(mbPtr->display, pixmap, gc, mbPtr->textLayout, 
+	   Tk_DrawTextLayout(mbPtr->display, pixmap, gc, mbPtr->textLayout,
 		   x  + textXOffset, y + textYOffset ,
                    0, -1);
-           Tk_UnderlineTextLayout(mbPtr->display, pixmap, gc, 
+	   Tk_UnderlineTextLayout(mbPtr->display, pixmap, gc,
 		   mbPtr->textLayout, x + textXOffset, y + textYOffset ,
 		   mbPtr->underline);
         }
@@ -224,7 +224,7 @@ TkpDisplayMenuButton(clientData)
      * foreground color, generate the stippled effect.
      */
 
-    if ((mbPtr->state == STATE_DISABLED) 
+    if ((mbPtr->state == STATE_DISABLED)
             && ((mbPtr->disabledFg == NULL) || (mbPtr->image != NULL))) {
 	XFillRectangle(mbPtr->display, pixmap, mbPtr->disabledGC,
 		mbPtr->inset, mbPtr->inset,
@@ -305,8 +305,7 @@ TkpDisplayMenuButton(clientData)
  */
 
 void
-TkpDestroyMenuButton(mbPtr)
-    TkMenuButton *mbPtr;
+TkpDestroyMenuButton (TkMenuButton *mbPtr)
 {
 }
 
@@ -329,8 +328,9 @@ TkpDestroyMenuButton(mbPtr)
  */
 
 void
-TkpComputeMenuButtonGeometry(mbPtr)
-    TkMenuButton *mbPtr;	/* Widget record for menu button. */
+TkpComputeMenuButtonGeometry (
+    TkMenuButton *mbPtr	/* Widget record for menu button. */
+)
 {
     int width, height, mm, pixels;
     int  avgWidth, txtWidth, txtHeight;

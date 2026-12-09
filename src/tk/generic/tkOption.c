@@ -1251,12 +1251,13 @@ ExtendArray (
  */
 
 static void
-SetupStacks(winPtr, leaf)
-    TkWindow *winPtr;		/* Window for which information is to
+SetupStacks (
+    TkWindow *winPtr,		/* Window for which information is to
 				 * be cached. */
-    int leaf;			/* Non-zero means this is the leaf
+    int leaf			/* Non-zero means this is the leaf
 				 * window being probed.  Zero means this
 				 * is an ancestor of the desired leaf. */
+)
 {
     int level, i, *iPtr;
     register StackLevel *levelPtr;
@@ -1490,10 +1491,11 @@ OptionThreadExitProc(clientData)
  */
 
 static void
-OptionInit(mainPtr)
-    register TkMainInfo *mainPtr;	/* Top-level information about
+OptionInit (
+    register TkMainInfo *mainPtr	/* Top-level information about
 					 * window that isn't initialized
 					 * yet. */
+)
 {
     int i;
     Tcl_Interp *interp;

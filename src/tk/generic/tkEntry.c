@@ -2440,10 +2440,11 @@ DeleteChars (
  */
 
 static void
-EntryValueChanged(entryPtr, newValue)
-    Entry *entryPtr;		/* Entry whose value just changed. */
-    CONST char *newValue;	/* If this value is not NULL, we first
+EntryValueChanged (
+    Entry *entryPtr,		/* Entry whose value just changed. */
+    CONST char *newValue	/* If this value is not NULL, we first
 				 * force the value of the entry to this */
+)
 {
     if (newValue != NULL) {
 	EntrySetValue(entryPtr, newValue);
@@ -2500,9 +2501,10 @@ EntryValueChanged(entryPtr, newValue)
  */
 
 static void
-EntrySetValue(entryPtr, value)
-    Entry *entryPtr;		/* Entry whose value is to be changed. */
-    CONST char *value;		/* New text to display in entry. */
+EntrySetValue (
+    Entry *entryPtr,		/* Entry whose value is to be changed. */
+    CONST char *value		/* New text to display in entry. */
+)
 {
     CONST char *oldSource;
     int code, valueLen, malloced = 0;
@@ -3426,14 +3428,14 @@ EntryValidate (
  */
 
 static int
-EntryValidateChange(entryPtr, change, new, index, type)
-     register Entry *entryPtr;	/* Entry that needs validation. */
-     char *change;		/* Characters to be added/deleted
+EntryValidateChange (
+    register Entry *entryPtr,	/* Entry that needs validation. */
+    char *change,		/* Characters to be added/deleted
 				 * (NULL-terminated string). */
-     CONST char *new;           /* Potential new value of entry string */
-     int index;                 /* index of insert/delete, -1 otherwise */
-     int type;                  /* forced, delete, insert,
-				 * focusin or focusout */
+    CONST char *new,            /* Potential new value of entry string */
+    int index,                  /* index of insert/delete, -1 otherwise */
+    int type                    /* forced, delete, insert, focusin or focusout */
+)
 {
     int code, varValidate = (entryPtr->flags & VALIDATE_VAR);
     char *p;

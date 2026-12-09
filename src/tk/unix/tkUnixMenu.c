@@ -109,8 +109,7 @@ static void		GetTearoffEntryGeometry _ANSI_ARGS_((TkMenu *menuPtr,
  */
 
 int
-TkpNewMenu(menuPtr)
-    TkMenu *menuPtr;
+TkpNewMenu (TkMenu *menuPtr)
 {
     SetHelpMenu(menuPtr);
     return TCL_OK;
@@ -134,8 +133,7 @@ TkpNewMenu(menuPtr)
  */
 
 void
-TkpDestroyMenu(menuPtr)
-    TkMenu *menuPtr;
+TkpDestroyMenu (TkMenu *menuPtr)
 {
     /*
      * Nothing to do.
@@ -160,8 +158,7 @@ TkpDestroyMenu(menuPtr)
  */
 
 void
-TkpDestroyMenuEntry(mEntryPtr)
-    TkMenuEntry *mEntryPtr;
+TkpDestroyMenuEntry (TkMenuEntry *mEntryPtr)
 {
     /*
      * Nothing to do.
@@ -188,10 +185,11 @@ TkpDestroyMenuEntry(mEntryPtr)
  */
 
 int
-TkpConfigureMenuEntry(mePtr)
-    register TkMenuEntry *mePtr;	/* Information about menu entry;  may
+TkpConfigureMenuEntry (
+    register TkMenuEntry *mePtr	/* Information about menu entry;  may
 					 * or may not already have values for
 					 * some fields. */
+)
 {
     /*
      * If this is a cascade menu, and the child menu exists, check to
@@ -230,8 +228,7 @@ TkpConfigureMenuEntry(mePtr)
  */
 
 int
-TkpMenuNewEntry(mePtr)
-    TkMenuEntry *mePtr;
+TkpMenuNewEntry (TkMenuEntry *mePtr)
 {
     return TCL_OK;
 }
@@ -1003,8 +1000,9 @@ GetTearoffEntryGeometry(menuPtr, mePtr, tkfont, fmPtr, widthPtr, heightPtr)
  */
 
 void
-TkpComputeMenubarGeometry(menuPtr)
-    TkMenu *menuPtr;		/* Structure describing menu. */
+TkpComputeMenubarGeometry (
+    TkMenu *menuPtr		/* Structure describing menu. */
+)
 {
     Tk_Font tkfont;
     Tk_FontMetrics menuMetrics, entryMetrics, *fmPtr;
@@ -1281,8 +1279,9 @@ TkpInitializeMenuBindings(interp, bindingTable)
  */
 
 static void
-SetHelpMenu(menuPtr)
-     TkMenu *menuPtr;		/* The menu we are checking */
+SetHelpMenu (
+    TkMenu *menuPtr		/* The menu we are checking */
+)
 {
     TkMenuEntry *cascadeEntryPtr;
 
@@ -1560,9 +1559,9 @@ GetMenuLabelGeometry(mePtr, tkfont, fmPtr, widthPtr, heightPtr)
  */
 
 void
-TkpComputeStandardMenuGeometry(
-    menuPtr)		/* Structure describing menu. */
-    TkMenu *menuPtr;
+TkpComputeStandardMenuGeometry (		/* Structure describing menu. */
+    TkMenu *menuPtr
+)
 {
     Tk_Font tkfont, menuFont;
     Tk_FontMetrics menuMetrics, entryMetrics, *fmPtr;

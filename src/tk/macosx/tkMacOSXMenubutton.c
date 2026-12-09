@@ -1,4 +1,4 @@
-/* 
+/*
  * tkMacOSXMenubutton.c --
  *
  *        This file implements the Macintosh specific portion of the
@@ -84,7 +84,7 @@ static void CompareControlTitleParams(
     int * styleChanged
 );
 
-extern int TkFontGetFirstTextLayout(Tk_TextLayout layout, Tk_Font * font, char * dst); 
+extern int TkFontGetFirstTextLayout(Tk_TextLayout layout, Tk_Font * font, char * dst);
 extern void TkMacOSXInitControlFontStyle(Tk_Font tkfont,ControlFontStylePtr fsPtr);
 
 extern int tkPictureIsOpen;
@@ -192,9 +192,9 @@ TkpDisplayMenuButton(
     paneRect.top=winPtr->privatePtr->yOff;
     paneRect.right=paneRect.left+Tk_Width(butPtr->tkwin)-1;
     paneRect.bottom=paneRect.top+Tk_Height(butPtr->tkwin)-1;
-    
+
     cntrRect=paneRect;
-        
+
     cntrRect.left+=butPtr->inset;
     cntrRect.top+=butPtr->inset;
     cntrRect.right-=butPtr->inset;
@@ -219,7 +219,7 @@ TkpDisplayMenuButton(
          }
      }
     SetControlBounds(mbPtr->userPane,&paneRect);
-    SetControlBounds(mbPtr->control,&cntrRect); 
+    SetControlBounds(mbPtr->control,&cntrRect);
 
     /*
      * We need to cache the title and its style
@@ -232,7 +232,7 @@ TkpDisplayMenuButton(
         CompareControlTitleParams(&titleParams,&mbPtr->titleParams,
             &titleChanged,&styleChanged);
         if (titleChanged) {
-            CFStringRef cf;    	    
+	    CFStringRef cf;
             cf = CFStringCreateWithCString(NULL,
                   titleParams.title, kCFStringEncodingUTF8);
             if (hasImageOrBitmap) {
@@ -263,7 +263,7 @@ TkpDisplayMenuButton(
     }
     if (hasImageOrBitmap) {
         mbPtr->picParams.srcRect.right = width;
-        mbPtr->picParams.srcRect.bottom = height; 
+	mbPtr->picParams.srcRect.bottom = height;
         /* Set the flag to circumvent clipping and bounds problems with OS 10.0.4 */
         tkPictureIsOpen = 1;
         if (!(mbPtr->bevelButtonContent.u.picture = OpenCPicture(&mbPtr->picParams)) ) {
@@ -277,12 +277,12 @@ TkpDisplayMenuButton(
         if (butPtr->image != NULL) {
             Tk_RedrawImage(butPtr->image, 0, 0, width,
                 height, pixmap, 0, 0);
-        } else {   
+	} else {
             XCopyPlane(butPtr->display, butPtr->bitmap, pixmap, NULL, 0, 0,
                 (unsigned int) width, (unsigned int) height, 0, 0, 1);
         }
         ClosePicture();
-        
+
         tkPictureIsOpen = 0;
         if ( (err=SetControlData(mbPtr->control, kControlButtonPart,
                     kControlBevelButtonContentTag,
@@ -319,7 +319,7 @@ TkpDisplayMenuButton(
                 theAlignment = kControlBevelButtonAlignCenter;
                 break;
         }
-    
+
         if ((err=SetControlData(mbPtr->control, kControlButtonPart,
                 kControlBevelButtonGraphicAlignTag,
                 sizeof(ControlButtonGraphicAlignment),
@@ -400,8 +400,9 @@ TkpDestroyMenuButton(
  */
 
 void
-TkpComputeMenuButtonGeometry(mbPtr)
-    register TkMenuButton *mbPtr;                /* Widget record for menu button. */
+TkpComputeMenuButtonGeometry (
+    register TkMenuButton *mbPtr                /* Widget record for menu button. */
+)
 {
     int width, height, mm, pixels;
     int hasImageOrBitmap = 0;
@@ -484,12 +485,12 @@ TkpComputeMenuButtonGeometry(mbPtr)
  */
 
 static void
-ComputeMenuButtonControlParams(TkMenuButton * mbPtr, 
+ComputeMenuButtonControlParams(TkMenuButton * mbPtr,
         MenuButtonControlParams * paramsPtr )
 {
     int fakeMenuID = 256;
 
-    /* 
+    /*
      * Determine ProcID based on button type and dimensions
      *
      * We need to set minValue to some non-zero value,
@@ -529,7 +530,7 @@ ComputeMenuButtonControlParams(TkMenuButton * mbPtr,
  *----------------------------------------------------------------------
  */
 static void
-CompareControlTitleParams( 
+CompareControlTitleParams(
     ControlTitleParams * p1Ptr,
     ControlTitleParams * p2Ptr,
     int * titleChanged,
@@ -606,7 +607,7 @@ MenuButtonInitControl (
 
     rootControl=TkMacOSXGetRootControl(Tk_WindowId(butPtr->tkwin));
     mbPtr->windowRef=GetWindowFromPort(TkMacOSXGetDrawablePort(Tk_WindowId(butPtr->tkwin)));
-    /* 
+    /*
      * Set up the user pane
      */
     initiallyVisible = false;
@@ -656,8 +657,8 @@ MenuButtonInitControl (
         return 1;
     }
     if (mbPtr->params.isBevel) {
-            CFStringRef cf;    	    
-            cf = CFStringCreateWithCString(NULL,
+	CFStringRef cf;
+	cf = CFStringCreateWithCString(NULL,
                   mbPtr->titleParams.title, kCFStringEncodingUTF8);
         SetControlTitleWithCFString(mbPtr->control, cf);
         CFRelease(cf);
@@ -668,11 +669,11 @@ MenuButtonInitControl (
              }
         }
     } else {
-            CFStringRef cf;    	    
+	CFStringRef cf;
         err = TkMacOSXGetNewMenuID(mbPtr->info.interp, (TkMenu *)mbPtr, 0, &menuID);
         if (err != TCL_OK) {
             return err;
-        }       
+	}
         length = strlen(Tk_PathName(mbPtr->info.tkwin));
         memmove(&itemText[1], Tk_PathName(mbPtr->info.tkwin),
             (length > 230) ? 230 : length);
@@ -721,11 +722,11 @@ OSErr SetUserPaneDrawProc (
     ControlUserPaneDrawProcPtr upp)
 {
     ControlUserPaneDrawUPP myControlUserPaneDrawUPP;
-    myControlUserPaneDrawUPP = NewControlUserPaneDrawUPP(upp);        
-    return SetControlData (control, 
-        kControlNoPart, kControlUserPaneDrawProcTag, 
-        sizeof(myControlUserPaneDrawUPP), 
-        (Ptr) &myControlUserPaneDrawUPP);
+    myControlUserPaneDrawUPP = NewControlUserPaneDrawUPP(upp);
+    return SetControlData(control,
+			  kControlNoPart, kControlUserPaneDrawProcTag,
+			  sizeof(myControlUserPaneDrawUPP),
+			  (Ptr)&myControlUserPaneDrawUPP);
 }
 
 /*
@@ -746,15 +747,15 @@ OSErr SetUserPaneDrawProc (
  */
 OSErr
 SetUserPaneSetUpSpecialBackgroundProc(
-    ControlRef control, 
+    ControlRef control,
     ControlUserPaneBackgroundProcPtr upp)
 {
     ControlUserPaneBackgroundUPP myControlUserPaneBackgroundUPP;
     myControlUserPaneBackgroundUPP = NewControlUserPaneBackgroundUPP(upp);
-    return SetControlData (control, kControlNoPart, 
-        kControlUserPaneBackgroundProcTag, 
-        sizeof(myControlUserPaneBackgroundUPP), 
-        (Ptr) &myControlUserPaneBackgroundUPP);
+    return SetControlData(control, kControlNoPart,
+			  kControlUserPaneBackgroundProcTag,
+			  sizeof(myControlUserPaneBackgroundUPP),
+			  (Ptr)&myControlUserPaneBackgroundUPP);
 }
 
 /*
@@ -762,7 +763,7 @@ SetUserPaneSetUpSpecialBackgroundProc(
  *
  * UserPaneDraw --
  *
- *        This function draws the background of the user pane that will 
+ *        This function draws the background of the user pane that will
  *        lie under checkboxes and radiobuttons.
  *
  * Results:
@@ -791,7 +792,7 @@ UserPaneDraw(
  *
  * UserPaneBackgroundProc --
  *
- *        This function sets up the background of the user pane that will 
+ *        This function sets up the background of the user pane that will
  *        lie under checkboxes and radiobuttons.
  *
  * Results:
@@ -815,22 +816,22 @@ UserPaneBackgroundProc(
     }
 }
 
-/*   
+/*
  *--------------------------------------------------------------
- *  
+ *
  * UpdateControlColors --
- *      
+ *
  *      This function will review the colors used to display
  *      a Macintosh button.  If any non-standard colors are
  *      used we create a custom palette for the button, populate
  *      with the colors for the button and install the palette.
- *   
+ *
  *      Under Appearance, we just set the pointer that will be
  *      used by the UserPaneDrawProc.
- *      
+ *
  * Results:
  *      None.
- *  
+ *
  * Side effects:
  *      The Macintosh control may get a custom palette installed.
  *
@@ -842,7 +843,7 @@ UpdateControlColors(MacMenuButton * mbPtr)
 {
     XColor *xcolor;
     TkMenuButton * butPtr = ( TkMenuButton * )mbPtr;
-   
+
     /*
      * Under Appearance we cannot change the background of the
      * button itself.  However, the color we are setting is the color
@@ -856,6 +857,6 @@ UpdateControlColors(MacMenuButton * mbPtr)
 
     xcolor = Tk_3DBorderColor(butPtr->normalBorder);
     TkSetMacColor(xcolor->pixel, &mbPtr->userPaneBackground);
-   
+
     return false;
 }

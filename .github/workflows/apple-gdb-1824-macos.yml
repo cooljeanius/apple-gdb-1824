@@ -191,6 +191,8 @@ jobs:
         fi
         sync && find . -name arparse.h -type f -print && sync
     - run: cd src && make all-binutils
+      env:
+        CFLAGS: '-std=gnu11 -g -O2'
     - run: cd src && make all-cgen && make all-libiberty && make all-intl
     - run: cd src && make all-electric-fence
     - run: cd src && make all-etc

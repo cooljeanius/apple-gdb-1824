@@ -1,4 +1,4 @@
-/* 
+/*
  * tkAtom.c --
  *
  *	This file manages a cache of X Atoms in order to avoid
@@ -188,8 +188,9 @@ Tk_GetAtomName(tkwin, atom)
  */
 
 static void
-AtomInit(dispPtr)
-    register TkDisplay *dispPtr;	/* Display to initialize. */
+AtomInit (
+    register TkDisplay *dispPtr	/* Display to initialize. */
+)
 {
     Tcl_HashEntry *hPtr;
     Atom atom;

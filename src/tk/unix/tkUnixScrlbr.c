@@ -1,4 +1,4 @@
-/* 
+/*
  * tkUnixScrollbar.c --
  *
  *	This file implements the Unix specific portion of the scrollbar
@@ -274,9 +274,10 @@ TkpDisplayScrollbar(clientData)
  */
 
 extern void
-TkpComputeScrollbarGeometry(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Scrollbar whose geometry may
+TkpComputeScrollbarGeometry (
+    register TkScrollbar *scrollPtr	/* Scrollbar whose geometry may
 					 * have changed. */
+)
 {
     int width, fieldLength;
 
@@ -355,8 +356,7 @@ TkpComputeScrollbarGeometry(scrollPtr)
  */
 
 void
-TkpDestroyScrollbar(scrollPtr)
-    TkScrollbar *scrollPtr;
+TkpDestroyScrollbar (TkScrollbar *scrollPtr)
 {
     UnixScrollbar *unixScrollPtr = (UnixScrollbar *)scrollPtr;
 
@@ -387,10 +387,11 @@ TkpDestroyScrollbar(scrollPtr)
  */
 
 void
-TkpConfigureScrollbar(scrollPtr)
-    register TkScrollbar *scrollPtr;	/* Information about widget;  may or
+TkpConfigureScrollbar (
+    register TkScrollbar *scrollPtr	/* Information about widget;  may or
 					 * may not already have values for
 					 * some fields. */
+)
 {
     XGCValues gcValues;
     GC new;
@@ -432,10 +433,12 @@ TkpConfigureScrollbar(scrollPtr)
  */
 
 int
-TkpScrollbarPosition(scrollPtr, x, y)
-    register TkScrollbar *scrollPtr;	/* Scrollbar widget record. */
-    int x, y;				/* Coordinates within scrollPtr's
+TkpScrollbarPosition (
+    register TkScrollbar *scrollPtr,	/* Scrollbar widget record. */
+    int x,
+    int y				/* Coordinates within scrollPtr's
 					 * window. */
+)
 {
     int length, width, tmp;
 

@@ -960,9 +960,10 @@ TkpTestembedCmd(clientData, interp, argc, argv)
  */
 
 static void
-EmbedWindowDeleted(winPtr)
-    TkWindow *winPtr;		/* Tk's information about window that
+EmbedWindowDeleted (
+    TkWindow *winPtr		/* Tk's information about window that
 				 * was deleted. */
+)
 {
     Container *containerPtr, *prevPtr;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)

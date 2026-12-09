@@ -1,7 +1,7 @@
-/* 
+/*
  * tkMacOSXScale.c --
  *
- *	This file implements the Macintosh specific portion of the 
+ *	This file implements the Macintosh specific portion of the
  *	scale widget.
  *
  * Copyright (c) 1996 by Sun Microsystems, Inc.
@@ -71,16 +71,16 @@ TkpCreateScale(tkwin)
     Tk_Window tkwin;
 {
     MacScale *macScalePtr;
-    
+
     macScalePtr = (MacScale *) ckalloc(sizeof(MacScale));
     macScalePtr->scaleHandle = NULL;
     if (scaleActionProc == NULL) {
 	scaleActionProc = NewControlActionUPP(ScaleActionProc);
     }
-    
+
     Tk_CreateEventHandler(tkwin, ButtonPressMask,
 	    MacScaleEventProc, (ClientData) macScalePtr);
-	    
+
     return (TkScale *) macScalePtr;
 }
 
@@ -101,11 +101,10 @@ TkpCreateScale(tkwin)
  */
 
 void
-TkpDestroyScale(scalePtr)
-    TkScale *scalePtr;
+TkpDestroyScale (TkScale *scalePtr)
 {
     MacScale *macScalePtr = (MacScale *) scalePtr;
-    
+
     /*
      * Free Macintosh control.
      */
@@ -143,7 +142,7 @@ TkpDisplayScale(clientData)
     MacScale *macScalePtr = (MacScale *) clientData;
     Rect r;
     WindowRef windowRef;
-    CGrafPtr destPort;        
+    CGrafPtr destPort;
     CGrafPtr saveWorld;
     GDHandle saveDevice;
     MacDrawable *macDraw;
@@ -191,7 +190,7 @@ TkpDisplayScale(clientData)
 
     if (scalePtr->highlightWidth != 0) {
 	GC gc;
-    
+
 	gc = Tk_GCForColor(scalePtr->highlightColorPtr, Tk_WindowId(tkwin));
 	Tk_DrawFocusHighlight(tkwin, gc, scalePtr->highlightWidth,
 		Tk_WindowId(tkwin));
@@ -227,7 +226,7 @@ TkpDisplayScale(clientData)
         maxValue=scalePtr->fromValue;
         procID=kControlSliderProc;
         controlReference=(SInt32) macScalePtr;
-	macScalePtr->scaleHandle = NewControl(windowRef, 
+	macScalePtr->scaleHandle = NewControl(windowRef,
 		&r, "\p", initiallyVisible, initialValue,minValue,maxValue,
 		procID, controlReference);
 
@@ -271,9 +270,11 @@ done:
  */
 
 int
-TkpScaleElement(scalePtr, x, y)
-    TkScale *scalePtr;		/* Widget record for scale. */
-    int x, y;			/* Coordinates within scalePtr's window. */
+TkpScaleElement (
+    TkScale *scalePtr,		/* Widget record for scale. */
+    int x,
+    int y			/* Coordinates within scalePtr's window. */
+)
 {
     MacScale *macScalePtr = (MacScale *) scalePtr;
     ControlPartCode part;
@@ -281,7 +282,7 @@ TkpScaleElement(scalePtr, x, y)
     Rect bounds;
     CGrafPtr saveWorld;
     GDHandle saveDevice;
-    GWorldPtr destPort;        
+    GWorldPtr destPort;
     fprintf(stderr,"TkpScaleElement\n");
 
     destPort = TkMacOSXGetDrawablePort(Tk_WindowId(scalePtr->tkwin));
@@ -293,15 +294,15 @@ TkpScaleElement(scalePtr, x, y)
      * DisplayScrollbar.  Be sure to keep the two consistent.
      */
 
-    TkMacOSXWinBounds((TkWindow *) scalePtr->tkwin, &bounds);		
+    TkMacOSXWinBounds((TkWindow *) scalePtr->tkwin, &bounds);
     where.h = x + bounds.left;
     where.v = y + bounds.top;
     part = TestControl(macScalePtr->scaleHandle, where);
-    
+
     SetGWorld(saveWorld, saveDevice);
 
     fprintf (stderr,"ScalePart %d, pos ( %d %d )\n", part, where.h, where.v );
-    
+
     switch (part) {
     	case inSlider:
 	    return SLIDER;
@@ -327,7 +328,7 @@ TkpScaleElement(scalePtr, x, y)
  *
  * MacScaleEventProc --
  *
- *	This procedure is invoked by the Tk dispatcher for 
+ *	This procedure is invoked by the Tk dispatcher for
  *	ButtonPress events on scales.
  *
  * Results:
@@ -366,7 +367,7 @@ MacScaleEventProc(clientData, eventPtr)
     SetGWorld(destPort, NULL);
     TkMacOSXSetUpClippingRgn(Tk_WindowId(macScalePtr->info.tkwin));
 
-    TkMacOSXWinBounds((TkWindow *) macScalePtr->info.tkwin, &bounds);		
+    TkMacOSXWinBounds((TkWindow *) macScalePtr->info.tkwin, &bounds);
     where.h = eventPtr->xbutton.x + bounds.left;
     where.v = eventPtr->xbutton.y + bounds.top;
     fprintf(stderr,"calling TestControl\n");
@@ -374,9 +375,9 @@ MacScaleEventProc(clientData, eventPtr)
     if (part == 0) {
 	return;
     }
-    
+
     part = TrackControl(macScalePtr->scaleHandle, where, scaleActionProc);
-    
+
     /*
      * Update the value for the widget.
      */

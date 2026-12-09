@@ -768,8 +768,9 @@ TkpDisplayButton(clientData)
  */
 
 void
-TkpComputeButtonGeometry(butPtr)
-    register TkButton *butPtr;	/* Button whose geometry may have changed. */
+TkpComputeButtonGeometry (
+    register TkButton *butPtr	/* Button whose geometry may have changed. */
+)
 {
     int txtWidth, txtHeight;		/* Width and height of text */
     int imgWidth, imgHeight;		/* Width and height of image */

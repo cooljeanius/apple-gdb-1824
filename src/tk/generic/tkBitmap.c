@@ -999,10 +999,11 @@ InitBitmapObj(objPtr)
  */
 
 static void
-BitmapInit(dispPtr)
-    TkDisplay *dispPtr;         /* TkDisplay structure encapsulating
-				 * thread-specific data used by this
-				 * module, or NULL if unavailable. */
+BitmapInit (
+    TkDisplay *dispPtr         /* TkDisplay structure encapsulating
+				* thread-specific data used by this
+				* module, or NULL if unavailable. */
+)
 {
     Tcl_Interp *dummy;
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)

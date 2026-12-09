@@ -362,10 +362,11 @@ RegOpen(interp, dispPtr, lock)
  */
 
 static Window
-RegFindName(regPtr, name)
-    NameRegistry *regPtr;	/* Pointer to a registry opened with a
+RegFindName (
+    NameRegistry *regPtr,	/* Pointer to a registry opened with a
 				 * previous call to RegOpen. */
-    CONST char *name;		/* Name of an application. */
+    CONST char *name		/* Name of an application. */
+)
 {
     char *p, *entry;
     unsigned int id;
@@ -413,10 +414,11 @@ RegFindName(regPtr, name)
  */
 
 static void
-RegDeleteName(regPtr, name)
-    NameRegistry *regPtr;	/* Pointer to a registry opened with a
+RegDeleteName (
+    NameRegistry *regPtr,	/* Pointer to a registry opened with a
 				 * previous call to RegOpen. */
-    CONST char *name;		/* Name of an application. */
+    CONST char *name		/* Name of an application. */
+)
 {
     char *p, *entry, *entryName;
     int count;
@@ -472,14 +474,15 @@ RegDeleteName(regPtr, name)
  */
 
 static void
-RegAddName(regPtr, name, commWindow)
-    NameRegistry *regPtr;	/* Pointer to a registry opened with a
+RegAddName (
+    NameRegistry *regPtr,	/* Pointer to a registry opened with a
 				 * previous call to RegOpen. */
-    CONST char *name;		/* Name of an application.  The caller
+    CONST char *name,		/* Name of an application.  The caller
 				 * must ensure that this name isn't
 				 * already registered. */
-    Window commWindow;		/* X identifier for comm. window of
+    Window commWindow		/* X identifier for comm. window of
 				 * application.  */
+)
 {
     char id[30];
     char *newProp;
@@ -587,16 +590,17 @@ RegClose (
  */
 
 static int
-ValidateName(dispPtr, name, commWindow, oldOK)
-    TkDisplay *dispPtr;		/* Display for which to perform the
+ValidateName (
+    TkDisplay *dispPtr,		/* Display for which to perform the
 				 * validation. */
-    CONST char *name;		/* The name of an application. */
-    Window commWindow;		/* X identifier for the application's
+    CONST char *name,		/* The name of an application. */
+    Window commWindow,		/* X identifier for the application's
 				 * comm. window. */
-    int oldOK;			/* Non-zero means that we should consider
+    int oldOK			/* Non-zero means that we should consider
 				 * an application to be valid even if it
 				 * looks like an old-style (pre-4.0) one;
 				 * 0 means consider these invalid. */
+)
 {
     int result, actualFormat, argc, i;
     unsigned long length, bytesAfter;
@@ -688,8 +692,9 @@ ValidateName(dispPtr, name, commWindow, oldOK)
  */
 
 static int
-ServerSecure(dispPtr)
-    TkDisplay *dispPtr;		/* Display to check. */
+ServerSecure (
+    TkDisplay *dispPtr		/* Display to check. */
+)
 {
 #ifdef TK_NO_SECURITY
     return 1;
@@ -1272,8 +1277,7 @@ TkGetInterpNames(interp, tkwin)
  */
 
 void
-TkSendCleanup(dispPtr)
-    TkDisplay *dispPtr;
+TkSendCleanup (TkDisplay *dispPtr)
 {
     if (dispPtr->commTkwin != NULL) {
 	Tk_DeleteEventHandler(dispPtr->commTkwin, PropertyChangeMask,
@@ -1877,9 +1881,10 @@ SendRestrictProc(clientData, eventPtr)
  */
 
 static void
-UpdateCommWindow(dispPtr)
-    TkDisplay *dispPtr;		/* Display whose commWindow is to be
+UpdateCommWindow (
+    TkDisplay *dispPtr		/* Display whose commWindow is to be
 				 * updated. */
+)
 {
     Tcl_DString names;
     RegisteredInterp *riPtr;

@@ -456,8 +456,8 @@ static void		WmUpdateGeom _ANSI_ARGS_((WmInfo *wmPtr,
  *--------------------------------------------------------------
  */
 
-void TkWmCleanup(dispPtr)
-    TkDisplay *dispPtr;
+void
+TkWmCleanup (TkDisplay *dispPtr)
 {
     WmInfo *wmPtr, *nextPtr;
     for (wmPtr = dispPtr->firstWmPtr; wmPtr != NULL; wmPtr = nextPtr) {
@@ -3148,9 +3148,7 @@ WmWithdrawCmd(tkwin, winPtr, interp, objc, objv)
  * Schedules a geometry update.
  */
 static void
-WmUpdateGeom(wmPtr, winPtr)
-    WmInfo *wmPtr;
-    TkWindow *winPtr;
+WmUpdateGeom (WmInfo *wmPtr, TkWindow *winPtr)
 {
     if (!(wmPtr->flags & (WM_UPDATE_PENDING|WM_NEVER_MAPPED))) {
 	Tcl_DoWhenIdle(UpdateGeometryInfo, (ClientData) winPtr);
@@ -4170,8 +4168,7 @@ UpdateGeometryInfo(clientData)
  */
 
 static void
-UpdateSizeHints(winPtr)
-    TkWindow *winPtr;
+UpdateSizeHints (TkWindow *winPtr)
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
     XSizeHints *hintsPtr;
@@ -4295,11 +4292,12 @@ UpdateSizeHints(winPtr)
  */
 
 static void
-WaitForConfigureNotify(winPtr, serial)
-    TkWindow *winPtr;		/* Top-level window for which we want
+WaitForConfigureNotify (
+    TkWindow *winPtr,		/* Top-level window for which we want
 				 * to see a ConfigureNotify. */
-    unsigned long serial;	/* Serial number of resize request.  Want to
+    unsigned long serial	/* Serial number of resize request.  Want to
 				 * be sure wm has seen this. */
+)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
     XEvent event;
@@ -4477,12 +4475,13 @@ WaitRestrictProc(clientData, eventPtr)
  */
 
 static void
-WaitForMapNotify(winPtr, mapped)
-    TkWindow *winPtr;		/* Top-level window for which we want
+WaitForMapNotify (
+    TkWindow *winPtr,		/* Top-level window for which we want
 				 * to see a particular mapping state. */
-    int mapped;			/* If non-zero, wait for window to become
+    int mapped			/* If non-zero, wait for window to become
 				 * mapped, otherwise wait for it to become
 				 * unmapped. */
+)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
     XEvent event;
@@ -4540,8 +4539,7 @@ WaitForMapNotify(winPtr, mapped)
  */
 
 static void
-UpdateHints(winPtr)
-    TkWindow *winPtr;
+UpdateHints (TkWindow *winPtr)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
 
@@ -6231,8 +6229,7 @@ TkpGetWrapperWindow(winPtr)
  */
 
 static void
-UpdateCommand(winPtr)
-    TkWindow  *winPtr;
+UpdateCommand (TkWindow *winPtr)
 {
     register WmInfo *wmPtr = winPtr->wmInfoPtr;
     Tcl_DString cmds, ds;
@@ -6291,10 +6288,11 @@ UpdateCommand(winPtr)
  */
 
 int
-TkpWmSetState(winPtr, state)
-     TkWindow *winPtr;		/* Toplevel window to operate on. */
-     int state;			/* One of IconicState, NormalState,
+TkpWmSetState (
+    TkWindow *winPtr,		/* Toplevel window to operate on. */
+    int state			/* One of IconicState, NormalState,
 				 * or WithdrawnState. */
+)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
 

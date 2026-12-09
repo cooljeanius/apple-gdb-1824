@@ -1,4 +1,4 @@
-/* 
+/*
  * tkGrab.c --
  *
  *	This file provides procedures that implement grabs for Tk.
@@ -41,7 +41,7 @@
  *
  * The transitions between different states is given in the following
  * table:
- * 
+ *
  * Event\State	U	B	G	GB
  * -----------	--	--	--	--
  * FirstPress	B	B	GB	GB
@@ -87,7 +87,7 @@
  */
 
 /*
- * The following structure is used to pass information to 
+ * The following structure is used to pass information to
  * GrabRestrictProc from EatGrabEvents.
  */
 
@@ -204,12 +204,12 @@ Tk_GrabObjCmd(clientData, interp, objc, objv)
     int len;
     static CONST char *optionStrings[] = { "current", "release",
 					 "set", "status", (char *) NULL };
-  
+
     static CONST char *flagStrings[] = { "-global", (char *) NULL };
 
     enum options { GRABCMD_CURRENT, GRABCMD_RELEASE,
 		       GRABCMD_SET, GRABCMD_STATUS };
-    
+
     if (objc < 2) {
 	/*
 	 * Can't use Tcl_WrongNumArgs here because we want the message to
@@ -272,7 +272,7 @@ Tk_GrabObjCmd(clientData, interp, objc, objv)
 	    &index) != TCL_OK) {
 	return TCL_ERROR;
     }
-    
+
     switch ((enum options) index) {
 	case GRABCMD_CURRENT: {
 	    /* [grab current ?window?] */
@@ -318,7 +318,7 @@ Tk_GrabObjCmd(clientData, interp, objc, objv)
 	    }
 	    break;
 	}
-	
+
 	case GRABCMD_SET: {
 	    /* [grab set ?-global? window] */
 	    if ((objc != 3) && (objc != 4)) {
@@ -505,7 +505,7 @@ Tk_Grab(interp, tkwin, grabGlobal)
 			TCL_STATIC);
 	    } else {
 		char msg[64 + TCL_INTEGER_SPACE];
-	
+
 		sprintf(msg, "grab failed for unknown reason (code %d)",
 			grabResult);
 		Tcl_AppendResult(interp, msg, (char *) NULL);
@@ -653,9 +653,10 @@ Tk_Ungrab(tkwin)
  */
 
 static void
-ReleaseButtonGrab(dispPtr)
-    register TkDisplay *dispPtr;	/* Display whose button grab is to be
+ReleaseButtonGrab (
+    register TkDisplay *dispPtr	/* Display whose button grab is to be
 					 * released. */
+)
 {
     unsigned int serial;
 
@@ -1062,7 +1063,7 @@ TkInOutEvents(eventPtr, sourcePtr, destPtr, leaveType, enterType, position)
     }
 
     if (downLevels == 0) {
-    
+
 	/*
 	 * SourcePtr is an inferior of destPtr.
 	 */
@@ -1145,21 +1146,22 @@ TkInOutEvents(eventPtr, sourcePtr, destPtr, leaveType, enterType, position)
  */
 
 static void
-MovePointer2(sourcePtr, destPtr, mode, leaveEvents, enterEvents)
-    TkWindow *sourcePtr;	/* Window currently containing pointer (NULL
+MovePointer2 (
+    TkWindow *sourcePtr,	/* Window currently containing pointer (NULL
 				 * means it's not one managed by this
 				 * process). */
-    TkWindow *destPtr;		/* Window that is to end up containing the
+    TkWindow *destPtr,		/* Window that is to end up containing the
 				 * pointer (NULL means it's not one managed
 				 * by this process). */
-    int mode;			/* Mode for enter/leave events, such as
+    int mode,			/* Mode for enter/leave events, such as
 				 * NotifyNormal or NotifyUngrab. */
-    int leaveEvents;		/* Non-zero means generate leave events for the
+    int leaveEvents,		/* Non-zero means generate leave events for the
 				 * windows being left.  Zero means don't
 				 * generate leave events. */
-    int enterEvents;		/* Non-zero means generate enter events for the
+    int enterEvents		/* Non-zero means generate enter events for the
 				 * windows being entered.  Zero means don't
 				 * generate enter events. */
+)
 {
     XEvent event;
     Window dummy1, dummy2;
@@ -1259,10 +1261,11 @@ TkGrabDeadWindow(winPtr)
  */
 
 static void
-EatGrabEvents(dispPtr, serial)
-    TkDisplay *dispPtr;		/* Display from which to consume events. */
-    unsigned int serial;	/* Only discard events that have a serial
+EatGrabEvents (
+    TkDisplay *dispPtr,		/* Display from which to consume events. */
+    unsigned int serial	/* Only discard events that have a serial
 				 * number at least this great. */
+)
 {
     Tk_RestrictProc *oldProc;
     GrabInfo info;
@@ -1352,11 +1355,12 @@ GrabRestrictProc(arg, eventPtr)
  */
 
 static void
-QueueGrabWindowChange(dispPtr, grabWinPtr)
-    TkDisplay *dispPtr;		/* Display on which to change the grab
+QueueGrabWindowChange (
+    TkDisplay *dispPtr,		/* Display on which to change the grab
 				 * window. */
-    TkWindow *grabWinPtr;	/* Window that is to become the new grab
+    TkWindow *grabWinPtr	/* Window that is to become the new grab
 				 * window (may be NULL). */
+)
 {
     NewGrabWinEvent *grabEvPtr;
 
@@ -1432,13 +1436,14 @@ GrabWinEventProc(evPtr, flags)
  */
 
 static TkWindow *
-FindCommonAncestor(winPtr1, winPtr2, countPtr1, countPtr2)
-    TkWindow *winPtr1;		/* First window.   May be NULL. */
-    TkWindow *winPtr2;		/* Second window.  May be NULL. */
-    int *countPtr1;		/* Store nesting level of winPtr1 within
+FindCommonAncestor (
+    TkWindow *winPtr1,		/* First window.   May be NULL. */
+    TkWindow *winPtr2,		/* Second window.  May be NULL. */
+    int *countPtr1,		/* Store nesting level of winPtr1 within
 				 * common ancestor here. */
-    int *countPtr2;		/* Store nesting level of winPtr2 within
+    int *countPtr2		/* Store nesting level of winPtr2 within
 				 * common ancestor here. */
+)
 {
     register TkWindow *winPtr;
     TkWindow *ancestorPtr;

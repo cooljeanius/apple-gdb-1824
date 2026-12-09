@@ -1,4 +1,4 @@
-/* 
+/*
  * tkTextWind.c --
  *
  *	This file contains code that allows arbitrary windows to be
@@ -240,7 +240,7 @@ TkTextWindowCmd(textPtr, interp, argc, argv)
 	/*
 	 * Don't allow insertions on the last (dummy) line of the text.
 	 */
-    
+
 	lineIndex = TkBTreeLineIndex(index.linePtr);
 	if (lineIndex == TkBTreeNumLines(textPtr->tree)) {
 	    lineIndex--;
@@ -322,13 +322,14 @@ TkTextWindowCmd(textPtr, interp, argc, argv)
  */
 
 static int
-EmbWinConfigure(textPtr, ewPtr, argc, argv)
-    TkText *textPtr;		/* Information about text widget that
+EmbWinConfigure (
+    TkText *textPtr,		/* Information about text widget that
 				 * contains embedded window. */
-    TkTextSegment *ewPtr;	/* Embedded window to be configured. */
-    int argc;			/* Number of strings in argv. */
-    CONST char **argv;		/* Array of strings describing configuration
+    TkTextSegment *ewPtr,	/* Embedded window to be configured. */
+    int argc,			/* Number of strings in argv. */
+    CONST char **argv		/* Array of strings describing configuration
 				 * options. */
+)
 {
     Tk_Window oldWindow;
     Tcl_HashEntry *hPtr;
@@ -644,12 +645,13 @@ EmbWinLostSlaveProc(clientData, tkwin)
 
 	/* ARGSUSED */
 static int
-EmbWinDeleteProc(ewPtr, linePtr, treeGone)
-    TkTextSegment *ewPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
+EmbWinDeleteProc (
+    TkTextSegment *ewPtr,		/* Segment being deleted. */
+    TkTextLine *linePtr,		/* Line containing segment. */
+    int treeGone			/* Non-zero means the entire tree is
 					 * being deleted, so everything must
 					 * get cleaned up. */
+)
 {
     Tcl_HashEntry *hPtr;
 
@@ -703,9 +705,10 @@ EmbWinDeleteProc(ewPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-EmbWinCleanupProc(ewPtr, linePtr)
-    TkTextSegment *ewPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+EmbWinCleanupProc (
+    TkTextSegment *ewPtr,		/* Mark segment that's being moved. */
+    TkTextLine *linePtr		/* Line that now contains segment. */
+)
 {
     ewPtr->body.ew.linePtr = linePtr;
     return ewPtr;
@@ -731,22 +734,22 @@ EmbWinCleanupProc(ewPtr, linePtr)
 
 	/*ARGSUSED*/
 static int
-EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *ewPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+EmbWinLayoutProc (
+    TkText *textPtr,		/* Text widget being layed out. */
+    TkTextIndex *indexPtr,	/* Identifies first character in chunk. */
+    TkTextSegment *ewPtr,	/* Segment corresponding to indexPtr. */
+    int offset,			/* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+    int maxX,			/* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+    int maxChars,		/* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+    int noCharsYet,		/* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
+    TkWrapMode wrapMode,	/* Wrap mode to use for line: TEXT_WRAPMODE_CHAR,
 				 * TEXT_WRAPMODE_NONE, or TEXT_WRAPMODE_WORD. */
-    register TkTextDispChunk *chunkPtr;
+    register TkTextDispChunk *chunkPtr
+)
 				/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
@@ -884,9 +887,10 @@ EmbWinLayoutProc(textPtr, indexPtr, ewPtr, offset, maxX, maxChars,
  */
 
 static void
-EmbWinCheckProc(ewPtr, linePtr)
-    TkTextSegment *ewPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+EmbWinCheckProc (
+    TkTextSegment *ewPtr,		/* Segment to check. */
+    TkTextLine *linePtr		/* Line containing segment. */
+)
 {
     if (ewPtr->nextPtr == NULL) {
 	panic("EmbWinCheckProc: embedded window is last segment in line");
@@ -1001,10 +1005,11 @@ EmbWinDisplayProc(chunkPtr, x, y, lineHeight, baseline, display, dst, screenY)
  */
 
 static void
-EmbWinUndisplayProc(textPtr, chunkPtr)
-    TkText *textPtr;			/* Overall information about text
+EmbWinUndisplayProc (
+    TkText *textPtr,			/* Overall information about text
 					 * widget. */
-    TkTextDispChunk *chunkPtr;		/* Chunk that is about to be freed. */
+    TkTextDispChunk *chunkPtr		/* Chunk that is about to be freed. */
+)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
 
@@ -1047,22 +1052,23 @@ EmbWinUndisplayProc(textPtr, chunkPtr)
  */
 
 static void
-EmbWinBboxProc(chunkPtr, index, y, lineHeight, baseline, xPtr, yPtr,
-	widthPtr, heightPtr)
-    TkTextDispChunk *chunkPtr;		/* Chunk containing desired char. */
-    int index;				/* Index of desired character within
+EmbWinBboxProc (
+    TkTextDispChunk *chunkPtr,		/* Chunk containing desired char. */
+    int index,				/* Index of desired character within
 					 * the chunk. */
-    int y;				/* Topmost pixel in area allocated
+    int y,				/* Topmost pixel in area allocated
 					 * for this line. */
-    int lineHeight;			/* Total height of line. */
-    int baseline;			/* Location of line's baseline, in
+    int lineHeight,			/* Total height of line. */
+    int baseline,			/* Location of line's baseline, in
 					 * pixels measured down from y. */
-    int *xPtr, *yPtr;			/* Gets filled in with coords of
+    int *xPtr,
+    int *yPtr,			/* Gets filled in with coords of
 					 * character's upper-left pixel. */
-    int *widthPtr;			/* Gets filled in with width of
+    int *widthPtr,			/* Gets filled in with width of
 					 * character, in pixels. */
-    int *heightPtr;			/* Gets filled in with height of
+    int *heightPtr			/* Gets filled in with height of
 					 * character, in pixels. */
+)
 {
     TkTextSegment *ewPtr = (TkTextSegment *) chunkPtr->clientData;
     Tk_Window tkwin;
@@ -1156,10 +1162,11 @@ EmbWinDelayedUnmap(clientData)
  */
 
 int
-TkTextWindowIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing window. */
-    CONST char *name;		/* Name of window. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextWindowIndex (
+    TkText *textPtr,		/* Text widget containing window. */
+    CONST char *name,		/* Name of window. */
+    TkTextIndex *indexPtr	/* Index information gets stored here. */
+)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *ewPtr;

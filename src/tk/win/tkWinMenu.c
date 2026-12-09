@@ -184,9 +184,10 @@ static LRESULT CALLBACK	TkWinMenuProc _ANSI_ARGS_((HWND hwnd,
  */
 
 static int
-GetNewID(mePtr, menuIDPtr)
-    TkMenuEntry *mePtr;		/* The menu we are working with */
-    int *menuIDPtr;		/* The resulting id */
+GetNewID (
+    TkMenuEntry *mePtr,		/* The menu we are working with */
+    int *menuIDPtr		/* The resulting id */
+)
 {
     int found = 0;
     int newEntry;
@@ -272,9 +273,10 @@ FreeID (int commandID)
  */
 
 int
-TkpNewMenu(menuPtr)
-    TkMenu *menuPtr;	/* The common structure we are making the
+TkpNewMenu (
+    TkMenu *menuPtr	/* The common structure we are making the
 			 * platform structure for. */
+)
 {
     HMENU winMenuHdl;
     Tcl_HashEntry *hashEntryPtr;
@@ -320,8 +322,9 @@ TkpNewMenu(menuPtr)
  */
 
 void
-TkpDestroyMenu(menuPtr)
-    TkMenu *menuPtr;	    /* The common menu structure */
+TkpDestroyMenu (
+    TkMenu *menuPtr	    /* The common menu structure */
+)
 {
     HMENU winMenuHdl = (HMENU) menuPtr->platformData;
     char *searchName;
@@ -401,8 +404,9 @@ TkpDestroyMenu(menuPtr)
  */
 
 void
-TkpDestroyMenuEntry(mePtr)
-    TkMenuEntry *mePtr;		    /* The entry to destroy */
+TkpDestroyMenuEntry (
+    TkMenuEntry *mePtr		    /* The entry to destroy */
+)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     HMENU winMenuHdl = (HMENU) menuPtr->platformData;
@@ -437,8 +441,9 @@ TkpDestroyMenuEntry(mePtr)
  */
 
 static char *
-GetEntryText(mePtr)
-    TkMenuEntry *mePtr;		/* A pointer to the menu entry. */
+GetEntryText (
+    TkMenuEntry *mePtr		/* A pointer to the menu entry. */
+)
 {
     char *itemText;
 
@@ -810,8 +815,7 @@ TkpPostMenu(interp, menuPtr, x, y)
  */
 
 int
-TkpMenuNewEntry(mePtr)
-    TkMenuEntry *mePtr;
+TkpMenuNewEntry (TkMenuEntry *mePtr)
 {
     int commandID;
     TkMenu *menuPtr = mePtr->menuPtr;
@@ -2071,8 +2075,9 @@ DrawMenuEntryLabel(
  */
 
 void
-TkpComputeMenubarGeometry(menuPtr)
-    TkMenu *menuPtr;		/* Structure describing menu. */
+TkpComputeMenubarGeometry (
+    TkMenu *menuPtr		/* Structure describing menu. */
+)
 {
     TkpComputeStandardMenuGeometry(menuPtr);
 }
@@ -2152,10 +2157,11 @@ DrawTearoffEntry(menuPtr, mePtr, d, gc, tkfont, fmPtr, x, y, width, height)
  */
 
 int
-TkpConfigureMenuEntry(mePtr)
-    register TkMenuEntry *mePtr;	/* Information about menu entry;  may
+TkpConfigureMenuEntry (
+    register TkMenuEntry *mePtr	/* Information about menu entry;  may
 					 * or may not already have values for
 					 * some fields. */
+)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
 

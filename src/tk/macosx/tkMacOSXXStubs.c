@@ -1,4 +1,4 @@
-/* 
+/*
  * tkMacOSXXStubs.c --
  *
  *	This file contains most of the X calls called by Tk.  Many of
@@ -39,7 +39,7 @@
 #ifndef TCL_DEBUG
 #   define Debugger()
 #endif
- 
+
 #define ROOT_ID 10
 
 /*
@@ -65,7 +65,7 @@ int TkMacOSXXDestroyImage _ANSI_ARGS_((XImage *image));
 unsigned long TkMacOSXXGetPixel _ANSI_ARGS_((XImage *image, int x, int y));
 int TkMacOSXXPutPixel _ANSI_ARGS_((XImage *image, int x, int y,
 	unsigned long pixel));
-XImage *TkMacOSXXSubImage _ANSI_ARGS_((XImage *image, int x, int y, 
+XImage *TkMacOSXXSubImage _ANSI_ARGS_((XImage *image, int x, int y,
 	unsigned int width, unsigned int height));
 int TkMacOSXXAddPixel _ANSI_ARGS_((XImage *image, long value));
 int _XInitImageFuncPtrs _ANSI_ARGS_((XImage *image));
@@ -104,7 +104,7 @@ TkpOpenDisplay(
 	}
     }
     InitCursor();
-     
+
     graphicsDevice = GetMainDevice();
     display = (Display *) ckalloc(sizeof(Display));
     display->resource_alloc = MacXIdAlloc;
@@ -116,16 +116,16 @@ TkpOpenDisplay(
     display->display_name = macScreenName;
     display->qlen = 0;
     display->fd = fd;
-    
+
     screen->root = ROOT_ID;
     screen->display = display;
-    screen->root_depth = (*(*graphicsDevice)->gdPMap)->cmpSize *
-                               (*(*graphicsDevice)->gdPMap)->cmpCount;	
+    screen->root_depth = ((*(*graphicsDevice)->gdPMap)->cmpSize
+			  * (*(*graphicsDevice)->gdPMap)->cmpCount);
     screen->height = (*graphicsDevice)->gdRect.bottom -
 	(*graphicsDevice)->gdRect.top;
     screen->width = (*graphicsDevice)->gdRect.right -
 	(*graphicsDevice)->gdRect.left;
-    
+
     screen->mwidth = (screen->width * 254 + 360) / 720;
     screen->mheight = (screen->height * 254 + 360) / 720;
     screen->black_pixel = 0x00000000;
@@ -140,12 +140,12 @@ TkpOpenDisplay(
     screen->root_visual->map_entries = 2 ^ 8;
 
     gMacDisplay = (TkDisplay *) ckalloc(sizeof(TkDisplay));
-    
+
     /*
      * This is the quickest way to make sure that all the *Init
      * flags get properly initialized
      */
-    
+
     bzero (gMacDisplay, sizeof (TkDisplay));
     gMacDisplay->display = display;
     return gMacDisplay;
@@ -322,7 +322,7 @@ XGetImage(display, d, x, y, width, height, plane_mask, format)
     unsigned int height;
     unsigned long plane_mask;
     int format;
-{ 
+{
     XImage * imagePtr;
     Visual * visual = NULL;
     int      depth = 0;
@@ -400,17 +400,17 @@ XSetWMNormalHints(
 }
 
 XSizeHints *
-XAllocSizeHints()
+XAllocSizeHints (void)
 {
     /*
      * Always return NULL.  Tk code checks to see if NULL
      * is returned & does nothing if it is.
      */
-    
+
     return NULL;
 }
 
-XImage * 
+XImage *
 XCreateImage(
     Display* display,
     Visual* visual,
@@ -422,7 +422,7 @@ XCreateImage(
     unsigned int height,
     int bitmap_pad,
     int bytes_per_line)
-{ 
+{
     XImage *ximage;
 
     display->request++;
@@ -544,7 +544,7 @@ XQueryColors(
 {
 }
 
-int   
+int
 XQueryTree(display, w, root_return, parent_return, children_return,
         nchildren_return)
     Display* display;
@@ -587,7 +587,7 @@ XRefreshKeyboardMapping( XMappingEvent* x)
     Debugger();
 }
 
-void 
+void
 XSetIconName(
     Display* display,
     Window w,
@@ -599,13 +599,13 @@ XSetIconName(
     display->request++;
 }
 
-void 
+void
 XForceScreenSaver(
     Display* display,
     int mode)
 {
-    /* 
-     * This function is just a no-op.  It is defined to 
+    /*
+     * This function is just a no-op.  It is defined to
      * reset the screen saver.  However, there is no real
      * way to do this on a Mac.  Let me know if there is!
      */
@@ -655,10 +655,10 @@ TkGetServerInfo(
 	    buffer2, (char *) NULL);
 }
 /*
- * Image stuff 
+ * Image stuff
  */
 
-int 
+int
 TkMacOSXXDestroyImage(
     XImage *image)
 {
@@ -666,7 +666,7 @@ TkMacOSXXDestroyImage(
     return 0;
 }
 
-unsigned long 
+unsigned long
 TkMacOSXXGetPixel(
     XImage *image,
     int x,
@@ -685,7 +685,7 @@ TkMacOSXXGetPixel(
     return c;
 }
 
-int 
+int
 TkMacOSXXPutPixel(
     XImage *image,
     int x,
@@ -700,7 +700,7 @@ TkMacOSXXPutPixel(
     r  = (pixel & image->red_mask)>>16;
     g  = (pixel & image->green_mask)>>8;
     b  = (pixel & image->blue_mask);
-    cPix . red = r;  
+    cPix . red = r;
     cPix . green = g;
     cPix . blue = b;
     SetCPixel(x,y,&cPix);
@@ -719,7 +719,7 @@ TkMacOSXXSubImage(
     return NULL;
 }
 
-int 
+int
 TkMacOSXXAddPixel(
     XImage *image,
     long value)
@@ -756,7 +756,7 @@ XChangeWindowAttributes(
 {
 }
 
-void 
+void
 XSetWindowBackground(
 	Display *display,
 	Window window,
@@ -805,24 +805,24 @@ XSetWindowColormap(
     Debugger();
 }
 
-Status		
+Status
 XStringListToTextProperty(
-    char** list, 
-    int count, 
+    char** list,
+    int count,
     XTextProperty* text_prop_return)
 {
     Debugger();
     return (Status) 0;
 }
-void		
+void
 XSetWMClientMachine(
-    Display* display, 
-    Window w, 
+    Display* display,
+    Window w,
     XTextProperty* text_prop)
 {
     Debugger();
 }
-XIC		
+XIC
 XCreateIC(
     void)
 {

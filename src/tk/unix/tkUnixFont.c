@@ -317,8 +317,9 @@ FontPkgCleanup(ClientData clientData)
  */
 
 void
-TkpFontPkgInit(mainPtr)
-    TkMainInfo *mainPtr;	/* The application being created. */
+TkpFontPkgInit (
+    TkMainInfo *mainPtr	/* The application being created. */
+)
 {
     ThreadSpecificData *tsdPtr = (ThreadSpecificData *)
             Tcl_GetThreadData(&dataKey, sizeof(ThreadSpecificData));
@@ -803,8 +804,9 @@ TkpGetFontFromAttributes(tkFontPtr, tkwin, faPtr)
  */
 
 void
-TkpDeleteFont(tkFontPtr)
-    TkFont *tkFontPtr;		/* Token of font to be deleted. */
+TkpDeleteFont (
+    TkFont *tkFontPtr		/* Token of font to be deleted. */
+)
 {
     UnixFont *fontPtr;
 
@@ -2226,12 +2228,13 @@ SeenName(name, dsPtr)
  */
 
 static SubFont *
-CanUseFallback(fontPtr, faceName, ch)
-    UnixFont *fontPtr;		/* The font object that will own the new
+CanUseFallback (
+    UnixFont *fontPtr,		/* The font object that will own the new
 				 * screen font. */
-    CONST char *faceName;	/* Desired face name for new screen font. */
-    int ch;			/* The Unicode character that the new
+    CONST char *faceName,	/* Desired face name for new screen font. */
+    int ch			/* The Unicode character that the new
 				 * screen font must be able to display. */
+)
 {
     int i, nameIdx, numNames, srcLen;
     Tk_Uid hateFoundry;
@@ -2820,8 +2823,9 @@ IdentifySymbolEncodings (FontAttributes *faPtr)
  */
 
 static CONST char *
-GetEncodingAlias(name)
-    CONST char *name;		/* The name to look up. */
+GetEncodingAlias (
+    CONST char *name		/* The name to look up. */
+)
 {
     EncodingAlias *aliasPtr;
 

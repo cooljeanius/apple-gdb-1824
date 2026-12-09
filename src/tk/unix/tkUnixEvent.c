@@ -579,8 +579,9 @@ TkpSync(display)
  */
 
 static void
-OpenIM(dispPtr)
-    TkDisplay *dispPtr;		/* Tk's structure for the display. */
+OpenIM (
+    TkDisplay *dispPtr		/* Tk's structure for the display. */
+)
 {
     unsigned short i;
     XIMStyles *stylePtr;

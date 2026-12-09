@@ -1742,9 +1742,7 @@ set_verbose(void)
 }
 
 static CONST char *
-binformat(v, nbits)
-    unsigned int v;
-    int nbits;
+binformat (unsigned int v, int nbits)
 {
     static char bufs[8][64];
     static int bhand = 0;

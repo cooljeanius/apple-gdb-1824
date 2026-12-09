@@ -1158,8 +1158,9 @@ TkInvokeMenu(interp, menuPtr, index)
  */
 
 static void
-DestroyMenuInstance(menuPtr)
-    TkMenu *menuPtr;	/* Info about menu widget. */
+DestroyMenuInstance (
+    TkMenu *menuPtr	/* Info about menu widget. */
+)
 {
     int i;
     TkMenu *menuInstancePtr;
@@ -1274,8 +1275,9 @@ DestroyMenuInstance(menuPtr)
  */
 
 void
-TkDestroyMenu(menuPtr)
-    TkMenu *menuPtr;	/* Info about menu widget. */
+TkDestroyMenu (
+    TkMenu *menuPtr	/* Info about menu widget. */
+)
 {
     TkMenu *menuInstancePtr;
     TkMenuTopLevelList *topLevelListPtr, *nextTopLevelPtr;
@@ -1336,9 +1338,10 @@ TkDestroyMenu(menuPtr)
  */
 
 static void
-UnhookCascadeEntry(mePtr)
-    TkMenuEntry *mePtr;			/* The cascade entry we are removing
+UnhookCascadeEntry (
+    TkMenuEntry *mePtr			/* The cascade entry we are removing
 					 * from the cascade list. */
+)
 {
     TkMenuEntry *cascadeEntryPtr;
     TkMenuEntry *prevCascadePtr;
@@ -1666,8 +1669,9 @@ ConfigureMenu(interp, menuPtr, objc, objv)
  */
 
 static int
-PostProcessEntry(mePtr)
-    TkMenuEntry *mePtr;			/* The entry we are configuring. */
+PostProcessEntry (
+    TkMenuEntry *mePtr			/* The entry we are configuring. */
+)
 {
     TkMenu *menuPtr = mePtr->menuPtr;
     int index = mePtr->index;
@@ -2221,11 +2225,12 @@ MenuCmdDeletedProc(clientData)
  */
 
 static TkMenuEntry *
-MenuNewEntry(menuPtr, index, type)
-    TkMenu *menuPtr;		/* Menu that will hold the new entry. */
-    int index;			/* Where in the menu the new entry is to
+MenuNewEntry (
+    TkMenu *menuPtr,		/* Menu that will hold the new entry. */
+    int index,			/* Where in the menu the new entry is to
 				 * go. */
-    int type;			/* The type of the new entry. */
+    int type			/* The type of the new entry. */
+)
 {
     TkMenuEntry *mePtr;
     TkMenuEntry **newEntries;
@@ -2548,10 +2553,11 @@ MenuVarProc(clientData, interp, name1, name2, flags)
  */
 
 int
-TkActivateMenuEntry(menuPtr, index)
-    register TkMenu *menuPtr;		/* Menu in which to activate. */
-    int index;				/* Index of entry to activate, or
+TkActivateMenuEntry (
+    register TkMenu *menuPtr,		/* Menu in which to activate. */
+    int index				/* Index of entry to activate, or
 					 * -1 to deactivate all entries. */
+)
 {
     register TkMenuEntry *mePtr;
     int result = TCL_OK;
@@ -2597,8 +2603,7 @@ TkActivateMenuEntry(menuPtr, index)
  */
 
 int
-TkPostCommand(menuPtr)
-    TkMenu *menuPtr;
+TkPostCommand (TkMenu *menuPtr)
 {
     int result;
 
@@ -2929,8 +2934,9 @@ GetIndexFromCoords(interp, menuPtr, string, indexPtr)
  */
 
 static void
-RecursivelyDeleteMenu(menuPtr)
-    TkMenu *menuPtr;		/* The menubar instance we are deleting */
+RecursivelyDeleteMenu (
+    TkMenu *menuPtr		/* The menubar instance we are deleting */
+)
 {
     int i;
     TkMenuEntry *mePtr;
@@ -3387,9 +3393,10 @@ TkFindMenuReferencesObj(interp, objPtr)
  */
 
 void
-TkFreeMenuReferences(menuRefPtr)
-    TkMenuReferences *menuRefPtr;		/* The menu reference to
+TkFreeMenuReferences (
+    TkMenuReferences *menuRefPtr		/* The menu reference to
 						 * free */
+)
 {
     if ((menuRefPtr->menuPtr == NULL)
     	    && (menuRefPtr->parentEntryPtr == NULL)
@@ -3417,11 +3424,12 @@ TkFreeMenuReferences(menuRefPtr)
  */
 
 static void
-DeleteMenuCloneEntries(menuPtr, first, last)
-    TkMenu *menuPtr;		    /* the menu the command was issued with */
-    int	first;			    /* the zero-based first entry in the set
+DeleteMenuCloneEntries (
+    TkMenu *menuPtr,		    /* the menu the command was issued with */
+    int first,			    /* the zero-based first entry in the set
 				     * of entries to delete. */
-    int last;			    /* the zero-based last entry */
+    int last			    /* the zero-based last entry */
+)
 {
 
     TkMenu *menuListPtr;

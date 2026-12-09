@@ -902,8 +902,10 @@ TextWidgetCmd(clientData, interp, argc, argv)
  */
 
 static int
-TextIndexSortProc(first, second)
-    CONST VOID *first, *second;		/* Elements to be compared. */
+TextIndexSortProc (
+    CONST VOID *first,
+    CONST VOID *second		/* Elements to be compared. */
+)
 {
     TkTextIndex *pair1 = (TkTextIndex *) first;
     TkTextIndex *pair2 = (TkTextIndex *) second;
@@ -1357,12 +1359,13 @@ TextCmdDeletedProc(clientData)
  */
 
 static void
-InsertChars(textPtr, indexPtr, string)
-    TkText *textPtr;		/* Overall information about text widget. */
-    TkTextIndex *indexPtr;	/* Where to insert new characters.  May be
+InsertChars (
+    TkText *textPtr,		/* Overall information about text widget. */
+    TkTextIndex *indexPtr,	/* Where to insert new characters.  May be
 				 * modified and/or invalidated. */
-    CONST char *string;		/* Null-terminated string containing new
+    CONST char *string		/* Null-terminated string containing new
 				 * information to add to text. */
+)
 {
     int lineIndex, resetView, offset;
     TkTextIndex newTop;
@@ -1489,20 +1492,21 @@ InsertChars(textPtr, indexPtr, string)
  */
 
 static int
-DeleteChars(textPtr, index1String, index2String, indexPtr1, indexPtr2)
-    TkText *textPtr;		/* Overall information about text widget. */
-    CONST char *index1String;	/* String describing location of first
+DeleteChars (
+    TkText *textPtr,		/* Overall information about text widget. */
+    CONST char *index1String,	/* String describing location of first
 				 * character to delete. */
-    CONST char *index2String;	/* String describing location of last
+    CONST char *index2String,	/* String describing location of last
 				 * character to delete.  NULL means just
 				 * delete the one character given by
 				 * index1String. */
-    TkTextIndex *indexPtr1;	/* index describing location of first
+    TkTextIndex *indexPtr1,	/* index describing location of first
 				 * character to delete. */
-    TkTextIndex *indexPtr2;	/* index describing location of last
+    TkTextIndex *indexPtr2	/* index describing location of last
 				 * character to delete.  NULL means just
 				 * delete the one character given by
 				 * indexPtr1. */
+)
 {
     int line1, line2, line, byteIndex, resetView;
     TkTextIndex index1, index2;
@@ -2749,8 +2753,9 @@ DumpSegment(interp, key, value, command, index, what)
  */
 
 static int
-TextEditUndo(textPtr)
-    TkText     * textPtr;          /* Overall information about text widget. */
+TextEditUndo (
+    TkText *textPtr          /* Overall information about text widget. */
+)
 {
     int status;
 
@@ -2788,8 +2793,9 @@ TextEditUndo(textPtr)
  */
 
 static int
-TextEditRedo(textPtr)
-    TkText     * textPtr;       /* Overall information about text widget. */
+TextEditRedo (
+    TkText *textPtr       /* Overall information about text widget. */
+)
 {
     int status;
 
@@ -2986,8 +2992,10 @@ TextGetText(indexPtr1,indexPtr2, dsPtr)
  *    None.
  */
 
-static void updateDirtyFlag (textPtr)
-    TkText *textPtr;          /* Information about text widget. */
+static void
+updateDirtyFlag (
+    TkText *textPtr          /* Information about text widget. */
+)
 {
     int oldDirtyFlag;
 

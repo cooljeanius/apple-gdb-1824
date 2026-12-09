@@ -1,4 +1,4 @@
-/* 
+/*
  * tkMacOSXScrollbar.c --
  *
  *        This file implements the Macintosh specific portion of the scrollbar
@@ -56,11 +56,11 @@ typedef struct MacScrollbar {
 } MacScrollbar;
 
 /* Handle to the Scrollbar control structure */
-        
+
 
 /*
  * Flag bits for scrollbars on the Mac:
- * 
+ *
  * ALREADY_DEAD:                Non-zero means this scrollbar has been
  *                                destroyed, but has not been cleaned up.
  * IN_MODAL_LOOP:                Non-zero means this scrollbar is in the middle
@@ -108,7 +108,7 @@ static int         ScrollbarBindProc _ANSI_ARGS_((ClientData clientData,
 static void        ScrollbarEventProc _ANSI_ARGS_(( ClientData clientData, XEvent *eventPtr));
 static pascal void ThumbActionProc _ANSI_ARGS_((void));
 static void        UpdateControlValues _ANSI_ARGS_((MacScrollbar *macScrollPtr));
-                    
+
 /*
  * The class procedure table for the scrollbar widget.  Leave the proc fields
  * initialized to NULL, which should happen automatically because of the scope
@@ -141,7 +141,7 @@ TkpCreateScrollbar(
 {
     MacScrollbar * macScrollPtr;
     TkWindow *winPtr = (TkWindow *)tkwin;
-    
+
     if (scrollActionProc == NULL) {
         scrollActionProc = NewControlActionUPP (ScrollbarActionProc);
         thumbActionProc = NewThumbActionProc(ThumbActionProc);
@@ -190,13 +190,13 @@ TkpDisplayScrollbar(
     TkScrollbar *scrollPtr = (TkScrollbar *) clientData;
     MacScrollbar *macScrollPtr = (MacScrollbar *) clientData;
     Tk_Window tkwin = scrollPtr->tkwin;
-    
+
     MacDrawable *macDraw;
     CGrafPtr saveWorld;
     GDHandle saveDevice;
     GWorldPtr destPort;
     WindowRef windowRef;
-    
+
     if ((scrollPtr->tkwin == NULL) || !Tk_IsMapped(tkwin)) {
         goto done;
     }
@@ -242,7 +242,7 @@ TkpDisplayScrollbar(
         SInt16 maxValue;
         SInt16 procID;
         WindowRef frontNonFloating;
-        
+
         r.left = r.top = 0;
         r.right = r.bottom = 1;
 
@@ -257,13 +257,13 @@ TkpDisplayScrollbar(
                                 maxValue - minValue, true,
                                 NULL, &(macScrollPtr->sbHandle));
         SetControlReference(macScrollPtr->sbHandle, (SInt32) scrollPtr);
-        
+
         /*
          * If we are foremost then make us active.
          */
-        
+
         frontNonFloating = FrontNonFloatingWindow();
-        
+
         if ((windowRef == FrontWindow()) || TkpIsWindowFloating(windowRef)) {
             macScrollPtr->macFlags |= ACTIVE;
         }
@@ -274,7 +274,7 @@ TkpDisplayScrollbar(
      */
     windowRef  = GetControlOwner (macScrollPtr->sbHandle);
     UpdateControlValues(macScrollPtr);
-    
+
     if (macScrollPtr->macFlags & ACTIVE) {
         Draw1Control(macScrollPtr->sbHandle);
         if (macScrollPtr->macFlags & DRAW_GROW) {
@@ -291,9 +291,9 @@ TkpDisplayScrollbar(
                 0, TK_RELIEF_FLAT);
         }
     }
-    
+
     SetGWorld(saveWorld, saveDevice);
-     
+
     done:
     scrollPtr->flags &= ~REDRAW_PENDING;
 }
@@ -317,10 +317,11 @@ TkpDisplayScrollbar(
  */
 
 void
-TkpConfigureScrollbar(scrollPtr)
-    register TkScrollbar *scrollPtr;        /* Information about widget;  may or
+TkpConfigureScrollbar (
+    register TkScrollbar *scrollPtr        /* Information about widget;  may or
                                              * may not already have values for
                                              * some fields. */
+)
 {
 }
 
@@ -502,7 +503,7 @@ TkpScrollbarPosition(
 
     /*
      * All of the calculations in this procedure mirror those in
-     * DisplayScrollbar.  Be sure to keep the two consistent.  On the 
+     * DisplayScrollbar.  Be sure to keep the two consistent.  On the
      * Macintosh we use the OS call TestControl to do this mapping.
      * For TestControl to work, the scrollbar must be active and must
      * be in the current port.
@@ -516,7 +517,7 @@ TkpScrollbarPosition(
         HiliteControl(macScrollPtr->sbHandle, 0 );
     }
 
-    TkMacOSXWinBounds((TkWindow *) scrollPtr->tkwin, &bounds);                
+    TkMacOSXWinBounds((TkWindow *) scrollPtr->tkwin, &bounds);
     where.h = x0 + bounds.left;
     where.v = y0 + bounds.top;
     part = TestControl(((MacScrollbar *) scrollPtr)->sbHandle, where);
@@ -574,13 +575,13 @@ ThumbActionProc()
     Tcl_Interp *interp;
     MouseTrackingResult trackingResult;
     OSErr err;
-    
+
     if (scrollPtr == NULL) {
         return;
     }
 
     Tcl_DStringInit(&cmdString);
-    
+
     /*
      * First compute values that will remain constant during the tracking
      * of the thumb.  The variable trackBarSize is the length of the scrollbar
@@ -599,7 +600,7 @@ ThumbActionProc()
         trackBarPin = trackRect.top + scrollPtr->arrowLength
             + (scrollPtr->arrowLength / 2);
         InsetRect(&trackRect, -25, -113);
-        
+
     } else {
         trackBarSize = (double) (trackRect.right - trackRect.left
             - (scrollPtr->arrowLength * 3));
@@ -621,8 +622,8 @@ ThumbActionProc()
                 &currentPoint,
                 NULL,
                 &trackingResult);
-            
-        if ((err==noErr) 
+
+	if ((err==noErr)
                 && ((trackingResult == kMouseTrackingMouseDragged)
                 || (trackingResult == kMouseTrackingMouseMoved))) {
         /*
@@ -692,7 +693,7 @@ ScrollbarActionProc(
 {
     TkScrollbar *scrollPtr = (TkScrollbar *) GetControlReference(theControl);
     Tcl_DString cmdString;
-    
+
     Tcl_DStringInit(&cmdString);
     Tcl_DStringAppend(&cmdString, scrollPtr->command,
             scrollPtr->commandSize);
@@ -749,7 +750,7 @@ ScrollbarBindProc(
 
     Tcl_Preserve((ClientData)scrollPtr);
     macScrollPtr->macFlags |= IN_MODAL_LOOP;
-    
+
     if (eventPtr->type == ButtonPress) {
             Point where;
             Rect bounds;
@@ -770,7 +771,7 @@ ScrollbarBindProc(
         SetGWorld(destPort, NULL);
         TkMacOSXSetUpClippingRgn(Tk_WindowId(scrollPtr->tkwin));
 
-        TkMacOSXWinBounds((TkWindow *) scrollPtr->tkwin, &bounds);                
+	TkMacOSXWinBounds((TkWindow *) scrollPtr->tkwin, &bounds);
             where.h = eventPtr->xbutton.x + bounds.left;
             where.v = eventPtr->xbutton.y + bounds.top;
         part = TestControl(macScrollPtr->sbHandle, where);
@@ -815,12 +816,12 @@ ScrollbarBindProc(
                 Tcl_DStringAppendElement(&cmdString, valueString);
                 Tcl_DStringAppend(&cmdString, "; update idletasks",
                         strlen("; update idletasks"));
-                
+
                 interp = scrollPtr->interp;
                 Tcl_Preserve((ClientData) interp);
                 Tcl_GlobalEval(interp, cmdString.string);
                 Tcl_Release((ClientData) interp);
-                Tcl_DStringFree(&cmdString);                
+		Tcl_DStringFree(&cmdString);
             }
         } else if (part != 0) {
             /*
@@ -831,7 +832,7 @@ ScrollbarBindProc(
             TrackControl(macScrollPtr->sbHandle, where, scrollActionProc);
             HiliteControl(macScrollPtr->sbHandle, 0);
         }
-        
+
         /*
          * The TrackControl call will "eat" the ButtonUp event.  We now
          * generate a ButtonUp event so Tk will unset implicit grabs etc.
@@ -851,7 +852,7 @@ ScrollbarBindProc(
     }
     macScrollPtr->macFlags &= ~IN_MODAL_LOOP;
     Tcl_Release((ClientData)scrollPtr);
-    
+
     return TCL_OK;
 }
 
@@ -936,16 +937,16 @@ UpdateControlValues(
      * NOTE: changing the control record directly may not work when
      * Apple releases the Copland version of the MacOS (or when hell is cold).
      */
-     
+
     contrlRect.left   = macDraw->xOff + scrollPtr->inset;
     contrlRect.top    = macDraw->yOff + scrollPtr->inset;
     contrlRect.right  = macDraw->xOff + Tk_Width(tkwin) - scrollPtr->inset;
     contrlRect.bottom = macDraw->yOff + Tk_Height(tkwin) - scrollPtr->inset;
-        
+
     SetControlBounds(macScrollPtr->sbHandle, &contrlRect );
-    
+
     /*
-     * To make Tk applications look more like Macintosh applications without 
+     * To make Tk applications look more like Macintosh applications without
      * requiring additional work by the Tk developer we do some cute tricks.
      * The first trick plays with the size of the widget to get it to overlap
      * with the side of the window by one pixel (we don't do this if the placer
@@ -976,7 +977,7 @@ UpdateControlValues(
             TkpComputeScrollbarGeometry(scrollPtr);
         }
     }
-    
+
     if (portRect.top == contrlRect.top) {
         if (macScrollPtr->macFlags & AUTO_ADJUST) {
             contrlRect.top--;
@@ -993,7 +994,7 @@ UpdateControlValues(
             TkpComputeScrollbarGeometry(scrollPtr);
         }
     }
-        
+
     if (portRect.right == contrlRect.right) {
         flushRight = true;
         if (macScrollPtr->macFlags & AUTO_ADJUST) {
@@ -1011,7 +1012,7 @@ UpdateControlValues(
             TkpComputeScrollbarGeometry(scrollPtr);
         }
     }
-        
+
     if (portRect.bottom == contrlRect.bottom) {
         flushBottom = true;
         if (macScrollPtr->macFlags & AUTO_ADJUST) {
@@ -1050,7 +1051,7 @@ UpdateControlValues(
     } else {
         TkMacOSXSetScrollbarGrow((TkWindow *) tkwin, false);
     }
-    
+
     /*
      * Given the Tk parameters for the fractions of the start and
      * end of the thumb, the following calculation determines the
@@ -1058,12 +1059,12 @@ UpdateControlValues(
      */
     middle = scrollPtr->firstFraction / (scrollPtr->firstFraction +
             (1.0 - scrollPtr->lastFraction));
-    
-    viewSize = (SInt32) ((scrollPtr->lastFraction - scrollPtr->firstFraction) 
+
+    viewSize = (SInt32) ((scrollPtr->lastFraction - scrollPtr->firstFraction)
             * MAX_SCROLLBAR_DVALUE);
-    
+
     SetControlViewSize(macScrollPtr->sbHandle,viewSize);
-    SetControlValue(macScrollPtr->sbHandle, 
+    SetControlValue(macScrollPtr->sbHandle,
             (short) (middle * MAX_SCROLLBAR_VALUE) );
     contrlHilite = GetControlHilite(macScrollPtr->sbHandle);
     SetControlMinimum(macScrollPtr->sbHandle, 0);
@@ -1075,7 +1076,7 @@ UpdateControlValues(
             HiliteControl(macScrollPtr->sbHandle, 0);
         }
     }
-    
+
     if ( !IsControlVisible (macScrollPtr -> sbHandle) ) {
         SetControlVisibility(macScrollPtr->sbHandle,TRUE,FALSE);
     }

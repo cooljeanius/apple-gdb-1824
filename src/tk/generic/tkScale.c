@@ -790,8 +790,9 @@ ScaleWorldChanged(instanceData)
  */
 
 static void
-ComputeFormat(scalePtr)
-    TkScale *scalePtr;			/* Information about scale widget. */
+ComputeFormat (
+    TkScale *scalePtr			/* Information about scale widget. */
+)
 {
     double maxValue, x;
     int mostSigDigit, numDigits, leastSigDigit, afterDecimal;
@@ -900,8 +901,9 @@ ComputeFormat(scalePtr)
  */
 
 static void
-ComputeScaleGeometry(scalePtr)
-    register TkScale *scalePtr;		/* Information about widget. */
+ComputeScaleGeometry (
+    register TkScale *scalePtr		/* Information about widget. */
+)
 {
     char valueString[PRINT_CHARS];
     int tmp, valuePixels, x, y, extraSpace;
@@ -1104,10 +1106,11 @@ ScaleCmdDeletedProc(clientData)
  */
 
 void
-TkEventuallyRedrawScale(scalePtr, what)
-    register TkScale *scalePtr;	/* Information about widget. */
-    int what;			/* What to redraw:  REDRAW_SLIDER
+TkEventuallyRedrawScale (
+    register TkScale *scalePtr,	/* Information about widget. */
+    int what			/* What to redraw:  REDRAW_SLIDER
 				 * or REDRAW_ALL. */
+)
 {
     if ((what == 0) || (scalePtr->tkwin == NULL)
 	    || !Tk_IsMapped(scalePtr->tkwin)) {
@@ -1138,9 +1141,10 @@ TkEventuallyRedrawScale(scalePtr, what)
  */
 
 double
-TkRoundToResolution(scalePtr, value)
-    TkScale *scalePtr;		/* Information about scale widget. */
-    double value;		/* Value to round. */
+TkRoundToResolution (
+    TkScale *scalePtr,		/* Information about scale widget. */
+    double value		/* Value to round. */
+)
 {
     double rem, new, tick;
 
@@ -1265,14 +1269,15 @@ ScaleVarProc(clientData, interp, name1, name2, flags)
  */
 
 void
-TkScaleSetValue(scalePtr, value, setVar, invokeCommand)
-    register TkScale *scalePtr;	/* Info about widget. */
-    double value;		/* New value for scale.  Gets adjusted
+TkScaleSetValue (
+    register TkScale *scalePtr,	/* Info about widget. */
+    double value,		/* New value for scale.  Gets adjusted
 				 * if it's off the scale. */
-    int setVar;			/* Non-zero means reflect new value through
+    int setVar,			/* Non-zero means reflect new value through
 				 * to associated variable, if any. */
-    int invokeCommand;		/* Non-zero means invoked -command option
+    int invokeCommand		/* Non-zero means invoked -command option
 				 * to notify of new value, 0 means don't. */
+)
 {
     value = TkRoundToResolution(scalePtr, value);
     if ((value < scalePtr->fromValue)
@@ -1316,8 +1321,9 @@ TkScaleSetValue(scalePtr, value, setVar, invokeCommand)
  */
 
 static void
-ScaleSetVariable(scalePtr)
-    register TkScale *scalePtr;	/* Info about widget. */
+ScaleSetVariable (
+    register TkScale *scalePtr	/* Info about widget. */
+)
 {
     if (scalePtr->varNamePtr != NULL) {
 	char string[PRINT_CHARS];
@@ -1349,10 +1355,12 @@ ScaleSetVariable(scalePtr)
  */
 
 double
-TkScalePixelToValue(scalePtr, x, y)
-    register TkScale *scalePtr;		/* Information about widget. */
-    int x, y;				/* Coordinates of point within
+TkScalePixelToValue (
+    register TkScale *scalePtr,		/* Information about widget. */
+    int x,
+    int y				/* Coordinates of point within
 					 * window. */
+)
 {
     double value, pixelRange;
 
@@ -1409,9 +1417,10 @@ TkScalePixelToValue(scalePtr, x, y)
  */
 
 int
-TkScaleValueToPixel(scalePtr, value)
-    register TkScale *scalePtr;		/* Information about widget. */
-    double value;			/* Reading of the widget. */
+TkScaleValueToPixel (
+    register TkScale *scalePtr,		/* Information about widget. */
+    double value			/* Reading of the widget. */
+)
 {
     int y, pixelRange;
     double valueRange;

@@ -50,8 +50,9 @@ static FileFilter *	GetFilter _ANSI_ARGS_((FileFilterList * flistPtr,
  */
 
 void
-TkInitFileFilters(flistPtr)
-    FileFilterList * flistPtr;	/* The structure to be initialized. */
+TkInitFileFilters (
+    FileFilterList *flistPtr	/* The structure to be initialized. */
+)
 {
     flistPtr->filters = NULL;
     flistPtr->filtersTail = NULL;
@@ -118,7 +119,7 @@ TkGetFileFilters(interp, flistPtr, string, isWindows)
 	    code = TCL_ERROR;
 	    goto done;
 	}
-	
+
 	if (count != 2 && count != 3) {
 	    Tcl_AppendResult(interp, "bad file type \"", listArgv[i], "\", ",
 		"should be \"typeName {extension ?extensions ...?} ",
@@ -172,8 +173,9 @@ TkGetFileFilters(interp, flistPtr, string, isWindows)
  */
 
 void
-TkFreeFileFilters(flistPtr)
-    FileFilterList * flistPtr;	/* List of file filters to free */
+TkFreeFileFilters (
+    FileFilterList *flistPtr	/* List of file filters to free */
+)
 {
     FileFilter * filterPtr, *toFree;
 
@@ -242,7 +244,7 @@ static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
     }
 
     /*
-     * Add the clause into the list of clauses 
+     * Add the clause into the list of clauses
      */
 
     clausePtr = (FileFilterClause*)ckalloc(sizeof(FileFilterClause));
@@ -263,7 +265,7 @@ static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
 	for (i=0; i<globCount; i++) {
 	    GlobPattern * globPtr = (GlobPattern*)ckalloc(sizeof(GlobPattern));
 	    int len;
-	    
+
 	    len = (strlen(globList[i]) + 1) * sizeof(char);
 
 	    if (globList[i][0] && globList[i][0] != '*') {
@@ -338,7 +340,7 @@ static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
     }
 
     return code;
-}	
+}
 
 /*
  *----------------------------------------------------------------------
@@ -355,12 +357,14 @@ static int AddClause(interp, filterPtr, patternsStr, ostypesStr, isWindows)
  *----------------------------------------------------------------------
  */
 
-static FileFilter * GetFilter(flistPtr, name)
-    FileFilterList * flistPtr;	/* The FileFilterList that contains the
+static FileFilter *
+GetFilter (
+    FileFilterList *flistPtr,	/* The FileFilterList that contains the
 				 * newly created filter */
-    CONST char * name;		/* Name of the filter. It is usually displayed
+    CONST char *name		/* Name of the filter. It is usually displayed
 				 * in the "File Types" listbox in the file
 				 * dialogs. */
+)
 {
     FileFilter * filterPtr;
 
@@ -404,8 +408,9 @@ static FileFilter * GetFilter(flistPtr, name)
  */
 
 static void
-FreeClauses(filterPtr)
-    FileFilter * filterPtr;	/* FileFilter whose clauses are to be freed */
+FreeClauses (
+    FileFilter *filterPtr	/* FileFilter whose clauses are to be freed */
+)
 {
     FileFilterClause * clausePtr, * toFree;
 
@@ -437,8 +442,9 @@ FreeClauses(filterPtr)
  */
 
 static void
-FreeGlobPatterns(clausePtr)
-    FileFilterClause * clausePtr;/* The clause whose patterns are to be freed*/
+FreeGlobPatterns (
+    FileFilterClause *clausePtr/* The clause whose patterns are to be freed*/
+)
 {
     GlobPattern * globPtr, * toFree;
 
@@ -469,9 +475,10 @@ FreeGlobPatterns(clausePtr)
  */
 
 static void
-FreeMacFileTypes(clausePtr)
-    FileFilterClause * clausePtr;  /* The clause whose mac types are to be
+FreeMacFileTypes (
+    FileFilterClause *clausePtr  /* The clause whose mac types are to be
 				    * freed */
+)
 {
     MacFileType * mfPtr, * toFree;
 

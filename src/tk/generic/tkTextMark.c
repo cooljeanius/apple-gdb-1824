@@ -1,4 +1,4 @@
-/* 
+/*
  * tkTextMark.c --
  *
  *	This file contains the procedure that implement marks for
@@ -233,10 +233,11 @@ TkTextMarkCmd(textPtr, interp, argc, argv)
  */
 
 TkTextSegment *
-TkTextSetMark(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget in which to create mark. */
-    CONST char *name;			/* Name of mark to set. */
-    TkTextIndex *indexPtr;	/* Where to set mark. */
+TkTextSetMark (
+    TkText *textPtr,		/* Text widget in which to create mark. */
+    CONST char *name,			/* Name of mark to set. */
+    TkTextIndex *indexPtr	/* Where to set mark. */
+)
 {
     Tcl_HashEntry *hPtr;
     TkTextSegment *markPtr;
@@ -310,10 +311,11 @@ TkTextSetMark(textPtr, name, indexPtr)
  */
 
 void
-TkTextMarkSegToIndex(textPtr, markPtr, indexPtr)
-    TkText *textPtr;		/* Text widget containing mark. */
-    TkTextSegment *markPtr;	/* Mark segment. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here.  */
+TkTextMarkSegToIndex (
+    TkText *textPtr,		/* Text widget containing mark. */
+    TkTextSegment *markPtr,	/* Mark segment. */
+    TkTextIndex *indexPtr	/* Index information gets stored here.  */
+)
 {
     TkTextSegment *segPtr;
 
@@ -348,10 +350,11 @@ TkTextMarkSegToIndex(textPtr, markPtr, indexPtr)
  */
 
 int
-TkTextMarkNameToIndex(textPtr, name, indexPtr)
-    TkText *textPtr;		/* Text widget containing mark. */
-    CONST char *name;		/* Name of mark. */
-    TkTextIndex *indexPtr;	/* Index information gets stored here. */
+TkTextMarkNameToIndex (
+    TkText *textPtr,		/* Text widget containing mark. */
+    CONST char *name,		/* Name of mark. */
+    TkTextIndex *indexPtr	/* Index information gets stored here. */
+)
 {
     Tcl_HashEntry *hPtr;
 
@@ -384,12 +387,13 @@ TkTextMarkNameToIndex(textPtr, name, indexPtr)
 
 	/* ARGSUSED */
 static int
-MarkDeleteProc(segPtr, linePtr, treeGone)
-    TkTextSegment *segPtr;		/* Segment being deleted. */
-    TkTextLine *linePtr;		/* Line containing segment. */
-    int treeGone;			/* Non-zero means the entire tree is
+MarkDeleteProc (
+    TkTextSegment *segPtr,		/* Segment being deleted. */
+    TkTextLine *linePtr,		/* Line containing segment. */
+    int treeGone			/* Non-zero means the entire tree is
 					 * being deleted, so everything must
 					 * get cleaned up. */
+)
 {
     return 1;
 }
@@ -412,9 +416,10 @@ MarkDeleteProc(segPtr, linePtr, treeGone)
  */
 
 static TkTextSegment *
-MarkCleanupProc(markPtr, linePtr)
-    TkTextSegment *markPtr;		/* Mark segment that's being moved. */
-    TkTextLine *linePtr;		/* Line that now contains segment. */
+MarkCleanupProc (
+    TkTextSegment *markPtr,		/* Mark segment that's being moved. */
+    TkTextLine *linePtr		/* Line that now contains segment. */
+)
 {
     markPtr->body.mark.linePtr = linePtr;
     return markPtr;
@@ -441,21 +446,21 @@ MarkCleanupProc(markPtr, linePtr)
 
 	/*ARGSUSED*/
 static int
-MarkLayoutProc(textPtr, indexPtr, segPtr, offset, maxX, maxChars,
-	noCharsYet, wrapMode, chunkPtr)
-    TkText *textPtr;		/* Text widget being layed out. */
-    TkTextIndex *indexPtr;	/* Identifies first character in chunk. */
-    TkTextSegment *segPtr;	/* Segment corresponding to indexPtr. */
-    int offset;			/* Offset within segPtr corresponding to
+MarkLayoutProc (
+    TkText *textPtr,		/* Text widget being layed out. */
+    TkTextIndex *indexPtr,	/* Identifies first character in chunk. */
+    TkTextSegment *segPtr,	/* Segment corresponding to indexPtr. */
+    int offset,			/* Offset within segPtr corresponding to
 				 * indexPtr (always 0). */
-    int maxX;			/* Chunk must not occupy pixels at this
+    int maxX,			/* Chunk must not occupy pixels at this
 				 * position or higher. */
-    int maxChars;		/* Chunk must not include more than this
+    int maxChars,		/* Chunk must not include more than this
 				 * many characters. */
-    int noCharsYet;		/* Non-zero means no characters have been
+    int noCharsYet,		/* Non-zero means no characters have been
 				 * assigned to this line yet. */
-    TkWrapMode wrapMode;	/* Not used. */
-    register TkTextDispChunk *chunkPtr;
+    TkWrapMode wrapMode,	/* Not used. */
+    register TkTextDispChunk *chunkPtr
+)
 				/* Structure to fill in with information
 				 * about this chunk.  The x field has already
 				 * been set by the caller. */
@@ -575,10 +580,11 @@ TkTextInsertDisplayProc(chunkPtr, x, y, height, baseline, display, dst, screenY)
 
 	/* ARGSUSED */
 static void
-InsertUndisplayProc(textPtr, chunkPtr)
-    TkText *textPtr;			/* Overall information about text
+InsertUndisplayProc (
+    TkText *textPtr,			/* Overall information about text
 					 * widget. */
-    TkTextDispChunk *chunkPtr;		/* Chunk that is about to be freed. */
+    TkTextDispChunk *chunkPtr		/* Chunk that is about to be freed. */
+)
 {
     return;
 }
@@ -602,9 +608,10 @@ InsertUndisplayProc(textPtr, chunkPtr)
  */
 
 static void
-MarkCheckProc(markPtr, linePtr)
-    TkTextSegment *markPtr;		/* Segment to check. */
-    TkTextLine *linePtr;		/* Line containing segment. */
+MarkCheckProc (
+    TkTextSegment *markPtr,		/* Segment to check. */
+    TkTextLine *linePtr		/* Line containing segment. */
+)
 {
     Tcl_HashSearch search;
     Tcl_HashEntry *hPtr;
@@ -672,7 +679,7 @@ MarkFindNext(interp, textPtr, string)
 	if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
 	    return TCL_ERROR;
 	}
-	for (offset = 0, segPtr = index.linePtr->segPtr; 
+	for (offset = 0, segPtr = index.linePtr->segPtr;
 		segPtr != NULL && offset < index.byteIndex;
 		offset += segPtr->size,	segPtr = segPtr->nextPtr) {
 	    /* Empty loop body */ ;
@@ -745,7 +752,7 @@ MarkFindPrev(interp, textPtr, string)
 	if (TkTextGetIndex(interp, textPtr, string, &index) != TCL_OK) {
 	    return TCL_ERROR;
 	}
-	for (offset = 0, segPtr = index.linePtr->segPtr; 
+	for (offset = 0, segPtr = index.linePtr->segPtr;
 		segPtr != NULL && offset < index.byteIndex;
 		offset += segPtr->size, segPtr = segPtr->nextPtr) {
 	    /* Empty loop body */ ;
@@ -756,7 +763,7 @@ MarkFindPrev(interp, textPtr, string)
 	 * segPtr points just past the first possible candidate,
 	 * or at the begining of the line.
 	 */
-	for (prevPtr = NULL, seg2Ptr = index.linePtr->segPtr; 
+	for (prevPtr = NULL, seg2Ptr = index.linePtr->segPtr;
 		seg2Ptr != NULL && seg2Ptr != segPtr;
 		seg2Ptr = seg2Ptr->nextPtr) {
 	    if (seg2Ptr->typePtr == &tkTextRightMarkType ||
@@ -765,7 +772,7 @@ MarkFindPrev(interp, textPtr, string)
 	    }
 	}
 	if (prevPtr != NULL) {
-	    Tcl_SetResult(interp, 
+	    Tcl_SetResult(interp,
 		Tcl_GetHashKey(&textPtr->markTable, prevPtr->body.mark.hPtr),
 		TCL_STATIC);
 	    return TCL_OK;

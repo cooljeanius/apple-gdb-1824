@@ -1,4 +1,4 @@
-/* 
+/*
  * tkTextIndex.c --
  *
  *	This module provides procedures that manipulate indices for
@@ -54,13 +54,14 @@ static CONST char *	StartEnd _ANSI_ARGS_((CONST char *string,
  */
 
 TkTextIndex *
-TkTextMakeByteIndex(tree, lineIndex, byteIndex, indexPtr)
-    TkTextBTree tree;		/* Tree that lineIndex and charIndex refer
+TkTextMakeByteIndex (
+    TkTextBTree tree,		/* Tree that lineIndex and charIndex refer
 				 * to. */
-    int lineIndex;		/* Index of desired line (0 means first
+    int lineIndex,		/* Index of desired line (0 means first
 				 * line of text). */
-    int byteIndex;		/* Byte index of desired character. */
-    TkTextIndex *indexPtr;	/* Structure to fill in. */
+    int byteIndex,		/* Byte index of desired character. */
+    TkTextIndex *indexPtr	/* Structure to fill in. */
+)
 {
     TkTextSegment *segPtr;
     int index;
@@ -87,7 +88,7 @@ TkTextMakeByteIndex(tree, lineIndex, byteIndex, indexPtr)
 
     /*
      * Verify that the index is within the range of the line and points
-     * to a valid character boundary.  
+     * to a valid character boundary.
      */
 
     index = 0;
@@ -98,7 +99,7 @@ TkTextMakeByteIndex(tree, lineIndex, byteIndex, indexPtr)
 	     * the last character on the line is guaranteed to be a '\n',
 	     * we can back up a constant sizeof(char) bytes.
 	     */
-	     
+
 	    indexPtr->byteIndex = index - sizeof(char);
 	    break;
 	}
@@ -145,13 +146,14 @@ TkTextMakeByteIndex(tree, lineIndex, byteIndex, indexPtr)
  */
 
 TkTextIndex *
-TkTextMakeCharIndex(tree, lineIndex, charIndex, indexPtr)
-    TkTextBTree tree;		/* Tree that lineIndex and charIndex refer
+TkTextMakeCharIndex (
+    TkTextBTree tree,		/* Tree that lineIndex and charIndex refer
 				 * to. */
-    int lineIndex;		/* Index of desired line (0 means first
+    int lineIndex,		/* Index of desired line (0 means first
 				 * line of text). */
-    int charIndex;		/* Index of desired character. */
-    TkTextIndex *indexPtr;	/* Structure to fill in. */
+    int charIndex,		/* Index of desired character. */
+    TkTextIndex *indexPtr	/* Structure to fill in. */
+)
 {
     register TkTextSegment *segPtr;
     char *p, *start, *end;
@@ -185,7 +187,7 @@ TkTextMakeCharIndex(tree, lineIndex, charIndex, indexPtr)
 	     * the last character on the line is guaranteed to be a '\n',
 	     * we can back up a constant sizeof(char) bytes.
 	     */
-	     
+
 	    indexPtr->byteIndex = index - sizeof(char);
 	    break;
 	}
@@ -238,10 +240,11 @@ TkTextMakeCharIndex(tree, lineIndex, charIndex, indexPtr)
  */
 
 TkTextSegment *
-TkTextIndexToSeg(indexPtr, offsetPtr)
-    CONST TkTextIndex *indexPtr;/* Text index. */
-    int *offsetPtr;		/* Where to store offset within segment, or
+TkTextIndexToSeg (
+    CONST TkTextIndex *indexPtr,/* Text index. */
+    int *offsetPtr		/* Where to store offset within segment, or
 				 * NULL if offset isn't wanted. */
+)
 {
     TkTextSegment *segPtr;
     int offset;
@@ -276,9 +279,10 @@ TkTextIndexToSeg(indexPtr, offsetPtr)
  */
 
 int
-TkTextSegToOffset(segPtr, linePtr)
-    CONST TkTextSegment *segPtr;/* Segment whose offset is desired. */
-    CONST TkTextLine *linePtr;	/* Line containing segPtr. */
+TkTextSegToOffset (
+    CONST TkTextSegment *segPtr,/* Segment whose offset is desired. */
+    CONST TkTextLine *linePtr	/* Line containing segPtr. */
+)
 {
     CONST TkTextSegment *segPtr2;
     int offset;
@@ -417,7 +421,7 @@ TkTextGetIndex(interp, textPtr, string, indexPtr)
 	}
 	TkTextPixelIndex(textPtr, x, y, indexPtr);
 	endOfBase = end;
-	goto gotBase; 
+	goto gotBase;
     }
 
     if (isdigit(UCHAR(string[0])) || (string[0] == '-')) {
@@ -521,7 +525,7 @@ TkTextGetIndex(interp, textPtr, string, indexPtr)
 	if (*cp == 0) {
 	    break;
 	}
-    
+
 	if ((*cp == '+') || (*cp == '-')) {
 	    cp = ForwBack(cp, indexPtr);
 	} else {
@@ -546,7 +550,7 @@ TkTextGetIndex(interp, textPtr, string, indexPtr)
  *---------------------------------------------------------------------------
  *
  * TkTextPrintIndex --
- *	
+ *
  *	This procedure generates a string description of an index, suitable
  *	for reading in again later.
  *
@@ -560,10 +564,11 @@ TkTextGetIndex(interp, textPtr, string, indexPtr)
  */
 
 void
-TkTextPrintIndex(indexPtr, string)
-    CONST TkTextIndex *indexPtr;/* Pointer to index. */
-    char *string;		/* Place to store the position.  Must have
+TkTextPrintIndex (
+    CONST TkTextIndex *indexPtr,/* Pointer to index. */
+    char *string		/* Place to store the position.  Must have
 				 * at least TK_POS_CHARS characters. */
+)
 {
     TkTextSegment *segPtr;
     int numBytes, charIndex;
@@ -609,9 +614,10 @@ TkTextPrintIndex(indexPtr, string)
  */
 
 int
-TkTextIndexCmp(index1Ptr, index2Ptr)
-    CONST TkTextIndex *index1Ptr;		/* First index. */
-    CONST TkTextIndex *index2Ptr;		/* Second index. */
+TkTextIndexCmp (
+    CONST TkTextIndex *index1Ptr,		/* First index. */
+    CONST TkTextIndex *index2Ptr		/* Second index. */
+)
 {
     int line1, line2;
 
@@ -656,12 +662,13 @@ TkTextIndexCmp(index1Ptr, index2Ptr)
  */
 
 static CONST char *
-ForwBack(string, indexPtr)
-    CONST char *string;		/* String to parse for additional info
-				 * about modifier (count and units). 
+ForwBack (
+    CONST char *string,		/* String to parse for additional info
+				 * about modifier (count and units).
 				 * Points to "+" or "-" that starts
 				 * modifier. */
-    TkTextIndex *indexPtr;	/* Index to update as specified in string. */
+    TkTextIndex *indexPtr	/* Index to update as specified in string. */
+)
 {
     register CONST char *p, *units;
     char *end;
@@ -691,7 +698,7 @@ ForwBack(string, indexPtr)
      * accordingly.
      */
 
-    units = p; 
+    units = p;
     while ((*p != '\0') && !isspace(UCHAR(*p)) && (*p != '+') && (*p != '-')) {
 	p++;
     }
@@ -759,11 +766,12 @@ ForwBack(string, indexPtr)
  */
 
 void
-TkTextIndexForwBytes(srcPtr, byteCount, dstPtr)
-    CONST TkTextIndex *srcPtr;	/* Source index. */
-    int byteCount;		/* How many bytes forward to move.  May be
+TkTextIndexForwBytes (
+    CONST TkTextIndex *srcPtr,	/* Source index. */
+    int byteCount,		/* How many bytes forward to move.  May be
 				 * negative. */
-    TkTextIndex *dstPtr;	/* Destination index: gets modified. */
+    TkTextIndex *dstPtr	/* Destination index: gets modified. */
+)
 {
     TkTextLine *linePtr;
     TkTextSegment *segPtr;
@@ -825,11 +833,12 @@ TkTextIndexForwBytes(srcPtr, byteCount, dstPtr)
  */
 
 void
-TkTextIndexForwChars(srcPtr, charCount, dstPtr)
-    CONST TkTextIndex *srcPtr;	/* Source index. */
-    int charCount;		/* How many characters forward to move.
+TkTextIndexForwChars (
+    CONST TkTextIndex *srcPtr,	/* Source index. */
+    int charCount,		/* How many characters forward to move.
 				 * May be negative. */
-    TkTextIndex *dstPtr;	/* Destination index: gets modified. */
+    TkTextIndex *dstPtr	/* Destination index: gets modified. */
+)
 {
     TkTextLine *linePtr;
     TkTextSegment *segPtr;
@@ -883,7 +892,7 @@ TkTextIndexForwChars(srcPtr, charCount, dstPtr)
 	 * back up one byte (for the terminal '\n' character) and return
 	 * that index.
 	 */
-	 
+
 	linePtr = TkBTreeNextLine(dstPtr->linePtr);
 	if (linePtr == NULL) {
 	    dstPtr->byteIndex -= sizeof(char);
@@ -915,11 +924,12 @@ TkTextIndexForwChars(srcPtr, charCount, dstPtr)
  */
 
 void
-TkTextIndexBackBytes(srcPtr, byteCount, dstPtr)
-    CONST TkTextIndex *srcPtr;	/* Source index. */
-    int byteCount;		/* How many bytes backward to move.  May be
+TkTextIndexBackBytes (
+    CONST TkTextIndex *srcPtr,	/* Source index. */
+    int byteCount,		/* How many bytes backward to move.  May be
 				 * negative. */
-    TkTextIndex *dstPtr;	/* Destination index: gets modified. */
+    TkTextIndex *dstPtr	/* Destination index: gets modified. */
+)
 {
     TkTextSegment *segPtr;
     int lineIndex;
@@ -979,11 +989,12 @@ TkTextIndexBackBytes(srcPtr, byteCount, dstPtr)
  */
 
 void
-TkTextIndexBackChars(srcPtr, charCount, dstPtr)
-    CONST TkTextIndex *srcPtr;	/* Source index. */
-    int charCount;		/* How many characters backward to move.
+TkTextIndexBackChars (
+    CONST TkTextIndex *srcPtr,	/* Source index. */
+    int charCount,		/* How many characters backward to move.
 				 * May be negative. */
-    TkTextIndex *dstPtr;	/* Destination index: gets modified. */
+    TkTextIndex *dstPtr	/* Destination index: gets modified. */
+)
 {
     TkTextSegment *segPtr, *oldPtr;
     int lineIndex, segSize;
@@ -1002,7 +1013,7 @@ TkTextIndexBackChars(srcPtr, charCount, dstPtr)
      */
 
     lineIndex = -1;
-    
+
     segSize = dstPtr->byteIndex;
     for (segPtr = dstPtr->linePtr->segPtr; ; segPtr = segPtr->nextPtr) {
 	if (segSize <= segPtr->size) {
@@ -1096,12 +1107,13 @@ TkTextIndexBackChars(srcPtr, charCount, dstPtr)
  */
 
 static CONST char *
-StartEnd(string, indexPtr)
-    CONST char *string;		/* String to parse for additional info
-				 * about modifier (count and units). 
+StartEnd (
+    CONST char *string,		/* String to parse for additional info
+				 * about modifier (count and units).
 				 * Points to first character of modifer
 				 * word. */
-    TkTextIndex *indexPtr;	/* Index to mdoify based on string. */
+    TkTextIndex *indexPtr	/* Index to mdoify based on string. */
+)
 {
     CONST char *p;
     int c, offset;

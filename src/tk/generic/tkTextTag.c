@@ -1,4 +1,4 @@
-/* 
+/*
  * tkTextTag.c --
  *
  *	This module implements the "tag" subcommand of the widget command
@@ -246,11 +246,11 @@ TkTextTagCmd(textPtr, interp, argc, argv)
 	    }
 	} else if (argc == 5) {
 	    CONST char *command;
-    
+
 	    command = Tk_GetBinding(interp, textPtr->bindingTable,
 		    (ClientData) tagPtr, argv[4]);
 	    if (command == NULL) {
-		CONST char *string = Tcl_GetStringResult(interp); 
+		CONST char *string = Tcl_GetStringResult(interp);
 
 		/*
 		 * Ignore missing binding errors.  This is a special hack
@@ -502,7 +502,7 @@ TkTextTagCmd(textPtr, interp, argc, argv)
 		Tk_DeleteAllBindings(textPtr->bindingTable,
 			(ClientData) tagPtr);
 	    }
-	
+
 	    /*
 	     * Update the tag priorities to reflect the deletion of this tag.
 	     */
@@ -627,7 +627,7 @@ TkTextTagCmd(textPtr, interp, argc, argv)
 	     * skip to the end of this tagged range.
 	     */
 
-	    for (segPtr = index1.linePtr->segPtr, offset = index1.byteIndex; 
+	    for (segPtr = index1.linePtr->segPtr, offset = index1.byteIndex;
 		    offset >= 0;
 		    offset -= segPtr->size, segPtr = segPtr->nextPtr) {
 		if ((offset == 0) && (segPtr->typePtr == &tkTextToggleOnType)
@@ -802,9 +802,10 @@ TkTextTagCmd(textPtr, interp, argc, argv)
  */
 
 TkTextTag *
-TkTextCreateTag(textPtr, tagName)
-    TkText *textPtr;		/* Widget in which tag is being used. */
-    CONST char *tagName;	/* Name of desired tag. */
+TkTextCreateTag (
+    TkText *textPtr,		/* Widget in which tag is being used. */
+    CONST char *tagName	/* Name of desired tag. */
+)
 {
     register TkTextTag *tagPtr;
     Tcl_HashEntry *hPtr;
@@ -923,9 +924,10 @@ FindTag(interp, textPtr, tagName)
  */
 
 void
-TkTextFreeTag(textPtr, tagPtr)
-    TkText *textPtr;			/* Info about overall widget. */
-    register TkTextTag *tagPtr;		/* Tag being deleted. */
+TkTextFreeTag (
+    TkText *textPtr,			/* Info about overall widget. */
+    register TkTextTag *tagPtr		/* Tag being deleted. */
+)
 {
     if (tagPtr->border != None) {
 	Tk_Free3DBorder(tagPtr->border);
@@ -1004,9 +1006,10 @@ TkTextFreeTag(textPtr, tagPtr)
  */
 
 static void
-SortTags(numTags, tagArrayPtr)
-    int numTags;		/* Number of tag pointers at *tagArrayPtr. */
-    TkTextTag **tagArrayPtr;	/* Pointer to array of pointers. */
+SortTags (
+    int numTags,		/* Number of tag pointers at *tagArrayPtr. */
+    TkTextTag **tagArrayPtr	/* Pointer to array of pointers. */
+)
 {
     int i, j, prio;
     register TkTextTag **tagPtrPtr;
@@ -1056,8 +1059,10 @@ SortTags(numTags, tagArrayPtr)
  */
 
 static int
-TagSortProc(first, second)
-    CONST VOID *first, *second;		/* Elements to be compared. */
+TagSortProc (
+    CONST VOID *first,
+    CONST VOID *second		/* Elements to be compared. */
+)
 {
     TkTextTag *tagPtr1, *tagPtr2;
 
@@ -1088,11 +1093,12 @@ TagSortProc(first, second)
  */
 
 static void
-ChangeTagPriority(textPtr, tagPtr, prio)
-    TkText *textPtr;			/* Information about text widget. */
-    TkTextTag *tagPtr;			/* Tag whose priority is to be
+ChangeTagPriority (
+    TkText *textPtr,			/* Information about text widget. */
+    TkTextTag *tagPtr,			/* Tag whose priority is to be
 					 * changed. */
-    int prio;				/* New priority for tag. */
+    int prio				/* New priority for tag. */
+)
 {
     int low, high, delta;
     register TkTextTag *tagPtr2;

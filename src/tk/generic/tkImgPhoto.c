@@ -2953,10 +2953,11 @@ ImgPhotoInstanceSetSize (
  */
 
 static int
-IsValidPalette(instancePtr, palette)
-    PhotoInstance *instancePtr;		/* Instance to which the palette
+IsValidPalette (
+    PhotoInstance *instancePtr,		/* Instance to which the palette
 					 * specification is to be applied. */
-    CONST char *palette;		/* Palette specification string. */
+    CONST char *palette		/* Palette specification string. */
+)
 {
     int nRed, nGreen, nBlue, mono, numColors;
     char *endp;

@@ -830,8 +830,9 @@ TheWorldHasChanged(clientData)
 }
 
 static void
-RecomputeWidgets(winPtr)
-    TkWindow *winPtr;		/* Window to which command is sent. */
+RecomputeWidgets (
+    TkWindow *winPtr		/* Window to which command is sent. */
+)
 {
     Tk_ClassWorldChangedProc *proc;
     proc = Tk_GetClassProc(winPtr->classProcsPtr, worldChangedProc);
@@ -3216,14 +3217,7 @@ ParseFontNameObj(interp, tkwin, objPtr, faPtr)
  *---------------------------------------------------------------------------
  */
 static LayoutChunk *
-NewChunk(layoutPtrPtr, maxPtr, start, numBytes, curX, newX, y)
-    TextLayout **layoutPtrPtr;
-    int *maxPtr;
-    CONST char *start;
-    int numBytes;
-    int curX;
-    int newX;
-    int y;
+NewChunk (TextLayout **layoutPtrPtr, int *maxPtr, CONST char *start, int numBytes, int curX, int newX, int y)
 {
     TextLayout *layoutPtr;
     LayoutChunk *chunkPtr;
@@ -3274,17 +3268,18 @@ NewChunk(layoutPtrPtr, maxPtr, start, numBytes, curX, newX, y)
  */
 
 int
-TkFontParseXLFD(string, faPtr, xaPtr)
-    CONST char *string;		/* Parseable font description string. */
-    TkFontAttributes *faPtr;	/* Filled with attributes parsed from font
+TkFontParseXLFD (
+    CONST char *string,		/* Parseable font description string. */
+    TkFontAttributes *faPtr,	/* Filled with attributes parsed from font
 				 * name.  Any attributes that were not
 				 * specified in font name are filled with
 				 * default values. */
-    TkXLFDAttributes *xaPtr;	/* Filled with X-specific attributes parsed
+    TkXLFDAttributes *xaPtr	/* Filled with X-specific attributes parsed
 				 * from font name.  Any attributes that were
 				 * not specified in font name are filled with
 				 * default values.  May be NULL if such
 				 * information is not desired. */
+)
 {
     char *src;
     CONST char *str;
@@ -3475,11 +3470,12 @@ TkFontParseXLFD(string, faPtr, xaPtr)
  */
 
 static int
-FieldSpecified(field)
-    CONST char *field;	/* The field of the XLFD to check.  Strictly
+FieldSpecified (
+    CONST char *field	/* The field of the XLFD to check.  Strictly
 			 * speaking, only when the string is "*" does it mean
 			 * don't-care.  However, an unspecified or question
 			 * mark is also interpreted as don't-care. */
+)
 {
     char ch;
 
@@ -3578,8 +3574,9 @@ TkFontGetPoints(tkwin, size)
  */
 
 char **
-TkFontGetAliasList(faceName)
-    CONST char *faceName;	/* Font name to test for aliases. */
+TkFontGetAliasList (
+    CONST char *faceName	/* Font name to test for aliases. */
+)
 {
     int i, j;
 

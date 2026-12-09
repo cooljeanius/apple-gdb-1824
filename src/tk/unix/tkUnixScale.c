@@ -1,4 +1,4 @@
-/* 
+/*
  * tkUnixScale.c --
  *
  *	This file implements the X specific portion of the scrollbar
@@ -71,8 +71,7 @@ TkpCreateScale(tkwin)
  */
 
 void
-TkpDestroyScale(scalePtr)
-    TkScale *scalePtr;
+TkpDestroyScale (TkScale *scalePtr)
 {
     Tcl_EventuallyFree((ClientData) scalePtr, TCL_DYNAMIC);
 }
@@ -226,7 +225,7 @@ DisplayVerticalScale(scalePtr, drawable, drawnAreaPtr)
 
 	Tk_GetFontMetrics(scalePtr->tkfont, &fm);
 	Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-		scalePtr->tkfont, scalePtr->label, 
+		scalePtr->tkfont, scalePtr->label,
                 scalePtr->labelLength, scalePtr->vertLabelX,
                 scalePtr->inset + (3*fm.ascent)/2);
     }
@@ -252,16 +251,17 @@ DisplayVerticalScale(scalePtr, drawable, drawnAreaPtr)
  */
 
 static void
-DisplayVerticalValue(scalePtr, drawable, value, rightEdge)
-    register TkScale *scalePtr;	/* Information about widget in which to
+DisplayVerticalValue (
+    register TkScale *scalePtr,	/* Information about widget in which to
 				 * display value. */
-    Drawable drawable;		/* Pixmap or window in which to draw
+    Drawable drawable,		/* Pixmap or window in which to draw
 				 * the value. */
-    double value;		/* Y-coordinate of number to display,
+    double value,		/* Y-coordinate of number to display,
 				 * specified in application coords, not
 				 * in pixels (we'll compute pixels). */
-    int rightEdge;		/* X-coordinate of right edge of text,
+    int rightEdge		/* X-coordinate of right edge of text,
 				 * specified in pixels. */
+)
 {
     register Tk_Window tkwin = scalePtr->tkwin;
     int y, width, length;
@@ -442,9 +442,9 @@ DisplayHorizontalScale(scalePtr, drawable, drawnAreaPtr)
 
 	Tk_GetFontMetrics(scalePtr->tkfont, &fm);
 	Tk_DrawChars(scalePtr->display, drawable, scalePtr->textGC,
-		scalePtr->tkfont, scalePtr->label, 
-                scalePtr->labelLength, scalePtr->inset + fm.ascent/2, 
-                scalePtr->horizLabelY + fm.ascent);
+		     scalePtr->tkfont, scalePtr->label,
+		     scalePtr->labelLength, scalePtr->inset + fm.ascent/2,
+		     scalePtr->horizLabelY + fm.ascent);
     }
 }
 
@@ -468,16 +468,17 @@ DisplayHorizontalScale(scalePtr, drawable, drawnAreaPtr)
  */
 
 static void
-DisplayHorizontalValue(scalePtr, drawable, value, top)
-    register TkScale *scalePtr;	/* Information about widget in which to
+DisplayHorizontalValue (
+    register TkScale *scalePtr,	/* Information about widget in which to
 				 * display value. */
-    Drawable drawable;		/* Pixmap or window in which to draw
+    Drawable drawable,		/* Pixmap or window in which to draw
 				 * the value. */
-    double value;		/* X-coordinate of number to display,
+    double value,		/* X-coordinate of number to display,
 				 * specified in application coords, not
 				 * in pixels (we'll compute pixels). */
-    int top;			/* Y-coordinate of top edge of text,
+    int top			/* Y-coordinate of top edge of text,
 				 * specified in pixels. */
+)
 {
     register Tk_Window tkwin = scalePtr->tkwin;
     int x, y, length, width;
@@ -605,7 +606,7 @@ TkpDisplayScale(clientData)
 	}
 	if (scalePtr->highlightWidth != 0) {
 	    GC gc;
-    
+
 	    if (scalePtr->flags & GOT_FOCUS) {
 		gc = Tk_GCForColor(scalePtr->highlightColorPtr, pixmap);
 	    } else {
@@ -650,9 +651,11 @@ TkpDisplayScale(clientData)
  */
 
 int
-TkpScaleElement(scalePtr, x, y)
-    TkScale *scalePtr;		/* Widget record for scale. */
-    int x, y;			/* Coordinates within scalePtr's window. */
+TkpScaleElement (
+    TkScale *scalePtr,		/* Widget record for scale. */
+    int x,
+    int y			/* Coordinates within scalePtr's window. */
+)
 {
     int sliderFirst;
 

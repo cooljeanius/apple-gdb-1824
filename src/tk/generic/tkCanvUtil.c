@@ -1434,11 +1434,7 @@ Tk_CanvasPsOutline(canvas, item, outline)
  */
 
 static int
-DashConvert (l, p, n, width)
-    char *l;
-    CONST char *p;
-    int n;
-    double width;
+DashConvert (char *l, CONST char *p, int n, double width)
 {
     int result = 0;
     int size, intWidth;

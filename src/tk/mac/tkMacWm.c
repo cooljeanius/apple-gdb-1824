@@ -2792,9 +2792,7 @@ WmWithdrawCmd(tkwin, winPtr, interp, objc, objv)
  * Schedules a geometry update.
  */
 static void
-WmUpdateGeom(wmPtr, winPtr)
-    WmInfo *wmPtr;
-    TkWindow *winPtr;
+WmUpdateGeom (WmInfo *wmPtr, TkWindow *winPtr)
 {
     if (!(wmPtr->flags & (WM_UPDATE_PENDING|WM_NEVER_MAPPED))) {
 	Tk_DoWhenIdle(UpdateGeometryInfo, (ClientData) winPtr);
@@ -5697,10 +5695,11 @@ TkpGetWrapperWindow(
  */
 
 void
-TkpWmSetState(winPtr, state)
-     TkWindow *winPtr;		/* Toplevel window to operate on. */
-     int state;			/* One of IconicState, ZoomState, NormalState,
+TkpWmSetState (
+    TkWindow *winPtr,		/* Toplevel window to operate on. */
+    int state			/* One of IconicState, ZoomState, NormalState,
 				 * or WithdrawnState. */
+)
 {
     WmInfo *wmPtr = winPtr->wmInfoPtr;
     GWorldPtr macWin;

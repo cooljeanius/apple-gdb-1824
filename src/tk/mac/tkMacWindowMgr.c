@@ -1158,7 +1158,7 @@ XQueryPointer(
  */
 
 Time
-TkMacGenerateTime()
+TkMacGenerateTime (void)
 {
     return (Time) LMGetTicks();
 }

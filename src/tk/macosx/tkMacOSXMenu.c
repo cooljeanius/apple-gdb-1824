@@ -2810,8 +2810,9 @@ TkpInitializeMenuBindings(interp, bindingTable)
  */
 
 void
-TkpComputeMenubarGeometry(menuPtr)
-    TkMenu *menuPtr;		/* Structure describing menu. */
+TkpComputeMenubarGeometry (
+    TkMenu *menuPtr		/* Structure describing menu. */
+)
 {
     TkpComputeStandardMenuGeometry(menuPtr);
 }
