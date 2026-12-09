@@ -3,16 +3,17 @@
 # generate the file "configure", which is run during Tk installation
 # to configure the system for the local environment.
 #
-# RCS: @(#) $Id: configure.in,v 1.47 2002/09/27 18:09:53 dgp Exp $
+# RCS: @(#) $Id: configure.ac,v 1.47 2002/09/27 18:09:53 dgp Exp $
 
-AC_INIT(../generic/tk.h)
-AC_PREREQ(2.13)
+AC_INIT([tk-win],[8.4.1],[BUG-REPORT-ADDRESS])
+AC_CONFIG_SRCDIR([../generic/tk.h])
+AC_PREREQ([2.13])
 
 TK_VERSION=8.4
 TK_MAJOR_VERSION=8
 TK_MINOR_VERSION=4
 TK_PATCH_LEVEL=".1"
-VER=$TK_MAJOR_VERSION$TK_MINOR_VERSION
+VER=${TK_MAJOR_VERSION}${TK_MINOR_VERSION}
 
 #------------------------------------------------------------------------
 # Handle the --prefix=... option
@@ -33,7 +34,7 @@ eval libdir="$libdir"
 
 # If the user did not set CFLAGS, set it now to keep
 # the AC_PROG_CC macro from adding "-g -O2".
-if test "${CFLAGS+set}" != "set" ; then
+if test "${CFLAGS+set}" != "set"; then
     CFLAGS=""
 fi
 
@@ -41,18 +42,22 @@ AC_PROG_CC
 
 # To properly support cross-compilation, one would
 # need to use these tool checks instead of
-# the ones below and reconfigure with
-# autoconf 2.50. You can also just set
+# the ones below them and reconfigure with
+# autoconf 2.50+. You can also just set
 # the CC, AR, RANLIB, and RC environment
 # variables if you want to cross compile.
-#AC_CHECK_TOOL(AR, ar, :)
-#AC_CHECK_TOOL(RANLIB, ranlib, :)
-#AC_CHECK_TOOL(RC, windres, :)
-
-if test "${GCC}" = "yes" ; then
-    AC_CHECK_PROG(AR, ar, ar)
-    AC_CHECK_PROG(RANLIB, ranlib, ranlib)
-    AC_CHECK_PROG(RC, windres, windres)
+if test "x${cross_compiling}" = "xyes"; then
+    AC_CHECK_TOOL([AR],[ar],[:])
+    AC_CHECK_TOOL([RANLIB],[ranlib],[:])
+    AC_CHECK_TOOL([RC],[windres],[:])
+elif test "x${GCC}" = "xyes"; then
+    AC_CHECK_PROG([AR],[ar],[ar])
+    AC_CHECK_PROG([RANLIB],[ranlib],[ranlib])
+    AC_CHECK_PROG([RC],[windres],[windres])
+else
+    AC_PROG_AR
+    AC_PROG_RANLIB
+    AC_PROG_INSTALL
 fi
 
 #--------------------------------------------------------------------
@@ -62,10 +67,14 @@ fi
 AC_PROG_MAKE_SET
 
 #--------------------------------------------------------------------
-# These two macros perform additinal compiler test.
+# Autoupdating has replaced the original macros here:
 #--------------------------------------------------------------------
 
-AC_CYGWIN
+AC_CANONICAL_HOST
+case "${host_os}" in
+  *cygwin* ) CYGWIN=yes;;
+	 * ) CYGWIN=no;;
+esac
 
 #--------------------------------------------------------------------
 # Determines the correct binary file extension (.o, .obj, .exe etc.)
@@ -99,8 +108,24 @@ SC_CONFIG_CFLAGS
 # man2tcl needs this so that it can use errno.h
 #--------------------------------------------------------------------
 
-AC_CHECK_HEADER(errno.h, , MAN2TCLFLAGS="-DNO_ERRNO_H")
-AC_SUBST(MAN2TCLFLAGS)
+AC_CHECK_HEADER([errno.h],[],[MAN2TCLFLAGS="-DNO_ERRNO_H"])
+AC_SUBST([MAN2TCLFLAGS])dnl
+
+#--------------------------------------------------------------------
+# Check for other headers.
+#--------------------------------------------------------------------
+AC_CHECK_HEADERS([fcntl.h malloc.h])dnl
+
+#--------------------------------------------------------------------
+# Check for various functions.
+#--------------------------------------------------------------------
+AC_CHECK_FUNCS([memset setlocale strcasecmp strchr strncasecmp \
+                strrchr strstr strtol strtoul])dnl
+
+#--------------------------------------------------------------------
+# Check for X11.
+#--------------------------------------------------------------------
+AC_PATH_X
 
 #--------------------------------------------------------------------
 # Set the default compiler switches based on the --enable-symbols 
@@ -116,7 +141,7 @@ TK_DBGX=${DBGX}
 # Locate and source the tclConfig.sh file.
 #--------------------------------------------------------------------
 
-SC_PATH_TCLCONFIG($TK_PATCH_LEVEL)
+SC_PATH_TCLCONFIG([${TK_PATCH_LEVEL}])
 SC_LOAD_TCLCONFIG
 
 SC_PROG_TCLSH
@@ -191,84 +216,85 @@ else
     TK_RES='tk.$(RES)'
 fi
 
-AC_SUBST(TK_VERSION)
-AC_SUBST(TK_MAJOR_VERSION)
-AC_SUBST(TK_MINOR_VERSION)
-AC_SUBST(TK_PATCH_LEVEL)
-AC_SUBST(TK_DBGX)
-AC_SUBST(TK_LIB_FILE)
-AC_SUBST(TK_DLL_FILE)
-AC_SUBST(TK_STUB_LIB_FILE)
-AC_SUBST(TK_STUB_LIB_FLAG)
-AC_SUBST(TK_BUILD_STUB_LIB_SPEC)
-AC_SUBST(TK_SRC_DIR)
-AC_SUBST(TK_BIN_DIR)
+AC_SUBST([TK_VERSION])dnl
+AC_SUBST([TK_MAJOR_VERSION])dnl
+AC_SUBST([TK_MINOR_VERSION])dnl
+AC_SUBST([TK_PATCH_LEVEL])dnl
+AC_SUBST([TK_DBGX])dnl
+AC_SUBST([TK_LIB_FILE])dnl
+AC_SUBST([TK_DLL_FILE])dnl
+AC_SUBST([TK_STUB_LIB_FILE])dnl
+AC_SUBST([TK_STUB_LIB_FLAG])dnl
+AC_SUBST([TK_BUILD_STUB_LIB_SPEC])dnl
+AC_SUBST([TK_SRC_DIR])dnl
+AC_SUBST([TK_BIN_DIR])dnl
 
-AC_SUBST(TCL_VERSION)
-AC_SUBST(TCL_MAJOR_VERSION)
-AC_SUBST(TCL_MINOR_VERSION)
-AC_SUBST(TCL_PATCH_LEVEL)
-AC_SUBST(TCL_LIB_FILE)
-AC_SUBST(TCL_DLL_FILE)
-AC_SUBST(TCL_STUB_LIB_FILE)
-AC_SUBST(TCL_STUB_LIB_FLAG)
-AC_SUBST(TCL_BUILD_STUB_LIB_SPEC)
-AC_SUBST(TCL_SRC_DIR)
-AC_SUBST(TCL_BIN_DIR)
-AC_SUBST(TCL_DBGX)
-AC_SUBST(CFG_TK_SHARED_LIB_SUFFIX)
-AC_SUBST(CFG_TK_UNSHARED_LIB_SUFFIX)
-AC_SUBST(CFG_TK_EXPORT_FILE_SUFFIX)
-AC_SUBST(TK_SHARED_BUILD)
+AC_SUBST([TCL_VERSION])dnl
+AC_SUBST([TCL_MAJOR_VERSION])dnl
+AC_SUBST([TCL_MINOR_VERSION])dnl
+AC_SUBST([TCL_PATCH_LEVEL])dnl
+AC_SUBST([TCL_LIB_FILE])dnl
+AC_SUBST([TCL_DLL_FILE])dnl
+AC_SUBST([TCL_STUB_LIB_FILE])dnl
+AC_SUBST([TCL_STUB_LIB_FLAG])dnl
+AC_SUBST([TCL_BUILD_STUB_LIB_SPEC])dnl
+AC_SUBST([TCL_SRC_DIR])dnl
+AC_SUBST([TCL_BIN_DIR])dnl
+AC_SUBST([TCL_DBGX])dnl
+AC_SUBST([CFG_TK_SHARED_LIB_SUFFIX])dnl
+AC_SUBST([CFG_TK_UNSHARED_LIB_SUFFIX])dnl
+AC_SUBST([CFG_TK_EXPORT_FILE_SUFFIX])dnl
+AC_SUBST([TK_SHARED_BUILD])dnl
 
-AC_SUBST(CYGPATH)
-AC_SUBST(DEPARG)
-AC_SUBST(CFLAGS_DEFAULT)
-AC_SUBST(EXTRA_CFLAGS)
-AC_SUBST(STLIB_LD)
-AC_SUBST(SHLIB_LD)
-AC_SUBST(SHLIB_LD_LIBS)
-AC_SUBST(SHLIB_CFLAGS)
-AC_SUBST(SHLIB_SUFFIX)
-AC_SUBST(CC_OBJNAME)
-AC_SUBST(CC_EXENAME)
-AC_SUBST(LDFLAGS_DEFAULT)
-AC_SUBST(LDFLAGS_DEBUG)
-AC_SUBST(LDFLAGS_OPTIMIZE)
-AC_SUBST(LDFLAGS_CONSOLE)
-AC_SUBST(LDFLAGS_WINDOW)
-AC_SUBST(AR)
-AC_SUBST(RANLIB)
-AC_SUBST(RC)
-AC_SUBST(RC_OUT)
-AC_SUBST(RC_TYPE)
-AC_SUBST(RC_INCLUDE)
-AC_SUBST(RC_DEFINE)
-AC_SUBST(RC_DEFINES)
-AC_SUBST(TK_RES)
-AC_SUBST(RES)
-AC_SUBST(LIBS)
-AC_SUBST(LIBS_GUI)
-AC_SUBST(DLLSUFFIX)
-AC_SUBST(LIBPREFIX)
-AC_SUBST(LIBSUFFIX)
-AC_SUBST(EXESUFFIX)
-AC_SUBST(LIBRARIES)
-AC_SUBST(MAKE_LIB)
-AC_SUBST(POST_MAKE_LIB)
-AC_SUBST(MAKE_DLL)
-AC_SUBST(MAKE_EXE)
-AC_SUBST(TK_XINCLUDES)
-AC_SUBST(XINCLUDES)
+AC_SUBST([CYGPATH])dnl
+AC_SUBST([DEPARG])dnl
+AC_SUBST([CFLAGS_DEFAULT])dnl
+AC_SUBST([EXTRA_CFLAGS])dnl
+AC_SUBST([STLIB_LD])dnl
+AC_SUBST([SHLIB_LD])dnl
+AC_SUBST([SHLIB_LD_LIBS])dnl
+AC_SUBST([SHLIB_CFLAGS])dnl
+AC_SUBST([SHLIB_SUFFIX])dnl
+AC_SUBST([CC_OBJNAME])dnl
+AC_SUBST([CC_EXENAME])dnl
+AC_SUBST([LDFLAGS_DEFAULT])dnl
+AC_SUBST([LDFLAGS_DEBUG])dnl
+AC_SUBST([LDFLAGS_OPTIMIZE])dnl
+AC_SUBST([LDFLAGS_CONSOLE])dnl
+AC_SUBST([LDFLAGS_WINDOW])dnl
+AC_SUBST([AR])dnl
+AC_SUBST([RANLIB])dnl
+AC_SUBST([RC])dnl
+AC_SUBST([RC_OUT])dnl
+AC_SUBST([RC_TYPE])dnl
+AC_SUBST([RC_INCLUDE])dnl
+AC_SUBST([RC_DEFINE])dnl
+AC_SUBST([RC_DEFINES])dnl
+AC_SUBST([TK_RES])dnl
+AC_SUBST([RES])dnl
+AC_SUBST([LIBS])dnl
+AC_SUBST([LIBS_GUI])dnl
+AC_SUBST([DLLSUFFIX])dnl
+AC_SUBST([LIBPREFIX])dnl
+AC_SUBST([LIBSUFFIX])dnl
+AC_SUBST([EXESUFFIX])dnl
+AC_SUBST([LIBRARIES])dnl
+AC_SUBST([MAKE_LIB])dnl
+AC_SUBST([POST_MAKE_LIB])dnl
+AC_SUBST([MAKE_DLL])dnl
+AC_SUBST([MAKE_EXE])dnl
+AC_SUBST([TK_XINCLUDES])dnl
+AC_SUBST([XINCLUDES])dnl
 
 # undefined at this point for win
-AC_SUBST(TK_BUILD_LIB_SPEC)
-AC_SUBST(TK_CC_SEARCH_FLAGS)
-AC_SUBST(TK_LD_SEARCH_FLAGS)
-AC_SUBST(TK_LIB_FLAG)
-AC_SUBST(TK_LIB_SPEC)
-AC_SUBST(TK_STUB_LIB_SPEC)
-AC_SUBST(TK_BUILD_STUB_LIB_PATH)
-AC_SUBST(TK_STUB_LIB_PATH)
+AC_SUBST([TK_BUILD_LIB_SPEC])dnl
+AC_SUBST([TK_CC_SEARCH_FLAGS])dnl
+AC_SUBST([TK_LD_SEARCH_FLAGS])dnl
+AC_SUBST([TK_LIB_FLAG])dnl
+AC_SUBST([TK_LIB_SPEC])dnl
+AC_SUBST([TK_STUB_LIB_SPEC])dnl
+AC_SUBST([TK_BUILD_STUB_LIB_PATH])dnl
+AC_SUBST([TK_STUB_LIB_PATH])dnl
 
-AC_OUTPUT(Makefile tkConfig.sh)
+AC_CONFIG_FILES([Makefile tkConfig.sh])
+AC_OUTPUT

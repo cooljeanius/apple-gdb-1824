@@ -1,24 +1,29 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.69])
+AC_PREREQ([2.73])
 AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
-AC_CONFIG_SRCDIR([tkAppInit.c])
+AC_CONFIG_SRCDIR([tkUnixCursor.c])
 AC_CONFIG_HEADERS([config.h])
 
 # Checks for programs.
 AC_PROG_AWK
 AC_PROG_CC
 AC_PROG_INSTALL
+AC_PROG_AR
 AC_PROG_RANLIB
 
 # Checks for libraries.
-# FIXME: Replace `main' with a function in `-lXt':
+# FIXME: Replace 'main' with a function in '-lXt':
 AC_CHECK_LIB([Xt], [main])
+# FIXME: Replace 'main' with a function in '-ltk':
+AC_CHECK_LIB([tk], [main])
+# FIXME: Replace 'main' with a function in '-ltkstub':
+AC_CHECK_LIB([tkstub], [main])
 
 # Checks for header files.
 AC_PATH_X
-AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h netinet/in.h stdlib.h string.h sys/file.h sys/time.h unistd.h])
+AC_CHECK_HEADERS([arpa/inet.h fcntl.h netinet/in.h sys/file.h sys/time.h unistd.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_TYPE_SIZE_T

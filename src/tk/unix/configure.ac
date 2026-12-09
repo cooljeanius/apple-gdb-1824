@@ -95,6 +95,7 @@ fi
 #------------------------------------------------------------------------
 # Other programs
 #------------------------------------------------------------------------
+AC_PROG_AR
 AC_PROG_AWK
 AC_PROG_INSTALL
 
@@ -104,6 +105,11 @@ AC_PROG_INSTALL
 
 AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h netinet/in.h sys/file.h \
                   X11/Xlib.h])dnl
+
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z ${ac_cv_header_unistd_h} || unset ac_cv_header_stdint_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 #------------------------------------------------------------------------
 # Threads support
@@ -253,7 +259,6 @@ AC_CHECK_FUNCS([memset select strcasecmp strchr strrchr])dnl
 #--------------------------------------------------------------------------
 
 AC_CHECK_HEADERS([sys/time.h])
-AC_HEADER_TIME
 
 #-------------------------------------------
 #     In OS/390 struct pwd has no pw_gecos field
@@ -357,10 +362,10 @@ LIBS="${LIBS} ${THREADS_LIBS}"
 
 if test -d /usr/include/mit; then
     AC_MSG_CHECKING([MIT X libraries])
-    tk_oldCFlags=$CFLAGS
+    tk_oldCFlags="${CFLAGS}"
     CFLAGS="$CFLAGS -I/usr/include/mit"
-    tk_oldLibs=$LIBS
-    LIBS="$LIBS -lX11-mit"
+    tk_oldLibs="${LIBS}"
+    LIBS="${LIBS} -lX11-mit"
     AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 	#include <X11/Xlib.h>
     ]], [[

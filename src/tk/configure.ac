@@ -68,20 +68,29 @@ elif test -e ./config.cache; then
 else
   echo "config.cache is missing, which means we can skip attempts to hack it"
 fi
-AC_PROG_CC
+if test "x${CC}" = "x"; then
+  test -z "${CC}" || unset CC
+  AC_PROG_CC
+else
+  test -n "${CC}" && export CC && echo "CC is set to '${CC}'"
+  AC_SUBST([CC])dnl
+  ## dummy comment
+fi
+ACX_PROG_CC_WARNING_OPTS([-std=gnu89],[C_STDFLAG])
+AC_SUBST([C_STDFLAG])dnl
 AC_PROG_INSTALL
 AC_PROG_MAKE_SET
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 AC_PATH_XTRA
-AC_CHECK_HEADERS([fcntl.h limits.h stddef.h stdio.h sys/file.h \
+AC_CHECK_HEADERS([fcntl.h limits.h stddef.h sys/file.h \
                   sys/ioctl.h sys/time.h X11/Xlib.h])dnl
+
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z ${ac_cv_header_unistd_h} || unset ac_cv_header_stdint_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
@@ -89,6 +98,7 @@ AC_TYPE_UID_T
 AC_TYPE_PID_T
 AC_TYPE_SIZE_T
 AC_STRUCT_ST_BLOCKS
+AC_CHECK_TYPES([ptrdiff_t])dnl
 
 # Checks for library functions.
 if test "x${GITHUB_ACTIONS}" = "xtrue" && test "x${CODEQL_ACTION_FEATURE_WILL_UPLOAD}" = "xtrue"; then
