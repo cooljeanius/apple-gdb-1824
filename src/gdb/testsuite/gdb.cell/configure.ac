@@ -38,14 +38,17 @@ if test "x${CC_C_O}" = "x"; then
   test -z "${CC_C_O}" || unset CC_C_O
   AM_PROG_CC_C_O
 fi
-AC_PROG_CC
+if test "x${CC}" = "x"; then
+  test -z "${CC}" || unset CC
+  AC_PROG_CC
+fi
 AC_PROG_CPP
 
 AC_PROG_INSTALL
 
 # Headers.
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS([stdio.h])dnl
+AC_CHECK_INCLUDES_DEFAULT
 
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h

@@ -1,4 +1,4 @@
-# stdint.m4 serial 30
+# stdint.m4 serial 31
 dnl# Copyright (C) 2001-2007, 2009 Free Software Foundation, Inc.
 dnl# This file is free software; the Free Software Foundation
 dnl# gives unlimited permission to copy and/or distribute it,
@@ -10,9 +10,6 @@ dnl# Test whether <stdint.h> is supported or must be substituted.
 AC_DEFUN([gl_STDINT_H],
 [
   AC_PREREQ([2.59])dnl
-
-  dnl# for AC_INCLUDES_DEFAULT:
-  AC_REQUIRE([AC_HEADER_STDC])dnl
 
   dnl# Check for long long int and unsigned long long int.
   AC_REQUIRE([AC_TYPE_LONG_LONG_INT])

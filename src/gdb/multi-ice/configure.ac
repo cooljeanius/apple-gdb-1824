@@ -170,21 +170,16 @@ AC_CHECK_LIB([iberty],[xmalloc],[],[
 ])dnl
 
 dnl# Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 AC_HEADER_TIOCGWINSZ
 AC_SYS_POSIX_TERMIOS
 unset ac_cv_header_sys_types_h
 AC_CHECK_HEADERS([arpa/inet.h basetsd.h errno.h fcntl.h getopt.h \
                   intsafe.h limits.h locale.h mach/mach_vm.h \
                   mach/vm_types.h netdb.h netinet/in.h netinet/tcp.h \
-                  signal.h stdarg.h stddef.h stdio.h \
-                  sys/file.h sys/ioctl.h sys/signal.h sys/socket.h sys/time.h \
-                  sys/types.h termios.h termio.h unix.h \
+                  signal.h stdarg.h stddef.h sys/file.h sys/ioctl.h \
+                  sys/signal.h sys/time.h sys/types.h \
+                  termios.h termio.h unix.h \
                   wincon.h windef.h windows.h winnt.h])dnl
   ## needs other headers first on some systems:
 AC_CHECK_HEADERS([mach/kmod.h],[],[],[[
@@ -202,8 +197,12 @@ if test "x${ac_cv_header_sys_types_h}" = "xyes"; then
 fi
 AC_SUBST([EXTRA_DEFS])dnl
 
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
+fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
-  test -z "${ac_cv_header_unistd_h}"
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
 fi
 

@@ -216,14 +216,14 @@ if test "x${ac_cv_header_sys_wait_h}" = "x"; then
   test -z "${ac_cv_header_sys_wait_h}"
   AC_HEADER_SYS_WAIT
 fi
-if test "x${ac_cv_header_time}" = "x"; then
-  test -z "${ac_cv_header_time}"
-  AC_HEADER_TIME
-fi
 AC_CHECK_HEADERS([OS.h ctype.h errno.h fcntl.h float.h locale.h \
                   malloc/malloc.h nl_types.h shlib-compat.h stddef.h time.h \
                   _wctype.h])dnl
   ## dummies to keep autoscan happy:
+if test "x${ac_cv_header_arpa_inet_h}" = "x"; then
+  test -z "${ac_cv_header_arpa_inet_h}"
+  AC_CHECK_HEADERS([arpa/inet.h])
+fi
 if test "x${ac_cv_header_crtdefs_h}" = "x"; then
   test -z "${ac_cv_header_crtdefs_h}"
   AC_CHECK_HEADERS([crtdefs.h])
@@ -461,6 +461,7 @@ if test "x${ac_cv_func_realloc_0_nonnull}" = "x"; then
   AC_FUNC_REALLOC dnl# (might create libobj)
 fi
 AC_FUNC_STAT dnl# (might create libobj)
+AC_FUNC_STRCOLL
   ## two cache values to check for this one:
 if test "x${ac_cv_func_strerror_r}" = "x" && test "x${ac_cv_func_strerror_r_char_p}" = "x"; then
   test -z "${ac_cv_func_strerror_r}" && test -z "${ac_cv_func_strerror_r_char_p}"
@@ -471,10 +472,10 @@ if test "x${ac_cv_func_strnlen}" = "x" && test "x${ac_cv_func_strnlen_working}" 
   AC_FUNC_STRNLEN dnl# (might create libobj)
 fi
 AC_FUNC_VPRINTF
-AC_CHECK_FUNCS([getcwd isascii iswprint localeconv mblen mbrlen memset mkdir \
-                putenv re_comp regcomp rmdir setlocale stpcpy strcasecmp \
-                strchr strcmp strcspn strerror strncasecmp strrchr strspn \
-                strstr tzunset uname])dnl
+AC_CHECK_FUNCS([isascii iswprint localeconv mblen mbrlen mkdir putenv \
+                re_comp regcomp rmdir select setlocale strcasecmp \
+                strchr strcmp strerror strrchr strspn strstr strtoul \
+                tzunset uname])dnl
   ## dummies to keep autoscan happy:
 if test "x${ac_cv_func_atexit}" = "x"; then
   test -z "${ac_cv_func_atexit}"
@@ -491,6 +492,14 @@ fi
 if test "x${ac_cv_func_fchdir}" = "x"; then
   test -z "${ac_cv_func_fchdir}"
   AC_CHECK_FUNCS([fchdir])
+fi
+if test "x${ac_cv_func_getcwd}" = "x"; then
+  test -z "${ac_cv_func_getcwd}"
+  AC_CHECK_FUNCS([getcwd])
+fi
+if test "x${ac_cv_func_getdelim}" = "x"; then
+  test -z "${ac_cv_func_getdelim}"
+  AC_CHECK_FUNCS([getdelim])
 fi
 if test "x${ac_cv_func_getpagesize}" = "x"; then
   test -z "${ac_cv_func_getpagesize}"
@@ -528,6 +537,10 @@ if test "x${ac_cv_func_memrchr}" = "x"; then
   test -z "${ac_cv_func_memrchr}"
   AC_CHECK_FUNCS([memrchr])
 fi
+if test "x${ac_cv_func_memset}" = "x"; then
+  test -z "${ac_cv_func_memset}"
+  AC_CHECK_FUNCS([memset])
+fi
 if test "x${ac_cv_func_nl_langinfo}" = "x"; then
   test -z "${ac_cv_func_nl_langinfo}"
   AC_CHECK_FUNCS([nl_langinfo])
@@ -536,9 +549,21 @@ if test "x${ac_cv_func_setenv}" = "x"; then
   test -z "${ac_cv_func_setenv}"
   AC_CHECK_FUNCS([setenv])
 fi
+if test "x${ac_cv_func_stpcpy}" = "x"; then
+  test -z "${ac_cv_func_stpcpy}"
+  AC_CHECK_FUNCS([stpcpy])
+fi
+if test "x${ac_cv_func_strcspn}" = "x"; then
+  test -z "${ac_cv_func_strcspn}"
+  AC_CHECK_FUNCS([strcspn])
+fi
 if test "x${ac_cv_func_strdup}" = "x"; then
   test -z "${ac_cv_func_strdup}"
   AC_CHECK_FUNCS([strdup])
+fi
+if test "x${ac_cv_func_strncasecmp}" = "x"; then
+  test -z "${ac_cv_func_strncasecmp}"
+  AC_CHECK_FUNCS([strncasecmp])
 fi
 if test "x${ac_cv_func_strndup}" = "x"; then
   test -z "${ac_cv_func_strndup}"
@@ -561,8 +586,6 @@ if test "x${ac_cv_func_wcwidth}" = "x"; then
   AC_CHECK_FUNCS([wcwidth])
 fi
 AC_CHECK_DECLS_ONCE([gmtime])dnl
-AC_CHECK_DECLS_ONCE([localtime])dnl
-AC_CHECK_DECLS_ONCE([localtime_r])dnl
 AC_CHECK_DECLS_ONCE([strerror])dnl
   ## force this check to be done again:
 unset ac_cv_have_decl_wctype

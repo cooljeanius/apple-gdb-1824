@@ -205,9 +205,7 @@ dnl# ('sed' is now checked above)
 AC_HEADER_DIRENT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_HEADER_SYS_WAIT
-AC_HEADER_TIME
-AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h stddef.h stdio.h \
-                  sys/socket.h sys/time.h wchar.h])dnl
+AC_CHECK_HEADERS([arpa/inet.h fcntl.h limits.h stddef.h sys/time.h wchar.h])dnl
 AC_CHECK_HEADERS([pthread.h])dnl
 
 if test "x${ac_cv_header_inttypes_h}" = "x"; then

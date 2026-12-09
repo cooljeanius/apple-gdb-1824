@@ -76,19 +76,13 @@ fi
 ])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_DIRENT
 AC_HEADER_SYS_WAIT
-AC_HEADER_TIME
 unset ac_cv_header_sys_types_h
 AC_CHECK_HEADERS([a.out.h errno.h fcntl.h limits.h locale.h mach/mach.h \
                   mach/vm_types.h machine/reg.h sgtty.h signal.h stdarg.h \
-                  stddef.h stdio.h sys/dir.h sys/file.h sys/ioctl.h \
-                  sys/param.h sys/ptrace.h sys/types.h sys/user.h \
-                  varargs.h wait.h])dnl
+                  stddef.h sys/dir.h sys/file.h sys/ioctl.h sys/param.h \
+                  sys/ptrace.h sys/user.h varargs.h wait.h])dnl
   ## keep autoscan happy:
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h

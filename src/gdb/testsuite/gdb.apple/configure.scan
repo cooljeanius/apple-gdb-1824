@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.72])
+AC_PREREQ([2.73])
 AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
 AC_CONFIG_SRCDIR([loader.c])
 AC_CONFIG_HEADERS([config.h])
@@ -31,7 +31,23 @@ AC_CHECK_FUNCS([alarm getcwd sqrt])
 
 AC_CONFIG_FILES([Makefile
                  debug-in-ofile/Makefile
+                 debug-in-ofile/debug-in-ofile/Makefile
+                 debug-in-ofile/gused/Makefile
+                 debug-in-ofile/ld-r/Makefile
+                 debug-in-ofile/xcode/Makefile
                  gused/Makefile
+                 gused/debug-in-ofile/Makefile
+                 gused/gused/Makefile
+                 gused/ld-r/Makefile
+                 gused/xcode/Makefile
                  ld-r/Makefile
-                 xcode/Makefile])
+                 ld-r/debug-in-ofile/Makefile
+                 ld-r/gused/Makefile
+                 ld-r/ld-r/Makefile
+                 ld-r/xcode/Makefile
+                 xcode/Makefile
+                 xcode/debug-in-ofile/Makefile
+                 xcode/gused/Makefile
+                 xcode/ld-r/Makefile
+                 xcode/xcode/Makefile])
 AC_OUTPUT

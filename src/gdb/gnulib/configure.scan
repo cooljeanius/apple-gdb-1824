@@ -1,7 +1,7 @@
 #                                               -*- Autoconf -*-
 # Process this file with autoconf to produce a configure script.
 
-AC_PREREQ([2.72])
+AC_PREREQ([2.73])
 AC_INIT([FULL-PACKAGE-NAME], [VERSION], [BUG-REPORT-ADDRESS])
 AC_CONFIG_SRCDIR([mbsinit.c])
 AC_CONFIG_HEADERS([config.h])
@@ -10,6 +10,7 @@ AC_CONFIG_HEADERS([config.h])
 AC_PROG_YACC
 AC_PROG_CC
 AC_PROG_INSTALL
+AC_PROG_LN_S
 AC_PROG_MAKE_SET
 AC_PROG_AR
 AC_PROG_CXX
@@ -19,7 +20,7 @@ AC_PROG_RANLIB
 
 # Checks for header files.
 AC_FUNC_ALLOCA
-AC_CHECK_HEADERS([OS.h fcntl.h inttypes.h langinfo.h libintl.h malloc.h netdb.h nl_types.h stdint.h stdio_ext.h strings.h sys/ioctl.h sys/param.h sys/socket.h sys/time.h sys/vfs.h termios.h unistd.h])
+AC_CHECK_HEADERS([OS.h arpa/inet.h fcntl.h inttypes.h langinfo.h libintl.h malloc.h netdb.h nl_types.h stdint.h stdio_ext.h strings.h sys/ioctl.h sys/param.h sys/socket.h sys/time.h sys/vfs.h termios.h unistd.h])
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C__GENERIC
@@ -48,6 +49,7 @@ AC_TYPE_UINT8_T
 AC_CHECK_TYPES([ptrdiff_t])
 
 # Checks for library functions.
+AC_FUNC_CHOWN
 AM_GNU_GETTEXT
 AC_FUNC_ERROR_AT_LINE
 AC_FUNC_FSEEKO
@@ -57,9 +59,10 @@ AC_FUNC_MALLOC
 AC_FUNC_MBRTOWC
 AC_FUNC_MKTIME
 AC_FUNC_REALLOC
+AC_FUNC_STRCOLL
 AC_FUNC_STRERROR_R
 AC_FUNC_STRNLEN
-AC_CHECK_FUNCS([atexit btowc dup2 euidaccess fchdir getcwd getpagesize gettimeofday isascii iswprint localeconv localtime_r mblen mbrlen memchr memmove mempcpy memset mkdir nl_langinfo putenv re_comp regcomp rmdir setenv setlocale strcasecmp strchr strdup strerror strncasecmp strndup strpbrk strrchr strspn strstr strtol tzset uname wcwidth])
+AC_CHECK_FUNCS([atexit btowc dup2 euidaccess fchdir getcwd getdelim getpagesize gettimeofday isascii iswprint localeconv localtime_r mblen mbrlen memchr memmove mempcpy memset mkdir nl_langinfo putenv re_comp regcomp rmdir select setenv setlocale strchr strcspn strdup strerror strncasecmp strndup strpbrk strrchr strspn strstr strtol strtoul tzset uname wcwidth])
 
 AC_CONFIG_FILES([Makefile
                  import/Makefile])

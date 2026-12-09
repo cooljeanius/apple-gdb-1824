@@ -52,15 +52,10 @@ AC_DEFUN([AC_REQUIRE_PROG_SED],[
 AC_REQUIRE_PROG_SED
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
-AC_HEADER_TIME
 AC_CHECK_HEADERS_ONCE([advanced.h aio.h conio.h debugapi.h dfs.h \
                        nwadv.h nwconio.h nwdbgapi.h nwdfs.h nwpre.h \
                        nwthread.h nwtypes.h process.h])dnl
-AC_CHECK_HEADERS([ctype.h errno.h stddef.h stdio.h time.h])dnl
+AC_CHECK_HEADERS([ctype.h errno.h stddef.h time.h])dnl
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN

@@ -31,7 +31,7 @@ dnl# directory, according to the Changelog-Apple in this directory
 m4_include([../config/warnings.m4])dnl
 AC_CONFIG_SRCDIR([main.c])dnl
 AC_CONFIG_MACRO_DIR([m4])dnl
-AC_CONFIG_HEADER([config.h])dnl
+AC_CONFIG_HEADERS([config.h])dnl
 AM_MAINTAINER_MODE
 
 ## Oops I had this backwards at first:
@@ -157,8 +157,7 @@ if test -f ${srcdir}/config.status; then
   AC_MSG_NOTICE([config.status is already present, removing it.])
   rm -f ${srcdir}/config.status
 fi
-AM_INIT_AUTOMAKE([1.18.1 gnits dejagnu \
-                  dist-bzip2 dist-xz dist-zip dist-tarZ])dnl
+AM_INIT_AUTOMAKE([1.18.1 gnits dejagnu dist-bzip2 dist-xz dist-zip])dnl
   ## make sure this is in the right place:
 if test -x ${srcdir}/missing; then
   test -e missing && test -r missing && test -s missing && stat missing
@@ -1023,6 +1022,7 @@ if test -d ./../fixincludes; then
 fi
 AC_PROG_INSTALL
 AM_PROG_INSTALL_STRIP
+AC_PROG_LEX([yywrap])
 AM_PROG_LEX
 AM_PATH_LISPDIR dnl# emacs
 AC_PROG_LN_S dnl# ok
@@ -1039,14 +1039,6 @@ else
 fi
 AC_PROG_OBJCXX
 AC_PROG_OBJCXXCPP
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}" || unset RANLIB
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && export RANLIB
-  AC_SUBST([RANLIB])dnl
-  ## gotta do something here...
-fi
 AC_PATH_PROG([RUNTEST_PROG],[runtest],[],[],[${PATH}:./../dejagnu])dnl
 AC_BAKEFILE_METROWERKS_EXTO
 AX_COMPILER_VENDOR
@@ -1558,10 +1550,6 @@ AC_MSG_RESULT([ ])dnl
 
 AC_HEADER_DIRENT
 AC_HEADER_STAT dnl# alphabetically next:
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS([nlist.h])dnl
 AC_CHECK_HEADERS([link.h],[],[],[
@@ -1584,7 +1572,6 @@ AC_CHECK_HEADERS([machine/reg.h])dnl
 AC_CHECK_HEADERS([poll.h sys/poll.h])dnl
 AC_CHECK_HEADERS([proc_service.h thread_db.h gnu/libc-version.h])dnl
 AC_CHECK_HEADERS([stddef.h])dnl
-AC_CHECK_HEADERS([stdio.h])dnl
 AC_CHECK_HEADERS([sys/fault.h])dnl
 AC_CHECK_HEADERS([sys/file.h])dnl
 AC_CHECK_HEADERS([sys/filio.h])dnl
@@ -1660,7 +1647,6 @@ AC_CHECK_HEADERS([ctype.h time.h])dnl
 
 # Other headers that autoscan complains about, or that might just be nice to check:
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 if test -d ../intl; then
   if test -z "${CPPFLAGS}"; then
     CPPFLAGS="${acl_cv_wp}-I. ${acl_cv_wp}-I../intl"
@@ -1818,6 +1804,7 @@ AC_CHECK_DECLS([atof],[],[],[
 #endif /* HAVE_STDLIB_H */
 ])dnl
 
+unset ac_cv_have_decl_strdup
 unset ac_cv_have_decl_strpbrk
 AC_CHECK_DECLS([strchr, strcmp, strcpy, strdup, strpbrk, strlcpy, strlcat, strlen],
                [],[],[
@@ -3464,8 +3451,7 @@ build_warnings="${diag_formatting_opts} -Wreturn-type -Wcomment -Wtrigraphs \
 -Wenum-conversion -Wbuiltin-declaration-mismatch \
 -Walloc-zero -Walloc-size-larger-than=2147483647 \
 -Wmultistatement-macros -Wif-not-aligned -Wattribute-alias \
--Wmissing-attributes -Wstring-compare -Wzero-length-bounds \
--Wtrailing-whitespace"
+-Wmissing-attributes -Wstring-compare -Wzero-length-bounds"
 link_warnings=""
 
 if test "x${enable_build_with_cxx}" = "xyes"; then
@@ -3757,6 +3743,7 @@ fi
 #  * -Wexpansion-to-defined (triggers in headers outside of our control)
 #  * -Wfloat-conversion (triggers in headers outside of our control)
 #  * -Wleading-whitespace=kind (need to decide the kind)
+#  * -Wtrailing-whitespace (triggers in generated files)
 # Up for debate (i.e. for debating removing from existing flags):
 #  * -Wcomment (if we just switch to -Wall instead)
 #  * -Wtrigraphs (might need -trigraphs to be added to stay in, see above)
@@ -4254,6 +4241,7 @@ AC_SUBST([GDBTK_CFLAGS])dnl
 AC_SUBST([GDBTK_SRC_DIR])dnl
 AC_SUBST([ENABLE_IDE])dnl
 
+unset ac_cv_func_connect
 unset ac_cv_func_gethostbyname
 AC_PATH_XTRA dnl# calls AC_PATH_X as well
 

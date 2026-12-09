@@ -252,13 +252,8 @@ AC_MSG_CHECKING([headers])
 AC_MSG_RESULT([ ])
 AC_HEADER_ASSERT
 AC_HEADER_DIRENT
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_SYS_POSIX_TERMIOS
 AC_HEADER_TIOCGWINSZ
-AC_HEADER_TIME
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS([AvailabilityMacros.h arpa/inet.h elf.h errno.h fcntl.h \
                   libgen.h libintl.h limits.h linux/elf.h locale.h \
@@ -267,10 +262,9 @@ AC_CHECK_HEADERS([AvailabilityMacros.h arpa/inet.h elf.h errno.h fcntl.h \
                   mach/machine/thread_status.h mach/port.h \
                   mach-o/nlist.h malloc.h malloc/malloc.h netdb.h \
                   netinet/in.h netinet/tcp.h prctl.h proc_service.h \
-                  pthread.h sgtty.h signal.h stddef.h stdio.h sys/file.h \
-                  sys/ioctl.h sys/param.h sys/ptrace.h sys/signal.h \
-                  sys/socket.h sys/procfs.h sys/reg.h sys/time.h \
-                  termio.h termios.h thread_db.h])
+                  pthread.h sgtty.h signal.h stddef.h sys/file.h \
+                  sys/ioctl.h sys/ptrace.h sys/signal.h \
+                  sys/reg.h sys/time.h termio.h termios.h thread_db.h])
 dnl# "_ONCE" causes mis-ordering of checks, so just check the cache value
 dnl# first to simulate "_ONCE":
 if test "x${ac_cv_header_inttypes_h}" = "x"; then
@@ -284,6 +278,14 @@ fi
 if test "x${ac_cv_header_strings_h}" = "x"; then
   test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
   AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_sys_param_h}" = "x"; then
+  test -z "${ac_cv_header_sys_param_h}" || unset ac_cv_header_sys_param_h
+  AC_CHECK_HEADERS([sys/param.h])
+fi
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
 fi
 if test "x${ac_cv_header_sys_wait_h}" = "x"; then
   test -z "${ac_cv_header_sys_wait_h}" || unset ac_cv_header_sys_wait_h
@@ -321,7 +323,8 @@ AC_MSG_CHECKING([declarations])
 AC_MSG_RESULT([ ])
 AC_CHECK_DECLS([child_get_pagesize])dnl
 AC_CHECK_DECLS([gmtime, localtime, localtime_r, memcpy])dnl
-AC_CHECK_DECLS([strcmp, strerror, strlen, strstr, perror, vasprintf, vsnprintf])dnl
+AC_CHECK_DECLS([strcmp, strerror, strlen, strstr, perror])dnl
+  ## (the libiberty macro does vasprintf and vsnprintf)
 AC_CHECK_DECLS([NULL])dnl
   ## try to avoid redefinition warnings:
 if test "x${ac_cv_have_decl_basename}" = "x"; then
@@ -457,7 +460,7 @@ AC_CHECK_TYPES([unsigned int])dnl
 AC_CHECK_TYPES([unsigned long])dnl
 AC_CHECK_TYPES([unsigned long long])dnl
 AC_CHECK_TYPES([long unsigned int])dnl
-AC_CHECK_TYPES([long long])dnl
+  ## (the libiberty macro does plain long long)
 AC_CHECK_SIZEOF([int])dnl
 AC_CHECK_ALIGNOF([int])dnl
 AC_CHECK_SIZEOF([void *])dnl
@@ -518,6 +521,7 @@ AC_CHECK_FUNCS([dladdr])
 LIBS="${old_LIBS}"
 
 m4_ifdef([libiberty_INIT],[
+  AC_MSG_NOTICE([initializing libiberty])
   libiberty_INIT
 ])dnl
 

@@ -1,6 +1,5 @@
 AC_DEFUN([GDB_FUNC_SETPGRP],[
 AC_REQUIRE([AC_CANONICAL_TARGET])dnl
-AC_REQUIRE([AC_HEADER_STDC])dnl
 
 dnl# AC_FUNC_SETPGRP does not work when cross compiling
 dnl# Instead, assume we will have a prototype for setpgrp

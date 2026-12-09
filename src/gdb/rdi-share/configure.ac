@@ -25,21 +25,19 @@ dnl# Checks for libraries.
 AC_CHECK_LIB([c],[printf])dnl
 
 dnl# Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 AC_SYS_POSIX_TERMIOS
 AC_CHECK_HEADERS([arpa/inet.h ctype.h errno.h fcntl.h io.h ioctl.h \
                   malloc.h malloc/malloc.h netdb.h netinet/in.h \
-                  signal.h stdarg.h stddef.h stdio.h sbusdev/bpp_io.h \
+                  signal.h stdarg.h stddef.h sbusdev/bpp_io.h \
                   sys/bpp_io.h sys/filio.h sys/ioccom.h sys/ioctl.h \
-                  sys/socket.h sys/time.h sys/ttydev.h \
-                  term.h termio.h termios.h varargs.h \
-                  windows.h wingdi.h winsock.h])dnl
+                  sys/time.h sys/ttydev.h term.h termio.h termios.h \
+                  varargs.h windows.h wingdi.h winsock.h])dnl
 
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
+fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])

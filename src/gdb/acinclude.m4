@@ -197,7 +197,7 @@ AC_SUBST([TCLHDIR])dnl
 AC_DEFUN([CY_AC_PATH_TCLCONFIG],[
 #
 # Ok, let us find the tcl configuration
-# First, look for one uninstalled.  
+# First, look for one uninstalled.
 # the alternative search directory is invoked by --with-tclconfig
 #
 
@@ -296,7 +296,7 @@ AC_DEFUN([CY_AC_LOAD_TCLCONFIG],[
 
 # Warning: Tk definitions are very similar to Tcl definitions but
 # are not precisely the same.  There are a couple of differences,
-# so don't do changes to Tcl thinking you can cut and paste it do 
+# so don't do changes to Tcl thinking you can cut and paste it do
 # the Tk differences and later simply substitute "Tk" for "Tcl".
 # Known differences:
 #  - Acceptable Tcl major version #s is 7-9 while Tk is 4-9
@@ -408,7 +408,7 @@ AC_SUBST([TKHDIR])dnl
 AC_DEFUN([CY_AC_PATH_TKCONFIG],[
 #
 # Ok, let us find the tk configuration
-# First, look for one uninstalled.  
+# First, look for one uninstalled.
 # the alternative search directory is invoked by --with-tkconfig
 #
 
@@ -496,12 +496,12 @@ AC_DEFUN([CY_AC_LOAD_TKCONFIG],[
     AC_SUBST([TK_LIB_SPEC])dnl
 ])dnl
 
-# check for Itcl headers. 
+# check for Itcl headers.
 
 AC_DEFUN([CY_AC_PATH_ITCLCONFIG],[
 #
 # Ok, let us find the itcl configuration
-# First, look for one uninstalled.  
+# First, look for one uninstalled.
 # the alternative search directory is invoked by --with-itclconfig
 #
 
@@ -587,7 +587,7 @@ AC_DEFUN([CY_AC_LOAD_ITCLCONFIG],[
     AC_SUBST([ITCL_LIB_SPEC])dnl
 ])dnl
 
-# check for Itcl headers. 
+# check for Itcl headers.
 
 AC_DEFUN([CY_AC_PATH_ITCLH],[
 AC_MSG_CHECKING([for Itcl private headers. srcdir=${srcdir}])
@@ -614,7 +614,7 @@ AC_SUBST([ITCLHDIR])dnl
 AC_DEFUN([CY_AC_PATH_ITKCONFIG],[
 #
 # Ok, let us find the itk configuration
-# First, look for one uninstalled.  
+# First, look for one uninstalled.
 # the alternative search directory is invoked by --with-itkconfig
 #
 
@@ -721,7 +721,7 @@ fi
 AC_SUBST([ITKHDIR])dnl
 ])dnl
 
-# check for Tix headers. 
+# check for Tix headers.
 
 AC_DEFUN([CY_AC_PATH_TIXH],[
 AC_MSG_CHECKING([for Tix private headers. srcdir=${srcdir}])
@@ -746,7 +746,7 @@ AC_SUBST([TIXHDIR])dnl
 AC_DEFUN([CY_AC_PATH_TIXCONFIG],[
 #
 # Ok, let us find the tix configuration
-# First, look for one uninstalled.  
+# First, look for one uninstalled.
 # the alternative search directory is invoked by --with-itkconfig
 #
 
@@ -837,7 +837,6 @@ sinclude(m4/ccstdc.m4)
 dnl# From Bruno Haible.
 
 AC_DEFUN([AM_ICONV],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
   AC_REQUIRE([AC_PROG_CC])dnl
   AC_REQUIRE([AC_PROG_CPP])dnl
   AC_REQUIRE([AC_PROG_CXX])dnl
@@ -909,7 +908,7 @@ size_t iconv();
   AC_SUBST([LIBICONV])dnl
 ])dnl
 
-dnl# written by Guido Draheim <guidod@gmx.de>, original by Alexandre Oliva 
+dnl# written by Guido Draheim <guidod@gmx.de>, original by Alexandre Oliva
 dnl# Version 1.3 (2001/03/02)
 dnl# source:
 # <http://www.gnu.org/software/ac-archive/Miscellaneous/ac_define_dir.html>
@@ -995,7 +994,7 @@ AC_DEFUN([CY_AC_TCL_PRIVATE_HEADERS],[
   fi
 
   if test x"${private_dir}" = x""; then
-    AC_ERROR([could not find private Tcl headers])
+    AC_MSG_ERROR(could not find private Tcl headers)
   else
     TCL_PRIVATE_INCLUDE="-idirafter ${private_dir}"
     AC_MSG_RESULT([${private_dir}])
@@ -1018,7 +1017,7 @@ AC_DEFUN([CY_AC_TK_PRIVATE_HEADERS],[
   fi
 
   if test x"${private_dir}" = x""; then
-    AC_ERROR([could not find Tk private headers])
+    AC_MSG_ERROR(could not find Tk private headers)
   else
     TK_PRIVATE_INCLUDE="-idirafter ${private_dir}"
     AC_MSG_RESULT([${private_dir}])
@@ -1094,12 +1093,11 @@ AC_DEFUN([GDB_AC_CHECK_BFD],[
     LIBS="-lbfd -lz -liberty ${intl} ${LIBS}"
   fi
   AC_CACHE_CHECK([$1],[$2],
-  [AC_TRY_LINK(
-  [#include <stdlib.h>
+  [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+  #include <stdlib.h>
   #include "bfd.h"
   #include "$4"
-  ],
-  [return $3;],[[$2]=yes],[[$2]=no])])
+  ]],[[return $3;]])],[[$2]=yes],[[$2]=no])])
   CFLAGS="${OLD_CFLAGS}"
   LDFLAGS="${OLD_LDFLAGS}"
   LIBS="${OLD_LIBS}"

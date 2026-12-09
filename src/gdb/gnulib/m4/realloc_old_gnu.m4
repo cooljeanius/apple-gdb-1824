@@ -1,4 +1,4 @@
-# realloc.m4 serial 27
+# realloc_old_gnu.m4 serial 28
 dnl Copyright (C) 2007, 2009-2023 Free Software Foundation, Inc.
 dnl This file is free software; the Free Software Foundation
 dnl gives unlimited permission to copy and/or distribute it,
@@ -41,10 +41,11 @@ AC_DEFUN([_AC_FUNC_REALLOC_IF],
 # Replace realloc if it is not compatible with GNU libc.
 AC_DEFUN([gl_FUNC_REALLOC_GNU],
 [
-  AC_REQUIRE([gl_STDLIB_H_DEFAULTS])
-  AC_REQUIRE([gl_FUNC_REALLOC_POSIX])
-  if test $REPLACE_REALLOC_FOR_REALLOC_GNU = 0; then
-    _AC_FUNC_REALLOC_IF([], [REPLACE_REALLOC_FOR_REALLOC_GNU=1])
+  AC_REQUIRE([gl_STDLIB_H_DEFAULTS])dnl
+  AC_REQUIRE([gl_FUNC_REALLOC_POSIX])dnl
+  ## FIXME: figure out the proper way for this to be set before this:
+  if test "x${REPLACE_REALLOC_FOR_REALLOC_GNU}" = "x0"; then
+    _AC_FUNC_REALLOC_IF([],[REPLACE_REALLOC_FOR_REALLOC_GNU=1])
   fi
 ])# gl_FUNC_REALLOC_GNU
 
