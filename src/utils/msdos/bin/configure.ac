@@ -15,6 +15,7 @@ srcname="gnuish binaries"
 target_dependent=true
 
 # Checks for programs.
+AC_PROG_AR
 AC_PROG_CC
 AC_PROG_INSTALL
 AM_PROG_INSTALL_STRIP

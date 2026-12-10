@@ -69,9 +69,22 @@ AC_SEARCH_LIBS([bfd_get_section_contents],[bfd])
 AC_SEARCH_LIBS([bfd_openr],[bfd])dnl
 
 # Checks for header files.
-AC_HEADER_TIME
-AC_CHECK_HEADERS([errno.h fcntl.h netdb.h netinet/in.h stdarg.h stdio.h \
-                  sys/socket.h sys/time.h varargs.h])dnl
+AC_CHECK_HEADERS([errno.h fcntl.h netdb.h netinet/in.h stdarg.h \
+                  sys/time.h varargs.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
+
   ## 1 of 3:
 AC_CHECK_HEADERS([termios.h],
                  [AC_DEFINE([HAVE_TERMIOS],[1],

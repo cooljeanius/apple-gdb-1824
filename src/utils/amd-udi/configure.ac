@@ -23,7 +23,7 @@ case "${host}" in
     ;;
   *-*-*)
     if test -n "${DEFS}"; then
-      AC_MSG_NOTICE([DEFS are ${DEFS}])
+      AC_MSG_NOTICE([DEFS are '${DEFS}'])
     fi
     ;;
 esac
@@ -52,15 +52,12 @@ AM_PROG_AS
 AM_CONDITIONAL([LINKER_IS_COMPILER],[test "x${LD}" = "x${CC}"])dnl
 
 # Checks for header files.
-m4_ifdef([AC_HEADER_TIME],[
-  AC_HEADER_TIME dnl# (technically obsolete now, but keep it anyways)
-])dnl
 AC_SYS_POSIX_TERMIOS
 AC_HEADER_TIOCGWINSZ
 AC_CHECK_HEADERS([arpa/inet.h bios.h conio.h ctype.h dos.h errno.h \
                   fcntl.h io.h malloc.h malloc/malloc.h \
                   netdb.h netinet/in.h  setjmp.h sgtty.h signal.h \
-                  socket.h stdio.h sys/fcntl.h sys/file.h sys/ioctl.h \
+                  socket.h sys/fcntl.h sys/file.h sys/ioctl.h \
                   sys/ioctl_compat.h sys/socket.h sys/sockio.h \
                   sys/time.h sys/timeb.h term.h termio.h termios.h])dnl
 

@@ -39,7 +39,12 @@ AC_PROG_INSTALL
 AM_PROG_INSTALL_SH
 
 # Checks for header files.
-AC_CHECK_HEADERS([ctype.h malloc.h malloc/malloc.h stdio.h])dnl
+AC_CHECK_HEADERS([ctype.h malloc.h malloc/malloc.h])dnl
+
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN

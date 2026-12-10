@@ -167,3 +167,6 @@
 
 /* Define to rpl_malloc if the replacement function should be used. */
 #undef malloc
+
+/* Define as 'unsigned int' if <stddef.h> doesn't define. */
+#undef size_t

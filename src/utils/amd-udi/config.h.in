@@ -323,10 +323,6 @@
 /* Define to 1 if the termio struct has the c_line member */
 #undef TERMIO_LDISC
 
-/* Define to 1 if you can safely include both <sys/time.h> and <time.h>. This
-   macro is obsolete. */
-#undef TIME_WITH_SYS_TIME
-
 /* Define to 1 if TIOCSTAT is in sys/ioctl.h */
 #undef TIOCSTAT_IN_SYS_IOCTL
 

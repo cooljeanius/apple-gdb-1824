@@ -65,11 +65,7 @@ AC_PROG_GNU_M4
 
 dnl# Checks for header files.
 dnl# The program does NOT actually handle failure.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
-AC_CHECK_HEADERS([ctype.h math.h stdio.h time.h])dnl
+AC_CHECK_HEADERS([ctype.h math.h time.h])dnl
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST

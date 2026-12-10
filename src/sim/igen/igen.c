@@ -24,6 +24,7 @@
 #include "config.h" /* Needs to go before <getopt.h> */
 
 #include <getopt.h>
+#include <unistd.h>
 
 #include "misc.h"
 #include "lf.h"

@@ -60,9 +60,6 @@ fi
 
 AC_DEFUN([BASH_SYS_REINSTALL_SIGHANDLERS],
 [AC_REQUIRE([AC_TYPE_SIGNAL])
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([if signal handlers must be reinstalled when invoked])
 AC_CACHE_VAL([bash_cv_must_reinstall_sighandlers],
@@ -118,10 +115,7 @@ fi
 
 dnl# check that some necessary job control definitions are present
 AC_DEFUN([BASH_SYS_JOB_CONTROL_MISSING],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
+[AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([for presence of necessary job control definitions])
 AC_CACHE_VAL([bash_cv_job_control_missing],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -253,10 +247,7 @@ dnl# but you can only get speed_t if you include <termios.h> (on some
 dnl# versions) or <sys/types.h> (on others).
 dnl#
 AC_DEFUN([BASH_CHECK_SPEED_T],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_PROG_CC])
+[AC_REQUIRE([AC_PROG_CC])
 AC_MSG_CHECKING([for speed_t in sys/types.h])
 AC_CACHE_VAL(bash_cv_speed_t_in_sys_types,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>]],[[speed_t x;]])],[bash_cv_speed_t_in_sys_types=yes],[bash_cv_speed_t_in_sys_types=no])])
@@ -392,9 +383,6 @@ dnl#
 # stolen from expect's configure script
 
 AC_DEFUN([AC_EXPECT_TCGETS_OR_TCGETA],[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_MSG_CHECKING([if TCGETS or TCGETA is in termios.h])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[
 /* including termios.h on Solaris 5.6 fails unless inttypes.h included */
@@ -428,9 +416,6 @@ main(void) {
 # also stolen from expect's configure script
 
 AC_DEFUN([AC_EXPECT_TIOCGWINSZ],[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_REQUIRE([AC_HEADER_TIOCGWINSZ])
 AC_MSG_CHECKING([if TIOCGWINSZ is in termios.h])
 AC_RUN_IFELSE([AC_LANG_SOURCE([[

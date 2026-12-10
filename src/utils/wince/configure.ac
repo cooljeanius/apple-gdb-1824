@@ -58,12 +58,18 @@ LDFLAGS="${ARCHLESS_LDFLAGS}"
 
 # Checks for header files.
 AC_HEADER_DIRENT
-AC_CHECK_HEADERS([ctype.h stdarg.h stdio.h])dnl
+AC_CHECK_HEADERS([ctype.h stdarg.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN
 AC_C_INLINE
 AC_C_PROTOTYPES
+AC_TYPE_SIZE_T
 AC_CHECK_SIZEOF([int])dnl
 AC_CHECK_ALIGNOF([int])dnl
 
