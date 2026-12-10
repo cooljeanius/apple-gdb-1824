@@ -124,7 +124,7 @@ AS_IF([test "x${AWK}" = "x" && test "x${ac_cv_prog_AWK}" = "x"],[
 ])dnl
   ##FIXME: might need to move some stuff in here:
 AS_IF([test "x${CC}" = "x"],[
-  test -z "${CC}"
+  test -z "${CC}" || unset CC
   AC_PROG_CC
 ],[
   test -n "${CC}" && export CC
@@ -133,7 +133,6 @@ AS_IF([test "x${CC}" = "x"],[
 AC_PROG_CPP
 AC_PROG_CXX
 AC_PROG_GREP
-AC_PROG_EGREP
 AC_PROG_INSTALL
 AC_PROG_LEX([yywrap])
 AM_PROG_LEX
@@ -245,7 +244,7 @@ AC_CHECK_HEADERS([ApplicationServices/ApplicationServices.h argz.h \
                   fcntl.h float.h gettext.h langinfo.h libgettext.h \
                   libintl.h limits.h locale.h mach/mach.h \
                   malloc.h malloc/malloc.h netinet/in.h nl_types.h \
-                  sgtty.h stddef.h stdio.h stdio_ext.h sys/file.h \
+                  sgtty.h stddef.h stdio_ext.h sys/file.h \
                   sys/ioctl.h sys/socket.h sys/time.h \
                   termio.h termios.h wchar.h wctype.h])
 if test "x${ac_cv_header_inttypes_h}" = "x"; then
