@@ -6369,6 +6369,16 @@ if test $ac_cv_header_stdbool_h = yes; then
 printf '%s\n' "#define HAVE_STDBOOL_H 1" >>confdefs.h
 
 fi
+
+
+
+# Obsolete code to be removed.
+if test $ac_cv_header_sys_time_h = yes; then
+
+printf '%s\n' "#define TIME_WITH_SYS_TIME 1" >>confdefs.h
+
+fi
+# End of obsolete code.
  ac_fn_c_check_header_compile "$LINENO" "ddeml.h" "ac_cv_header_ddeml_h" "$ac_includes_default"
 if test "x$ac_cv_header_ddeml_h" = xyes
 then :
@@ -7456,7 +7466,6 @@ esac
 printf '%s\n' "#define malloc rpl_malloc" >>confdefs.h
  ;;
 esac
-
 
 
 ac_func=

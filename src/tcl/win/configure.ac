@@ -218,6 +218,9 @@ TCL_SHARED_BUILD="${SHARED_BUILD}"
 
 # Checks for header files.
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
+m4_ifdef([AC_HEADER_TIME],[
+  AC_HEADER_TIME dnl# (we do actually still need this)
+])dnl
 AC_CHECK_HEADERS([ddeml.h fcntl.h float.h io.h lmaccess.h locale.h \
                   malloc.h malloc/malloc.h math.h process.h select.h \
                   shlobj.h signal.h sys/io.h sys/param.h sys/select.h \

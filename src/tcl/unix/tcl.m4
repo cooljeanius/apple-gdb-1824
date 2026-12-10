@@ -2130,6 +2130,9 @@ AC_DEFUN([SC_BLOCKING_STYLE],[
 
 AC_DEFUN([SC_TIME_HANDLER],[
     AC_CHECK_HEADERS([sys/time.h time.h])
+    m4_ifdef([AC_HEADER_TIME],[
+      AC_REQUIRE([AC_HEADER_TIME])dnl# (we do actually still need this)
+    ])dnl
     AC_REQUIRE([AC_STRUCT_TIMEZONE])dnl
     AC_REQUIRE([AC_STRUCT_TM])dnl
     AC_REQUIRE([AC_FUNC_SELECT_ARGTYPES])dnl

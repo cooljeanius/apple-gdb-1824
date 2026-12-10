@@ -72,6 +72,7 @@ m4_ifdef([AM_PROG_AR],[
 AC_SUBST([EXTRA_CFLAGS])dnl
 AC_PROG_RANLIB
 AC_PROG_INSTALL
+AC_HEADER_TIME dnl# (we do actually still need this)
 AC_STRUCT_TIMEZONE dnl# calls AC\_STRUCT\_TM
 AC_CHECK_HEADERS([locale.h sys/param.h sys/select.h])dnl
 AC_CHECK_DECLS([LC_TIME])dnl

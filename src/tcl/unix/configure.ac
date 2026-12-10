@@ -338,6 +338,7 @@ fi
 
 SC_TIME_HANDLER
 AC_DEFUN([AC_REQUIRE_TIME_CHECKS],[
+  AC_REQUIRE([AC_HEADER_TIME])dnl# (we do actually still need this)
   AC_REQUIRE([AC_STRUCT_TM])dnl
   AC_REQUIRE([AC_STRUCT_TIMEZONE])dnl
 ])dnl
