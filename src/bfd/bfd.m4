@@ -43,8 +43,7 @@ AC_DEFUN([BFD_HAVE_SYS_PROCFS_TYPE_MEMBER],
 dnl# See whether we need a declaration for a function.
 
 AC_DEFUN([BFD_NEED_DECLARATION],
-[AC_REQUIRE([AC_HEADER_STDC])
-AC_REQUIRE([AC_PROG_CC])
+[AC_REQUIRE([AC_PROG_CC])
 AC_MSG_CHECKING([whether $1 must be declared])
 AC_CACHE_VAL([bfd_cv_decl_needed_$1],
 [AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
@@ -59,12 +58,16 @@ AC_CACHE_VAL([bfd_cv_decl_needed_$1],
 #ifdef HAVE_STDLIB_H
 # include <stdlib.h>
 #else
-# warning this conftest expects <stdlib.h> to be included.
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning "this conftest expects <stdlib.h> to be included."
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
 #endif /* HAVE_STDLIB_H */
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
 #else
-# warning this conftest expects <unistd.h> to be included.
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning "this conftest expects <unistd.h> to be included."
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
 #endif /* HAVE_UNISTD_H */
 ]],[[
 char *(*pfn) = (char *(*)) $1

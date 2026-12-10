@@ -69,7 +69,6 @@ dnl# Check for common headers.
 dnl# FIXME: Seems to me this can cause problems for i386-windows hosts.
 dnl# At one point there were hardcoded AC_DEFINE's for the case:
 dnl# if ${host} = i386-*-windows*.
-AC_REQUIRE([AC_HEADER_STDC])
 AC_REQUIRE([AC_HEADER_STDBOOL])
 AC_CHECK_HEADERS([time.h])
 AC_CHECK_HEADERS([sys/time.h sys/resource.h])
@@ -232,9 +231,6 @@ if test x"$silent" != x"yes" && test x"$sim_profile" != x""; then
   echo "Setting sim profile = $sim_profile" 6>&1
 fi],[sim_profile="-DPROFILE=1 -DWITH_PROFILE=-1"])dnl
 AC_SUBST([sim_profile])dnl
-
-dnl# Types used by common code
-AC_REQUIRE([AC_TYPE_SIGNAL])dnl
 
 dnl# Detect exe extension
 AC_REQUIRE([AC_EXEEXT])dnl
@@ -1072,7 +1068,7 @@ fi
 # but which still want to provide support for the GNU gettext functionality.
 # Please note that the actual code is *not* freely available.
 
-#serial 3
+#was: serial 3
 
 AC_DEFUN([CY_WITH_NLS],
   [AC_MSG_CHECKING([whether NLS is requested (Cygnus-style)])
@@ -1229,7 +1225,6 @@ AC_DEFUN([CY_GNU_GETTEXT],
    AC_REQUIRE([AC_PROG_MAKE_SET])dnl
    AC_REQUIRE([AC_PROG_CC])dnl
    AC_REQUIRE([AC_PROG_RANLIB])dnl
-   AC_REQUIRE([AC_HEADER_STDC])dnl
    AC_REQUIRE([AC_C_CONST])dnl
    AC_REQUIRE([AC_C_INLINE])dnl
    AC_REQUIRE([AC_TYPE_OFF_T])dnl
@@ -1351,7 +1346,7 @@ AC_DEFUN([CY_GNU_GETTEXT],
 # but which still want to provide support for the GNU gettext functionality.
 # Please note that the actual code is *not* freely available.
 
-#serial 1
+#was: serial 1
 
 dnl# AM_PATH_PROG_WITH_TEST([VARIABLE],[PROG-TO-CHECK-FOR],
 dnl#   [TEST-PERFORMED-ON-FOUND_PROGRAM],[VALUE-IF-NOT-FOUND],[PATH])
@@ -1399,7 +1394,7 @@ AC_SUBST([$1])dnl
 # functionality. Please note that the actual code is *not* freely
 # available.
 
-#serial 1
+#was: serial 1
 
 AC_DEFUN([AM_LC_MESSAGES],
   [if test "x${ac_cv_header_locale_h}" = "xyes"; then

@@ -69,10 +69,10 @@
 #   and this notice are preserved. This file is offered as-is, without any
 #   warranty.
 
-#serial 12
+#serial 13
 
 AC_DEFUN([AX_CHECK_GNU_MAKE],dnl
-  [AC_PROG_AWK
+  [AC_REQUIRE([AC_PROG_AWK])dnl
   AC_CACHE_CHECK([for GNU make],[_cv_gnu_make_command],[dnl
     _cv_gnu_make_command="" ;
 dnl Search all the common names for GNU make

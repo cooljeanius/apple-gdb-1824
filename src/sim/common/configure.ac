@@ -81,7 +81,16 @@ AC_DEFUN([AC_REQUIRE_FUNC_MMAP],[
   AC_CHECK_HEADERS([sys/mman.h])dnl
 ])dnl
 AC_REQUIRE_FUNC_MMAP
-AC_CHECK_HEADERS([stdarg.h stdio.h sys/times.h varargs.h])dnl
+AC_CHECK_HEADERS([stdarg.h sys/times.h varargs.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 AC_CHECK_FUNCS([fprintf isascii])dnl
 

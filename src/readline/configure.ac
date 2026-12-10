@@ -11,7 +11,7 @@ AC_INIT([readline],[4.3],[bug-readline@gnu.org])dnl
 ACX_BUGURL([chet@po.cwru.edu])dnl
 
 dnl# make sure we are using a "recent" autoconf version
-AC_PREREQ([2.61])dnl
+AC_PREREQ([2.73])dnl
 
 AC_CONFIG_SRCDIR([readline.h])dnl
 AC_CONFIG_AUX_DIR([support])dnl
@@ -180,12 +180,6 @@ if test "x${AR}" = "x"; then
 else
   test -n "${AR}" && export AR
 fi
-if test "x${RANLIB}" = "x"; then
-  test -z "${RANLIB}" || unset RANLIB
-  AC_PROG_RANLIB
-else
-  test -n "${RANLIB}" && export RANLIB
-fi
 AC_DEFUN([AC_REQUIRE_PROG_SED],[
   AC_REQUIRE([AC_PROG_SED])dnl
 ])dnl
@@ -346,18 +340,22 @@ AC_MSG_RESULT([ ])
 AC_HEADER_DIRENT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it.
 AC_HEADER_STAT
-m4_ifdef([AC_HEADER_TIME],[
-  AC_HEADER_TIME dnl# (technically obsolete now, but keep it anyways)
-])dnl
+AC_CHECK_HEADERS([sys/time.h])
+if test "x${ac_cv_header_sys_time_h}" = "xyes"; then
+  AC_DEFINE([TIME_WITH_SYS_TIME],[1],
+            [Define to 1 if you can safely include both <sys/time.h> and <time.h>.
+             This macro has been obsoleted upstream, but here it is still checked
+             in fileman.c.])
+fi
 AC_HEADER_TIOCGWINSZ
 AC_CHECK_HEADERS([arpa/inet.h errno.h fcntl.h features.h limits.h \
                   locale.h malloc.h malloca.h malloc/malloc.h netdb.h \
                   netinet/in.h pwd.h readline/readline.h \
                   readline/history.h realloc.h select.h sgtty.h \
-                  signal.h stdarg.h stddef.h stdio.h sys/file.h \
+                  signal.h stdarg.h stddef.h sys/file.h \
                   sys/ioctl.h sys/pte.h sys/ptem.h sys/select.h \
-                  sys/socket.h sys/stream.h sys/time.h termcap.h \
-                  termio.h termios.h time.h varargs.h wchar.h wctype.h])dnl
+                  sys/socket.h sys/stream.h termcap.h \
+                  termio.h termios.h time.h varargs.h])dnl
 
 if test "x${ac_cv_header_stdint_h}" = "x"; then
   test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h

@@ -139,11 +139,31 @@ if test "${CFLAGS+set}" != "set" ; then
 fi
 
 # Actual compiler checks:
-AC_PROG_CC
+if test "x${CC}" = "x"; then
+  test -z "${CC}" || unset CC
+  AC_PROG_CC
+else
+  test -n "${CC}" && export CC && echo "CC is set to '${CC}'"
+  AC_SUBST([CC])dnl
+  ## dummy comment
+fi
 AC_PROG_CXX
+AC_C_RESTRICT
 AC_CHECK_HEADERS_ONCE([float.h limits.h unistd.h])dnl
 
 # Some more programs:
+m4_ifdef([AM_PROG_AR],[
+  AM_PROG_AR
+  m4_ifdef([AC_PROG_AR],[
+    if test "x${ac_cv_prog_AR}" = "x" && test "x${ac_cv_prog_ac_ct_AR}" = "x"; then
+      test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+      test -z "${ac_cv_prog_ac_ct_AR}" || unset ac_cv_prog_ac_ct_AR
+      AC_PROG_AR
+    fi
+  ])
+],[
+  AC_CHECK_TOOL([AR],[ar])dnl
+])dnl
 AC_PROG_INSTALL
 AM_PROG_INSTALL_STRIP
 AM_PROG_INSTALL_SH
@@ -263,7 +283,16 @@ SC_MISSING_POSIX_HEADERS
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_CHECK_HEADERS([arpa/inet.h fcntl.h floatingpoint.h locale.h math.h \
                   netdb.h netinet/in.h sgtty.h stdarg.h sys/file.h \
-                  sys/socket.h sys/statfs.h termio.h termios.h utime.h])dnl
+                  sys/statfs.h termio.h termios.h])dnl
+
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
+fi
+if test "x${ac_cv_header_utime_h}" = "x"; then
+  test -z "${ac_cv_header_utime_h}" || unset ac_cv_header_utime_h
+  AC_CHECK_HEADERS([utime.h])
+fi
 
 #--------------------------------------------------------------------------
 #	Determine which interface to use to talk to the serial port.
@@ -309,7 +338,6 @@ fi
 
 SC_TIME_HANDLER
 AC_DEFUN([AC_REQUIRE_TIME_CHECKS],[
-  AC_REQUIRE([AC_HEADER_TIME])dnl
   AC_REQUIRE([AC_STRUCT_TM])dnl
   AC_REQUIRE([AC_STRUCT_TIMEZONE])dnl
 ])dnl
@@ -437,10 +465,16 @@ AC_FUNC_STRTOD
 
 AC_TYPE_MODE_T
 AC_TYPE_OFF_T
-AC_TYPE_PID_T
+AC_DEFUN([AC_REQUIRE_PID_T],[
+  AC_REQUIRE([AC_TYPE_PID_T])dnl
+])dnl
+AC_REQUIRE_PID_T
 AC_TYPE_SIZE_T
 AC_TYPE_SSIZE_T
-AC_TYPE_UID_T
+AC_DEFUN([AC_REQUIRE_UID_T],[
+  AC_REQUIRE([AC_TYPE_UID_T])dnl
+])dnl
+AC_REQUIRE_UID_T
 AC_TYPE_UINT32_T
 
 AC_MSG_CHECKING([for socklen_t])
@@ -497,7 +531,10 @@ AC_CHECK_FUNCS([opendir],[],[
 #	the trick.
 #--------------------------------------------------------------------
 
-AC_HEADER_SYS_WAIT
+AC_DEFUN([AC_REQUIRE_HEADER_SYS_WAIT],[
+  AC_REQUIRE([AC_HEADER_SYS_WAIT])dnl
+])dnl
+AC_REQUIRE_HEADER_SYS_WAIT
 AC_MSG_CHECKING([union wait])
 AC_CACHE_VAL([tcl_cv_union_wait],
     AC_LINK_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>

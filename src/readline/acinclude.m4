@@ -74,11 +74,7 @@ dnl# specify the include files to be checked in addition to the default
 dnl# 
 dnl# BASH_CHECK_TYPE([TYPE],[HEADERS],[DEFAULT],[VALUE-IF-FOUND])
 AC_DEFUN([BASH_CHECK_TYPE],
-[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([BASH_HEADER_INTTYPES])
+[AC_REQUIRE([BASH_HEADER_INTTYPES])
 AC_REQUIRE([AC_PROG_CPP])
 AC_REQUIRE([AC_PROG_EGREP])
 AC_MSG_CHECKING([for $1])
@@ -109,11 +105,7 @@ dnl# Check for a declaration of FUNC in stdlib.h and inttypes.h like
 dnl# AC_CHECK_DECL
 dnl#
 AC_DEFUN([BASH_CHECK_DECL],
-[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([BASH_HEADER_INTTYPES])
+[AC_REQUIRE([BASH_HEADER_INTTYPES])
 AC_CACHE_CHECK([for declaration of $1], bash_cv_decl_$1,
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #if STDC_HEADERS
@@ -132,10 +124,7 @@ fi
 ])
 
 AC_DEFUN([BASH_DECL_PRINTF],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_C_CONST])
+[AC_REQUIRE([AC_C_CONST])
 AC_MSG_CHECKING([for declaration of printf in <stdio.h>])
 AC_CACHE_VAL([bash_cv_printf_declared],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -179,9 +168,6 @@ dnl# Check for sys_siglist[] or _sys_siglist[]
 dnl#
 AC_DEFUN([BASH_DECL_UNDER_SYS_SIGLIST],
 [AC_REQUIRE([AC_PROG_CC])
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_MSG_CHECKING([for _sys_siglist in signal.h or unistd.h])
 AC_CACHE_VAL([bash_cv_decl_under_sys_siglist],
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -201,9 +187,6 @@ fi
 
 AC_DEFUN([BASH_UNDER_SYS_SIGLIST],
 [AC_REQUIRE([BASH_DECL_UNDER_SYS_SIGLIST])
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_MSG_CHECKING([for _sys_siglist in system C library])
 AC_CACHE_VAL([bash_cv_under_sys_siglist],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -229,10 +212,7 @@ fi
 ])
 
 AC_DEFUN([BASH_SYS_SIGLIST],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_CHECK_DECLS([sys_siglist],[],[],[#include <signal.h>
+[AC_REQUIRE([AC_CHECK_DECLS([sys_siglist],[],[],[#include <signal.h>
 /* NetBSD declares sys_siglist in unistd.h.  */
 #ifdef HAVE_UNISTD_H
 # include <unistd.h>
@@ -294,10 +274,7 @@ dnl#
 dnl# Check if dup2() does not clear the close on exec flag
 dnl#
 AC_DEFUN([BASH_FUNC_DUP2_CLOEXEC_CHECK],
-[m4_ifdef([AC_HEADER_STDC].[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_MSG_CHECKING([if dup2 fails to clear the close-on-exec flag])
+[AC_MSG_CHECKING([if dup2 fails to clear the close-on-exec flag])
 AC_CACHE_VAL([bash_cv_dup2_broken],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
@@ -530,10 +507,7 @@ dnl# long and still others use int (HP-UX 9.01, SunOS 4.1.3).  To simplify
 dnl# matters, this just checks for rlim_t, quad_t, or long.
 dnl#
 AC_DEFUN([BASH_TYPE_RLIMIT],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_MSG_CHECKING([for size and type of struct rlimit fields])
+[AC_MSG_CHECKING([for size and type of struct rlimit fields])
 AC_CACHE_VAL([bash_cv_type_rlimit],
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>
 #include <sys/resource.h>]],[[rlim_t xxx;]])],[bash_cv_type_rlimit=rlim_t],[
@@ -564,9 +538,6 @@ fi
 AC_DEFUN([BASH_FUNC_LSTAT],
 [dnl# Cannot use AC_CHECK_FUNCS([lstat]) because Linux defines lstat() as an
 dnl #inline function in <sys/stat.h>.
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_REQUIRE([AC_C_INLINE])
 AC_REQUIRE([AC_FUNC_LSTAT])
 AC_CACHE_CHECK([for lstat],[bash_cv_func_lstat],
@@ -600,10 +571,7 @@ fi
 ])
 
 AC_DEFUN([BASH_FUNC_GETENV],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_CANONICAL_TARGET])
+[AC_REQUIRE([AC_CANONICAL_TARGET])
 AC_REQUIRE([AC_C_CONST])
 AC_MSG_CHECKING([to see if getenv can be redefined])
 AC_CACHE_VAL([bash_cv_getenv_redef],
@@ -651,11 +619,7 @@ fi
 
 # We should check for putenv before calling this
 AC_DEFUN([BASH_FUNC_STD_PUTENV],
-[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_C_PROTOTYPES])
+[AC_REQUIRE([AC_C_PROTOTYPES])
 AC_REQUIRE([AC_C_CONST])
 AC_CACHE_CHECK([for standard-conformant putenv declaration],[bash_cv_std_putenv],
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -682,11 +646,7 @@ fi
 
 # We should check for unsetenv before calling this
 AC_DEFUN([BASH_FUNC_STD_UNSETENV],
-[
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_C_PROTOTYPES])
+[AC_REQUIRE([AC_C_PROTOTYPES])
 AC_REQUIRE([AC_C_CONST])
 AC_CACHE_CHECK([for standard-conformant unsetenv declaration],[bash_cv_std_unsetenv],
 [AC_LINK_IFELSE([AC_LANG_PROGRAM([[
@@ -731,10 +691,7 @@ fi
 ])
 
 AC_DEFUN([BASH_FUNC_GETCWD],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_C_CONST])
+[AC_REQUIRE([AC_C_CONST])
 AC_MSG_CHECKING([if getcwd() calls popen()])
 AC_CACHE_VAL([bash_cv_getcwd_calls_popen],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -846,10 +803,7 @@ fi
 ])
 
 AC_DEFUN([BASH_FUNC_POSIX_SETJMP],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
+[AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([for presence of POSIX-style sigsetjmp/siglongjmp])
 AC_CACHE_VAL([bash_cv_func_sigsetjmp],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -901,10 +855,7 @@ fi
 ])
 
 AC_DEFUN([BASH_FUNC_STRCOLL],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_FUNC_STRCOLL])
+[AC_REQUIRE([AC_FUNC_STRCOLL])
 AC_MSG_CHECKING([whether or not strcoll and strcmp differ])
 AC_CACHE_VAL([bash_cv_func_strcoll_broken],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -953,10 +904,7 @@ fi
 ])
 
 AC_DEFUN([BASH_FUNC_PRINTF_A_FORMAT],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_MSG_CHECKING([for printf floating point output in hex notation])
+[AC_MSG_CHECKING([for printf floating point output in hex notation])
 AC_CACHE_VAL([bash_cv_printf_a_format],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <stdio.h>
@@ -1004,10 +952,7 @@ dnl#
 dnl# unused for now; we shall see how AC_CHECK_MEMBERS works
 dnl#
 AC_DEFUN([BASH_STRUCT_ST_BLOCKS],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_PROG_CC])
+[AC_REQUIRE([AC_PROG_CC])
 AC_MSG_CHECKING([for struct stat.st_blocks])
 AC_CACHE_VAL([bash_cv_struct_stat_st_blocks],
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1117,10 +1062,7 @@ fi
 ])
 
 AC_DEFUN([BASH_STRUCT_DIRENT_D_INO],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_HEADER_DIRENT])
+[AC_REQUIRE([AC_HEADER_DIRENT])
 AC_MSG_CHECKING([if struct dirent has a d_ino member])
 AC_CACHE_VAL([bash_cv_dirent_has_dino],
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1153,10 +1095,7 @@ fi
 ])
 
 AC_DEFUN([BASH_STRUCT_DIRENT_D_FILENO],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_HEADER_DIRENT])
+[AC_REQUIRE([AC_HEADER_DIRENT])
 AC_MSG_CHECKING([if struct dirent has a d_fileno member])
 AC_CACHE_VAL([bash_cv_dirent_has_d_fileno],
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
@@ -1189,10 +1128,7 @@ fi
 ])
 
 AC_DEFUN([BASH_STRUCT_TIMEVAL],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_PROG_EGREP])
+[AC_REQUIRE([AC_PROG_EGREP])
 AC_REQUIRE([AC_PROG_CPP])
 AC_MSG_CHECKING([for struct timeval in sys/time.h and time.h])
 AC_CACHE_VAL([bash_cv_struct_timeval],
@@ -1270,9 +1206,6 @@ fi
 dnl# Check if the pgrp of setpgrp() cannot be the pid of a zombie process.
 AC_DEFUN([BASH_SYS_PGRP_SYNC],
 [AC_REQUIRE([AC_FUNC_GETPGRP])
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_MSG_CHECKING([whether pgrps need synchronization])
 AC_CACHE_VAL([bash_cv_pgrp_pipe],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -1335,9 +1268,6 @@ fi
 
 AC_DEFUN([BASH_SYS_REINSTALL_SIGHANDLERS],
 [AC_REQUIRE([AC_TYPE_SIGNAL])
-m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
 AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([if signal handlers must be reinstalled when invoked])
 AC_CACHE_VAL([bash_cv_must_reinstall_sighandlers],
@@ -1398,10 +1328,7 @@ fi
 
 dnl# check that some necessary job control definitions are present
 AC_DEFUN([BASH_SYS_JOB_CONTROL_MISSING],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
+[AC_REQUIRE([BASH_SYS_SIGNAL_VINTAGE])
 AC_MSG_CHECKING([for presence of necessary job control definitions])
 AC_CACHE_VAL([bash_cv_job_control_missing],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -1460,10 +1387,7 @@ fi
 dnl# check whether named pipes are present
 dnl# this requires a previous check for mkfifo, but that is awkward to specify
 AC_DEFUN([BASH_SYS_NAMED_PIPES],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_MSG_CHECKING([for presence of named pipes])
+[AC_MSG_CHECKING([for presence of named pipes])
 AC_CACHE_VAL([bash_cv_sys_named_pipes],
 [AC_RUN_IFELSE([AC_LANG_SOURCE([[
 #include <sys/types.h>
@@ -1571,10 +1495,7 @@ dnl# but you can only get speed_t if you include <termios.h> (on some
 dnl# versions) or <sys/types.h> (on others).
 dnl#
 AC_DEFUN([BASH_CHECK_SPEED_T],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_PROG_CC])
+[AC_REQUIRE([AC_PROG_CC])
 AC_MSG_CHECKING([for speed_t in sys/types.h])
 AC_CACHE_VAL(bash_cv_speed_t_in_sys_types,
 [AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <sys/types.h>]],[[speed_t x;]])],[bash_cv_speed_t_in_sys_types=yes],[bash_cv_speed_t_in_sys_types=no])])
@@ -1679,10 +1600,7 @@ dnl# C does not allow duplicate case labels, so the compile will fail if
 dnl# sizeof(off_t) is > 4.
 dnl#
 AC_DEFUN([BASH_CHECK_OFF_T_64],
-[m4_ifdef([AC_HEADER_STDC],[
-AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE([AC_TYPE_OFF_T])
+[AC_REQUIRE([AC_TYPE_OFF_T])
 AC_REQUIRE([AC_PROG_CC])
 AC_REQUIRE([AC_FUNC_MALLOC])
 AC_CACHE_CHECK([for 64-bit off_t],[bash_cv_off_t_64],

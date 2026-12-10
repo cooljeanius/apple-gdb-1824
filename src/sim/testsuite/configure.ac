@@ -23,12 +23,13 @@ AC_PROG_CXX
 AC_PROG_INSTALL
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])
-])
-AC_REQUIRE_HEADER_STDC
-AC_CHECK_HEADERS([fcntl.h limits.h netinet/in.h stddef.h stdio.h \
-                  sys/socket.h sys/time.h])
+AC_CHECK_HEADERS([fcntl.h limits.h netinet/in.h stddef.h \
+                  sys/socket.h sys/time.h])dnl
+
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_PROTOTYPES

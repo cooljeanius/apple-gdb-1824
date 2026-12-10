@@ -1898,9 +1898,6 @@ int main() {
 #--------------------------------------------------------------------
 
 AC_DEFUN([SC_MISSING_POSIX_HEADERS],[
-    m4_ifdef([AC_HEADER_STDC],[
-      AC_REQUIRE([AC_HEADER_STDC])dnl
-    ])dnl
     AC_MSG_CHECKING([dirent.h])
     AC_LINK_IFELSE([AC_LANG_SOURCE([[#include <sys/types.h>
 #include <dirent.h>]],[[
@@ -2133,9 +2130,6 @@ AC_DEFUN([SC_BLOCKING_STYLE],[
 
 AC_DEFUN([SC_TIME_HANDLER],[
     AC_CHECK_HEADERS([sys/time.h time.h])
-    m4_ifdef([AC_HEADER_TIME],[
-      AC_REQUIRE([AC_HEADER_TIME])dnl
-    ])dnl
     AC_REQUIRE([AC_STRUCT_TIMEZONE])dnl
     AC_REQUIRE([AC_STRUCT_TM])dnl
     AC_REQUIRE([AC_FUNC_SELECT_ARGTYPES])dnl

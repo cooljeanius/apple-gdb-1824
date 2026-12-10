@@ -626,7 +626,8 @@
 #undef STRUCT_WINSIZE_IN_TERMIOS
 
 /* Define to 1 if you can safely include both <sys/time.h> and <time.h>. This
-   macro is obsolete. */
+   macro has been obsoleted upstream, but here it is still checked in
+   fileman.c. */
 #undef TIME_WITH_SYS_TIME
 
 /* Define to 1 if TIOCSTAT is in sys/ioctl.h */

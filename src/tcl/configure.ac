@@ -120,15 +120,10 @@ AM_MISSING_PROG([AUTOCONF],[autoconf])dnl
 AC_PATH_PROGS([TIMEOUT],[timeout gtimeout uu-timeout],[timeout])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_PROG_CPP])dnl
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_CHECK_HEADERS_ONCE([CoreFoundation/CoreFoundation.h])dnl
 AC_CHECK_HEADERS([dispatch/dispatch.h dispatch/queue.h dispatch/workloop.h \
-                  fcntl.h float.h limits.h locale.h math.h stddef.h stdio.h \
+                  fcntl.h float.h limits.h locale.h math.h stddef.h \
                   sys/file.h sys/param.h sys/timeb.h utime.h values.h])dnl
 
 if test "x${ac_cv_header_unistd_h}" = "x"; then
@@ -142,6 +137,7 @@ AC_C__GENERIC
 AC_C_BIGENDIAN
 AC_C_INLINE
 AC_C_PROTOTYPES
+AC_C_RESTRICT
 AC_C_TYPEOF
 AC_TYPE_UID_T
 AC_TYPE_MODE_T

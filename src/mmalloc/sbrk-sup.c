@@ -25,6 +25,12 @@ Boston, MA 02111-1307, USA.  */
 
 #include "mmprivate.h"
 
+/* sbrk() is deprecated, and there is nothing we can do about that: */
+#if defined(__GNUC__) && (__GNUC__ >= 5)
+# pragma GCC diagnostic push
+# pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif /* GCC 5+ */
+
 static PTR sbrk_morecore PARAMS((struct mdesc *, int));
 #if defined(NEED_DECLARATION_SBRK) && NEED_DECLARATION_SBRK
 extern PTR sbrk PARAMS((int));
@@ -88,5 +94,10 @@ mmalloc_sbrk_init(void)
 
   return ret;
 }
+
+/* keep this condition the same as where we push: */
+#if defined(__GNUC__) && (__GNUC__ >= 5)
+# pragma GCC diagnostic pop
+#endif /* GCC 5+ */
 
 /* EOF */

@@ -126,18 +126,28 @@ AC_SEARCH_LIBS([vm_region],
                [System c kern mach gnumach arclite arclite_macosx clang xnu])dnl
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  m4_ifdef([AC_HEADER_STDC],[
-    AC_REQUIRE([AC_HEADER_STDC])dnl
-  ],[
-    AC_CHECK_HEADERS_ONCE([inttypes.h stdint.h strings.h unistd.h])dnl
-  ])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
+AC_CHECK_INCLUDES_DEFAULT
 AC_CHECK_HEADERS([AvailabilityMacros.h db.h errno.h fcntl.h \
                   ipc/ipc_types.h limits.h mach/error.h mach/mach.h \
                   mach/mach_error.h mach/mach_port.h mach/mach_vm.h \
                   mach/port.h mach/vm_region.h stddef.h sys/mman.h])dnl
+
+if test "x${ac_cv_header_inttypes_h}" = "x"; then
+  test -z "${ac_cv_header_inttypes_h}" || unset ac_cv_header_inttypes_h
+  AC_CHECK_HEADERS([inttypes.h])
+fi
+if test "x${ac_cv_header_stdint_h}" = "x"; then
+  test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h
+  AC_CHECK_HEADERS([stdint.h])
+fi
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN

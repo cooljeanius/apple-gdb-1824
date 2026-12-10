@@ -68,7 +68,7 @@ AC_CHECK_TOOL([RC],[windres],[:])dnl
 
 if test "${GCC}" = "yes" ; then
     if test "x${AR}" = "x"; then
-        test -z "${AR}"
+        test -z "${AR}" || unset AR
         AC_CHECK_PROG([AR],[ar],[ar])
     fi
     if test "x${RANLIB}" = "x"; then
@@ -81,8 +81,9 @@ if test "${GCC}" = "yes" ; then
     fi
 else
     if test "x${AR}" = "x"; then
-        test -z "${AR}"
+        test -z "${AR}" || unset AR
         AM_PROG_AR
+        AC_PROG_AR
     fi
     if test "x${RANLIB}" = "x"; then
         test -z "${RANLIB}"
@@ -217,12 +218,11 @@ TCL_SHARED_BUILD="${SHARED_BUILD}"
 
 # Checks for header files.
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
-AC_HEADER_TIME
 AC_CHECK_HEADERS([ddeml.h fcntl.h float.h io.h lmaccess.h locale.h \
                   malloc.h malloc/malloc.h math.h process.h select.h \
-                  shlobj.h signal.h stdio.h sys/io.h sys/param.h \
-                  sys/select.h sys/timeb.h sys/utime.h tclPort.h \
-                  time.h toolhelp.h utime.h])dnl
+                  shlobj.h signal.h sys/io.h sys/param.h sys/select.h \
+                  sys/timeb.h sys/utime.h tclPort.h time.h toolhelp.h \
+                  utime.h])dnl
 
 # Checks for declarations.
 AC_CHECK_DECLS([LC_TIME])dnl

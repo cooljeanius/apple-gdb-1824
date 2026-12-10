@@ -10,6 +10,18 @@ AC_CONFIG_SRCDIR([table.h])
 AC_PROG_CC
 AC_PROG_INSTALL
 AC_PROG_YACC
+m4_ifdef([AM_PROG_AR],[
+  AM_PROG_AR
+  m4_ifdef([AC_PROG_AR],[
+    if test "x${ac_cv_prog_AR}" = "x" && test "x${ac_cv_prog_ac_ct_AR}" = "x"; then
+      test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+      test -z "${ac_cv_prog_ac_ct_AR}" || unset ac_cv_prog_ac_ct_AR
+      AC_PROG_AR
+    fi
+  ])
+],[
+  AC_CHECK_TOOL([AR],[ar])dnl
+])dnl
 
 SIM_AC_OPTION_WARNINGS
 
@@ -40,12 +52,17 @@ AC_MSG_NOTICE([sourcing ${srcdir}/../../bfd/configure.host])
 AC_CONFIG_HEADERS([config.h])
 
 # Checks for header files.
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
-AC_CHECK_HEADERS([ctype.h fcntl.h getopt.h stdarg.h stdio.h varargs.h])
+AC_CHECK_HEADERS([ctype.h fcntl.h getopt.h stdarg.h varargs.h])
 AC_HEADER_DIRENT
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_BIGENDIAN

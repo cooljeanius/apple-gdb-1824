@@ -151,10 +151,20 @@ AC_HEADER_MAJOR
 AC_HEADER_STAT
 AC_CHECK_HEADERS([arpa/inet.h curses.h errno.h fcntl.h grp.h netdb.h \
                   netinet/in.h secure/_string.h sgtty.h signal.h \
-                  stdio.h sys/ioctl.h sys/param.h sys/pty.h \
-                  sys/select.h sys/sioctl.h sys/socket.h sys/stropts.h \
-                  sys/sysmacros.h sys/time.h sys/ttold.h sys/tty.h \
-                  sys/un.h term.h termio.h termios.h utmp.h utmpx.h])dnl
+                  sys/ioctl.h sys/param.h sys/pty.h sys/select.h \
+                  sys/sioctl.h sys/socket.h sys/stropts.h sys/time.h \
+                  sys/ttold.h sys/tty.h sys/un.h term.h termio.h termios.h \
+                  utmp.h utmpx.h])dnl
+
+if test "x${ac_cv_header_strings_h}" = "x"; then
+  test -z "${ac_cv_header_strings_h}" || unset ac_cv_header_strings_h
+  AC_CHECK_HEADERS([strings.h])
+fi
+if test "x${ac_cv_header_unistd_h}" = "x"; then
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
+  AC_CHECK_HEADERS([unistd.h])
+fi
+
 # Force use of our own headers:
 AH_BOTTOM([
 #define READLINE_LIBRARY
