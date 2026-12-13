@@ -1225,7 +1225,7 @@ adapt_files_info(void)
 {
   printf_filtered("\tAttached to %s at %d baud and running program %s\n",
 		  dev_name, baudrate, prog_name);
-  printf_filtered("\ton an %s processor.\n", processor_name[processor_type]);
+  printf_filtered("\ton an %s processor.\n", processor_name);
 }
 
 /* Copy LEN bytes of data from debugger memory at MYADDR
