@@ -7063,7 +7063,7 @@ if test "x${SED}" = "x"; then
   test -z "${SED}" && echo "SED environment variable is empty" >&2
   as_fn_error $? "no usable sed found" "$LINENO" 5
 else
-  test -n "${SED}" && test -x "${SED}" && test -s "${SED}" && echo "SED is ${SED}"
+  test -n "${SED}" && test -x "${SED}" && test -s "${SED}" && echo "SED is '${SED}'"
 fi
 # ...and for grep:
 if test "x${GREP}" = "x"; then
@@ -7140,7 +7140,7 @@ printf '%s\n' "$ac_cv_path_GREP" >&6; }
 
 
 else
-  test -n "${GREP}" && test -x "${GREP}" && echo "GREP is ${GREP}"
+  test -n "${GREP}" && test -x "${GREP}" && echo "GREP is '${GREP}'"
 fi
 
 # Export original configure arguments for use by sub-configures. These
@@ -19364,7 +19364,7 @@ done
 test -n "$CONFIGURED_LEX" || CONFIGURED_LEX="${MISSING} flex"
 
 if test "x${MISSING}" != "x"; then
-  test -n "${MISSING}" && test -x "${MISSING}" && echo "MISSING set to ${MISSING}"
+  test -n "${MISSING}" && test -x "${MISSING}" && echo "MISSING set to '${MISSING}'"
   for ac_prog in makeinfo gmakeinfo
 do
   # Extract the first word of "$ac_prog", so it can be a program name with args.
@@ -20036,7 +20036,7 @@ case "${have_compiler}:${host}:${target}:${enable_bootstrap}" in
     ;;
 
   # Other configurations, but we have a compiler. Assume the user knows
-  # what he or she is doing.
+  # what they are doing.
   yes:*:*:yes | yes:*:*:lean)
     { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: trying to bootstrap a cross compiler" >&5
 printf '%s\n' "$as_me: WARNING: trying to bootstrap a cross compiler" >&2;}
@@ -23054,17 +23054,16 @@ else
 fi
 
 else
-  test -n "${RANLIB}" && test -x "${RANLIB}" && echo "RANLIB is ${RANLIB}"
+  test -n "${RANLIB}" && test -x "${RANLIB}" && echo "RANLIB is '${RANLIB}'"
 fi
 
 if test -x ${srcdir}/libtool -a ! -d ${srcdir}/libtool; then
   test -r libtool || echo "libtool is unreadable!"
   if test "x${LIBTOOLFLAGS}" = "x"; then
-    test -z "${LIBTOOLFLAGS}"
+    test -z "${LIBTOOLFLAGS}" || unset LIBTOOLFLAGS
     export LIBTOOLFLAGS="--verbose --debug --no-silent"
   else
-    test -n "${LIBTOOLFLAGS}"
-    { printf '%s\n' "$as_me:${as_lineno-$LINENO}: LIBTOOLFLAGS are set to \"${LIBTOOLFLAGS}\"" >&5
+    test -n "${LIBTOOLFLAGS}" && { printf '%s\n' "$as_me:${as_lineno-$LINENO}: LIBTOOLFLAGS are set to \"${LIBTOOLFLAGS}\"" >&5
 printf '%s\n' "$as_me: LIBTOOLFLAGS are set to \"${LIBTOOLFLAGS}\"" >&6;}
   fi
       else

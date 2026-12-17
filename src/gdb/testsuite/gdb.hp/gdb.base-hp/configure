@@ -3896,10 +3896,10 @@ then :
 printf '%s\n' "#define STDC_HEADERS 1" >>confdefs.h
 
 fi
-ac_fn_c_check_header_compile "$LINENO" "stdio.h" "ac_cv_header_stdio_h" "$ac_includes_default"
-if test "x$ac_cv_header_stdio_h" = xyes
+ac_fn_c_check_header_compile "$LINENO" "sys/fcntl.h" "ac_cv_header_sys_fcntl_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_fcntl_h" = xyes
 then :
-  printf '%s\n' "#define HAVE_STDIO_H 1" >>confdefs.h
+  printf '%s\n' "#define HAVE_SYS_FCNTL_H 1" >>confdefs.h
 
 fi
 

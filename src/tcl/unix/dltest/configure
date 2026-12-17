@@ -4964,7 +4964,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 else
-  test ! -z "${CC}"
+  test -n "${CC}" && export CC
 
 fi
 ## for dynamic linking:

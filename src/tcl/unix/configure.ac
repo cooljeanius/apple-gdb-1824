@@ -1074,7 +1074,7 @@ eval "TCL_INCLUDE_SPEC=\"-I${includedir}\""
 
 TCL_SHARED_BUILD="${SHARED_BUILD}"
 if test "${TCL_SHARED_BUILD}" = "1"; then
-  test ! -z "${TCL_SHARED_BUILD}"
+  test -n "${TCL_SHARED_BUILD}" && export TCL_SHARED_BUILD
   AC_CONFIG_SUBDIRS([dltest])
 fi
 

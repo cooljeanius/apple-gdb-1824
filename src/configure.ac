@@ -191,14 +191,14 @@ if test "x${SED}" = "x"; then
   test -z "${SED}" && echo "SED environment variable is empty" >&2
   AC_MSG_ERROR([no usable sed found])
 else
-  test -n "${SED}" && test -x "${SED}" && test -s "${SED}" && echo "SED is ${SED}"
+  test -n "${SED}" && test -x "${SED}" && test -s "${SED}" && echo "SED is '${SED}'"
 fi
 # ...and for grep:
 if test "x${GREP}" = "x"; then
   test -z "${GREP}" || unset GREP
   AC_PROG_GREP
 else
-  test -n "${GREP}" && test -x "${GREP}" && echo "GREP is ${GREP}"
+  test -n "${GREP}" && test -x "${GREP}" && echo "GREP is '${GREP}'"
 fi
 
 # Export original configure arguments for use by sub-configures. These
@@ -3142,7 +3142,7 @@ AC_CHECK_PROGS([CONFIGURED_M4],[gm4 gnum4 m4],[${MISSING} m4])
 AC_CHECK_PROGS([CONFIGURED_FLEX],[flex],[${MISSING} flex])
 AC_CHECK_PROGS([CONFIGURED_LEX],[flex lex],[${MISSING} flex])
 if test "x${MISSING}" != "x"; then
-  test -n "${MISSING}" && test -x "${MISSING}" && echo "MISSING set to ${MISSING}"
+  test -n "${MISSING}" && test -x "${MISSING}" && echo "MISSING set to '${MISSING}'"
   AC_CHECK_PROGS([CONFIGURED_MAKEINFO],[makeinfo gmakeinfo],[${MISSING} makeinfo])
 else
   test -z "${MISSING}"
@@ -3339,7 +3339,7 @@ case "${have_compiler}:${host}:${target}:${enable_bootstrap}" in
     ;;
 
   # Other configurations, but we have a compiler. Assume the user knows
-  # what he or she is doing.
+  # what they are doing.
   yes:*:*:yes | yes:*:*:lean)
     AC_MSG_WARN([trying to bootstrap a cross compiler])
     ;;
@@ -3932,17 +3932,16 @@ if test "x${RANLIB}" = "x"; then
   test -z "${RANLIB}" || unset RANLIB
   AC_PROG_RANLIB
 else
-  test -n "${RANLIB}" && test -x "${RANLIB}" && echo "RANLIB is ${RANLIB}"
+  test -n "${RANLIB}" && test -x "${RANLIB}" && echo "RANLIB is '${RANLIB}'"
 fi
 AC_PROG_MKDIR_P
 if test -x ${srcdir}/libtool -a ! -d ${srcdir}/libtool; then
   test -r libtool || echo "libtool is unreadable!"
   if test "x${LIBTOOLFLAGS}" = "x"; then
-    test -z "${LIBTOOLFLAGS}"
+    test -z "${LIBTOOLFLAGS}" || unset LIBTOOLFLAGS
     export LIBTOOLFLAGS="--verbose --debug --no-silent"
   else
-    test -n "${LIBTOOLFLAGS}"
-    AC_MSG_NOTICE([LIBTOOLFLAGS are set to "${LIBTOOLFLAGS}"])
+    test -n "${LIBTOOLFLAGS}" && AC_MSG_NOTICE([LIBTOOLFLAGS are set to "${LIBTOOLFLAGS}"])
   fi
   dnl# https://lists.gnu.org/archive/html/libtool/2026-01/msg00001.html
   LT_PREREQ([2.5.4])dnl

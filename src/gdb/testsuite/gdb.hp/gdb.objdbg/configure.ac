@@ -50,7 +50,7 @@ AC_PROG_CPP
 AC_PROG_CXX
 
 # Header(s).
-AC_CHECK_HEADERS([stdio.h])dnl
+AC_CHECK_INCLUDES_DEFAULT
 
 # Output:
 AC_CONFIG_FILES([Makefile])dnl

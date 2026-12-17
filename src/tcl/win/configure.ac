@@ -308,8 +308,8 @@ else
     fi
 fi
 
-if test ! -z "$(echo ${RC_DEFINES} | grep STATIC_BUILD)"; then
-    test ! -z "${STATIC_BUILD}"
+if test -n "$(echo ${RC_DEFINES} | grep STATIC_BUILD)"; then
+    test -n "${STATIC_BUILD}" && export STATIC_BUILD
     AC_DEFINE([STATIC_BUILD],[1],[Define to 1 for a static build])
 fi
 

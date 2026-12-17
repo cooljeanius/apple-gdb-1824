@@ -51,7 +51,7 @@ AC_SUBST([MY_TCL_CC])dnl
 if test -z "${CC}"; then
   AC_PROG_CC
 else
-  test ! -z "${CC}"
+  test -n "${CC}" && export CC
   AC_SUBST([CC])
 fi
 ## for dynamic linking:

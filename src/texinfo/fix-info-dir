@@ -5,7 +5,7 @@ VERSION=1.1
 #fix-info-dir comes with NO WARRANTY, to the extent permitted by law.
 #You may redistribute copies of fix-info-dir
 #under the terms of the GNU General Public License.
-#For more information about these matters, see the files named COPYING."
+#For more information about these matters, see the files named "COPYING"
 #fix-info-dir was derived from update-info and gen-dir-node
 # The skeleton file contains info topic names in the
 # order they should appear in the output.  There are three special
@@ -15,7 +15,7 @@ VERSION=1.1
 # allowed) in the rest of the file to be ignored.  A line containing
 # just "!!" exits the script when reached (unless preceded by a line
 # containing just "--").
-#Author: Richard L. Hawes, rhawes@dmapub.dma.org.
+#Author: Richard L. Hawes, <rhawes@dmapub.dma.org>.
 
 # ###SECTION 1### Constants
 set -h 2>/dev/null
@@ -78,7 +78,7 @@ Options:
 	--help		print this help message and exit
 	--version	print current version and exit
 Backup of the info node has a '.old' suffix added.  This is a shell script.
-Environment Variables: TMPDIR
+Environment Variables: TMPDIR, DEFAULT_INFO_DIR
 Email bug reports to bug-texinfo@gnu.org.
 HelpEndOfFile
 		exit;;
@@ -96,26 +96,32 @@ ORIGINAL_DIR=`pwd`
 if test "$#" -gt "0"; then
 	INFO_DIR="$1"
 	shift
+elif test -n "${DEFAULT_INFO_DIR}"; then
+	INFO_DIR="${DEFAULT_INFO_DIR}"
 else
-	INFO_DIR=$DEFAULT_INFO_DIR
+	echo "$0:$LINENO: cannot set INFO_DIR when no args are passed and DEFAULT_INFO_DIR is unset">&2
 fi
 
 if test ! -d "${INFO_DIR}"; then
-	DIR_FILE=`basename ${INFO_DIR}`;
-	INFO_DIR=`dirname ${INFO_DIR}`;
+	if test -n "${INFO_DIR}"; then
+		DIR_FILE=`basename ${INFO_DIR}`;
+		INFO_DIR=`dirname ${INFO_DIR}`;
+	else
+		DIR_FILE="dir"
+	fi
 else
 	DIR_FILE="dir"
 fi
 
-cd "$INFO_DIR"||exit
+cd "${INFO_DIR}" || exit
 
 
-if test "$CREATE_NODE"; then
+if test "${CREATE_NODE}"; then
 	if test "$#" -gt "0"; then
 		if test `expr $1 : /` = '1'; then
 			SKELETON="$1"
 		else
-			SKELETON="$ORIGINAL_DIR/$1"
+			SKELETON="${ORIGINAL_DIR}/$1"
 		fi
 		if test ! -r "$SKELETON" && test -f "$SKELETON"; then
 			echo "$0:$LINENO: $SKELETON is not readable">&2
@@ -127,8 +133,11 @@ if test "$CREATE_NODE"; then
 
 	fi
 else
-	if test ! -f "$DIR_FILE"; then
-		echo "$0:$LINENO: $DIR_FILE is irregular or nonexistant">&2
+	if test -z "$DIR_FILE"; then
+		echo "$0:$LINENO: DIR_FILE is unset">&2
+		exit 2
+	elif test ! -f "$DIR_FILE"; then
+		echo "$0:$LINENO: $DIR_FILE is irregular or nonexistent">&2
 		exit 2
 	elif test ! -r "$DIR_FILE"; then
 		echo "$0:$LINENO: $DIR_FILE is not readable">&2
@@ -195,7 +204,8 @@ DIR_FILE_END_OF_FILE
 	# whitespace and quoted characters in them.
 	while read fileline; do
 		# flag fancy features
-		if test ! -z "$echoline"; then        # echo line
+		if test -n "$echoline"; then
+			# echo line
 			echo "$fileline"
 			echoline=""
 			continue
@@ -228,7 +238,7 @@ DIR_FILE_END_OF_FILE
 			elif test -r "${file}.info.gz"; then
 				fname="${file}.info.gz"
 			else
-				echo "$0:$LINENO: can't find info file for ${file}?">&2
+				echo "$0:$LINENO: cannot find info file for ${file}?">&2
 				continue
 			fi
 
@@ -286,7 +296,7 @@ if test -z "$MODE"; then
 		elif test -r "${Info_Name}.info.gz"; then
 			Info_File="${Info_Name}.info.gz"
 		else
-			echo "$0:$LINENO: can't find info file for ${Info_Name}?">&2
+			echo "$0:$LINENO: cannot find info file for ${Info_Name}?">&2
 			continue
 		fi
 		Changed="y"

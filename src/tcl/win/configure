@@ -7900,8 +7900,8 @@ else
     fi
 fi
 
-if test ! -z "$(echo ${RC_DEFINES} | grep STATIC_BUILD)"; then
-    test ! -z "${STATIC_BUILD}"
+if test -n "$(echo ${RC_DEFINES} | grep STATIC_BUILD)"; then
+    test -n "${STATIC_BUILD}" && export STATIC_BUILD
 
 printf '%s\n' "#define STATIC_BUILD 1" >>confdefs.h
 

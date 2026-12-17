@@ -4950,7 +4950,7 @@ fi
 
 
 
-    if test ! -z "${TCLCONFIG}"; then
+    if test -n "${TCLCONFIG}"; then
       if test -f "${TCLCONFIG}"; then
         { printf '%s\n' "$as_me:${as_lineno-$LINENO}: sourcing ${TCLCONFIG}" >&5
 printf '%s\n' "$as_me: sourcing ${TCLCONFIG}" >&6;}
@@ -5054,7 +5054,7 @@ fi
 
 
 
-    if test ! -z "${TKCONFIG}"; then
+    if test -n "${TKCONFIG}"; then
       if test -f "${TKCONFIG}"; then
         { printf '%s\n' "$as_me:${as_lineno-$LINENO}: sourcing ${TKCONFIG}" >&5
 printf '%s\n' "$as_me: sourcing ${TKCONFIG}" >&6;}

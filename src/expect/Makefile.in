@@ -530,8 +530,9 @@ Makefile: $(srcdir)/Makefile.in $(host_makefile_frag) config.status
 	@echo "Rebuilding the Makefile..."
 	$(SHELL) ./config.status
 
-# CYGNUS LOCAL: Do NOT have dependancies, because people get upset
+# CYGNUS LOCAL: Do NOT have dependencies, because people get upset
 # when autoconf gets run automatically.
+# TODO: change that when adding maintainer mode.
 # Let "make -f Makefile.in" produce a configure file
 configure:
 	@echo "Rebuilding configure..."
@@ -550,8 +551,9 @@ check: expect
 	else echo "skipping testsuite due to missing Makefile for it"; fi
 
 # Original Dbgconfig.in comes from the NIST Tcl debugger distribution.
-# CYGNUS LOCAL: Do NOT have dependancies, because people get upset
+# CYGNUS LOCAL: Do NOT have dependencies, because people get upset
 # when autoconf gets run automatically.
+# TODO: change that when adding maintainer mode.
 Dbgconfigure:
 	@echo "Rebuilding Dbgconfigure..."
 	@if [ x"${srcdir}" = x"@srcdir@" ]; then \

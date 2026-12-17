@@ -47,7 +47,7 @@ AS_IF([test "x${CC}" = "x"],[
 AC_PROG_CPP
 
 # Header(s).
-AC_CHECK_HEADERS([stdio.h])dnl
+AC_CHECK_INCLUDES_DEFAULT
 
 # Output:
 AC_CONFIG_FILES([Makefile])dnl

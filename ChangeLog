@@ -1,3 +1,1642 @@
+2026-12-10  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	cleaning out old configure.in files
+
+	configure.ac is the new name for configure.in... I have known that for awhile now, but left the old configure.in files sitting around anyways. Now, though, I have finally decided to get rid of them
+
+	Change-Id: I1c8fabc2f6b79bed0b6f069c40191c3625df7233
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	update utils subdir
+
+	Change-Id: Ic55c3a0baabfa7a0f5998f7b8ded1c7170d7064e
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	looks like tcl still needs AC_HEADER_TIME
+
+	...so put it back
+
+	Change-Id: I4e97b1563e1e8deffac16b2034c35a34cf3a2f46
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	mmalloc thru tk
+
+	Change-Id: I8dc85e0b4541ca4e05cf5b553f26e204225c525d
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	intl thru libtool_gnu
+
+	Change-Id: I81701adc4f27797b0bd1147b9c73e400b06f20b8
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	updating configury in gdb subdir of src
+
+	Change-Id: I7b5c867cec673e6002b5cdff5b4f8db1c05e4207
+
+2026-12-09  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	I think I may have figured out the multilib mess
+
+	...thanks to changes in upstream GCC
+
+	Change-Id: I7aee5c752cf9747923d1a80967c081f60a5e2e47
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	getting a bit farther...
+
+	Change-Id: Idbca61cf721e083bcc47b4d7d71dd4619c0b878b
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	still getting errors in tk...
+
+	Change-Id: I161ae52ffac69912885bff3b990ac7196773b95f
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	kick the build system a bit harder
+
+	Change-Id: Ib85ab9f8bda2235834f9acf53ad16a769c951865
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	more cproto-izing of tk
+
+	Change-Id: Ic8fd13db0e2939b1bd68ce4f7bed32f8e41b07b3
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	macOS CI job now gets up to tk
+
+	try to get past that
+
+	Change-Id: I4bb409760b2b54d6a2cf100267597a2a5c3e2f85
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	Update apple-gdb-1824-macos.yml
+
+	try getting CFLAGS in there one more way
+
+	Change-Id: I3ec1409cdddacb295fe7c7f17e08d96cbe3edd51
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	Mac CI build now gets up to opcodes
+
+	try to get it past that
+
+	Change-Id: I062f351b12786aff0b8b529ccc1e6fd1a92347b7
+
+2026-12-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	adjust zlib flags a bit
+
+	Change-Id: Icb45a19efa8e2cfaa05aef3df779456b7b755531
+
+2026-12-07  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	more cproto-izing in zlib
+
+	Change-Id: I383c1c4577fe2f8ff08c83c8d1b5068325299b58
+
+2026-12-06  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	more cproto-izing for zlib
+
+	latest command tried in zlib subdir:
+	`find . -name '*.c' -print | xargs cproto -a -I. -DHAVE_CONFIG_H -MOF`
+
+	Change-Id: I2a24085759d2bc36e8da6d0d400e86eb09069072
+
+2026-12-06  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	looks like expect still needs AC_HEADER_TIME
+
+	...so put it back, albeit in autoupdated form
+
+	Change-Id: Icbf0bcca45db9dcccdcbb272e2ad5d51a0a9575f
+
+2026-12-06  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	updating autotools stuff again
+
+	Change-Id: Ib6e599beaf73f1822b3f2e42fdd108f1967b0dda
+
+2026-12-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #259 from cooljeanius/dependabot/github_actions/actions-cdec44e1d1
+
+	Bump the actions group across 1 directory with 2 updates
+
+2026-12-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #262 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/cross-spawn-7.1.2
+
+	Bump cross-spawn from 7.0.6 to 7.1.2 in /src/texinfo/js
+
+2026-12-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #263 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-7d1c59be8c
+
+	Bump dompurify from 3.4.18 to 3.5.0 in /src/texinfo/js in the npm group
+
+2026-12-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #261 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/minimatch-11.0.10
+
+	Bump minimatch from 11.0.9 to 11.0.10 in /src/texinfo/js
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group across 1 directory with 2 updates
+
+	Bumps the actions group with 2 updates in the / directory: [github/codeql-action](https://github.com/github/codeql-action) and [gradle/actions](https://github.com/gradle/actions).
+
+
+	Updates `github/codeql-action` from 4.39.1 to 4.39.4
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.39.1...v4.39.4)
+
+	Updates `gradle/actions` from 6.4.0 to 6.4.1
+	- [Release notes](https://github.com/gradle/actions/releases)
+	- [Commits](https://github.com/gradle/actions/compare/v6.4.0...v6.4.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.39.4
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: gradle/actions
+	  dependency-version: 6.4.1
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.18 to 3.5.0 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [dompurify](https://github.com/cure53/DOMPurify).
+
+
+	Updates `dompurify` from 3.4.18 to 3.5.0
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.18...3.5.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.5.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-12-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Update dependabot.yml
+
+	fix broken label name
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump cross-spawn from 7.0.6 to 7.1.2 in /src/texinfo/js
+
+	Bumps [cross-spawn](https://github.com/moxystudio/node-cross-spawn) from 7.0.6 to 7.1.2.
+	- [Release notes](https://github.com/moxystudio/node-cross-spawn/releases)
+	- [Changelog](https://github.com/moxystudio/node-cross-spawn/blob/master/CHANGELOG.md)
+	- [Commits](https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.2)
+
+	---
+	updated-dependencies:
+	- dependency-name: cross-spawn
+	  dependency-version: 7.1.2
+	  dependency-type: indirect
+	...
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump minimatch from 11.0.9 to 11.0.10 in /src/texinfo/js
+
+	Bumps [minimatch](https://github.com/isaacs/minimatch) from 11.0.9 to 11.0.10.
+	- [Release notes](https://github.com/isaacs/minimatch/releases)
+	- [Changelog](https://github.com/isaacs/minimatch/blob/main/changelog.md)
+	- [Commits](https://github.com/isaacs/minimatch/compare/v11.0.9...v11.0.10)
+
+	---
+	updated-dependencies:
+	- dependency-name: minimatch
+	  dependency-version: 11.0.10
+	  dependency-type: indirect
+	...
+
+2026-12-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #260 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-001c422fc6
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+2026-12-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #258 from cooljeanius/dependabot/gradle/gradle-5aad61aabf
+
+	Bump com.google.guava:guava from 33.7.2-jre to 33.8.0-jre in the gradle group
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+	Bumps the npm group in /src/texinfo/js with 2 updates: [dompurify](https://github.com/cure53/DOMPurify) and [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `dompurify` from 3.4.17 to 3.4.18
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.17...3.4.18)
+
+	Updates `eslint` from 10.13.0 to 10.15.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.13.0...v10.15.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.18
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	- dependency-name: eslint
+	  dependency-version: 10.15.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-12-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump com.google.guava:guava
+
+	Bumps the gradle group with 1 update: [com.google.guava:guava](https://github.com/google/guava).
+
+
+	Updates `com.google.guava:guava` from 33.7.2-jre to 33.8.0-jre
+	- [Release notes](https://github.com/google/guava/releases)
+	- [Commits](https://github.com/google/guava/commits)
+
+	---
+	updated-dependencies:
+	- dependency-name: com.google.guava:guava
+	  dependency-version: 33.8.0-jre
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: gradle
+	...
+
+2026-11-09  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #252 from cooljeanius/dependabot/github_actions/actions-267e90f366
+
+	Bump the actions group across 1 directory with 2 updates
+
+2026-11-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #257 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-0a04ba22e9
+
+	Bump eslint from 10.12.0 to 10.13.0 in /src/texinfo/js in the npm group across 1 directory
+
+2026-11-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group across 1 directory with 2 updates
+
+	Bumps the actions group with 2 updates in the / directory: [github/codeql-action](https://github.com/github/codeql-action) and [gradle/actions](https://github.com/gradle/actions).
+
+
+	Updates `github/codeql-action` from 4.38.1 to 4.39.1
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.38.1...v4.39.1)
+
+	Updates `gradle/actions` from 6.3.0 to 6.4.0
+	- [Release notes](https://github.com/gradle/actions/releases)
+	- [Commits](https://github.com/gradle/actions/compare/v6.3.0...v6.4.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.38.2
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: gradle/actions
+	  dependency-version: 6.4.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-11-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint in /src/texinfo/js in the npm group across 1 directory
+
+	Bumps the npm group with 1 update in the /src/texinfo/js directory: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.12.0 to 10.13.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.12.0...v10.13.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.13.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-10-28  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	autotools updates
+
+	Change-Id: I3e8e77095b6672fc125bf12dcb4905ac9686d8bf
+
+2026-10-28  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #255 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/brace-expansion-5.0.12
+
+	Bump brace-expansion from 5.0.7 to 5.0.12 in /src/texinfo/js
+
+2026-10-28  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump brace-expansion from 5.0.7 to 5.0.12 in /src/texinfo/js
+
+	Bumps [brace-expansion](https://github.com/juliangruber/brace-expansion) from 5.0.7 to 5.0.12.
+	- [Release notes](https://github.com/juliangruber/brace-expansion/releases)
+	- [Commits](https://github.com/juliangruber/brace-expansion/compare/v5.0.7...v5.0.12)
+
+	---
+	updated-dependencies:
+	- dependency-name: brace-expansion
+	  dependency-version: 5.0.12
+	  dependency-type: indirect
+	...
+
+2026-10-28  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #254 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/dompurify-3.4.17
+
+	Bump dompurify from 3.4.16 to 3.4.17 in /src/texinfo/js
+
+2026-10-28  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.16 to 3.4.17 in /src/texinfo/js
+
+	Bumps [dompurify](https://github.com/cure53/DOMPurify) from 3.4.16 to 3.4.17.
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.16...3.4.17)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.17
+	  dependency-type: direct:production
+	...
+
+2026-10-28  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Update dependabot.yml
+
+	increase intervals to monthly and cooldowns from 7 to 9
+
+2026-10-26  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Update codeql.yml
+
+	Move aside toplevel Makefile in the hopes that this will get the 'go' scan to ignore it
+
+2026-10-25  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Update codeql.yml
+
+	looks like there is an infinite loop somewhere in the toplevel Makefile, so I need to adjust the 'c-cpp' and 'go' language CodeQL scans...
+
+2026-10-25  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Update codeql.yml
+
+	Looks like CI runners updated version or something, so I need to update the dependencies
+
+2026-10-23  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #251 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-03ee64e148
+
+	Bump the npm group across 1 directory with 2 updates
+
+2026-10-21  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #250 from cooljeanius/dependabot/gradle/gradle-f61e010d45
+
+	Bump com.google.guava:guava from 33.7.1-jre to 33.7.2-jre in the gradle group
+
+2026-10-10  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the npm group across 1 directory with 2 updates
+
+	Bumps the npm group with 2 updates in the /src/texinfo/js directory: [dompurify](https://github.com/cure53/DOMPurify) and [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `dompurify` from 3.4.15 to 3.4.16
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.15...3.4.16)
+
+	Updates `eslint` from 10.11.0 to 10.12.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.11.0...v10.12.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.16
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	- dependency-name: eslint
+	  dependency-version: 10.12.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-10-10  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump com.google.guava:guava
+
+	Bumps the gradle group with 1 update: [com.google.guava:guava](https://github.com/google/guava).
+
+
+	Updates `com.google.guava:guava` from 33.7.1-jre to 33.7.2-jre
+	- [Release notes](https://github.com/google/guava/releases)
+	- [Commits](https://github.com/google/guava/commits)
+
+	---
+	updated-dependencies:
+	- dependency-name: com.google.guava:guava
+	  dependency-version: 33.7.2-jre
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: gradle
+	...
+
+2026-09-26  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #247 from cooljeanius/dependabot/github_actions/actions-71fcf20ecc
+
+	Bump github/codeql-action from 4.38.0 to 4.38.1 in the actions group
+
+2026-09-26  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #246 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-4ee7f9a52b
+
+	Bump eslint from 10.10.0 to 10.11.0 in /src/texinfo/js in the npm group
+
+2026-09-26  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.38.0 to 4.38.1 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.38.0 to 4.38.1
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.38.0...v4.38.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.38.1
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-09-26  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.10.0 to 10.11.0 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.10.0 to 10.11.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.10.0...v10.11.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.11.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-09-19  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #245 from cooljeanius/dependabot/github_actions/actions-dbb2744aad
+
+	Bump github/codeql-action from 4.37.9 to 4.38.0 in the actions group
+
+2026-09-19  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #244 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-ddc8c9e0c8
+
+	Bump dompurify from 3.4.14 to 3.4.15 in /src/texinfo/js in the npm group
+
+2026-09-19  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.37.9 to 4.38.0 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.37.9 to 4.38.0
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.9...v4.38.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.38.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-09-19  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.14 to 3.4.15 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [dompurify](https://github.com/cure53/DOMPurify).
+
+
+	Updates `dompurify` from 3.4.14 to 3.4.15
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.14...3.4.15)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.15
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-09-14  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #243 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-bb065a57ed
+
+	Bump eslint from 10.9.1 to 10.10.0 in /src/texinfo/js in the npm group
+
+2026-09-14  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #242 from cooljeanius/dependabot/maven/src/zlib/contrib/java/jzlib-1.1.2/maven-9d8ad5c4fc
+
+	Bump org.apache.maven.plugins:maven-compiler-plugin from 3.15.0 to 3.16.0 in /src/zlib/contrib/java/jzlib-1.1.2 in the maven group
+
+2026-09-12  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.9.1 to 10.10.0 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.9.1 to 10.10.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.9.1...v10.10.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.10.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-09-12  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump org.apache.maven.plugins:maven-compiler-plugin
+
+	Bumps the maven group in /src/zlib/contrib/java/jzlib-1.1.2 with 1 update: [org.apache.maven.plugins:maven-compiler-plugin](https://github.com/apache/maven-compiler-plugin).
+
+
+	Updates `org.apache.maven.plugins:maven-compiler-plugin` from 3.15.0 to 3.16.0
+	- [Release notes](https://github.com/apache/maven-compiler-plugin/releases)
+	- [Commits](https://github.com/apache/maven-compiler-plugin/compare/maven-compiler-plugin-3.15.0...maven-compiler-plugin-3.16.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: org.apache.maven.plugins:maven-compiler-plugin
+	  dependency-version: 3.16.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: maven
+	...
+
+2026-09-06  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #241 from cooljeanius/dependabot/github_actions/actions-39eae9928b
+
+	Bump github/codeql-action from 4.37.7 to 4.37.9 in the actions group
+
+2026-09-06  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #240 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-d3820027f2
+
+	Bump eslint from 10.9.0 to 10.9.1 in /src/texinfo/js in the npm group
+
+2026-09-05  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.37.7 to 4.37.9 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.37.7 to 4.37.9
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.7...v4.37.9)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.9
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-09-05  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.9.0 to 10.9.1 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.9.0 to 10.9.1
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.9.0...v10.9.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.9.1
+	  dependency-type: direct:development
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-09-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #239 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/humanfs/node-0.16.8
+
+	Bump @humanfs/node from 0.16.6 to 0.16.8 in /src/texinfo/js
+
+2026-09-02  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump @humanfs/node from 0.16.6 to 0.16.8 in /src/texinfo/js
+
+	Bumps [@humanfs/node](https://github.com/humanwhocodes/humanfs/tree/HEAD/packages/node) from 0.16.6 to 0.16.8.
+	- [Release notes](https://github.com/humanwhocodes/humanfs/releases)
+	- [Changelog](https://github.com/humanwhocodes/humanfs/blob/main/packages/node/CHANGELOG.md)
+	- [Commits](https://github.com/humanwhocodes/humanfs/commits/node-v0.16.8/packages/node)
+
+	---
+	updated-dependencies:
+	- dependency-name: "@humanfs/node"
+	  dependency-version: 0.16.8
+	  dependency-type: indirect
+	...
+
+2026-09-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #238 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-c8908f172c
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+2026-09-02  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #237 from cooljeanius/dependabot/gradle/gradle-3d809c0329
+
+	Bump com.google.guava:guava from 33.6.0-jre to 33.7.1-jre in the gradle group
+
+2026-09-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #236 from cooljeanius/dependabot/github_actions/actions-f5505118b8
+
+	Bump github/codeql-action from 4.37.6 to 4.37.7 in the actions group
+
+2026-08-29  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+	Bumps the npm group in /src/texinfo/js with 2 updates: [dompurify](https://github.com/cure53/DOMPurify) and [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `dompurify` from 3.4.13 to 3.4.14
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.13...3.4.14)
+
+	Updates `eslint` from 10.8.1 to 10.9.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.8.1...v10.9.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.14
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	- dependency-name: eslint
+	  dependency-version: 10.9.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-08-29  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump com.google.guava:guava in the gradle group
+
+	Bumps the gradle group with 1 update: [com.google.guava:guava](https://github.com/google/guava).
+
+
+	Updates `com.google.guava:guava` from 33.6.0-jre to 33.7.1-jre
+	- [Release notes](https://github.com/google/guava/releases)
+	- [Commits](https://github.com/google/guava/commits)
+
+	---
+	updated-dependencies:
+	- dependency-name: com.google.guava:guava
+	  dependency-version: 33.7.1-jre
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: gradle
+	...
+
+2026-08-22  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.37.6 to 4.37.7 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.37.6 to 4.37.7
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.6...v4.37.7)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.7
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-08-15  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #235 from cooljeanius/dependabot/github_actions/actions-3faa67098a
+
+	Bump the actions group with 2 updates
+
+2026-08-15  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #234 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-54399db327
+
+	Bump eslint from 10.8.0 to 10.8.1 in /src/texinfo/js in the npm group
+
+2026-08-15  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group with 2 updates
+
+	Bumps the actions group with 2 updates: [github/codeql-action](https://github.com/github/codeql-action) and [gradle/actions](https://github.com/gradle/actions).
+
+
+	Updates `github/codeql-action` from 4.37.4 to 4.37.6
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.4...v4.37.6)
+
+	Updates `gradle/actions` from 6.2.0 to 6.3.0
+	- [Release notes](https://github.com/gradle/actions/releases)
+	- [Commits](https://github.com/gradle/actions/compare/v6.2.0...v6.3.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.6
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: gradle/actions
+	  dependency-version: 6.3.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-08-15  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.8.0 to 10.8.1 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.8.0 to 10.8.1
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.8.0...v10.8.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.8.1
+	  dependency-type: direct:development
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-08-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #233 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/dompurify-3.4.13
+
+	Bump dompurify from 3.4.12 to 3.4.13 in /src/texinfo/js
+
+2026-08-08  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.12 to 3.4.13 in /src/texinfo/js
+
+	Bumps [dompurify](https://github.com/cure53/DOMPurify) from 3.4.12 to 3.4.13.
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.12...3.4.13)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.13
+	  dependency-type: direct:production
+	...
+
+2026-08-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #232 from cooljeanius/dependabot/github_actions/actions-3b6ebf9c83
+
+	Bump the actions group with 2 updates
+
+2026-08-08  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group with 2 updates
+
+	Bumps the actions group with 2 updates: [mozilla-actions/sccache-action](https://github.com/mozilla-actions/sccache-action) and [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `mozilla-actions/sccache-action` from 0.0.10 to 0.0.11
+	- [Release notes](https://github.com/mozilla-actions/sccache-action/releases)
+	- [Commits](https://github.com/mozilla-actions/sccache-action/compare/v0.0.10...v0.0.11)
+
+	Updates `github/codeql-action` from 4.37.3 to 4.37.4
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.3...v4.37.4)
+
+	---
+	updated-dependencies:
+	- dependency-name: mozilla-actions/sccache-action
+	  dependency-version: 0.0.11
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.4
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-08-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #231 from cooljeanius/dependabot/github_actions/actions-d2809b2831
+
+	Bump github/codeql-action from 4.37.1 to 4.37.3 in the actions group
+
+2026-08-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #230 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-bcc213b9f8
+
+	Bump eslint from 10.7.0 to 10.8.0 in /src/texinfo/js in the npm group
+
+2026-08-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.37.1 to 4.37.3 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.37.1 to 4.37.3
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.1...v4.37.3)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.3
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-08-01  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.7.0 to 10.8.0 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.7.0 to 10.8.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.7.0...v10.8.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.8.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-07-28  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #228 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-d110d86a62
+
+	Bump dompurify from 3.4.11 to 3.4.12 in /src/texinfo/js in the npm group
+
+2026-07-28  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #229 from cooljeanius/dependabot/github_actions/actions-1386a5adab
+
+	Bump the actions group with 2 updates
+
+2026-07-25  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group with 2 updates
+
+	Bumps the actions group with 2 updates: [actions/checkout](https://github.com/actions/checkout) and [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `actions/checkout` from 7.0.0 to 7.0.1
+	- [Release notes](https://github.com/actions/checkout/releases)
+	- [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/actions/checkout/compare/v7.0.0...v7.0.1)
+
+	Updates `github/codeql-action` from 4.37.0 to 4.37.1
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.37.0...v4.37.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: actions/checkout
+	  dependency-version: 7.0.1
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.1
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-07-25  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.11 to 3.4.12 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [dompurify](https://github.com/cure53/DOMPurify).
+
+
+	Updates `dompurify` from 3.4.11 to 3.4.12
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.11...3.4.12)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.12
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-07-21  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #227 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/brace-expansion-5.0.7
+
+	Bump brace-expansion from 5.0.2 to 5.0.7 in /src/texinfo/js
+
+2026-07-20  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump brace-expansion from 5.0.2 to 5.0.7 in /src/texinfo/js
+
+	Bumps [brace-expansion](https://github.com/juliangruber/brace-expansion) from 5.0.2 to 5.0.7.
+	- [Release notes](https://github.com/juliangruber/brace-expansion/releases)
+	- [Commits](https://github.com/juliangruber/brace-expansion/compare/v5.0.2...v5.0.7)
+
+	---
+	updated-dependencies:
+	- dependency-name: brace-expansion
+	  dependency-version: 5.0.7
+	  dependency-type: indirect
+	...
+
+2026-07-19  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #226 from cooljeanius/dependabot/github_actions/actions-02548105cf
+
+	Bump github/codeql-action from 4.36.3 to 4.37.0 in the actions group
+
+2026-07-19  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #225 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-18277c6ad4
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+2026-07-18  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.36.3 to 4.37.0 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.36.3 to 4.37.0
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.36.3...v4.37.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.37.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-07-18  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the npm group in /src/texinfo/js with 2 updates
+
+	Bumps the npm group in /src/texinfo/js with 2 updates: [eslint](https://github.com/eslint/eslint) and [typescript](https://github.com/microsoft/TypeScript).
+
+
+	Updates `eslint` from 10.6.0 to 10.7.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.6.0...v10.7.0)
+
+	Updates `typescript` from 6.0.3 to 7.0.2
+	- [Release notes](https://github.com/microsoft/TypeScript/releases)
+	- [Commits](https://github.com/microsoft/TypeScript/commits)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.7.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	- dependency-name: typescript
+	  dependency-version: 7.0.2
+	  dependency-type: direct:development
+	  update-type: version-update:semver-major
+	  dependency-group: npm
+	...
+
+2026-07-11  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #224 from cooljeanius/dependabot/github_actions/actions-e1b61632c3
+
+	Bump github/codeql-action from 4.36.2 to 4.36.3 in the actions group
+
+2026-07-11  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.36.2 to 4.36.3 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.36.2 to 4.36.3
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.36.2...v4.36.3)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.36.3
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-07-04  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #223 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-5dfef5780d
+
+	Bump eslint from 10.5.0 to 10.6.0 in /src/texinfo/js in the npm group
+
+2026-07-04  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint from 10.5.0 to 10.6.0 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.5.0 to 10.6.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.5.0...v10.6.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.6.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-06-27  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #222 from cooljeanius/dependabot/github_actions/actions-2217aebe03
+
+	Bump actions/checkout from 6.0.3 to 7.0.0 in the actions group
+
+2026-06-27  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump actions/checkout from 6.0.3 to 7.0.0 in the actions group
+
+	Bumps the actions group with 1 update: [actions/checkout](https://github.com/actions/checkout).
+
+
+	Updates `actions/checkout` from 6.0.3 to 7.0.0
+	- [Release notes](https://github.com/actions/checkout/releases)
+	- [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/actions/checkout/compare/v6.0.3...v7.0.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: actions/checkout
+	  dependency-version: 7.0.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-major
+	  dependency-group: actions
+	...
+
+2026-06-20  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #221 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-6d76de260b
+
+	Bump eslint from 10.4.1 to 10.5.0 in /src/texinfo/js in the npm group across 1 directory
+
+2026-06-20  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #220 from cooljeanius/dependabot/github_actions/actions-a4fc8a2a8f
+
+	Bump gradle/actions from 6.1.0 to 6.2.0 in the actions group
+
+2026-06-20  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump eslint in /src/texinfo/js in the npm group across 1 directory
+
+	Bumps the npm group with 1 update in the /src/texinfo/js directory: [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `eslint` from 10.4.1 to 10.5.0
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.4.1...v10.5.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: eslint
+	  dependency-version: 10.5.0
+	  dependency-type: direct:development
+	  update-type: version-update:semver-minor
+	  dependency-group: npm
+	...
+
+2026-06-20  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #218 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/dompurify-3.4.11
+
+	Bump dompurify from 3.4.9 to 3.4.11 in /src/texinfo/js
+
+2026-06-20  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #217 from cooljeanius/dependabot/bundler/src/gdb/ruby/concurrent-ruby-1.3.7
+
+	Bump concurrent-ruby from 1.2.2 to 1.3.7 in /src/gdb/ruby
+
+2026-06-20  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump gradle/actions from 6.1.0 to 6.2.0 in the actions group
+
+	Bumps the actions group with 1 update: [gradle/actions](https://github.com/gradle/actions).
+
+
+	Updates `gradle/actions` from 6.1.0 to 6.2.0
+	- [Release notes](https://github.com/gradle/actions/releases)
+	- [Commits](https://github.com/gradle/actions/compare/v6.1.0...v6.2.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: gradle/actions
+	  dependency-version: 6.2.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-06-19  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.9 to 3.4.11 in /src/texinfo/js
+
+	Bumps [dompurify](https://github.com/cure53/DOMPurify) from 3.4.9 to 3.4.11.
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.9...3.4.11)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.11
+	  dependency-type: direct:production
+	...
+
+2026-06-19  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump concurrent-ruby from 1.2.2 to 1.3.7 in /src/gdb/ruby
+
+	Bumps [concurrent-ruby](https://github.com/ruby-concurrency/concurrent-ruby) from 1.2.2 to 1.3.7.
+	- [Release notes](https://github.com/ruby-concurrency/concurrent-ruby/releases)
+	- [Changelog](https://github.com/ruby-concurrency/concurrent-ruby/blob/master/CHANGELOG.md)
+	- [Commits](https://github.com/ruby-concurrency/concurrent-ruby/compare/v1.2.2...v1.3.7)
+
+	---
+	updated-dependencies:
+	- dependency-name: concurrent-ruby
+	  dependency-version: 1.3.7
+	  dependency-type: indirect
+	...
+
+2026-06-19  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #216 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/dompurify-3.4.9
+
+	Bump dompurify from 3.4.8 to 3.4.9 in /src/texinfo/js
+
+2026-06-18  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.8 to 3.4.9 in /src/texinfo/js
+
+	Bumps [dompurify](https://github.com/cure53/DOMPurify) from 3.4.8 to 3.4.9.
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.8...3.4.9)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.9
+	  dependency-type: direct:production
+	...
+
+2026-06-14  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #214 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-221d7d34d9
+
+	Bump dompurify from 3.4.7 to 3.4.8 in /src/texinfo/js in the npm group
+
+2026-06-13  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #215 from cooljeanius/dependabot/github_actions/actions-e11be891b9
+
+	Bump the actions group with 3 updates
+
+2026-06-13  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the actions group with 3 updates
+
+	Bumps the actions group with 3 updates: [actions/checkout](https://github.com/actions/checkout), [github/codeql-action](https://github.com/github/codeql-action) and [gradle/actions](https://github.com/gradle/actions).
+
+
+	Updates `actions/checkout` from 6.0.2 to 6.0.3
+	- [Release notes](https://github.com/actions/checkout/releases)
+	- [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/actions/checkout/compare/v6.0.2...v6.0.3)
+
+	Updates `github/codeql-action` from 4.36.0 to 4.36.2
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.36.0...v4.36.2)
+
+	Updates `gradle/actions` from 6 to 6.1.0
+	- [Release notes](https://github.com/gradle/actions/releases)
+	- [Commits](https://github.com/gradle/actions/compare/v6...v6.1.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: actions/checkout
+	  dependency-version: 6.0.3
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.36.2
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	- dependency-name: gradle/actions
+	  dependency-version: 6.1.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-06-13  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.7 to 3.4.8 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [dompurify](https://github.com/cure53/DOMPurify).
+
+
+	Updates `dompurify` from 3.4.7 to 3.4.8
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.7...3.4.8)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.8
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-06-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #212 from cooljeanius/dependabot/github_actions/actions-e6ee9d7de3
+
+	Bump actions/checkout from 6 to 6.0.2 in the actions group across 1 directory
+
+2026-06-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #211 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-3d1b801401
+
+	Bump the npm group across 1 directory with 2 updates
+
+2026-06-08  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump actions/checkout in the actions group across 1 directory
+
+	Bumps the actions group with 1 update in the / directory: [actions/checkout](https://github.com/actions/checkout).
+
+
+	Updates `actions/checkout` from 6 to 6.0.2
+	- [Release notes](https://github.com/actions/checkout/releases)
+	- [Changelog](https://github.com/actions/checkout/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/actions/checkout/compare/v6...v6.0.2)
+
+	---
+	updated-dependencies:
+	- dependency-name: actions/checkout
+	  dependency-version: 6.0.2
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: actions
+	...
+
+2026-06-08  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump the npm group across 1 directory with 2 updates
+
+	Bumps the npm group with 2 updates in the /src/texinfo/js directory: [dompurify](https://github.com/cure53/DOMPurify) and [eslint](https://github.com/eslint/eslint).
+
+
+	Updates `dompurify` from 3.4.5 to 3.4.7
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.5...3.4.7)
+
+	Updates `eslint` from 10.4.0 to 10.4.1
+	- [Release notes](https://github.com/eslint/eslint/releases)
+	- [Commits](https://github.com/eslint/eslint/compare/v10.4.0...v10.4.1)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.7
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	- dependency-name: eslint
+	  dependency-version: 10.4.1
+	  dependency-type: direct:development
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-06-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #213 from cooljeanius/alert-autofix-3120
+
+	Potential fix for code scanning alert no. 3120: Wrong type of arguments to formatting function
+
+2026-06-08  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+	    Copilot Autofix powered by AI  <62310815+github-advanced-security[bot]@users.noreply.github.com>
+
+	Potential fix for code scanning alert no. 3120: Wrong type of arguments to formatting function
+
+	As suggested.
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-06-08  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	more cproto-izing
+
+	in libgui
+
+	Change-Id: Idb088e85683741f3a7f9610c690d665a5fa3f4a5
+
+2026-06-07  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	more cproto-izing
+
+	in autogen and expect
+
+	Change-Id: I5bc12feb53e55cef1a82c6fc62a6510d4a2cf862
+
+2026-06-06  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	opcodes needs libtool tags
+
+	Change-Id: Icb1c04efc1e4d4b7eec64beeaabc1aef23aa0f9f
+
+2026-06-05  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	oops, trying to do too many things at once again
+
+	protoizing, formatting, etc. etc.
+	clang-format may have made some mistakes, but whatever, they can be fixed later
+
+	Change-Id: Ifebb02521c80eeffd2a6474e2e41191313adc756
+
+2026-06-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #210 from cooljeanius/alert-autofix-2949
+
+	Potential fix for code scanning alert no. 2949: Wrong type of arguments to formatting function
+
+2026-06-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+	    Copilot Autofix powered by AI  <62310815+github-advanced-security[bot]@users.noreply.github.com>
+
+	Potential fix for code scanning alert no. 2949: Wrong type of arguments to formatting function
+
+	As suggested.
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-06-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #209 from cooljeanius/alert-autofix-3092
+
+	Potential fix for code scanning alert no. 3092: Redundant null check due to previous dereference
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-06-01  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+	    Copilot Autofix powered by AI  <62310815+github-advanced-security[bot]@users.noreply.github.com>
+
+	Potential fix for code scanning alert no. 3092: Redundant null check due to previous dereference
+
+	As suggested.
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-05-31  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #208 from cooljeanius/alert-autofix-3119
+
+	Potential fix for code scanning alert no. 3119: Redundant null check due to previous dereference
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-05-31  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+	    Copilot Autofix powered by AI  <62310815+github-advanced-security[bot]@users.noreply.github.com>
+
+	Potential fix for code scanning alert no. 3119: Redundant null check due to previous dereference
+
+	As suggested.
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-05-31  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #207 from cooljeanius/alert-autofix-3094
+
+	Potential fix for code scanning alert no. 3094: Redundant null check due to previous dereference
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-05-30  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+	    Copilot Autofix powered by AI  <62310815+github-advanced-security[bot]@users.noreply.github.com>
+
+	Potential fix for code scanning alert no. 3094: Redundant null check due to previous dereference
+
+	As suggested.
+
+	Generated-By: Copilot Autofix for CodeQL
+
+2026-05-30  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #206 from cooljeanius/dependabot/github_actions/actions-754f0868f5
+
+	Bump github/codeql-action from 4.35.5 to 4.36.0 in the actions group
+
+2026-05-30  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
+
+	Merge pull request #205 from cooljeanius/dependabot/npm_and_yarn/src/texinfo/js/npm-1e4b1eeae2
+
+	Bump dompurify from 3.4.3 to 3.4.5 in /src/texinfo/js in the npm group
+
+2026-05-30  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump github/codeql-action from 4.35.5 to 4.36.0 in the actions group
+
+	Bumps the actions group with 1 update: [github/codeql-action](https://github.com/github/codeql-action).
+
+
+	Updates `github/codeql-action` from 4.35.5 to 4.36.0
+	- [Release notes](https://github.com/github/codeql-action/releases)
+	- [Changelog](https://github.com/github/codeql-action/blob/main/CHANGELOG.md)
+	- [Commits](https://github.com/github/codeql-action/compare/v4.35.5...v4.36.0)
+
+	---
+	updated-dependencies:
+	- dependency-name: github/codeql-action
+	  dependency-version: 4.36.0
+	  dependency-type: direct:production
+	  update-type: version-update:semver-minor
+	  dependency-group: actions
+	...
+
+2026-05-30  dependabot[bot]  <49699333+dependabot[bot]@users.noreply.github.com>
+
+	Bump dompurify from 3.4.3 to 3.4.5 in /src/texinfo/js in the npm group
+
+	Bumps the npm group in /src/texinfo/js with 1 update: [dompurify](https://github.com/cure53/DOMPurify).
+
+
+	Updates `dompurify` from 3.4.3 to 3.4.5
+	- [Release notes](https://github.com/cure53/DOMPurify/releases)
+	- [Commits](https://github.com/cure53/DOMPurify/compare/3.4.3...3.4.5)
+
+	---
+	updated-dependencies:
+	- dependency-name: dompurify
+	  dependency-version: 3.4.5
+	  dependency-type: direct:production
+	  update-type: version-update:semver-patch
+	  dependency-group: npm
+	...
+
+2026-05-27  Eric Gallager  <egall@gwmail.gwu.edu>
+
+	minor tweaks and maintenance
+
+	Change-Id: I1cf24f36b014323a1dde4d304be787f0b5686dc6
+
 2026-05-24  Eric Gallager  <1388660+cooljeanius@users.noreply.github.com>
 
 	Merge pull request #202 from zaidanfaiz/fix-cgen-guile3-conditional-defines

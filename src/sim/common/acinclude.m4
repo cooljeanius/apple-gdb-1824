@@ -973,16 +973,14 @@ if test "x${sim_link_files}" = "x"; then
   test -z "${sim_link_files}"
   AC_MSG_WARN([the sim_link_files variable is empty; not making symlinks.])
 else
-  test ! -z "${sim_link_files}"
-  AC_MSG_NOTICE([sim_link_files should be "${sim_link_files}"])
+  test -n "${sim_link_files}" && AC_MSG_NOTICE([sim_link_files should be "${sim_link_files}"])
 fi
 
 if test "x${sim_link_links}" = "x"; then
   test -z "${sim_link_links}"
   AC_MSG_WARN([the sim_link_links variable is empty; not making symlinks.])
 else
-  test ! -z "${sim_link_links}"
-  AC_MSG_NOTICE([sim_link_links should be "${sim_link_links}"])
+  test -n "${sim_link_links}" && AC_MSG_NOTICE([sim_link_links should be "${sim_link_links}"])
 fi
 
 export CONFIG_FILES="Makefile.sim:Makefile.in Make-common.sim:../common/Make-common.in .gdbinit:../common/gdbinit.in"

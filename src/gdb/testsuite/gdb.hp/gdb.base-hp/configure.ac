@@ -50,7 +50,7 @@ AC_PROG_CPP
 AC_PROG_MAKE_SET
 
 # Header(s).
-AC_CHECK_HEADERS([stdio.h])dnl
+AC_CHECK_HEADERS([sys/fcntl.h])dnl
 
 # Output:
 AC_CONFIG_FILES([Makefile])dnl

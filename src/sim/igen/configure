@@ -4661,7 +4661,6 @@ printf '%s\n' "$as_me: sourcing ${srcdir}/../../bfd/configure.host" >&6;}
 
 ac_config_headers="$ac_config_headers config.h"
 
-
 # Checks for header files.
 ac_header= ac_cache=
 for ac_item in $ac_header_c_list
@@ -5515,7 +5514,6 @@ else case e in #(
 esac
 fi
 printf '%s\n' "#define HAVE_DECL_NULL $ac_have_decl" >>confdefs.h
-
 
 
 if test -n "$ac_tool_prefix"; then

@@ -17,7 +17,7 @@ for i in $@ ; do
 	filelist="${filelist} ${prefix}${file}"
 done
 
-if test ! -z "${filelist}"; then
+if test -n "${filelist}"; then
 	etags ${filelist}
 else
 	echo "filelist is empty, exiting..."

@@ -7,14 +7,14 @@ dnl# any existing configure script.
 
 AC_PREREQ([2.5])
 AC_INIT([sim-testsuite],[0.0.1],[/dev/null])
-AC_CONFIG_SRCDIR([common/bits-tst.c])
+AC_CONFIG_SRCDIR([common/bits-tst.c])dnl
 
 my_CC=${CC-cc}
-AC_SUBST([my_CC])
+AC_SUBST([my_CC])dnl
 AC_CONFIG_AUX_DIR([../..])
 AC_CANONICAL_TARGET
 AM_MAINTAINER_MODE
-AC_SUBST([MAINT])
+AC_SUBST([MAINT])dnl
 
 # Checks for programs.
 AC_PROG_AWK
@@ -41,7 +41,7 @@ AC_FUNC_MALLOC
 AC_FUNC_MMAP
 AC_FUNC_REALLOC
 AC_CHECK_FUNCS([ftruncate getcwd gettimeofday memset munmap pathconf \
-                socket strchr strerror strrchr uname])
+                socket strchr strerror strrchr uname])dnl
 
 # Directories to use in all configurations.
 configdirs=""
@@ -63,10 +63,11 @@ esac
 case ${target} in
   *) arch=${target_cpu} ;;
 esac
-AC_SUBST([arch])
+AC_SUBST([arch])dnl
 
-# configure the subdirectories too
-AC_CONFIG_SUBDIRS([${configdirs}])
+# configure the subdirectories too:
+AC_CONFIG_SUBDIRS([${configdirs}])dnl
 
+# Output.
 AC_CONFIG_FILES([Makefile])
 AC_OUTPUT

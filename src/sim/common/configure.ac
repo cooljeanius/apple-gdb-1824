@@ -92,6 +92,7 @@ if test "x${ac_cv_header_unistd_h}" = "x"; then
   AC_CHECK_HEADERS([unistd.h])
 fi
 
+# Checks for library functions.
 AC_CHECK_FUNCS([fprintf isascii])dnl
 
 AC_SUBST([LDFLAGS])dnl

@@ -272,7 +272,7 @@ fi
 # from PATH_TCLCONFIG (because this can also be cached).
 AC_DEFUN([CY_AC_LOAD_TCLCONFIG],[
     AC_REQUIRE([CY_AC_PATH_TCLCONFIG])
-    if test ! -z "${TCLCONFIG}"; then
+    if test -n "${TCLCONFIG}"; then
       if test -f "${TCLCONFIG}"; then
         AC_MSG_NOTICE([sourcing ${TCLCONFIG}])
         . ${TCLCONFIG}
@@ -486,7 +486,7 @@ fi
 # from PATH_TKCONFIG (because this can also be cached).
 AC_DEFUN([CY_AC_LOAD_TKCONFIG],[
     AC_REQUIRE([CY_AC_PATH_TKCONFIG])
-    if test ! -z "${TKCONFIG}"; then
+    if test -n "${TKCONFIG}"; then
       if test -f "${TKCONFIG}"; then
         AC_MSG_NOTICE([sourcing ${TKCONFIG}])
         . ${TKCONFIG}

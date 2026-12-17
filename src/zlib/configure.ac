@@ -160,7 +160,7 @@ if test "x${CC}" = "x"; then
   AC_SUBST([CFLAGS])dnl
   ## end compiler check
 else
-  test ! -z "${CC}"
+  test -n "${CC}" && export CC
   AC_SUBST([CC])dnl
   ## need to do something here...
 fi

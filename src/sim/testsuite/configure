@@ -2698,9 +2698,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
 my_CC=${CC-cc}
-
 
 
 
@@ -2844,7 +2842,6 @@ else
 fi
 
   MAINT=$MAINTAINER_MODE_TRUE
-
 
 
 
@@ -4981,7 +4978,6 @@ then :
 
 fi
 
-
 # Directories to use in all configurations.
 configdirs=""
 
@@ -5003,13 +4999,12 @@ case ${target} in
   *) arch=${target_cpu} ;;
 esac
 
-
-# configure the subdirectories too
+# configure the subdirectories too:
 
 
 subdirs="$subdirs ${configdirs}"
 
-
+# Output.
 ac_config_files="$ac_config_files Makefile"
 
 cat >confcache <<\_ACEOF

@@ -52,10 +52,13 @@ AC_PROG_CXX
 AC_PROG_MAKE_SET
 
 # Header(s).
-AC_CHECK_HEADERS([stdio.h])dnl
+AC_CHECK_HEADERS([assert.h pthread.h])dnl
+AC_LANG_PUSH([C++])dnl
+AC_CHECK_HEADERS([iostream.h])dnl
+AC_LANG_POP
 
 if test "x${ac_cv_header_unistd_h}" = "x"; then
-  test -z "${ac_cv_header_unistd_h}"
+  test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
 fi
 

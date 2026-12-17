@@ -164,16 +164,14 @@ if test "x${files}" = "x"; then
   test -z "${files}"
   AC_MSG_WARN([the files variable is empty; not making symlinks.])
 else
-  test ! -z "${files}"
-  AC_MSG_NOTICE([files should be "${files}"])
+  test -n "${files}" && AC_MSG_NOTICE([files should be "${files}"])
 fi
 
 if test "x${links}" = "x"; then
   test -z "${links}"
   AC_MSG_WARN([the links variable is empty; not making symlinks.])
 else
-  test ! -z "${links}"
-  AC_MSG_NOTICE([links should be "${links}"])
+  test -n "${links}" && AC_MSG_NOTICE([links should be "${links}"])
 fi
 
 AC_DIAGNOSE([obsolete],[It is technically impossible to `autoupdate'

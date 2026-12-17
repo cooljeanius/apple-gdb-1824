@@ -6859,6 +6859,7 @@ fi
 
 fi
 
+# Checks for library functions.
 ac_fn_c_check_func "$LINENO" "fprintf" "ac_cv_func_fprintf"
 if test "x$ac_cv_func_fprintf" = xyes
 then :

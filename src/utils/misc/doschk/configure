@@ -4904,7 +4904,7 @@ ac_link='$CC -o conftest$ac_exeext $CFLAGS $CPPFLAGS $LDFLAGS conftest.$ac_ext $
 ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 else
-  test ! -z "${CC}" && export CC
+  test -n "${CC}" && export CC
 fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for the clang static analyzer" >&5
 printf %s "checking for the clang static analyzer... " >&6; }

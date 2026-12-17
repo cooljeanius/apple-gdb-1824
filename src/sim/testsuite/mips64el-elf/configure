@@ -2366,9 +2366,7 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
 
 
-
 my_CC=${CC-cc}
-
 
 
 
@@ -2489,7 +2487,6 @@ test -n "$target_alias" &&
   test "$program_prefix$program_suffix$program_transform_name" = \
     NONENONEs,x,x, &&
   program_prefix=${target_alias}-
-
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking target_alias" >&5
 printf %s "checking target_alias... " >&6; }
 if test "x${target_alias}" = "x"; then
@@ -2498,17 +2495,16 @@ if test "x${target_alias}" = "x"; then
 		test -z "${target_canonical}"
 		export target_canonical=mips64el-elf
 	else
-		test ! -z "${target_canonical}" && export target_canonical
+		test -n "${target_canonical}" && export target_canonical
 
 	fi
 	export target_alias="${target_canonical}"
-	test ! -z "${target_alias}"
+	test -n "${target_alias}" && export target_alias
 
 	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: set to \"${target_alias}\"" >&5
 printf '%s\n' "set to \"${target_alias}\"" >&6; }
 else
-	test ! -z "${target_alias}"
-	{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: already set: \"${target_alias}\"" >&5
+	test -n "${target_alias}" && { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: already set: \"${target_alias}\"" >&5
 printf '%s\n' "already set: \"${target_alias}\"" >&6; }
 fi
 
@@ -3798,6 +3794,7 @@ fi
 
 
 
+# Output.
 ac_config_files="$ac_config_files Makefile"
 
 cat >confcache <<\_ACEOF

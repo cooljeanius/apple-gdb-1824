@@ -19,7 +19,7 @@ if test "x${CC}" = "x"; then
   test -z "${CC}"
   AC_PROG_CC
 else
-  test ! -z "${CC}" && export CC
+  test -n "${CC}" && export CC
 fi
 AC_ARG_VAR([CLANG_ANALYZER],[Path to the clang static analyzer])dnl
 AC_CACHE_CHECK([for the clang static analyzer],[ac_cv_path_CLANG_ANALYZER],

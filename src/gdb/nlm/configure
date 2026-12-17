@@ -5252,8 +5252,7 @@ if test "x${files}" = "x"; then
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: the files variable is empty; not making symlinks." >&5
 printf '%s\n' "$as_me: WARNING: the files variable is empty; not making symlinks." >&2;}
 else
-  test ! -z "${files}"
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: files should be \"${files}\"" >&5
+  test -n "${files}" && { printf '%s\n' "$as_me:${as_lineno-$LINENO}: files should be \"${files}\"" >&5
 printf '%s\n' "$as_me: files should be \"${files}\"" >&6;}
 fi
 
@@ -5262,8 +5261,7 @@ if test "x${links}" = "x"; then
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: the links variable is empty; not making symlinks." >&5
 printf '%s\n' "$as_me: WARNING: the links variable is empty; not making symlinks." >&2;}
 else
-  test ! -z "${links}"
-  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: links should be \"${links}\"" >&5
+  test -n "${links}" && { printf '%s\n' "$as_me:${as_lineno-$LINENO}: links should be \"${links}\"" >&5
 printf '%s\n' "$as_me: links should be \"${links}\"" >&6;}
 fi
 

@@ -8163,7 +8163,7 @@ fi
 
     ## end compiler check
 else
-  test ! -z "${CC}"
+  test -n "${CC}" && export CC
     ## need to do something here...
 fi
 

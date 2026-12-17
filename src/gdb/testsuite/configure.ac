@@ -216,6 +216,10 @@ if test "x${ac_cv_header_stdint_h}" = "x"; then
   test -z "${ac_cv_header_stdint_h}" || unset ac_cv_header_stdint_h
   AC_CHECK_HEADERS([stdint.h])
 fi
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  AC_CHECK_HEADERS([sys/socket.h])
+fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   AC_CHECK_HEADERS([unistd.h])
@@ -307,25 +311,25 @@ case "${target}" in
 esac
 
 if test -z "${host_alias}"; then
-  if test ! -z "${host_canonical}"; then
+  if test -n "${host_canonical}"; then
     export host_alias="${host_canonical}"
-  elif test ! -z "${host}"; then
+  elif test -n "${host}"; then
     export host_alias="${host}"
   fi
 fi
 AC_SUBST([host_alias])dnl
 
 if test -z "${target_alias}"; then
-  if test ! -z "${target_canonical}"; then
+  if test -n "${target_canonical}"; then
     export target_alias="${target_canonical}"
-  elif test ! -z "${target}"; then
+  elif test -n "${target}"; then
     export target_alias="${target}"
   fi
 fi
 AC_SUBST([target_alias])dnl
 
 if test -z "${gdb_target_cpu}"; then
-  if test ! -z "${target_cpu}"; then
+  if test -n "${target_cpu}"; then
     export gdb_target_cpu="${target_cpu}"
   fi
 fi

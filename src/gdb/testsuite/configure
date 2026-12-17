@@ -5804,6 +5804,16 @@ then :
 fi
 
 fi
+if test "x${ac_cv_header_sys_socket_h}" = "x"; then
+  test -z "${ac_cv_header_sys_socket_h}" || unset ac_cv_header_sys_socket_h
+  ac_fn_c_check_header_compile "$LINENO" "sys/socket.h" "ac_cv_header_sys_socket_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_socket_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_SOCKET_H 1" >>confdefs.h
+
+fi
+
+fi
 if test "x${ac_cv_header_unistd_h}" = "x"; then
   test -z "${ac_cv_header_unistd_h}" || unset ac_cv_header_unistd_h
   ac_fn_c_check_header_compile "$LINENO" "unistd.h" "ac_cv_header_unistd_h" "$ac_includes_default"
@@ -7652,23 +7662,23 @@ case "${target}" in
 esac
 
 if test -z "${host_alias}"; then
-  if test ! -z "${host_canonical}"; then
+  if test -n "${host_canonical}"; then
     export host_alias="${host_canonical}"
-  elif test ! -z "${host}"; then
+  elif test -n "${host}"; then
     export host_alias="${host}"
   fi
 fi
 
 if test -z "${target_alias}"; then
-  if test ! -z "${target_canonical}"; then
+  if test -n "${target_canonical}"; then
     export target_alias="${target_canonical}"
-  elif test ! -z "${target}"; then
+  elif test -n "${target}"; then
     export target_alias="${target}"
   fi
 fi
 
 if test -z "${gdb_target_cpu}"; then
-  if test ! -z "${target_cpu}"; then
+  if test -n "${target_cpu}"; then
     export gdb_target_cpu="${target_cpu}"
   fi
 fi

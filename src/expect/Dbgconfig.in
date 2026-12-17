@@ -10,7 +10,7 @@ DBG_MINOR_VERSION=7
 DBG_MICRO_VERSION=0
 DBG_VERSION=${DBG_MAJOR_VERSION}.${DBG_MINOR_VERSION}
 DBG_VERSION_FULL=${DBG_VERSION}.${DBG_MICRO_VERSION}
-# Tcl's handling of shared_lib_suffix requires this symbol exist:
+# The way Tcl handles shared_lib_suffix requires this symbol exist:
 VERSION=${DBG_MAJOR_VERSION}.${DBG_MINOR_VERSION}
 
 AC_CONFIG_HEADERS([Dbg_cf.h])dnl

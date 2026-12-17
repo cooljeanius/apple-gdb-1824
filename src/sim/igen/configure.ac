@@ -49,7 +49,7 @@ AC_ARG_PROGRAM
 AC_MSG_NOTICE([sourcing ${srcdir}/../../bfd/configure.host])
 . ${srcdir}/../../bfd/configure.host
 
-AC_CONFIG_HEADERS([config.h])
+AC_CONFIG_HEADERS([config.h])dnl
 
 # Checks for header files.
 AC_CHECK_HEADERS([ctype.h fcntl.h getopt.h stdarg.h varargs.h])
@@ -77,7 +77,7 @@ AC_CHECK_FUNCS([memset strchr strdup])dnl
 
 # Checks for declarations.
 AC_CHECK_DECLS([getopt])
-AC_CHECK_DECLS([NULL])
+AC_CHECK_DECLS([NULL])dnl
 
 dnl# Substitutions:
 AC_SUBST([AR_FOR_BUILD])dnl
