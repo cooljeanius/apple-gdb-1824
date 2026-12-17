@@ -376,7 +376,7 @@ ppc_linux_skip_trampoline_code (CORE_ADDR pc)
 	    (gdb) b main
 	    Breakpoint 2 at 0x100006a0: file gdb.base/shmain.c, line 44.
 
-	Examine the instruction (and the immediatly following instruction)
+	Examine the instruction (and the immediately following instruction)
 	upon which the breakpoint was placed.  Note that the PLT entry
 	for shr1 contains zeros.
 
@@ -397,7 +397,7 @@ ppc_linux_skip_trampoline_code (CORE_ADDR pc)
 	Examine the PLT again.  Note that the loading of the shared
 	library has initialized the PLT to code which loads a constant
 	(which I think is an index into the GOT) into r11 and then
-	branchs a short distance to the code which actually does the
+	branches a short distance to the code which actually does the
 	resolving.
 
 	    (gdb) x/2i 0x100409d4
@@ -791,8 +791,8 @@ ppc64_skip_trampoline_code (CORE_ADDR pc)
 
 /* If ADDR points at what is clearly a function descriptor, transform
    it into the address of the corresponding function.  Be
-   conservative, otherwize GDB will do the transformation on any
-   random addresses such as occures when there is no symbol table.  */
+   conservative, otherwise GDB will do the transformation on any
+   random addresses such as occurs when there is no symbol table.  */
 
 static CORE_ADDR
 ppc64_linux_convert_from_func_ptr_addr (struct gdbarch *gdbarch,

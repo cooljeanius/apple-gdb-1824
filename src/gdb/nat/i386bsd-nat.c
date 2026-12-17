@@ -1,4 +1,4 @@
-/* Native-dependent code for modern i386 BSD's.
+/* i386bsd-nat.c: Native-dependent code for "modern" i386 BSD systems.
 
    Copyright 2000, 2001, 2002, 2003, 2004, 2005
    Free Software Foundation, Inc.
@@ -140,7 +140,7 @@ i386bsd_fetch_inferior_registers (int regnum)
 
       if (ptrace (PT_GETREGS, PIDGET (inferior_ptid),
 		  (PTRACE_TYPE_ARG3) &regs, 0) == -1)
-	perror_with_name (_("Couldn't get registers"));
+	perror_with_name(_("Failed to get registers"));
 
       i386bsd_supply_gregset (current_regcache, &regs);
       if (regnum != -1)
@@ -164,14 +164,14 @@ i386bsd_fetch_inferior_registers (int regnum)
 	{
           if (ptrace (PT_GETFPREGS, PIDGET (inferior_ptid),
 		      (PTRACE_TYPE_ARG3) &fpregs, 0) == -1)
-	    perror_with_name (_("Couldn't get floating point status"));
+	    perror_with_name(_("Failed to get floating point status"));
 
 	  i387_supply_fsave (current_regcache, -1, &fpregs);
 	}
 #else
       if (ptrace (PT_GETFPREGS, PIDGET (inferior_ptid),
 		  (PTRACE_TYPE_ARG3) &fpregs, 0) == -1)
-	perror_with_name (_("Couldn't get floating point status"));
+	perror_with_name(_("Failed to get floating point status"));
 
       i387_supply_fsave (current_regcache, -1, &fpregs);
 #endif
@@ -190,13 +190,13 @@ i386bsd_store_inferior_registers (int regnum)
 
       if (ptrace (PT_GETREGS, PIDGET (inferior_ptid),
                   (PTRACE_TYPE_ARG3) &regs, 0) == -1)
-        perror_with_name (_("Couldn't get registers"));
+	perror_with_name(_("Failed to get registers"));
 
       i386bsd_collect_gregset (current_regcache, &regs, regnum);
 
       if (ptrace (PT_SETREGS, PIDGET (inferior_ptid),
 	          (PTRACE_TYPE_ARG3) &regs, 0) == -1)
-        perror_with_name (_("Couldn't write registers"));
+	perror_with_name(_("Failed to write registers"));
 
       if (regnum != -1)
 	return;
@@ -218,7 +218,7 @@ i386bsd_store_inferior_registers (int regnum)
 
 	  if (ptrace (PT_SETXMMREGS, PIDGET (inferior_ptid),
 		      (PTRACE_TYPE_ARG3) xmmregs, 0) == -1)
-            perror_with_name (_("Couldn't write XMM registers"));
+	    perror_with_name(_("Failed to write XMM registers"));
 	}
       else
 	{
@@ -226,13 +226,13 @@ i386bsd_store_inferior_registers (int regnum)
 #endif
           if (ptrace (PT_GETFPREGS, PIDGET (inferior_ptid),
 		      (PTRACE_TYPE_ARG3) &fpregs, 0) == -1)
-	    perror_with_name (_("Couldn't get floating point status"));
+	    perror_with_name(_("Failed to get floating point status"));
 
           i387_collect_fsave (current_regcache, regnum, &fpregs);
 
           if (ptrace (PT_SETFPREGS, PIDGET (inferior_ptid),
 		      (PTRACE_TYPE_ARG3) &fpregs, 0) == -1)
-	    perror_with_name (_("Couldn't write floating point status"));
+	    perror_with_name(_("Failed to write floating point status"));
 #ifdef HAVE_PT_GETXMMREGS
         }
 #endif
@@ -271,7 +271,7 @@ i386bsd_dr_set (int regnum, unsigned int value)
 
   if (ptrace (PT_GETDBREGS, PIDGET (inferior_ptid),
               (PTRACE_TYPE_ARG3) &dbregs, 0) == -1)
-    perror_with_name (_("Couldn't get debug registers"));
+    perror_with_name(_("Failed to get debug registers"));
 
   /* For some mysterious reason, some of the reserved bits in the
      debug control register get set.  Mask these off, otherwise the
@@ -282,7 +282,7 @@ i386bsd_dr_set (int regnum, unsigned int value)
 
   if (ptrace (PT_SETDBREGS, PIDGET (inferior_ptid),
               (PTRACE_TYPE_ARG3) &dbregs, 0) == -1)
-    perror_with_name (_("Couldn't write debug registers"));
+    perror_with_name(_("Failed to write debug registers"));
 }
 
 void
@@ -317,13 +317,15 @@ i386bsd_dr_get_status (void)
      way to fix this is to add the hardware breakpoint and watchpoint
      stuff to the target vector.  For now, just return zero if the
      ptrace call fails.  */
-  if (ptrace (PT_GETDBREGS, PIDGET (inferior_ptid),
-	      (PTRACE_TYPE_ARG3) &dbregs, 0) == -1)
-#if 0
-    perror_with_name (_("Couldn't read debug registers"));
+  if (ptrace(PT_GETDBREGS, PIDGET(inferior_ptid),
+	     (PTRACE_TYPE_ARG3)&dbregs, 0) == -1)
+    {
+#if defined(USE_PERROR_WITH_NAME) && defined(__ZERO__)
+      perror_with_name(_("Failed to read debug registers"));
 #else
-    return 0;
-#endif
+      return 0;
+#endif /* USE_PERROR_WITH_NAME && __ZERO__ */
+    }
 
   return DBREG_DRX ((&dbregs), 6);
 }
@@ -335,6 +337,8 @@ void
 _initialize_i386bsd_nat (void)
 {
   int offset;
+
+  const char *bug_report_addr = "bug-gdb@gnu.org";
 
   /* To support the recognition of signal handlers, i386bsd-tdep.c
      hardcodes some constants.  Inclusion of this file means that we
@@ -370,10 +374,10 @@ _initialize_i386bsd_nat (void)
 
   if (SC_PC_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_pc) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."), 
-	       offset, SC_PC_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_PC_OFFSET, bug_report_addr);
     }
 
   SC_PC_OFFSET = offset;
@@ -383,10 +387,10 @@ Please report this to <bug-gdb@gnu.org>."),
 
   if (SC_SP_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_sp) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."),
-	       offset, SC_SP_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_SP_OFFSET, bug_report_addr);
     }
 
   SC_SP_OFFSET = offset;
@@ -396,10 +400,10 @@ Please report this to <bug-gdb@gnu.org>."),
 
   if (SC_FP_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_fp) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."),
-	       offset, SC_FP_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_FP_OFFSET, bug_report_addr);
     }
 
   SC_FP_OFFSET = offset;

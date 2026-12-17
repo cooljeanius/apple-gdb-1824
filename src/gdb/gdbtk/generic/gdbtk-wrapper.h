@@ -33,7 +33,7 @@ struct gdb_wrapper_arguments {
 
 /* FIXME: cagney/2002-01-04: GDB no longer uses or supplies the
    value_ptr typedef.  Provide one here to keep the Insight code
-   immediatly happy.  */
+   immediately happy.  */
 typedef struct value *value_ptr;
 
 /* Whenever any gdb function wrapper is called, its return status is: */

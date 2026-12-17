@@ -130,21 +130,29 @@
 # include <stdlib.h>
 #endif /* HAVE_STDLIB_H || (STDC_HEADERS && __STDC__) */
 
-extern void generic_mourn_inferior ();
+extern void generic_mourn_inferior(void);
 
 extern struct target_ops nindy_ops;
 extern FILE *instream;
 
-extern char ninStopWhy ();
-extern int ninMemGet ();
-extern int ninMemPut ();
+extern void ninConnect(const char *, char *, int, int, int);
+extern char ninStopWhy(unsigned char *, long *, long *, long *);
+extern int ninMemGet(CORE_ADDR, char *, int);
+extern int ninMemPut(CORE_ADDR, char *, int);
 
-int nindy_initial_brk;		/* nonzero if want to send an initial BREAK to nindy */
+extern void ninGo(int);
+
+extern void ninSrq(void);
+
+extern void ninRegsGet(char *);
+extern void ninRegsPut(char *);
+
+int nindy_initial_brk; /* nonzero if want to send an initial BREAK to nindy */
 int nindy_old_protocol;		/* nonzero if want to use old protocol */
 char *nindy_ttyname;		/* name of tty to talk to nindy on, or null */
 
-#define DLE	'\020'		/* Character NINDY sends to indicate user program has
-				   * halted.  */
+#define DLE	'\020'		/* Character NINDY sends to indicate user
+				 * program has halted.  */
 #define TRUE	1
 #define FALSE	0
 
@@ -154,30 +162,35 @@ extern struct serial *nindy_serial;
 static int have_regs = 0;	/* 1 iff regs read since i960 last halted */
 static int regs_changed = 0;	/* 1 iff regs were modified since last read */
 
-extern char *exists ();
+static void nindy_fetch_registers(int);
 
-static void nindy_fetch_registers (int);
+static void nindy_store_registers(int);
 
-static void nindy_store_registers (int);
+extern void nindy_resume(ptid_t, int, enum target_signal);
+
+extern int nindy_xfer_inferior_memory(CORE_ADDR, char *, int, int,
+				      struct mem_attrib *, struct target_ops *);
 
 static char *savename;
 
 static void
-nindy_close (int quitting)
+nindy_close(int quitting)
 {
   if (nindy_serial != NULL)
-    serial_close (nindy_serial);
+    serial_close(nindy_serial);
   nindy_serial = NULL;
 
   if (savename)
-    xfree (savename);
+    xfree(savename);
   savename = 0;
 }
 
+extern void init_thread_list(void);
+
 /* Open a connection to a remote debugger.
-   FIXME, there should be "set" commands for the options that are
-   now specified with gdb command-line options (old_protocol,
-   and initial_brk).  */
+ * FIXME: there should be "set" commands for the options that are now specified
+ * with gdb command-line options (old_protocol, and initial_brk): */
+extern void nindy_open(const char *, int); /* -Wmissing-prototypes */
 void
 nindy_open(const char *name, /* "/dev/ttyXX", "ttyXX", or "XX": tty to be opened */
 	   int from_tty)
@@ -200,53 +213,52 @@ nindy_open(const char *name, /* "/dev/ttyXX", "ttyXX", or "XX": tty to be opened
      and will deal with the situation in a (more or less) reasonable
      fashion.  */
   snprintf(baudrate, sizeof(baudrate), "%d", baud_rate);
-  ninConnect (name, baudrate,
-	      nindy_initial_brk, !from_tty, nindy_old_protocol);
+  ninConnect(name, baudrate,
+	     nindy_initial_brk, !from_tty, nindy_old_protocol);
   immediate_quit--;
 
   if (nindy_serial == NULL)
     {
-      perror_with_name (name);
+      perror_with_name(name);
     }
 
-  savename = savestring (name, strlen (name));
-  push_target (&nindy_ops);
+  savename = savestring(name, strlen(name));
+  push_target(&nindy_ops);
 
-  target_fetch_registers (-1);
+  target_fetch_registers(-1);
 
-  init_thread_list ();
-  init_wait_for_inferior ();
-  clear_proceed_status ();
-  normal_stop ();
+  init_thread_list();
+  init_wait_for_inferior();
+  clear_proceed_status();
+  normal_stop();
 }
 
-/* User-initiated quit of nindy operations.  */
-
+/* User-initiated quit of nindy operations: */
 static void
 nindy_detach(const char *name, int from_tty)
 {
   if (name)
-    error ("Too many arguments");
-  pop_target ();
+    error(_("Too many arguments"));
+  pop_target();
 }
 
+/* */
 static void
-nindy_files_info (void)
+nindy_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
-  /* FIXME: this lies about the baud rate if we autobauded.  */
-  printf_unfiltered ("\tAttached to %s at %d bits per second%s%s.\n", savename,
-		     baud_rate,
-		     nindy_old_protocol ? " in old protocol" : "",
-		     nindy_initial_brk ? " with initial break" : "");
+  /* FIXME: this lies about the baud rate if we autobauded: */
+  printf_unfiltered("\tAttached to %s at %d bits per second%s%s.\n", savename,
+		    baud_rate,
+		    nindy_old_protocol ? " in old protocol" : "",
+		    nindy_initial_brk ? " with initial break" : "");
 }
 
+#ifdef ALLOW_UNUSED_FUNCTIONS
 /* Return the number of characters in the buffer BUF before
    the first DLE character.  N is maximum number of characters to
    consider.  */
-
-static
-int
-non_dle (char *buf, int n)
+static int
+non_dle(char *buf, int n)
 {
   int i;
 
@@ -259,25 +271,25 @@ non_dle (char *buf, int n)
     }
   return i;
 }
+#endif /* ALLOW_UNUSED_FUNCTIONS */
 
-/* Tell the remote machine to resume.  */
-
+/* Tell the remote machine to resume: */
 void
-nindy_resume (ptid_t ptid, int step, enum target_signal siggnal)
+nindy_resume(ptid_t ptid, int step, enum target_signal siggnal)
 {
-  if (siggnal != TARGET_SIGNAL_0 && siggnal != stop_signal)
-    warning ("Cannot send signals to remote NINDY targets.");
+  if ((siggnal != TARGET_SIGNAL_0) && (siggnal != stop_signal))
+    warning(_("Cannot send signals to remote NINDY targets."));
 
   if (regs_changed)
     {
-      nindy_store_registers (-1);
+      nindy_store_registers(-1);
       regs_changed = 0;
     }
   have_regs = 0;
-  ninGo (step);
+  ninGo(step);
 }
 
-/* FIXME, we can probably use the normal terminal_inferior stuff here.
+/* FIXME: we can probably use the normal terminal_inferior stuff here.
    We have to do terminal_inferior and then set up the passthrough
    settings initially. Thereafter, terminal_ours and terminal_inferior
    will automatically swap the settings around for us.  */
@@ -290,32 +302,35 @@ struct clean_up_tty_args
 static struct clean_up_tty_args tty_args;
 
 static void
-clean_up_tty (PTR ptrarg)
+clean_up_tty(PTR ptrarg)
 {
-  struct clean_up_tty_args *args = (struct clean_up_tty_args *) ptrarg;
-  serial_set_tty_state (args->serial, args->state);
-  xfree (args->state);
-  warning ("\n\nYou may need to reset the 80960 and/or reload your program.\n");
+  struct clean_up_tty_args *args = (struct clean_up_tty_args *)ptrarg;
+  serial_set_tty_state(args->serial, args->state);
+  xfree(args->state);
+  warning(_("\n\nYou may need to reset the 80960 and/or reload your program.\n"));
 }
 
 /* Recover from ^Z or ^C while remote process is running */
 static void (*old_ctrlc)(int);
 #ifdef SIGTSTP
 static void (*old_ctrlz)(int);
-#endif
+#endif /* SIGTSTP */
 
 static void
 clean_up_int(int unusedarg ATTRIBUTE_UNUSED)
 {
-  serial_set_tty_state (tty_args.serial, tty_args.state);
-  xfree (tty_args.state);
+  serial_set_tty_state(tty_args.serial, tty_args.state);
+  xfree(tty_args.state);
 
-  signal (SIGINT, old_ctrlc);
+  signal(SIGINT, old_ctrlc);
 #ifdef SIGTSTP
-  signal (SIGTSTP, old_ctrlz);
+  signal(SIGTSTP, old_ctrlz);
 #endif /* SIGTSTP */
-  error ("\n\nYou may need to reset the 80960 and/or reload your program.\n");
+  error(_("\n\nYou may need to reset the 80960 and/or reload your program.\n"));
 }
+
+extern void supply_register(int, char *);
+extern enum target_signal i960_fault_to_signal(unsigned char);
 
 /* Wait until the remote machine stops. While waiting, operate in passthrough
  * mode; i.e., pass everything NINDY sends to gdb_stdout, and everything from
@@ -323,9 +338,9 @@ clean_up_int(int unusedarg ATTRIBUTE_UNUSED)
  *
  * Return to caller, storing status in 'status' just as `wait' would.
  */
-
 static ptid_t
-nindy_wait (ptid_t ptid, struct target_waitstatus *status)
+nindy_wait(ptid_t ptid, struct target_waitstatus *status,
+	   void *unused ATTRIBUTE_UNUSED)
 {
   int c;
   char buf[2];
@@ -339,68 +354,70 @@ nindy_wait (ptid_t ptid, struct target_waitstatus *status)
 
   /* OPERATE IN PASSTHROUGH MODE UNTIL NINDY SENDS A DLE CHARACTER */
 
-  /* Save current tty attributes, and restore them when done.  */
-  tty_args.serial = serial_fdopen (0);
-  tty_args.state = serial_get_tty_state (tty_args.serial);
-  old_ctrlc = signal (SIGINT, clean_up_int);
+  /* Save current tty attributes, and restore them when done: */
+  tty_args.serial = serial_fdopen(0);
+  tty_args.state = serial_get_tty_state(tty_args.serial);
+  old_ctrlc = signal(SIGINT, clean_up_int);
 #ifdef SIGTSTP
-  old_ctrlz = signal (SIGTSTP, clean_up_int);
+  old_ctrlz = signal(SIGTSTP, clean_up_int);
 #endif /* SIGTSTP */
 
-  old_cleanups = make_cleanup (clean_up_tty, &tty_args);
+  old_cleanups = make_cleanup(clean_up_tty, &tty_args);
 
   /* Pass input from keyboard to NINDY as it arrives.  NINDY will interpret
      <CR> and perform echo.  */
   /* This used to set CBREAK and clear ECHO and CRMOD.  I hope this is close
      enough.  */
-  serial_raw (tty_args.serial);
+  serial_raw(tty_args.serial);
 
   while (1)
     {
       /* Input on remote */
-      c = serial_readchar (nindy_serial, -1);
+      c = serial_readchar(nindy_serial, -1);
       if (c == SERIAL_ERROR)
 	{
-	  error ("Cannot read from serial line");
+	  error(_("Cannot read from serial line"));
 	}
       else if (c == 0x1b)	/* ESC */
 	{
-	  c = serial_readchar (nindy_serial, -1);
+	  c = serial_readchar(nindy_serial, -1);
 	  c &= ~0x40;
 	}
       else if (c != 0x10)	/* DLE */
 	/* Write out any characters preceding DLE */
 	{
-	  buf[0] = (char) c;
-	  write (1, buf, 1);
+	  buf[0] = (char)c;
+	  write(1, buf, 1);
 	}
       else
 	{
-	  stop_exit = ninStopWhy (&stop_code,
-				  &ip_value, &fp_value, &sp_value);
+	  stop_exit = ninStopWhy(&stop_code, &ip_value, &fp_value, &sp_value);
 	  if (!stop_exit && (stop_code == STOP_SRQ))
 	    {
 	      immediate_quit++;
-	      ninSrq ();
+	      ninSrq();
 	      immediate_quit--;
 	    }
 	  else
 	    {
-	      /* Get out of loop */
-	      supply_register (IP_REGNUM,
-			       (char *) &ip_value);
-	      supply_register (FP_REGNUM,
-			       (char *) &fp_value);
-	      supply_register (SP_REGNUM,
-			       (char *) &sp_value);
+	      /* Get out of loop: */
+#ifdef IP_REGNUM
+	      supply_register(IP_REGNUM, (char *)&ip_value);
+#endif /* IP_REGNUM */
+#ifdef FP_REGNUM
+	      supply_register(FP_REGNUM, (char *)&fp_value);
+#endif /* FP_REGNUM */
+#ifdef SP_REGNUM
+	      supply_register(SP_REGNUM, (char *)&sp_value);
+#endif /* SP_REGNUM */
 	      break;
 	    }
 	}
     }
 
-  serial_set_tty_state (tty_args.serial, tty_args.state);
-  xfree (tty_args.state);
-  discard_cleanups (old_cleanups);
+  serial_set_tty_state(tty_args.serial, tty_args.state);
+  xfree(tty_args.state);
+  discard_cleanups(old_cleanups);
 
   if (stop_exit)
     {
@@ -409,18 +426,18 @@ nindy_wait (ptid_t ptid, struct target_waitstatus *status)
     }
   else
     {
-      /* nindy has some special stop code need to be handled */
+      /* nindy has some special stop code need to be handled: */
       if (stop_code == STOP_GDB_BPT)
 	stop_code = TRACE_STEP;
       status->kind = TARGET_WAITKIND_STOPPED;
-      status->value.sig = i960_fault_to_signal (stop_code);
+      status->value.sig = i960_fault_to_signal(stop_code);
     }
   return inferior_ptid;
 }
 
 /* Read the remote registers into the block REGS.  */
 
-/* This is the block that ninRegsGet and ninRegsPut handles.  */
+/* This is the block that ninRegsGet and ninRegsPut handles: */
 struct nindy_regs
 {
   char local_regs[16 * 4];
@@ -431,8 +448,17 @@ struct nindy_regs
   char fp_as_double[4 * 8];
 };
 
+#ifndef REGISTER_BYTE
+# ifdef DEPRECATED_REGISTER_BYTE
+#  define REGISTER_BYTE(foo) DEPRECATED_REGISTER_BYTE(foo)
+# endif /* DEPRECATED_REGISTER_BYTE */
+#endif /* !REGISTER_BYTE */
+
+extern void registers_fetched(void);
+
+/* */
 static void
-nindy_fetch_registers (int regno)
+nindy_fetch_registers(int regno)
 {
   struct nindy_regs nindy_regs;
 #ifdef ALLOW_UNUSED_VARIABLES
@@ -440,43 +466,75 @@ nindy_fetch_registers (int regno)
 #endif /* ALLOW_UNUSED_VARIABLES */
 
   immediate_quit++;
-  ninRegsGet ((char *) &nindy_regs);
+  ninRegsGet((char *)&nindy_regs);
   immediate_quit--;
 
-  memcpy (&registers[REGISTER_BYTE (R0_REGNUM)], nindy_regs.local_regs, 16 * 4);
-  memcpy (&registers[REGISTER_BYTE (G0_REGNUM)], nindy_regs.global_regs, 16 * 4);
-  memcpy (&registers[REGISTER_BYTE (PCW_REGNUM)], nindy_regs.pcw_acw, 2 * 4);
-  memcpy (&registers[REGISTER_BYTE (IP_REGNUM)], nindy_regs.ip, 1 * 4);
-  memcpy (&registers[REGISTER_BYTE (TCW_REGNUM)], nindy_regs.tcw, 1 * 4);
-  memcpy (&registers[REGISTER_BYTE (FP0_REGNUM)], nindy_regs.fp_as_double, 4 * 8);
+#ifdef R0_REGNUM
+  memcpy(&registers[REGISTER_BYTE(R0_REGNUM)], nindy_regs.local_regs, 16 * 4);
+#endif /* R0_REGNUM */
+#ifdef G0_REGNUM
+  memcpy(&registers[REGISTER_BYTE(G0_REGNUM)], nindy_regs.global_regs, 16 * 4);
+#endif /* G0_REGNUM */
+#ifdef PCW_REGNUM
+  memcpy(&registers[REGISTER_BYTE(PCW_REGNUM)], nindy_regs.pcw_acw, 2 * 4);
+#endif /* PCW_REGNUM */
+#ifdef IP_REGNUM
+  memcpy(&registers[REGISTER_BYTE(IP_REGNUM)], nindy_regs.ip, 1 * 4);
+#endif /* IP_REGNUM */
+#ifdef TCW_REGNUM
+  memcpy(&registers[REGISTER_BYTE(TCW_REGNUM)], nindy_regs.tcw, 1 * 4);
+#endif /* TCW_REGNUM */
+#ifdef FP0_REGNUM
+  memcpy(&registers[REGISTER_BYTE(FP0_REGNUM)], nindy_regs.fp_as_double, 4 * 8);
+#endif /* FP0_REGNUM */
 
-  registers_fetched ();
+  registers_fetched();
 }
 
+#ifndef REGISTER_BYTES
+# ifdef DEPRECATED_REGISTER_BYTES
+#  define REGISTER_BYTES DEPRECATED_REGISTER_BYTES
+# endif /* DEPRECATED_REGISTER_BYTES */
+#endif /* !REGISTER_BYTES */
+
+/* */
 static void
-nindy_prepare_to_store (void)
+nindy_prepare_to_store(void)
 {
-  /* Fetch all regs if they are NOT already here.  */
-  read_register_bytes (0, NULL, REGISTER_BYTES);
+  /* Fetch all regs if they are NOT already here: */
+  read_register_bytes(0, NULL, REGISTER_BYTES);
 }
 
+/* */
 static void
-nindy_store_registers (int regno)
+nindy_store_registers(int regno)
 {
   struct nindy_regs nindy_regs;
 #ifdef ALLOW_UNUSED_VARIABLES
   int regnum;
 #endif /* ALLOW_UNUSED_VARIABLES */
 
-  memcpy (nindy_regs.local_regs, &registers[REGISTER_BYTE (R0_REGNUM)], 16 * 4);
-  memcpy (nindy_regs.global_regs, &registers[REGISTER_BYTE (G0_REGNUM)], 16 * 4);
-  memcpy (nindy_regs.pcw_acw, &registers[REGISTER_BYTE (PCW_REGNUM)], 2 * 4);
-  memcpy (nindy_regs.ip, &registers[REGISTER_BYTE (IP_REGNUM)], 1 * 4);
-  memcpy (nindy_regs.tcw, &registers[REGISTER_BYTE (TCW_REGNUM)], 1 * 4);
-  memcpy (nindy_regs.fp_as_double, &registers[REGISTER_BYTE (FP0_REGNUM)], 8 * 4);
+#ifdef R0_REGNUM
+  memcpy(nindy_regs.local_regs, &registers[REGISTER_BYTE(R0_REGNUM)], 16 * 4);
+#endif /* R0_REGNUM */
+#ifdef G0_REGNUM
+  memcpy(nindy_regs.global_regs, &registers[REGISTER_BYTE(G0_REGNUM)], 16 * 4);
+#endif /* G0_REGNUM */
+#ifdef PCW_REGNUM
+  memcpy(nindy_regs.pcw_acw, &registers[REGISTER_BYTE(PCW_REGNUM)], 2 * 4);
+#endif /* PCW_REGNUM */
+#ifdef IP_REGNUM
+  memcpy(nindy_regs.ip, &registers[REGISTER_BYTE(IP_REGNUM)], 1 * 4);
+#endif /* IP_REGNUM */
+#ifdef TCW_REGNUM
+  memcpy(nindy_regs.tcw, &registers[REGISTER_BYTE(TCW_REGNUM)], 1 * 4);
+#endif /* TCW_REGNUM */
+#ifdef FP0_REGNUM
+  memcpy(nindy_regs.fp_as_double, &registers[REGISTER_BYTE(FP0_REGNUM)], 8 * 4);
+#endif /* FP0_REGNUM */
 
   immediate_quit++;
-  ninRegsPut ((char *) &nindy_regs);
+  ninRegsPut((char *)&nindy_regs);
   immediate_quit--;
 }
 
@@ -484,11 +542,10 @@ nindy_store_registers (int regno)
    to debugger memory starting at MYADDR. Copy to inferior if
    SHOULD_WRITE is nonzero. Returns the length copied. TARGET is
    unused.  */
-
 int
-nindy_xfer_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len,
-			    int should_write, struct mem_attrib *attrib,
-			    struct target_ops *target)
+nindy_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len,
+			   int should_write, struct mem_attrib *attrib,
+			   struct target_ops *target)
 {
   int res;
 
@@ -496,24 +553,26 @@ nindy_xfer_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len,
     return 0;
 
   if (should_write)
-    res = ninMemPut (memaddr, myaddr, len);
+    res = ninMemPut(memaddr, myaddr, len);
   else
-    res = ninMemGet (memaddr, myaddr, len);
+    res = ninMemGet(memaddr, myaddr, len);
 
   return res;
 }
 
+/* */
 static void
-nindy_create_inferior (char *execfile, char *args, char **env)
+nindy_create_inferior(char *execfile, char *args, char **env,
+		      int unused ATTRIBUTE_UNUSED)
 {
   int entry_pt;
   int pid;
 
   if (args && *args)
-    error ("Cannot pass arguments to remote NINDY process");
+    error(_("Cannot pass arguments to remote NINDY process"));
 
   if (execfile == 0 || exec_bfd == 0)
-    error ("No executable file specified");
+    error(_("No executable file specified"));
 
   entry_pt = (int) bfd_get_start_address (exec_bfd);
 
@@ -536,7 +595,9 @@ nindy_create_inferior (char *execfile, char *args, char **env)
   /* Install inferior's terminal modes.  */
   target_terminal_inferior ();
 
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
+#ifdef WE_NEED_THIS
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* WE_NEED_THIS */
   /* Let 'er rip... */
   proceed ((CORE_ADDR) entry_pt, TARGET_SIGNAL_DEFAULT, 0);
 }
@@ -546,17 +607,19 @@ reset_command(const char *args, int from_tty)
 {
   if (nindy_serial == NULL)
     {
-      error ("No target system to reset -- use 'target nindy' command.");
+      error(_("No target system to reset -- use 'target nindy' command."));
     }
-  if (query ("Really reset the target system?", 0, 0))
+  if (query(_("Really reset the target system?")))
     {
       serial_send_break (nindy_serial);
       tty_flush (nindy_serial);
     }
 }
 
+/* */
+extern void nindy_kill(void); /* -Wmissing-prototypes */
 void
-nindy_kill (char *args, int from_tty)
+nindy_kill(void)
 {
   return;			/* Ignore attempts to kill target system */
 }
@@ -566,16 +629,16 @@ nindy_kill (char *args, int from_tty)
    The program actually lives on in the remote processor's RAM, and may be
    run again without a download. Do NOT leave it full of breakpoint
    instructions.  */
-
+extern void nindy_mourn_inferior(void); /* -Wmissing-prototypes */
 void
-nindy_mourn_inferior (void)
+nindy_mourn_inferior(void)
 {
-  remove_breakpoints ();
-  unpush_target (&nindy_ops);
-  generic_mourn_inferior ();	/* Do all the proper things now */
+  remove_breakpoints();
+  unpush_target(&nindy_ops);
+  generic_mourn_inferior();	/* Do all the proper things now */
 }
 
-/* Pass the args the way catch_errors wants them.  */
+/* Pass the args the way catch_errors wants them: */
 static int
 nindy_open_stub(void *arg)
 {
@@ -588,19 +651,17 @@ nindy_load(const char *filename, int from_tty)
 {
   asection *s;
   /* Cannot do unix style forking on a VMS system, so we will use bfd to do
-     all the work for us
-   */
-
-  bfd *file = bfd_openr (filename, 0);
+   * all the work for us: */
+  bfd *file = bfd_openr(filename, 0);
   if (!file)
     {
-      perror_with_name (filename);
+      perror_with_name(filename);
       return;
     }
 
-  if (!bfd_check_format (file, bfd_object))
+  if (!bfd_check_format(file, bfd_object))
     {
-      error ("cannot prove it's an object file\n");
+      error(_("cannot prove it is/was an object file\n"));
       return;
     }
 
@@ -608,19 +669,18 @@ nindy_load(const char *filename, int from_tty)
     {
       if (s->flags & SEC_LOAD)
 	{
-	  char *buffer = xmalloc (s->_raw_size);
-	  bfd_get_section_contents (file, s, buffer, 0, s->_raw_size);
-	  printf ("Loading section %s, size %x vma %x\n",
-		  s->name,
-		  s->_raw_size,
-		  s->vma);
-	  ninMemPut (s->vma, buffer, s->_raw_size);
-	  xfree (buffer);
+	  char *buffer = (char *)xmalloc(s->rawsize);
+	  bfd_get_section_contents(file, s, buffer, 0, s->rawsize);
+	  printf("Loading section %s, size %x vma %" BFD_VMA_FMT "x\n",
+		 s->name, s->rawsize, s->vma);
+	  ninMemPut(s->vma, buffer, s->rawsize);
+	  xfree(buffer);
 	}
     }
-  bfd_close (file);
+  bfd_close(file);
 }
 
+/* */
 static int
 load_stub(void *arg)
 {
@@ -635,24 +695,24 @@ load_stub(void *arg)
    Unlike the loop provided by Intel, we actually let the user get out
    of this with a RETURN. This is useful when e.g. simply examining
    an i960 object file on the host system.  */
-
+extern void nindy_before_main_loop(void); /* -Wmissing-prototypes */
 void
-nindy_before_main_loop (void)
+nindy_before_main_loop(void)
 {
   char ttyname[100];
   char *p, *p2;
 
-  while (target_stack->target_ops != &nindy_ops)	/* What is this crap??? */
+  while (target_stack->target_ops != &nindy_ops) /* What is this crap??? */
     {				/* remote tty not specified yet */
       if (instream == stdin)
 	{
-	  printf_unfiltered ("\nAttach /dev/ttyNN -- specify NN, or \"quit\" to quit:  ");
-	  gdb_flush (gdb_stdout);
+	  printf_unfiltered(_("\nAttach /dev/ttyNN -- specify NN, or \"quit\" to quit:  "));
+	  gdb_flush(gdb_stdout);
 	}
-      fgets (ttyname, sizeof (ttyname) - 1, stdin);
+      fgets(ttyname, (sizeof(ttyname) - 1UL), stdin);
 
-      /* Strip leading and trailing whitespace */
-      for (p = ttyname; isspace (*p); p++)
+      /* Strip leading and trailing whitespace: */
+      for (p = ttyname; isspace(*p); p++)
 	{
 	  ;
 	}
@@ -660,7 +720,7 @@ nindy_before_main_loop (void)
 	{
 	  return;		/* User just hit spaces or return, wants out */
 	}
-      for (p2 = p; !isspace (*p2) && (*p2 != '\0'); p2++)
+      for (p2 = p; !isspace(*p2) && (*p2 != '\0'); p2++)
 	{
 	  ;
 	}
@@ -691,11 +751,11 @@ nindy_before_main_loop (void)
 struct target_ops nindy_ops;
 
 static void
-init_nindy_ops (void)
+init_nindy_ops(void)
 {
   nindy_ops.to_shortname = "nindy";
-  "Remote serial target in i960 NINDY-specific protocol",
-    nindy_ops.to_longname = "Use a remote i960 system running NINDY connected by a serial line.\n\
+  /* "Remote serial target in i960 NINDY-specific protocol", */
+  nindy_ops.to_longname = "Use a remote i960 system running NINDY connected by a serial line.\n\
 Specify the name of the device the serial line is connected to.\n\
 The speed (baud rate), whether to use the old NINDY protocol,\n\
 and whether to send a break on startup, are controlled by options\n\
@@ -766,10 +826,10 @@ extern void _initialize_nindy(void); /* -Wmissing-prototypes */
 void
 _initialize_nindy(void)
 {
-  init_nindy_ops ();
-  add_target (&nindy_ops);
-  add_com ("reset", class_obscure, reset_command,
-	   "Send a 'break' to the remote target system.\n\
+  init_nindy_ops();
+  add_target(&nindy_ops);
+  add_com("reset", class_obscure, reset_command,
+	  "Send a 'break' to the remote target system.\n\
 Only useful if the target has been equipped with a circuit\n\
 to perform a hard reset when a break is detected.");
 }

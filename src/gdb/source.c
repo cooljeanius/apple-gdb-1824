@@ -1023,22 +1023,22 @@ show_pathname_substitutions (struct ui_file *file, int from_tty,
 
   if (pathname_substitutions_argv)
     {
-      fprintf_filtered (file, _("Current source pathname substitions:\n"));
+      fprintf_filtered(file, _("Current source pathname substitutions:\n"));
       for (i = 0; pathname_substitutions_argv[i] != NULL; i += 2)
 	{
 	  from = pathname_substitutions_argv[i];
 	  to = pathname_substitutions_argv[i+1];
-	  fprintf_filtered (file, _("  [%i] '%s' -> '%s'\n"), i/2 + 1, from, to);
+	  fprintf_filtered(file, _("  [%i] '%s' -> '%s'\n"), i/2 + 1, from, to);
 	}
     }
   else
-    fprintf_filtered (file, _("No source path substitions are currently set.\n"));
+    fprintf_filtered(file, _("No source path substitutions are currently set.\n"));
 
   if (pathname_substitutions)
-    fprintf_filtered (file, _("\nLast source pathname substition command was:\n"
-			      "set pathname-substitutions%s%s\n"),
-		      pathname_substitutions[0] ? " " : "",
-		      pathname_substitutions);
+    fprintf_filtered(file, _("\nLast source pathname substitution command was:\n"
+			     "set pathname-substitutions%s%s\n"),
+		     pathname_substitutions[0] ? " " : "",
+		     pathname_substitutions);
 }
 
 /* APPLE LOCAL end open source file fullpath */

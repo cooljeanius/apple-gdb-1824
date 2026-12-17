@@ -4213,7 +4213,7 @@ _initialize_macosx_tdep(void)
   c = add_com("open", class_support, open_command, _("\
 Open the named source file in an application determined by LaunchServices.\n\
 With no arguments, open the currently selected source file.\n\
-Also takes file:line to hilight the file at the given line."));
+Also takes file:line to highlight the file at the given line."));
   set_cmd_completer(c, filename_completer);
   add_com_alias("op", "open", class_support, 1);
   add_com_alias("ope", "open", class_support, 1);

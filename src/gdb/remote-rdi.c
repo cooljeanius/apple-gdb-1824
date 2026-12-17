@@ -994,7 +994,7 @@ This will log ADP packets exchanged between gdb and the\n\
 rdi target device.\n\
 An argument of 1, t, true, y or yes will enable.\n\
 An argument of 0, f, false, n or no will disabled.\n\
-Withough an argument, it will display current state."),
+Without an argument, it will display current state."),
 	   &maintenancelist);
 
   add_setshow_boolean_cmd ("rdiromatzero", no_class, &rom_at_zero, _("\

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-09-25 16:44-0400\n"
+"POT-Creation-Date: 2026-12-17 16:06-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,17 +27,17 @@ msgid ""
 "Specify the serial device it is connected to (e.g. /dev/ttya)."
 msgstr ""
 
-#: ada-exp.y:681
+#: ada-exp.y:682
 #, possible-c-format
 msgid "Invalid operator symbol `%s'"
 msgstr ""
 
-#: ada-exp.y:800
+#: ada-exp.y:801
 #, possible-c-format
 msgid "Could not find renamed variable: %s"
 msgstr ""
 
-#: ada-exp.y:859
+#: ada-exp.y:860
 #, possible-c-format
 msgid "Failed to find %s"
 msgstr ""
@@ -471,7 +471,7 @@ msgstr ""
 msgid "Runnable"
 msgstr ""
 
-#: ada-tasks.c:61 ada-tasks.c:83
+#: ada-tasks.c:61 ada-tasks.c:83 gnulib/import/siglist.h:67
 msgid "Terminated"
 msgstr ""
 
@@ -2569,7 +2569,7 @@ msgid ""
 "Disable some breakpoints.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
 "To disable all breakpoints, give no argument.\n"
-"A disabled breakpoint is not forgotten, but has no effect until reenabled."
+"A disabled breakpoint is not forgotten, but has no effect until re-enabled."
 msgstr ""
 
 #: breakpoint.c:11078
@@ -2577,7 +2577,7 @@ msgid ""
 "Disable some breakpoints.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
 "To disable all breakpoints, give no argument.\n"
-"A disabled breakpoint is not forgotten, but has no effect until reenabled.\n"
+"A disabled breakpoint is not forgotten, but has no effect until re-enabled.\n"
 "This command may be abbreviated \"disable\"."
 msgstr ""
 
@@ -3786,7 +3786,7 @@ msgstr ""
 msgid "value is not an lval: address assumed to be zero"
 msgstr ""
 
-#. No, no useable data in this section.
+#. No, no usable data in this section.
 #: cli/cli-dump.c:506
 #, possible-c-format
 msgid "skipping section %s...\n"
@@ -3892,7 +3892,7 @@ msgstr ""
 msgid ""
 "Write contents of memory to an srec file.\n"
 "Arguments are FILE START STOP.  Writes the contents of memory\n"
-"within the range [START .. STOP) to the specifed FILE in srec format."
+"within the range [START .. STOP) to the specified FILE in srec format."
 msgstr ""
 
 #: cli/cli-dump.c:902
@@ -3906,7 +3906,7 @@ msgstr ""
 msgid ""
 "Write contents of memory to an ihex file.\n"
 "Arguments are FILE START STOP.  Writes the contents of memory within\n"
-"the range [START .. STOP) to the specifed FILE in intel hex format."
+"the range [START .. STOP) to the specified FILE in intel hex format."
 msgstr ""
 
 #: cli/cli-dump.c:914
@@ -3920,7 +3920,7 @@ msgstr ""
 msgid ""
 "Write contents of memory to a tekhex file.\n"
 "Arguments are FILE START STOP.  Writes the contents of memory\n"
-"within the range [START .. STOP) to the specifed FILE in tekhex format."
+"within the range [START .. STOP) to the specified FILE in tekhex format."
 msgstr ""
 
 #: cli/cli-dump.c:926
@@ -3934,7 +3934,7 @@ msgstr ""
 msgid ""
 "Write contents of memory to a raw binary file.\n"
 "Arguments are FILE START STOP.  Writes the contents of memory\n"
-"within the range [START .. STOP) to the specifed FILE in binary format."
+"within the range [START .. STOP) to the specified FILE in binary format."
 msgstr ""
 
 #: cli/cli-dump.c:938
@@ -3948,7 +3948,7 @@ msgstr ""
 msgid ""
 "Append contents of memory to a raw binary file.\n"
 "Arguments are FILE START STOP.  Writes the contents of memory within the\n"
-"range [START .. STOP) to the specifed FILE in raw target ordered bytes."
+"range [START .. STOP) to the specified FILE in raw target ordered bytes."
 msgstr ""
 
 #: cli/cli-dump.c:950
@@ -4457,7 +4457,7 @@ msgstr ""
 
 #: common/linux-procfs.c:44 common/linux-procfs.c:90 nat/linux-procfs.c:38
 #: nat/linux-procfs.c:84 nat/linux-nat.c:2757 nat/linux-nat.c:2835
-#: nat/linux-nat.c:2847 nat/linux-nat.c:2942
+#: nat/linux-nat.c:2847 nat/linux-nat.c:2926
 #, possible-c-format
 msgid "unable to open /proc file '%s'"
 msgstr ""
@@ -5199,6 +5199,7 @@ msgid "Program terminated with signal %d, %s.\n"
 msgstr ""
 
 #: corelow.c:434 guile/scm-utils.c:515 macosx/core-macho.c:494
+#: remote-nindy.c:241
 msgid "Too many arguments"
 msgstr ""
 
@@ -6765,66 +6766,66 @@ msgstr ""
 msgid "File is not an object file."
 msgstr ""
 
-#: dwarf2-frame.c:274
+#: dwarf2-frame.c:275
 msgid "Support for DW_OP_fbreg is unimplemented"
 msgstr ""
 
-#: dwarf2-frame.c:283
+#: dwarf2-frame.c:284
 msgid "Support for DW_OP_GNU_push_tls_address is unimplemented"
 msgstr ""
 
-#: dwarf2-frame.c:354
+#: dwarf2-frame.c:355
 #, possible-c-format
 msgid ""
 "incomplete CFI data; DW_CFA_restore unspecified\n"
 "register %s (#%d) at 0x%s"
 msgstr ""
 
-#: dwarf2-frame.c:447
+#: dwarf2-frame.c:448
 #, possible-c-format
 msgid "bad CFI data; mismatched DW_CFA_restore_state at 0x%s"
 msgstr ""
 
-#: dwarf2-frame.c:611
+#: dwarf2-frame.c:612
 msgid "Unknown CFI encountered."
 msgstr ""
 
-#: dwarf2-frame.c:931
+#: dwarf2-frame.c:932
 msgid "Unknown CFA rule."
 msgstr ""
 
-#: dwarf2-frame.c:979
+#: dwarf2-frame.c:980
 #, possible-c-format
 msgid "incomplete CFI data; unspecified registers (e.g., %s) at 0x%s"
 msgstr ""
 
-#: dwarf2-frame.c:1236
+#: dwarf2-frame.c:1237
 msgid "Unknown register rule."
 msgstr ""
 
-#: dwarf2-frame.c:1472
+#: dwarf2-frame.c:1486
 msgid "Unsupported address size"
 msgstr ""
 
-#: dwarf2-frame.c:1494 dwarf2-frame.c:1548 dwarf2-frame.c:1595
+#: dwarf2-frame.c:1508 dwarf2-frame.c:1562 dwarf2-frame.c:1609
 msgid "Invalid or unsupported encoding"
 msgstr ""
 
-#: dwarf2-frame.c:1511
+#: dwarf2-frame.c:1525
 msgid "Unsupported encoding: DW_EH_PE_indirect"
 msgstr ""
 
-#: dwarf2-frame.c:2021
+#: dwarf2-frame.c:2035
 #, possible-c-format
 msgid "Corrupt data in %s:%s; align 4 workaround apparently succeeded"
 msgstr ""
 
-#: dwarf2-frame.c:2028
+#: dwarf2-frame.c:2042
 #, possible-c-format
 msgid "Corrupt data in %s:%s; align 8 workaround apparently succeeded"
 msgstr ""
 
-#: dwarf2-frame.c:2035
+#: dwarf2-frame.c:2049
 #, possible-c-format
 msgid "Corrupt data in %s:%s"
 msgstr ""
@@ -6858,7 +6859,7 @@ msgstr ""
 #: dwarf2expr.c:439 dwarf2expr.c:456 dwarf2loc.c:881 dwarf2loc.c:896
 msgid ""
 "DWARF-2 expression error: DW_OP_reg operations must be used either alone or "
-"in conjuction with DW_OP_piece."
+"in conjunction with DW_OP_piece."
 msgstr ""
 
 #: dwarf2expr.c:562 dwarf2loc.c:1022
@@ -7206,7 +7207,7 @@ msgstr ""
 
 #: dwarf2read.c:10648
 #, possible-c-format
-msgid "unexepected tag in read_type_die: '%s'"
+msgid "unexpected tag in read_type_die: '%s'"
 msgstr ""
 
 #: dwarf2read.c:11445
@@ -7386,7 +7387,7 @@ msgstr ""
 msgid "DIE @ 0x%x \"%s\", bad array element type attribute 0x%x"
 msgstr ""
 
-#: dwarfread.c:554 gdbtypes.c:2492
+#: dwarfread.c:554 gdbtypes.c:2542
 #, possible-c-format
 msgid "internal error - invalid fundamental type id %d"
 msgstr ""
@@ -8175,7 +8176,7 @@ msgstr ""
 msgid "Show if GDB should disable shared library address randomization."
 msgstr ""
 
-#: frame-unwind.c:127
+#: frame-unwind.c:145
 msgid "frame_unwind_find_by_frame failed"
 msgstr ""
 
@@ -8200,82 +8201,82 @@ msgstr ""
 msgid "An upper bound on the number of backtrace levels is %s.\n"
 msgstr ""
 
-#: frame.c:508
+#: frame.c:509
 msgid "No unwind_pc method"
 msgstr ""
 
-#: frame.c:750
+#: frame.c:751
 msgid "Attempt to assign to a value that was optimized out."
 msgstr ""
 
-#: frame.c:768
+#: frame.c:769
 msgid "Attempt to assign to an unmodifiable value."
 msgstr ""
 
-#: frame.c:893 libunwind-frame.c:298 target/ia64-tdep.c:1598
+#: frame.c:894 libunwind-frame.c:298 target/ia64-tdep.c:1598
 #: target/ia64-tdep.c:2006 target/ia64-libunwind-tdep.c:335
 msgid "No registers."
 msgstr ""
 
-#: frame.c:895 stack.c:1378 stack.c:1395 thread.c:836
+#: frame.c:896 stack.c:1378 stack.c:1395 thread.c:836
 msgid "No stack."
 msgstr ""
 
-#: frame.c:897
+#: frame.c:898
 msgid "No memory."
 msgstr ""
 
-#: frame.c:1161
+#: frame.c:1162
 msgid ""
 "Previous frame inner to this frame (gdb could not unwind past this frame)"
 msgstr ""
 
-#: frame.c:1176
+#: frame.c:1177
 msgid ""
 "Previous frame identical to this frame (gdb could not unwind past this frame)"
 msgstr ""
 
-#: frame.c:1800
+#: frame.c:1834
 msgid "Missing unwind SP method"
 msgstr ""
 
-#: frame.c:1852
+#: frame.c:1886
 msgid ""
 "Set backtrace specific variables.\n"
 "Configure backtrace variables such as the backtrace limit"
 msgstr ""
 
 #. allow-unknown
-#: frame.c:1857
+#: frame.c:1891
 msgid ""
 "Show backtrace specific variables\n"
 "Show backtrace variables such as the backtrace limit"
 msgstr ""
 
-#: frame.c:1864
+#: frame.c:1898
 msgid "Set whether backtraces should continue past \"main\"."
 msgstr ""
 
-#: frame.c:1865
+#: frame.c:1899
 msgid "Show whether backtraces should continue past \"main\"."
 msgstr ""
 
-#: frame.c:1866
+#: frame.c:1900
 msgid ""
 "Normally the caller of \"main\" is not of interest, so GDB will terminate\n"
 "the backtrace at \"main\".  Set this variable if you need to see the rest\n"
 "of the stack trace."
 msgstr ""
 
-#: frame.c:1877
-msgid "Set whether to eanble gdb's backtracing sanity checks."
+#: frame.c:1911
+msgid "Set whether to enable gdb's backtracing sanity checks."
 msgstr ""
 
-#: frame.c:1878
+#: frame.c:1912
 msgid "Show whether to enable gdb's backtracing sanity checks."
 msgstr ""
 
-#: frame.c:1879
+#: frame.c:1913
 msgid ""
 "gdb performs a number of sanity checks as it performs a backtrace in case a\n"
 "mistake is made or a stack is corrupt; it will stop backtracing when one of\n"
@@ -8284,47 +8285,47 @@ msgid ""
 "or a continuously looping backtrace."
 msgstr ""
 
-#: frame.c:1890
+#: frame.c:1924
 msgid ""
 "Set whether backtraces should continue past the entry point of a program."
 msgstr ""
 
-#: frame.c:1892
+#: frame.c:1926
 msgid ""
 "Show whether backtraces should continue past the entry point of a program."
 msgstr ""
 
-#: frame.c:1894
+#: frame.c:1928
 msgid ""
 "Normally there are no callers beyond the entry point of a program, so GDB\n"
 "will terminate the backtrace there.  Set this variable if you need to see \n"
 "the rest of the stack trace."
 msgstr ""
 
-#: frame.c:1904
+#: frame.c:1938
 msgid "Set an upper bound on the number of backtrace levels."
 msgstr ""
 
-#: frame.c:1905
+#: frame.c:1939
 msgid "Show the upper bound on the number of backtrace levels."
 msgstr ""
 
-#: frame.c:1906
+#: frame.c:1940
 msgid ""
 "No more than the specified number of frames can be displayed or examined.\n"
 "Zero is unlimited."
 msgstr ""
 
 #. Debug this files internals.
-#: frame.c:1915
+#: frame.c:1949
 msgid "Set frame debugging."
 msgstr ""
 
-#: frame.c:1916
+#: frame.c:1950
 msgid "Show frame debugging."
 msgstr ""
 
-#: frame.c:1917
+#: frame.c:1951
 msgid "When non-zero, frame specific internal debugging is enabled."
 msgstr ""
 
@@ -8380,6 +8381,20 @@ msgid ""
 "Argument is optional filename.  Default filename is 'core.<process_id>'."
 msgstr ""
 
+#: gdb_bfd.c:419
+#, possible-c-format
+msgid "Cannot read data for section '%s' in file '%s'"
+msgstr ""
+
+#: gdb_bfd.c:441 gdb_bfd.c:454
+#, possible-c-format
+msgid "Problem reading \"%s\" for CRC: %s"
+msgstr ""
+
+#: gdb_bfd.c:718
+msgid "List the BFDs that are currently open."
+msgstr ""
+
 #: gdb-dlfcn.c:82 gdb-dlfcn.c:96
 #, possible-c-format
 msgid "Could not load %s: %s"
@@ -8400,20 +8415,6 @@ msgstr ""
 
 #: gdb-events.c:372
 msgid "When non-zero, event/notify debugging is enabled."
-msgstr ""
-
-#: gdb_bfd.c:419
-#, possible-c-format
-msgid "Can't read data for section '%s' in file '%s'"
-msgstr ""
-
-#: gdb_bfd.c:441 gdb_bfd.c:454
-#, possible-c-format
-msgid "Problem reading \"%s\" for CRC: %s"
-msgstr ""
-
-#: gdb_bfd.c:718
-msgid "List the BFDs that are currently open."
 msgstr ""
 
 #: gdbarch.sh:1210
@@ -8437,7 +8438,7 @@ msgstr ""
 
 #: gdbarch.sh:2057
 #, possible-c-format
-msgid "gdbarch: Duplicate registraration of architecture (%s)"
+msgid "gdbarch: Duplicate registration of architecture (%s)"
 msgstr ""
 
 #: gdbarch.sh:2281
@@ -8485,217 +8486,217 @@ msgstr ""
 msgid "interpreter-exec not available when running Insight"
 msgstr ""
 
-#: gdbtypes.c:140
+#: gdbtypes.c:190
 #, possible-c-format
 msgid ""
 "Resolution of opaque struct/class/union types (if set before loading "
 "symbols) is %s.\n"
 msgstr ""
 
-#: gdbtypes.c:150
+#: gdbtypes.c:200
 #, possible-c-format
 msgid "Debugging of C++ overloading is %s.\n"
 msgstr ""
 
-#: gdbtypes.c:457
+#: gdbtypes.c:507
 #, possible-c-format
 msgid "Unknown address space specifier: \"%s\""
 msgstr ""
 
-#: gdbtypes.c:1297
+#: gdbtypes.c:1347
 #, possible-c-format
 msgid "No type named %s."
 msgstr ""
 
-#: gdbtypes.c:1343 objc-lang.c:213
+#: gdbtypes.c:1393 objc-lang.c:213
 #, possible-c-format
 msgid "No struct type named %s."
 msgstr ""
 
-#: gdbtypes.c:1347 gdbtypes.c:1452 objc-lang.c:220
+#: gdbtypes.c:1397 gdbtypes.c:1502 objc-lang.c:220
 #, possible-c-format
 msgid "This context has class, union or enum %s, not a struct."
 msgstr ""
 
-#: gdbtypes.c:1389
+#: gdbtypes.c:1439
 #, possible-c-format
 msgid "No union type named %s."
 msgstr ""
 
 #. If we get here, then it is not a union:
-#: gdbtypes.c:1403
+#: gdbtypes.c:1453
 #, possible-c-format
 msgid "This context has class, struct or enum %s, not a union."
 msgstr ""
 
-#: gdbtypes.c:1421
+#: gdbtypes.c:1471
 #, possible-c-format
 msgid "No enum type named %s."
 msgstr ""
 
-#: gdbtypes.c:1425
+#: gdbtypes.c:1475
 #, possible-c-format
 msgid "This context has class, struct or union %s, not an enum."
 msgstr ""
 
-#: gdbtypes.c:1448
+#: gdbtypes.c:1498
 #, possible-c-format
 msgid "No template type named %s."
 msgstr ""
 
-#: gdbtypes.c:1490
+#: gdbtypes.c:1540
 #, possible-c-format
 msgid "Type %s is not a structure or union type."
 msgstr ""
 
-#: gdbtypes.c:1539
+#: gdbtypes.c:1589
 #, possible-c-format
 msgid "Type %s has no component named %s."
 msgstr ""
 
-#: gdbtypes.c:1612
+#: gdbtypes.c:1662
 msgid "stub type has NULL name"
 msgstr ""
 
-#: gdbtypes.c:1896
+#: gdbtypes.c:1946
 #, possible-c-format
 msgid "Internal: Cannot demangle mangled name `%s'."
 msgstr ""
 
-#: gdbtypes.c:3443
+#: gdbtypes.c:3493
 #, possible-c-format
 msgid ") length %d\n"
 msgstr ""
 
-#: gdbtypes.c:3564
+#: gdbtypes.c:3614
 msgid "(unknown bound type)"
 msgstr ""
 
-#: gdbtypes.c:3630
+#: gdbtypes.c:3680
 msgid " <same as already seen type>\n"
 msgstr ""
 
-#: gdbtypes.c:3803
+#: gdbtypes.c:3853
 msgid " (unknown data form)"
 msgstr ""
 
-#: gdbtypes.c:3920
+#: gdbtypes.c:3970
 msgid ""
 "Set resolution of opaque struct/class/union types (if set before loading "
 "symbols)."
 msgstr ""
 
-#: gdbtypes.c:3921
+#: gdbtypes.c:3971
 msgid ""
 "Show resolution of opaque struct/class/union types (if set before loading "
 "symbols)."
 msgstr ""
 
-#: gdbtypes.c:4641
+#: gdbtypes.c:4691
 msgid "Set debugging of C++ overloading."
 msgstr ""
 
-#: gdbtypes.c:4642
+#: gdbtypes.c:4692
 msgid "Show debugging of C++ overloading."
 msgstr ""
 
-#: gdbtypes.c:4643
+#: gdbtypes.c:4693
 msgid "When enabled, ranking of the functions is displayed."
 msgstr ""
 
-#: gdbtypes.c:4650
+#: gdbtypes.c:4700
 msgid "Set if GDB should honor the 'stride' parameter of array types."
 msgstr ""
 
-#: gdbtypes.c:4651
+#: gdbtypes.c:4701
 msgid "Show if GDB should honor the 'stride' parameter of array types."
 msgstr ""
 
-#: gnu-regex.c:995 gnulib/import/regcomp.c:122
+#: gnu-regex.c:980 gnulib/import/regcomp.c:122
 msgid "Success"
 msgstr ""
 
 #. REG_NOERROR
-#: gnu-regex.c:996 gnulib/import/regcomp.c:125
+#: gnu-regex.c:981 gnulib/import/regcomp.c:125
 msgid "No match"
 msgstr ""
 
 #. REG_NOMATCH
-#: gnu-regex.c:997 gnulib/import/regcomp.c:128
+#: gnu-regex.c:982 gnulib/import/regcomp.c:128
 msgid "Invalid regular expression"
 msgstr ""
 
 #. REG_BADPAT
-#: gnu-regex.c:998 gnulib/import/regcomp.c:131
+#: gnu-regex.c:983 gnulib/import/regcomp.c:131
 msgid "Invalid collation character"
 msgstr ""
 
 #. REG_ECOLLATE
-#: gnu-regex.c:999 gnulib/import/regcomp.c:134
+#: gnu-regex.c:984 gnulib/import/regcomp.c:134
 msgid "Invalid character class name"
 msgstr ""
 
 #. REG_ECTYPE
-#: gnu-regex.c:1000 gnulib/import/regcomp.c:137
+#: gnu-regex.c:985 gnulib/import/regcomp.c:137
 msgid "Trailing backslash"
 msgstr ""
 
 #. REG_EESCAPE
-#: gnu-regex.c:1001 gnulib/import/regcomp.c:140
+#: gnu-regex.c:986 gnulib/import/regcomp.c:140
 msgid "Invalid back reference"
 msgstr ""
 
 #. REG_ESUBREG
-#: gnu-regex.c:1002
+#: gnu-regex.c:987
 msgid "Unmatched [ or [^"
 msgstr ""
 
 #. REG_EBRACK
-#: gnu-regex.c:1003 gnulib/import/regcomp.c:146
+#: gnu-regex.c:988 gnulib/import/regcomp.c:146
 msgid "Unmatched ( or \\("
 msgstr ""
 
 #. REG_EPAREN
-#: gnu-regex.c:1004 gnulib/import/regcomp.c:149
+#: gnu-regex.c:989 gnulib/import/regcomp.c:149
 msgid "Unmatched \\{"
 msgstr ""
 
 #. REG_EBRACE
-#: gnu-regex.c:1005 gnulib/import/regcomp.c:152
+#: gnu-regex.c:990 gnulib/import/regcomp.c:152
 msgid "Invalid content of \\{\\}"
 msgstr ""
 
 #. REG_BADBR
-#: gnu-regex.c:1006 gnulib/import/regcomp.c:155
+#: gnu-regex.c:991 gnulib/import/regcomp.c:155
 msgid "Invalid range end"
 msgstr ""
 
 #. REG_ERANGE
-#: gnu-regex.c:1007 gnulib/import/regcomp.c:158
+#: gnu-regex.c:992 gnulib/import/regcomp.c:158
 msgid "Memory exhausted"
 msgstr ""
 
 #. REG_ESPACE
-#: gnu-regex.c:1008 gnulib/import/regcomp.c:161
+#: gnu-regex.c:993 gnulib/import/regcomp.c:161
 msgid "Invalid preceding regular expression"
 msgstr ""
 
 #. REG_BADRPT
-#: gnu-regex.c:1009 gnulib/import/regcomp.c:164
+#: gnu-regex.c:994 gnulib/import/regcomp.c:164
 msgid "Premature end of regular expression"
 msgstr ""
 
 #. REG_EEND
-#: gnu-regex.c:1010 gnulib/import/regcomp.c:167
+#: gnu-regex.c:995 gnulib/import/regcomp.c:167
 msgid "Regular expression too big"
 msgstr ""
 
 #. REG_ESIZE
-#: gnu-regex.c:1011 gnulib/import/regcomp.c:170
+#: gnu-regex.c:996 gnulib/import/regcomp.c:170
 msgid "Unmatched ) or \\)"
 msgstr ""
 
-#: gnu-regex.c:5494 gnulib/import/regcomp.c:650
+#: gnu-regex.c:5450 gnulib/import/regcomp.c:650
 msgid "No previous regular expression"
 msgstr ""
 
@@ -8735,12 +8736,12 @@ msgstr ""
 msgid "Illegal vptr offset in class %s"
 msgstr ""
 
-#: gnulib/obstack.c:337 gnulib/obstack.c:339 gnulib/import/obstack.c:337
-#: gnulib/import/obstack.c:339 gnulib/import/xalloc-die.c:34
+#: gnulib/obstack.c:351 gnulib/obstack.c:353 gnulib/import/obstack.c:351
+#: gnulib/import/obstack.c:353 gnulib/import/xalloc-die.c:34
 msgid "memory exhausted"
 msgstr ""
 
-#: gnulib/error.c:194 gnulib/import/error.c:194
+#: gnulib/error.c:208 gnulib/import/error.c:208
 msgid "Unknown system error"
 msgstr ""
 
@@ -8770,48 +8771,188 @@ msgid "%u bitset_lists\n"
 msgstr ""
 
 #: gnulib/import/bitset/stats.c:198
-msgid "count log histogram\n"
+msgid "count log histogram"
 msgstr ""
 
 #: gnulib/import/bitset/stats.c:201
-msgid "size log histogram\n"
+msgid "size log histogram"
 msgstr ""
 
 #: gnulib/import/bitset/stats.c:204
-msgid "density histogram\n"
+msgid "density histogram"
 msgstr ""
 
 #: gnulib/import/bitset/stats.c:216
-#, c-format
-msgid ""
-"Bitset statistics:\n"
-"\n"
+msgid "Bitset statistics:"
 msgstr ""
 
-#: gnulib/import/bitset/stats.c:219
+#: gnulib/import/bitset/stats.c:220
 #, c-format
-msgid "Accumulated runs = %u\n"
+msgid "Accumulated runs = %u"
 msgstr ""
 
-#: gnulib/import/bitset/stats.c:261 gnulib/import/bitset/stats.c:266
+#. fclose() sets errno.
+#: gnulib/import/bitset/stats.c:264 gnulib/import/bitset/stats.c:271
+#: gnulib/import/bitset/stats.c:274
 msgid "cannot read stats file"
 msgstr ""
 
-#: gnulib/import/bitset/stats.c:263
-#, c-format
-msgid "bad stats file size\n"
+#: gnulib/import/bitset/stats.c:266
+msgid "bad stats file size"
 msgstr ""
 
-#: gnulib/import/bitset/stats.c:287 gnulib/import/bitset/stats.c:289
+#: gnulib/import/bitset/stats.c:297 gnulib/import/bitset/stats.c:299
 msgid "cannot write stats file"
 msgstr ""
 
-#: gnulib/import/bitset/stats.c:292
+#: gnulib/import/bitset/stats.c:302
 msgid "cannot open stats file for writing"
 msgstr ""
 
 #: gnulib/import/regcomp.c:143
 msgid "Unmatched [, [^, [:, [., or [="
+msgstr ""
+
+#: gnulib/import/strsignal.c:114
+#, possible-c-format
+msgid "Real-time signal %d"
+msgstr ""
+
+#: gnulib/import/strsignal.c:118
+#, possible-c-format
+msgid "Unknown signal %d"
+msgstr ""
+
+#: gnulib/import/siglist.h:31
+msgid "Hangup"
+msgstr ""
+
+#: gnulib/import/siglist.h:34
+msgid "Interrupt"
+msgstr ""
+
+#: gnulib/import/siglist.h:37
+msgid "Quit"
+msgstr ""
+
+#: gnulib/import/siglist.h:40
+msgid "Illegal instruction"
+msgstr ""
+
+#: gnulib/import/siglist.h:43
+msgid "Trace/breakpoint trap"
+msgstr ""
+
+#: gnulib/import/siglist.h:46
+msgid "Aborted"
+msgstr ""
+
+#: gnulib/import/siglist.h:49
+msgid "Floating point exception"
+msgstr ""
+
+#: gnulib/import/siglist.h:52
+msgid "Killed"
+msgstr ""
+
+#: gnulib/import/siglist.h:55
+msgid "Bus error"
+msgstr ""
+
+#: gnulib/import/siglist.h:58
+msgid "Segmentation fault"
+msgstr ""
+
+#: gnulib/import/siglist.h:61
+msgid "Broken pipe"
+msgstr ""
+
+#: gnulib/import/siglist.h:64
+msgid "Alarm clock"
+msgstr ""
+
+#: gnulib/import/siglist.h:70
+msgid "Urgent I/O condition"
+msgstr ""
+
+#: gnulib/import/siglist.h:73
+msgid "Stopped (signal)"
+msgstr ""
+
+#: gnulib/import/siglist.h:76
+msgid "Stopped"
+msgstr ""
+
+#: gnulib/import/siglist.h:79
+msgid "Continued"
+msgstr ""
+
+#: gnulib/import/siglist.h:82
+msgid "Child exited"
+msgstr ""
+
+#: gnulib/import/siglist.h:85
+msgid "Stopped (tty input)"
+msgstr ""
+
+#: gnulib/import/siglist.h:88
+msgid "Stopped (tty output)"
+msgstr ""
+
+#: gnulib/import/siglist.h:91
+msgid "I/O possible"
+msgstr ""
+
+#: gnulib/import/siglist.h:94
+msgid "CPU time limit exceeded"
+msgstr ""
+
+#: gnulib/import/siglist.h:97
+msgid "File size limit exceeded"
+msgstr ""
+
+#: gnulib/import/siglist.h:100
+msgid "Virtual timer expired"
+msgstr ""
+
+#: gnulib/import/siglist.h:103
+msgid "Profiling timer expired"
+msgstr ""
+
+#: gnulib/import/siglist.h:106
+msgid "Window changed"
+msgstr ""
+
+#: gnulib/import/siglist.h:109
+msgid "User defined signal 1"
+msgstr ""
+
+#: gnulib/import/siglist.h:112
+msgid "User defined signal 2"
+msgstr ""
+
+#: gnulib/import/siglist.h:117
+msgid "EMT trap"
+msgstr ""
+
+#: gnulib/import/siglist.h:120
+msgid "Bad system call"
+msgstr ""
+
+#: gnulib/import/siglist.h:123
+msgid "Stack fault"
+msgstr ""
+
+#: gnulib/import/siglist.h:126
+msgid "Information request"
+msgstr ""
+
+#: gnulib/import/siglist.h:128
+msgid "Power failure"
+msgstr ""
+
+#: gnulib/import/siglist.h:131
+msgid "Resource lost"
 msgstr ""
 
 #: gnulib/import/openat-die.c:38
@@ -9838,7 +9979,7 @@ msgid "Event type not recognized.\n"
 msgstr ""
 
 #: inf-ptrace.c:195 inf-ttrace.c:706 inftarg.c:197 linux-thread.c:1092
-#: macosx/macosx-nat-inferior.c:1881 nat/windows-nat.c:1674
+#: macosx/macosx-nat-inferior.c:1882 nat/windows-nat.c:1674
 #: nat/win32-nat.c:1590 nat/m3-nat.c:4178 nat/gnu-nat.c:2116
 #: nat/darwin-nat.c:1520 nat/mac-nat.c:146 nto-procfs.c:521 procfs.c:3530
 #: remote-vx.c:1246
@@ -10174,8 +10315,8 @@ msgstr ""
 msgid "Execution is not within a known function."
 msgstr ""
 
-#: infcmd.c:2123 infcmd.c:2155 infcmd.c:2514 macosx/macosx-nat-mutils.c:2124
-#: macosx/macosx-nat-mutils.c:2236
+#: infcmd.c:2123 infcmd.c:2155 infcmd.c:2514 macosx/macosx-nat-mutils.c:2125
+#: macosx/macosx-nat-mutils.c:2237
 msgid "The program is not running."
 msgstr ""
 
@@ -11084,17 +11225,17 @@ msgstr ""
 
 #: jv-exp.y:1232
 #, possible-c-format
-msgid "%s: near `%s'"
+msgid "%s: near '%s'"
 msgstr ""
 
 #: jv-exp.y:1234
 #, possible-c-format
-msgid "error in expression, near `%s'"
+msgid "error in expression, near '%s'"
 msgstr ""
 
 #: jv-exp.y:1243
 #, possible-c-format
-msgid "No class named `%s'"
+msgid "No class named '%s'"
 msgstr ""
 
 #: jv-exp.y:1380
@@ -11218,88 +11359,88 @@ msgstr ""
 msgid "Language not supported."
 msgstr ""
 
-#: language.c:1106
+#: language.c:1119
 msgid "Attempted to parse an expression with unknown language"
 msgstr ""
 
-#: language.c:1114
+#: language.c:1127
 msgid "internal error - unimplemented function unk_lang_emit_char called."
 msgstr ""
 
-#: language.c:1121
+#: language.c:1134
 msgid "internal error - unimplemented function unk_lang_printchar called."
 msgstr ""
 
-#: language.c:1131
+#: language.c:1144
 msgid "internal error - unimplemented function unk_lang_printstr called."
 msgstr ""
 
-#: language.c:1138
+#: language.c:1151
 msgid ""
 "internal error - unimplemented function unk_lang_create_fundamental_type "
 "called."
 msgstr ""
 
-#: language.c:1148
+#: language.c:1161
 msgid "internal error - unimplemented function unk_lang_print_type called."
 msgstr ""
 
-#: language.c:1161
+#: language.c:1174
 msgid "internal error - unimplemented function unk_lang_val_print called."
 msgstr ""
 
-#: language.c:1171
+#: language.c:1184
 msgid "internal error - unimplemented function unk_lang_value_print called."
 msgstr ""
 
 #. GDB commands for language specific stuff
 #. FIXME: cagney/2005-02-20: This should be implemented using an
 #. enum.
-#: language.c:1397
+#: language.c:1410
 msgid "Set the current source language."
 msgstr ""
 
-#: language.c:1398
+#: language.c:1411
 msgid "Show the current source language."
 msgstr ""
 
-#: language.c:1405
+#: language.c:1418
 msgid "Set the status of the type/range checker."
 msgstr ""
 
-#: language.c:1411
+#: language.c:1424
 msgid "Show the status of the type/range checker."
 msgstr ""
 
 #. FIXME: cagney/2005-02-20: This should be implemented using an
 #. enum.
-#: language.c:1418
+#: language.c:1431
 msgid "Set type checking.  (on/warn/off/auto)"
 msgstr ""
 
-#: language.c:1419
+#: language.c:1432
 msgid "Show type checking.  (on/warn/off/auto)"
 msgstr ""
 
 #. FIXME: cagney/2005-02-20: This should be implemented using an
 #. enum.
-#: language.c:1427
+#: language.c:1440
 msgid "Set range checking.  (on/warn/off/auto)"
 msgstr ""
 
-#: language.c:1428
+#: language.c:1441
 msgid "Show range checking.  (on/warn/off/auto)"
 msgstr ""
 
-#: language.c:1437
+#: language.c:1450
 msgid "Set case sensitivity in name search.  (on/off/auto)"
 msgstr ""
 
-#: language.c:1438
+#: language.c:1451
 msgid "Show case sensitivity in name search.  (on/off/auto)"
 msgstr ""
 
-#: language.c:1439
+#: language.c:1452
 msgid "For Fortran the default is off; for other languages the default is on."
 msgstr ""
 
@@ -11984,70 +12125,70 @@ msgid ""
 "loaded in memory."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1620
+#: macosx/macosx-nat-inferior.c:1621
 #, possible-c-format
 msgid "Unable to access task for process-id %d: %s."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1644
+#: macosx/macosx-nat-inferior.c:1645
 #, possible-c-format
 msgid "Unable to locate process named \"%s\"."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1648
+#: macosx/macosx-nat-inferior.c:1649
 #, possible-c-format
 msgid "Multiple processes exist with the name \"%s\"."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1654 macosx/macosx-nat-inferior.c:1661
+#: macosx/macosx-nat-inferior.c:1655 macosx/macosx-nat-inferior.c:1662
 #, possible-c-format
 msgid "Unable to parse process-specifier \"%s\" (does not contain process-id)"
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1666
+#: macosx/macosx-nat-inferior.c:1667
 #, possible-c-format
 msgid "Unable to parse process-id \"%s\" (integer overflow)."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1680
+#: macosx/macosx-nat-inferior.c:1681
 #, possible-c-format
 msgid "Unable to locate task for process-id %d: %s."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1704
+#: macosx/macosx-nat-inferior.c:1705
 #, possible-c-format
 msgid "Waiting for process '%s' to launch.\n"
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1842
+#: macosx/macosx-nat-inferior.c:1843
 msgid "Usage: attach <-waitfor procname>|<pid>|<procname>."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:1953
+#: macosx/macosx-nat-inferior.c:1954
 msgid "PTRACE_ATTACHEXC not defined for this configuration."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:2345
+#: macosx/macosx-nat-inferior.c:2346
 msgid "PTRACE_SIGEXC not defined for this configuration."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:2522
+#: macosx/macosx-nat-inferior.c:2523
 msgid "Null osabi name for current architecture."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:3967
+#: macosx/macosx-nat-inferior.c:3968
 msgid "Set if GDB should bind the task exception port."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:3968
+#: macosx/macosx-nat-inferior.c:3969
 msgid "Show if GDB should bind the task exception port."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:3974 macosx/macosx-nat-inferior.c:3981
+#: macosx/macosx-nat-inferior.c:3975 macosx/macosx-nat-inferior.c:3982
 msgid "Set if GDB should attach to the subprocess using ptrace()."
 msgstr ""
 
-#: macosx/macosx-nat-inferior.c:3975 macosx/macosx-nat-inferior.c:3982
+#: macosx/macosx-nat-inferior.c:3976 macosx/macosx-nat-inferior.c:3983
 msgid "Show if GDB should attach to the subprocess using ptrace()."
 msgstr ""
 
@@ -12108,26 +12249,26 @@ msgstr ""
 msgid "macosx_nat_inferior: unexpected call to child_xfer_memory()"
 msgstr ""
 
-#: macosx/macosx-nat-infthread.c:575
+#: macosx/macosx-nat-infthread.c:579
 #, possible-c-format
 msgid "Error %d getting port names from mach_port_names"
 msgstr ""
 
-#: macosx/macosx-nat-infthread.c:1081
+#: macosx/macosx-nat-infthread.c:1085
 msgid "No expression of -port flag."
 msgstr ""
 
-#: macosx/macosx-nat-infthread.c:1094
+#: macosx/macosx-nat-infthread.c:1098
 #, possible-c-format
 msgid "Junk at end of thread id: \"%s\"."
 msgstr ""
 
-#: macosx/macosx-nat-infthread.c:1099
+#: macosx/macosx-nat-infthread.c:1103
 #, possible-c-format
 msgid "Failed to find thread matching: \"%s\"."
 msgstr ""
 
-#: macosx/macosx-nat-infthread.c:1246
+#: macosx/macosx-nat-infthread.c:1250
 msgid "gdb was not built with support for printing thread details"
 msgstr ""
 
@@ -12141,7 +12282,7 @@ msgid "Cached symfiles are not supported on this configuration of GDB."
 msgstr ""
 
 #: macosx/macosx-nat-dyld.c:4136
-msgid "Current shared library path substitions:\n"
+msgid "Current shared library path substitutions:\n"
 msgstr ""
 
 #: macosx/macosx-nat-dyld.c:4141 source.c:1031
@@ -12149,95 +12290,95 @@ msgstr ""
 msgid "  [%i] '%s' -> '%s'\n"
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4146
-msgid "No shared library path substitions are currently set.\n"
+#: macosx/macosx-nat-dyld.c:4147
+msgid "No shared library path substitutions are currently set.\n"
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4149
+#: macosx/macosx-nat-dyld.c:4151
 #, possible-c-format
 msgid ""
 "\n"
-"Last shared library pathname substition command was:\n"
+"Last shared library pathname substitution command was:\n"
 "set shlib-path-substitutions%s%s\n"
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4223
+#: macosx/macosx-nat-dyld.c:4225
 msgid "Set if GDB should filter shared library events to a minimal set."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4224
+#: macosx/macosx-nat-dyld.c:4226
 msgid "Show if GDB should filter shared library events to a minimal set."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4230
+#: macosx/macosx-nat-dyld.c:4232
 msgid "Set if GDB should pre-load symbols for DYLD libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4231
+#: macosx/macosx-nat-dyld.c:4233
 msgid "Show if GDB should pre-load symbols for DYLD libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4237
+#: macosx/macosx-nat-dyld.c:4239
 msgid "Set if GDB should load symbol information for the dynamic linker."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4238
+#: macosx/macosx-nat-dyld.c:4240
 msgid "Show if GDB should load symbol information for the dynamic linker."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4244
+#: macosx/macosx-nat-dyld.c:4246
 msgid ""
 "Set if GDB should load symbol information for DYLD-based shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4245
+#: macosx/macosx-nat-dyld.c:4247
 msgid ""
 "Show if GDB should load symbol information for DYLD-based shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4254
+#: macosx/macosx-nat-dyld.c:4256
 msgid ""
 "Set if GDB should load symbol information for CFM-based shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4255
+#: macosx/macosx-nat-dyld.c:4257
 msgid ""
 "Show if GDB should load symbol information for CFM-based shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4264
+#: macosx/macosx-nat-dyld.c:4266
 msgid ""
 "Set the prefix that GDB should prepend to all symbols for the dynamic linker."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4265
+#: macosx/macosx-nat-dyld.c:4267
 msgid ""
 "Show the prefix that GDB should prepend to all symbols for the dynamic "
 "linker."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4273
+#: macosx/macosx-nat-dyld.c:4275
 msgid "Set if GDB should always read loaded images from the inferior's memory."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4274
+#: macosx/macosx-nat-dyld.c:4276
 msgid ""
 "Show if GDB should always read loaded images from the inferior's memory."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4280
+#: macosx/macosx-nat-dyld.c:4282
 msgid ""
 "Set if GDB should print the basenames of loaded files when printing progress "
 "messages."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4281
+#: macosx/macosx-nat-dyld.c:4283
 msgid ""
 "Show if GDB should print the basenames of loaded files when printing "
 "progress messages."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4287
+#: macosx/macosx-nat-dyld.c:4289
 msgid ""
 "Set the rules governing the level of symbol loading for shared libraries.\n"
 " * Each load rule is a triple.\n"
@@ -12253,7 +12394,7 @@ msgid ""
 "    set sharedlibrary load-rules dyld ^/System/Library.* extern\n"
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4303
+#: macosx/macosx-nat-dyld.c:4305
 msgid ""
 "Set the minimal DYLD load rules.  These prime the main list.\n"
 "gdb relies on some of these for proper functioning, so do NOT remove "
@@ -12261,78 +12402,78 @@ msgid ""
 "unless you know what you are doing."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4311
+#: macosx/macosx-nat-dyld.c:4313
 msgid "Set if printing dyld communication debugging statements."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4312
+#: macosx/macosx-nat-dyld.c:4314
 msgid "Show if printing dyld communication debugging statements."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4322
+#: macosx/macosx-nat-dyld.c:4324
 msgid "Set if a shlib event should be reported on a shlibs-added event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4323
+#: macosx/macosx-nat-dyld.c:4325
 msgid "Show if a shlib event should be reported on a shlibs-added event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4329
+#: macosx/macosx-nat-dyld.c:4331
 msgid "Set if a shlib event should be reported on a shlibs-updated event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4330
+#: macosx/macosx-nat-dyld.c:4332
 msgid "Show if a shlib event should be reported on a shlibs-updated event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4336
+#: macosx/macosx-nat-dyld.c:4338
 msgid ""
 "Set if GDB should combine shlibs-added events from the same image into a "
 "single event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4337
+#: macosx/macosx-nat-dyld.c:4339
 msgid ""
 "Show if GDB should combine shlibs-added events from the same image into a "
 "single event."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4343
+#: macosx/macosx-nat-dyld.c:4345
 msgid ""
 "Set if GDB should re-read symbol files in order to remove symbol information."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4344
+#: macosx/macosx-nat-dyld.c:4346
 msgid ""
 "Show if GDB should re-read symbol files in order to remove symbol "
 "information."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4351
+#: macosx/macosx-nat-dyld.c:4353
 msgid "Set if GDB should enable debugging of dyld shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4352
+#: macosx/macosx-nat-dyld.c:4354
 msgid "Show if GDB should enable debugging of dyld shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4360
+#: macosx/macosx-nat-dyld.c:4362
 msgid "Set if GDB should enable debugging of CFM shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4361
+#: macosx/macosx-nat-dyld.c:4363
 msgid "Show if GDB should enable debugging of CFM shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4375
+#: macosx/macosx-nat-dyld.c:4377
 msgid "Set path substitutions to be used when loading shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4376
+#: macosx/macosx-nat-dyld.c:4378
 msgid "Show path substitutions to be used when loading shared libraries."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4377
+#: macosx/macosx-nat-dyld.c:4379
 msgid ""
 "Commonly used for remote debugging a target that was built with shared\n"
 "libraries that do not match those currently installed on the host machine.\n"
@@ -12351,17 +12492,17 @@ msgid ""
 "shlib-path-substitutions /usr /tmp/remote/usr /System /tmp/remote/System"
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4396
+#: macosx/macosx-nat-dyld.c:4398
 msgid ""
 "Set if GDB should pre-slide libraries to unique addresses before running."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4397
+#: macosx/macosx-nat-dyld.c:4399
 msgid ""
 "Show if GDB should pre-slide libraries to unique addresses before running."
 msgstr ""
 
-#: macosx/macosx-nat-dyld.c:4399
+#: macosx/macosx-nat-dyld.c:4401
 msgid ""
 "When multiple libraries have a load address of 0x0, they will overlap "
 "before\n"
@@ -12519,7 +12660,7 @@ msgstr ""
 msgid ""
 "Open the named source file in an application determined by LaunchServices.\n"
 "With no arguments, open the currently selected source file.\n"
-"Also takes file:line to hilight the file at the given line."
+"Also takes file:line to highlight the file at the given line."
 msgstr ""
 
 #: macosx/macosx-tdep.c:4230
@@ -12930,56 +13071,56 @@ msgstr ""
 msgid "macosx_msg_receive: waiting for message\n"
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1403
+#: macosx/macosx-nat-mutils.c:1404
 #, possible-c-format
 msgid "Could not raise load level for objfile at pc: 0x%s."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1483
+#: macosx/macosx-nat-mutils.c:1484
 msgid "No target"
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1486
+#: macosx/macosx-nat-mutils.c:1487
 msgid "Argument required (expression to compute)."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1510
+#: macosx/macosx-nat-mutils.c:1511
 msgid "Cannot get malloc history: target is not running"
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1516
+#: macosx/macosx-nat-mutils.c:1517
 msgid ""
 "MallocStackLoggingNoCompact not set in target's environment so the malloc "
 "history will not be available."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1624
+#: macosx/macosx-nat-mutils.c:1625
 #, possible-c-format
 msgid "Caught an error while enumerating stack logging records: %s"
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1630
+#: macosx/macosx-nat-mutils.c:1631
 #, possible-c-format
 msgid "Unable to enumerate stack logging records: %s (ox%lx)."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:1634
+#: macosx/macosx-nat-mutils.c:1635
 msgid "Stack logging not supported for this target."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:2121 macosx/macosx-nat-mutils.c:2233
+#: macosx/macosx-nat-mutils.c:2122 macosx/macosx-nat-mutils.c:2234
 msgid "Address expression required."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:2133
+#: macosx/macosx-nat-mutils.c:2134
 msgid "Failed to raise the load level of libauto.dylib."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:2313
+#: macosx/macosx-nat-mutils.c:2314
 msgid "Set if printing inferior memory debugging statements."
 msgstr ""
 
-#: macosx/macosx-nat-mutils.c:2314
+#: macosx/macosx-nat-mutils.c:2315
 msgid "Show if printing inferior memory debugging statements."
 msgstr ""
 
@@ -13568,7 +13709,7 @@ msgstr ""
 #: maint.c:1153
 msgid ""
 "Deprecate a command.  Note that this is just in here so the \n"
-"testsuite can check the comamnd deprecator. You probably shouldn't use "
+"testsuite can check the command deprecator. You probably shouldn't use "
 "this,\n"
 "rather you should use the C function deprecate_cmd().  If you decide you \n"
 "want to use it: maintenance deprecate 'commandname' \"replacement\". The \n"
@@ -13578,7 +13719,7 @@ msgstr ""
 #: maint.c:1160
 msgid ""
 "Undeprecate a command.  Note that this is just in here so the \n"
-"testsuite can check the comamnd deprecator. You probably shouldn't use "
+"testsuite can check the command deprecator. You probably shouldn't use "
 "this,\n"
 "If you decide you want to use it: maintenance undeprecate 'commandname'"
 msgstr ""
@@ -14075,7 +14216,7 @@ msgid "mi_cmd_var_assign: Variable object is not editable"
 msgstr ""
 
 #: mi/mi-cmd-var.c:1084
-msgid "mi_cmd_var_assign: Could not assign expression to varible object"
+msgid "mi_cmd_var_assign: Could not assign expression to variable object"
 msgstr ""
 
 #: mi/mi-cmd-var.c:1120
@@ -14565,14 +14706,13 @@ msgstr ""
 #: nat/sparc-nat.c:171 nat/sparc-nat.c:206 nat/s390-linux-nat.c:239
 #: nat/s390-linux-nat.c:256 nat/amd64-linux-nat.c:177 nat/amd64-linux-nat.c:214
 #: nat/m68kbsd-nat.c:119 nat/m68kbsd-nat.c:148 nat/ppcfbsd-nat.c:128
-#: nat/ppcfbsd-nat.c:156 nat/i386bsd-nat.c:143 nat/i386bsd-nat.c:193
-#: nat/m88kbsd-nat.c:74 nat/m88kbsd-nat.c:89 nat/m32r-linux-nat.c:111
-#: nat/m32r-linux-nat.c:159 nat/vaxbsd-nat.c:74 nat/vaxbsd-nat.c:89
-#: nat/shnbsd-nat.c:49 nat/shnbsd-nat.c:67 nat/alphabsd-nat.c:96
-#: nat/alphabsd-nat.c:126 nat/xtensa-linux-nat.c:194 nat/xtensa-linux-nat.c:213
-#: nat/mipsnbsd-nat.c:51 nat/mipsnbsd-nat.c:79 nat/ppcnbsd-nat.c:87
-#: nat/ppcnbsd-nat.c:117 nat/ppcobsd-nat.c:53 nat/ppcobsd-nat.c:69
-#: nat/tilegx-linux-nat.c:142 nat/tilegx-linux-nat.c:162
+#: nat/ppcfbsd-nat.c:156 nat/m88kbsd-nat.c:74 nat/m88kbsd-nat.c:89
+#: nat/m32r-linux-nat.c:111 nat/m32r-linux-nat.c:159 nat/vaxbsd-nat.c:74
+#: nat/vaxbsd-nat.c:89 nat/shnbsd-nat.c:49 nat/shnbsd-nat.c:67
+#: nat/alphabsd-nat.c:96 nat/alphabsd-nat.c:126 nat/xtensa-linux-nat.c:194
+#: nat/xtensa-linux-nat.c:213 nat/mipsnbsd-nat.c:51 nat/mipsnbsd-nat.c:79
+#: nat/ppcnbsd-nat.c:87 nat/ppcnbsd-nat.c:117 nat/ppcobsd-nat.c:53
+#: nat/ppcobsd-nat.c:69 nat/tilegx-linux-nat.c:142 nat/tilegx-linux-nat.c:162
 #: nat/m68klinux-nat.c:320 nat/m68klinux-nat.c:335 nat/amd64bsd-nat.c:52
 #: nat/amd64bsd-nat.c:83 nat/mips64obsd-nat.c:88 nat/mips64obsd-nat.c:103
 #: nat/i386-linux-nat.c:276 nat/i386-linux-nat.c:291
@@ -14581,12 +14721,11 @@ msgstr ""
 
 #: nat/s390-nat.c:161 nat/hppaobsd-nat.c:234 nat/hppanbsd-nat.c:208
 #: nat/sparc-nat.c:211 nat/s390-linux-nat.c:261 nat/amd64-linux-nat.c:219
-#: nat/m68kbsd-nat.c:154 nat/ppcfbsd-nat.c:162 nat/i386bsd-nat.c:199
-#: nat/m88kbsd-nat.c:95 nat/m32r-linux-nat.c:164 nat/vaxbsd-nat.c:95
-#: nat/alphabsd-nat.c:132 nat/xtensa-linux-nat.c:221 nat/mipsnbsd-nat.c:85
-#: nat/ppcnbsd-nat.c:123 nat/ppcobsd-nat.c:76 nat/tilegx-linux-nat.c:167
-#: nat/m68klinux-nat.c:340 nat/amd64bsd-nat.c:89 nat/mips64obsd-nat.c:109
-#: nat/i386-linux-nat.c:296
+#: nat/m68kbsd-nat.c:154 nat/ppcfbsd-nat.c:162 nat/m88kbsd-nat.c:95
+#: nat/m32r-linux-nat.c:164 nat/vaxbsd-nat.c:95 nat/alphabsd-nat.c:132
+#: nat/xtensa-linux-nat.c:221 nat/mipsnbsd-nat.c:85 nat/ppcnbsd-nat.c:123
+#: nat/ppcobsd-nat.c:76 nat/tilegx-linux-nat.c:167 nat/m68klinux-nat.c:340
+#: nat/amd64bsd-nat.c:89 nat/mips64obsd-nat.c:109 nat/i386-linux-nat.c:296
 msgid "Couldn't write registers"
 msgstr ""
 
@@ -14594,8 +14733,7 @@ msgstr ""
 #: nat/hppaobsd-nat.c:243 nat/hppanbsd-nat.c:183 nat/hppanbsd-nat.c:217
 #: nat/sparc-nat.c:183 nat/s390-linux-nat.c:276 nat/s390-linux-nat.c:293
 #: nat/amd64-linux-nat.c:189 nat/amd64-linux-nat.c:230 nat/m68kbsd-nat.c:130
-#: nat/m68kbsd-nat.c:163 nat/i386bsd-nat.c:167 nat/i386bsd-nat.c:174
-#: nat/i386bsd-nat.c:229 nat/alphabsd-nat.c:109 nat/alphabsd-nat.c:144
+#: nat/m68kbsd-nat.c:163 nat/alphabsd-nat.c:109 nat/alphabsd-nat.c:144
 #: nat/mipsnbsd-nat.c:64 nat/mipsnbsd-nat.c:97 nat/m68klinux-nat.c:408
 #: nat/m68klinux-nat.c:422 nat/amd64bsd-nat.c:65 nat/amd64bsd-nat.c:101
 #: nat/i386-linux-nat.c:339 nat/i386-linux-nat.c:353
@@ -14604,8 +14742,8 @@ msgstr ""
 
 #: nat/s390-nat.c:198 nat/hppaobsd-nat.c:249 nat/hppanbsd-nat.c:223
 #: nat/s390-linux-nat.c:298 nat/amd64-linux-nat.c:235 nat/m68kbsd-nat.c:169
-#: nat/i386bsd-nat.c:235 nat/alphabsd-nat.c:150 nat/mipsnbsd-nat.c:103
-#: nat/m68klinux-nat.c:427 nat/amd64bsd-nat.c:107 nat/i386-linux-nat.c:358
+#: nat/alphabsd-nat.c:150 nat/mipsnbsd-nat.c:103 nat/m68klinux-nat.c:427
+#: nat/amd64bsd-nat.c:107 nat/i386-linux-nat.c:358
 msgid "Couldn't write floating point status"
 msgstr ""
 
@@ -14849,15 +14987,15 @@ msgid ""
 "triggers a breakpoint or watchpoint."
 msgstr ""
 
-#: nat/x86bsd-nat.c:67 nat/i386bsd-nat.c:323
+#: nat/x86bsd-nat.c:67
 msgid "Couldn't read debug registers"
 msgstr ""
 
-#: nat/x86bsd-nat.c:80 nat/i386bsd-nat.c:274
+#: nat/x86bsd-nat.c:80
 msgid "Couldn't get debug registers"
 msgstr ""
 
-#: nat/x86bsd-nat.c:94 nat/i386bsd-nat.c:285
+#: nat/x86bsd-nat.c:94
 msgid "Couldn't write debug registers"
 msgstr ""
 
@@ -15086,55 +15224,17 @@ msgstr ""
 msgid "Start of stack: 0x%x\n"
 msgstr ""
 
-#. FIXME arch?
-#: nat/linux-nat.c:2925
-#, possible-c-format
-msgid "Kernel stack pointer: 0x%x\n"
-msgstr ""
-
-#. FIXME arch?
-#: nat/linux-nat.c:2927
-#, possible-c-format
-msgid "Kernel instr pointer: 0x%x\n"
-msgstr ""
-
-#: nat/linux-nat.c:2929
-#, possible-c-format
-msgid "Pending signals bitmap: 0x%x\n"
-msgstr ""
-
-#: nat/linux-nat.c:2931
-#, possible-c-format
-msgid "Blocked signals bitmap: 0x%x\n"
-msgstr ""
-
-#: nat/linux-nat.c:2933
-#, possible-c-format
-msgid "Ignored signals bitmap: 0x%x\n"
-msgstr ""
-
-#: nat/linux-nat.c:2935
-#, possible-c-format
-msgid "Catched signals bitmap: 0x%x\n"
-msgstr ""
-
-#. FIXME arch?
-#: nat/linux-nat.c:2937
-#, possible-c-format
-msgid "wchan (system call): 0x%x\n"
-msgstr ""
-
-#: nat/linux-nat.c:2995 nat/linux-nat.c:3008
+#: nat/linux-nat.c:2979 nat/linux-nat.c:2992
 #, possible-c-format
 msgid "Could not parse signal set: %s"
 msgstr ""
 
-#: nat/linux-nat.c:3040
+#: nat/linux-nat.c:3024
 #, possible-c-format
 msgid "Could not open %s"
 msgstr ""
 
-#: nat/linux-nat.c:3077
+#: nat/linux-nat.c:3061
 msgid ""
 "Show /proc process information about any running process.\n"
 "Specify any process id, or use the program being debugged by default.\n"
@@ -15145,15 +15245,15 @@ msgid ""
 "  all      -- list all available /proc info."
 msgstr ""
 
-#: nat/linux-nat.c:3104
+#: nat/linux-nat.c:3088
 msgid "Set debugging of GNU/Linux lwp module."
 msgstr ""
 
-#: nat/linux-nat.c:3105
+#: nat/linux-nat.c:3089
 msgid "Show debugging of GNU/Linux lwp module."
 msgstr ""
 
-#: nat/linux-nat.c:3106
+#: nat/linux-nat.c:3090
 msgid "Enables printf debugging output."
 msgstr ""
 
@@ -15201,29 +15301,57 @@ msgstr ""
 msgid "Failed to read value of register number %d."
 msgstr ""
 
-#: nat/i386bsd-nat.c:221
-msgid "Couldn't write XMM registers"
+#: nat/i386bsd-nat.c:143 nat/i386bsd-nat.c:193
+msgid "Failed to get registers"
 msgstr ""
 
-#: nat/i386bsd-nat.c:373
+#: nat/i386bsd-nat.c:167 nat/i386bsd-nat.c:174 nat/i386bsd-nat.c:229
+msgid "Failed to get floating point status"
+msgstr ""
+
+#: nat/i386bsd-nat.c:199
+msgid "Failed to write registers"
+msgstr ""
+
+#: nat/i386bsd-nat.c:221
+msgid "Failed to write XMM registers"
+msgstr ""
+
+#: nat/i386bsd-nat.c:235
+msgid "Failed to write floating point status"
+msgstr ""
+
+#: nat/i386bsd-nat.c:274
+msgid "Failed to get debug registers"
+msgstr ""
+
+#: nat/i386bsd-nat.c:285
+msgid "Failed to write debug registers"
+msgstr ""
+
+#: nat/i386bsd-nat.c:324
+msgid "Failed to read debug registers"
+msgstr ""
+
+#: nat/i386bsd-nat.c:377
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_pc) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
-#: nat/i386bsd-nat.c:386
+#: nat/i386bsd-nat.c:390
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_sp) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
-#: nat/i386bsd-nat.c:399
+#: nat/i386bsd-nat.c:403
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_fp) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
 #: nat/vax-nat.c:82
@@ -15369,25 +15497,25 @@ msgstr ""
 msgid "Couldn't open %s."
 msgstr ""
 
-#: nat/amd64fbsd-nat.c:181
+#: nat/amd64fbsd-nat.c:183
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_rip) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
-#: nat/amd64fbsd-nat.c:194
+#: nat/amd64fbsd-nat.c:196
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_rsp) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
-#: nat/amd64fbsd-nat.c:207
+#: nat/amd64fbsd-nat.c:209
 #, possible-c-format
 msgid ""
 "offsetof (struct sigcontext, sc_rbp) yields %d instead of %d.\n"
-"Please report this to <bug-gdb@gnu.org>."
+"Please report this to <%s>."
 msgstr ""
 
 #: nat/m32r-linux-nat.c:210 nat/m68klinux-nat.c:495 nat/i386-linux-nat.c:568
@@ -18247,7 +18375,7 @@ msgstr ""
 
 #: record-full.c:2459
 #, possible-c-format
-msgid "Version mis-match or file format error in core file %s."
+msgid "Version mismatch or file format error in core file %s."
 msgstr ""
 
 #: record-full.c:2564
@@ -18283,7 +18411,7 @@ msgid "Saved core file %s with execution log.\n"
 msgstr ""
 
 #: record-full.c:2895
-msgid "\"set record full\" must be followed by an apporpriate subcommand.\n"
+msgid "\"set record full\" must be followed by an appropriate subcommand.\n"
 msgstr ""
 
 #: record-full.c:2929
@@ -18413,7 +18541,7 @@ msgid "Process record is not started.\n"
 msgstr ""
 
 #: record.c:1249
-msgid "Process record is stoped and all execution log is deleted.\n"
+msgid "Process record is stopped and all execution log is deleted.\n"
 msgstr ""
 
 #: record.c:1263
@@ -18428,7 +18556,7 @@ msgid "Record instruction number is %d.\n"
 msgstr ""
 
 #: record.c:1288
-msgid "\"set record\" must be followed by an apporpriate subcommand.\n"
+msgid "\"set record\" must be followed by an appropriate subcommand.\n"
 msgstr ""
 
 #: record.c:1317
@@ -18616,7 +18744,8 @@ msgstr ""
 msgid "Cannot pass arguments to remote E7000DEBUG process"
 msgstr ""
 
-#: remote-e7000.c:385 remote-m32r-sdi.c:320 remote-st.c:250 remote-utils.c:499
+#: remote-e7000.c:385 remote-m32r-sdi.c:320 remote-nindy.c:575 remote-st.c:250
+#: remote-utils.c:499
 msgid "No executable file specified"
 msgstr ""
 
@@ -18702,7 +18831,7 @@ msgstr ""
 msgid "Show use of hardware breakpoints for all breakpoints."
 msgstr ""
 
-#: remote-es.c:306 remote-nindy.c:188 remote-rdp.c:1113
+#: remote-es.c:306 remote-nindy.c:201 remote-rdp.c:1113
 msgid "serial port device name"
 msgstr ""
 
@@ -18727,20 +18856,20 @@ msgstr ""
 msgid "Use the \"run\" command to start a child process."
 msgstr ""
 
-#: remote-fileio.c:1421
+#: remote-fileio.c:1444
 msgid "Illegal argument for \"set remote system-call-allowed\" command"
 msgstr ""
 
-#: remote-fileio.c:1429
+#: remote-fileio.c:1452
 #, possible-c-format
 msgid "Garbage after \"show remote system-call-allowed\" command: `%s'"
 msgstr ""
 
-#: remote-fileio.c:1441
+#: remote-fileio.c:1464
 msgid "Set if the host system(3) call is allowed for the target."
 msgstr ""
 
-#: remote-fileio.c:1445
+#: remote-fileio.c:1468
 msgid "Show if the host system(3) call is allowed for the target."
 msgstr ""
 
@@ -18917,6 +19046,43 @@ msgstr ""
 msgid "Use \"on\" to enable the masking and \"off\" to disable it."
 msgstr ""
 
+#: remote-nindy.c:281
+msgid "Cannot send signals to remote NINDY targets."
+msgstr ""
+
+#: remote-nindy.c:310 remote-nindy.c:329
+msgid ""
+"\n"
+"\n"
+"You may need to reset the 80960 and/or reload your program.\n"
+msgstr ""
+
+#: remote-nindy.c:379
+msgid "Cannot read from serial line"
+msgstr ""
+
+#: remote-nindy.c:572
+msgid "Cannot pass arguments to remote NINDY process"
+msgstr ""
+
+#: remote-nindy.c:610
+msgid "No target system to reset -- use 'target nindy' command."
+msgstr ""
+
+#: remote-nindy.c:612
+msgid "Really reset the target system?"
+msgstr ""
+
+#: remote-nindy.c:664
+msgid "cannot prove it is/was an object file\n"
+msgstr ""
+
+#: remote-nindy.c:709
+msgid ""
+"\n"
+"Attach /dev/ttyNN -- specify NN, or \"quit\" to quit:  "
+msgstr ""
+
 #: remote-notif.c:278
 msgid "Set debugging of async remote notification."
 msgstr ""
@@ -18965,7 +19131,7 @@ msgid ""
 "rdi target device.\n"
 "An argument of 1, t, true, y or yes will enable.\n"
 "An argument of 0, f, false, n or no will disabled.\n"
-"Withough an argument, it will display current state."
+"Without an argument, it will display current state."
 msgstr ""
 
 #: remote-rdi.c:1000
@@ -19300,7 +19466,7 @@ msgstr ""
 #. FIXME: This is a good reason to drop the packet.
 #. Possibly, there is a duplicate response.
 #. Possibilities:
-#. *  * retransmit immediatly - race conditions
+#. *  * retransmit immediately - race conditions
 #. *  * retransmit after timeout - yes
 #. *  * exit
 #. *  * wait for packet, then exit
@@ -19435,7 +19601,7 @@ msgid "remote_write_bytes: bad internal state"
 msgstr ""
 
 #: remote.c:4578
-msgid "minumum packet size too small to write data"
+msgid "minimum packet size too small to write data"
 msgstr ""
 
 #: remote.c:4897
@@ -20221,15 +20387,20 @@ msgid "SetCommState failed\n"
 msgstr ""
 
 #: ser-mingw.c:258
-msgid "ser_windows_wait_handle: reseting mask failed"
+msgid "ser_windows_wait_handle: resetting mask failed"
 msgstr ""
 
 #: ser-mingw.c:261
-msgid "ser_windows_wait_handle: reseting mask failed (2)"
+msgid "ser_windows_wait_handle: resetting mask failed (2)"
 msgstr ""
 
 #: ser-mingw.c:829
 msgid "child command"
+msgstr ""
+
+#: ser-pipe.c:114
+#, possible-c-format
+msgid "call to setgid() failed! (errno: %d, %s)"
 msgstr ""
 
 #: ser-tcp.c:107
@@ -21205,18 +21376,18 @@ msgid "%s preprocessor macro info.\n"
 msgstr ""
 
 #: source.c:1026
-msgid "Current source pathname substitions:\n"
+msgid "Current source pathname substitutions:\n"
 msgstr ""
 
 #: source.c:1035
-msgid "No source path substitions are currently set.\n"
+msgid "No source path substitutions are currently set.\n"
 msgstr ""
 
 #: source.c:1038
 #, possible-c-format
 msgid ""
 "\n"
-"Last source pathname substition command was:\n"
+"Last source pathname substitution command was:\n"
 "set pathname-substitutions%s%s\n"
 msgstr ""
 
@@ -21664,7 +21835,7 @@ msgstr ""
 
 #: stap-probe.c:739
 #, possible-c-format
-msgid "Missign close-paren on expression `%s'."
+msgid "Missing close-paren on expression `%s'."
 msgstr ""
 
 #: stap-probe.c:747
@@ -22454,46 +22625,54 @@ msgstr ""
 msgid "m68k_get_longjmp_target: not implemented"
 msgstr ""
 
-#: target/aarch64-tdep.c:179
+#: target/aarch64-tdep.c:184
 #, possible-c-format
 msgid "AArch64 debugging is %s.\n"
 msgstr ""
 
-#: target/aarch64-tdep.c:1196
+#: target/aarch64-tdep.c:1104
+msgid "Frame ptr points back at the previous frame"
+msgstr ""
+
+#: target/aarch64-tdep.c:1130
+msgid "Missing GP_REG_SIZE"
+msgstr ""
+
+#: target/aarch64-tdep.c:1385
 #, possible-c-format
 msgid "Unexpected register %d"
 msgstr ""
 
 #. Should never happen.
-#: target/aarch64-tdep.c:1247 target/nds32-tdep.c:1463
+#: target/aarch64-tdep.c:1438 target/nds32-tdep.c:1463
 msgid "unknown type alignment"
 msgstr ""
 
-#: target/aarch64-tdep.c:2285
+#: target/aarch64-tdep.c:2486
 #, possible-c-format
 msgid "aarch64_pseudo_register_name: bad register number %d"
 msgstr ""
 
-#: target/aarch64-tdep.c:2312
+#: target/aarch64-tdep.c:2513
 #, possible-c-format
 msgid "aarch64_pseudo_register_type: bad register number %d"
 msgstr ""
 
-#: target/aarch64-tdep.c:2713
+#: target/aarch64-tdep.c:2917
 #, possible-c-format
 msgid "aarch64_dump_tdep: Lowest pc = 0x%s"
 msgstr ""
 
 #. Debug this file's internals.
-#: target/aarch64-tdep.c:2729
+#: target/aarch64-tdep.c:2933
 msgid "Set AArch64 debugging."
 msgstr ""
 
-#: target/aarch64-tdep.c:2730
+#: target/aarch64-tdep.c:2934
 msgid "Show AArch64 debugging."
 msgstr ""
 
-#: target/aarch64-tdep.c:2731
+#: target/aarch64-tdep.c:2935
 msgid "When on, AArch64 specific debugging is enabled."
 msgstr ""
 
@@ -22790,65 +22969,65 @@ msgstr ""
 msgid "A program is being debugged already.  Kill it? "
 msgstr ""
 
-#: target/target.c:1458
+#: target/target.c:1472
 #, possible-c-format
 msgid "Don't know how to %s.  Try \"help target\"."
 msgstr ""
 
-#: target/target.c:1809 target/target.c:1820
+#: target/target.c:1823 target/target.c:1834
 msgid "No target."
 msgstr ""
 
-#: target/target.c:2722
+#: target/target.c:2736
 msgid "\"monitor\" command not supported by this target."
 msgstr ""
 
-#: target/target.c:2735
+#: target/target.c:2749
 msgid "Set target debugging."
 msgstr ""
 
-#: target/target.c:2736
+#: target/target.c:2750
 msgid "Show target debugging."
 msgstr ""
 
-#: target/target.c:2737
+#: target/target.c:2751
 msgid ""
 "When non-zero, target debugging is enabled.  Higher numbers are more\n"
 "verbose.  Changes do not take effect until the next \"run\" or \"target\"\n"
 "command."
 msgstr ""
 
-#: target/target.c:2745
+#: target/target.c:2759
 msgid "Set target writes debugging."
 msgstr ""
 
-#: target/target.c:2746
+#: target/target.c:2760
 msgid "Show target writes debugging."
 msgstr ""
 
-#: target/target.c:2747
+#: target/target.c:2761
 msgid ""
 "When non-zero, target write debugging is enabled.  Higher numbers are more\n"
 "verbose.  Changes do not take effect until the next \"run\" or \"target\"\n"
 "command."
 msgstr ""
 
-#: target/target.c:2755
+#: target/target.c:2769
 msgid "Set mode for reading from readonly sections."
 msgstr ""
 
-#: target/target.c:2756
+#: target/target.c:2770
 msgid "Show mode for reading from readonly sections."
 msgstr ""
 
-#: target/target.c:2757
+#: target/target.c:2771
 msgid ""
 "When this mode is on, memory reads from readonly sections (such as .text)\n"
 "will be read from the object file instead of from the target.  This will\n"
 "result in significant performance improvement for remote targets."
 msgstr ""
 
-#: target/target.c:2766
+#: target/target.c:2780
 msgid "Send a command to the remote monitor (remote targets only)."
 msgstr ""
 
@@ -23176,7 +23355,7 @@ msgstr ""
 msgid "When non-zero, microblaze specific debugging is enabled."
 msgstr ""
 
-#: target/armnbsd-tdep.c:67 target/arm-tdep.c:6260 target/arm-tdep.c:6396
+#: target/armnbsd-tdep.c:67 target/arm-tdep.c:6259 target/arm-tdep.c:6395
 msgid "arm_gdbarch_init: bad byte order for float format"
 msgstr ""
 
@@ -23791,90 +23970,90 @@ msgstr ""
 msgid "Cannot store return value of %d bytes long floating-point."
 msgstr ""
 
-#: target/target-descriptions.c:286
+#: target/target-descriptions.c:293
 msgid "Architecture rejected target-supplied description"
 msgstr ""
 
-#: target/target-descriptions.c:294
+#: target/target-descriptions.c:302
 msgid "Target-supplied registers are not supported by the current architecture"
 msgstr ""
 
-#: target/target-descriptions.c:321
+#: target/target-descriptions.c:329
 msgid "Could not remove target-supplied description"
 msgstr ""
 
-#: target/target-descriptions.c:791 target/target-descriptions.c:813
+#: target/target-descriptions.c:830 target/target-descriptions.c:852
 #, possible-c-format
 msgid "Register \"%s\" has an unsupported size (%d bits)"
 msgstr ""
 
-#: target/target-descriptions.c:1216
+#: target/target-descriptions.c:1263
 #, possible-c-format
 msgid "Attempted to add duplicate compatible architecture \"%s\""
 msgstr ""
 
-#: target/target-descriptions.c:1236
+#: target/target-descriptions.c:1283
 #, possible-c-format
 msgid "Attempted to add duplicate property \"%s\""
 msgstr ""
 
-#: target/target-descriptions.c:1294
+#: target/target-descriptions.c:1343
 #, possible-c-format
 msgid "The target description will be read from \"%s\".\n"
 msgstr ""
 
-#: target/target-descriptions.c:1298
+#: target/target-descriptions.c:1347
 msgid "The target description will be read from the target.\n"
 msgstr ""
 
-#: target/target-descriptions.c:1331
+#: target/target-descriptions.c:1380
 msgid "There is no target description to print."
 msgstr ""
 
-#: target/target-descriptions.c:1334
+#: target/target-descriptions.c:1383
 msgid "The current target description did not come from an XML file."
 msgstr ""
 
-#: target/target-descriptions.c:1427
+#: target/target-descriptions.c:1476
 #, possible-c-format
 msgid "C output is not supported type \"%s\"."
 msgstr ""
 
-#: target/target-descriptions.c:1460
+#: target/target-descriptions.c:1509
 msgid "Set target description specific variables."
 msgstr ""
 
 #. allow-unknown
-#: target/target-descriptions.c:1464
+#: target/target-descriptions.c:1513
 msgid "Show target description specific variables."
 msgstr ""
 
 #. allow-unknown
-#: target/target-descriptions.c:1468
+#: target/target-descriptions.c:1517
 msgid "Unset target description specific variables."
 msgstr ""
 
-#: target/target-descriptions.c:1475
+#: target/target-descriptions.c:1524
 msgid "Set the file to read for an XML target description"
 msgstr ""
 
-#: target/target-descriptions.c:1476
+#: target/target-descriptions.c:1525
 msgid "Show the file to read for an XML target description"
 msgstr ""
 
-#: target/target-descriptions.c:1477
+#: target/target-descriptions.c:1526
 msgid ""
 "When set, GDB will read the target description from a local\n"
 "file instead of querying the remote target."
 msgstr ""
 
-#: target/target-descriptions.c:1484
+#: target/target-descriptions.c:1533
 msgid ""
 "Unset the file to read for an XML target description.  When unset,\n"
 "GDB will read the description from the target."
 msgstr ""
 
-#: target/target-descriptions.c:1489
+#: target/target-descriptions.c:1538
 msgid "Print the current target description as a C source file."
 msgstr ""
 
@@ -24180,7 +24359,7 @@ msgid "arm_store_return_value: Floating point model not supported"
 msgstr ""
 
 #: target/arm-tdep.c:5771
-msgid "\"set arm\" must be followed by an apporpriate subcommand.\n"
+msgid "\"set arm\" must be followed by an appropriate subcommand.\n"
 msgstr ""
 
 #: target/arm-tdep.c:5816
@@ -24213,59 +24392,59 @@ msgstr ""
 msgid "The current ARM ABI is \"%s\".\n"
 msgstr ""
 
-#: target/arm-tdep.c:6160
+#: target/arm-tdep.c:6159
 #, possible-c-format
 msgid "unknown ARM EABI version 0x%x"
 msgstr ""
 
-#: target/arm-tdep.c:6410
+#: target/arm-tdep.c:6409
 #, possible-c-format
 msgid "arm_dump_tdep: Lowest pc = 0x%s"
 msgstr ""
 
-#: target/arm-tdep.c:6454 target/arm-tdep.c:6458
+#: target/arm-tdep.c:6453 target/arm-tdep.c:6457
 msgid "Various ARM-specific commands."
 msgstr ""
 
-#: target/arm-tdep.c:6491
+#: target/arm-tdep.c:6490
 msgid "The valid values are:\n"
 msgstr ""
 
-#: target/arm-tdep.c:6493
+#: target/arm-tdep.c:6492
 msgid "The default is \"std\"."
 msgstr ""
 
-#: target/arm-tdep.c:6499
+#: target/arm-tdep.c:6498
 msgid "Set the disassembly style."
 msgstr ""
 
-#: target/arm-tdep.c:6500
+#: target/arm-tdep.c:6499
 msgid "Show the disassembly style."
 msgstr ""
 
-#: target/arm-tdep.c:6506
+#: target/arm-tdep.c:6505
 msgid "Set ARM and Thumb opcode byte display in disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6507
+#: target/arm-tdep.c:6506
 msgid "Show ARM and Thumb opcode byte display in disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6508
+#: target/arm-tdep.c:6507
 msgid ""
 "When on, the hex representation of the opcode bytes will be displayed along\n"
 "with any disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6515
+#: target/arm-tdep.c:6514
 msgid "Set the ARM stepping mode."
 msgstr ""
 
-#: target/arm-tdep.c:6516
+#: target/arm-tdep.c:6515
 msgid "Show the ARM stepping mode."
 msgstr ""
 
-#: target/arm-tdep.c:6517
+#: target/arm-tdep.c:6516
 msgid ""
 "Valid values are 'auto', 'software' or 'hardware'.\n"
 "auto: lets each OS ABI automatically determine which single stepping mode to "
@@ -24276,27 +24455,27 @@ msgid ""
 "'target remote' variants)."
 msgstr ""
 
-#: target/arm-tdep.c:6528
+#: target/arm-tdep.c:6527
 msgid "Set usage of ARM 32-bit mode."
 msgstr ""
 
-#: target/arm-tdep.c:6529
+#: target/arm-tdep.c:6528
 msgid "Show usage of ARM 32-bit mode."
 msgstr ""
 
-#: target/arm-tdep.c:6530
+#: target/arm-tdep.c:6529
 msgid "When off, a 26-bit PC will be used."
 msgstr ""
 
-#: target/arm-tdep.c:6537
+#: target/arm-tdep.c:6536
 msgid "Set the floating point type."
 msgstr ""
 
-#: target/arm-tdep.c:6538
+#: target/arm-tdep.c:6537
 msgid "Show the floating point type."
 msgstr ""
 
-#: target/arm-tdep.c:6539
+#: target/arm-tdep.c:6538
 msgid ""
 "auto - Determine the FP typefrom the OS-ABI.\n"
 "softfpa - Software FP, mixed-endian doubles on little-endian ARMs.\n"
@@ -24306,23 +24485,23 @@ msgid ""
 "none - No floating point hardware or software emulation."
 msgstr ""
 
-#: target/arm-tdep.c:6550
+#: target/arm-tdep.c:6549
 msgid "Set the ABI."
 msgstr ""
 
-#: target/arm-tdep.c:6551
+#: target/arm-tdep.c:6550
 msgid "Show the ABI."
 msgstr ""
 
-#: target/arm-tdep.c:6557
+#: target/arm-tdep.c:6556
 msgid "Set ARM debugging."
 msgstr ""
 
-#: target/arm-tdep.c:6558
+#: target/arm-tdep.c:6557
 msgid "Show ARM debugging."
 msgstr ""
 
-#: target/arm-tdep.c:6559
+#: target/arm-tdep.c:6558
 msgid "When non-zero, arm-specific debugging is enabled."
 msgstr ""
 
@@ -25002,7 +25181,7 @@ msgid ""
 "Do \"help tracepoints\" for info on other tracepoint commands."
 msgstr ""
 
-#: trad-frame.c:183
+#: trad-frame.c:186
 #, possible-c-format
 msgid "Register %s not available"
 msgstr ""
@@ -26781,25 +26960,25 @@ msgstr ""
 msgid "XInclude processing succeeded."
 msgstr ""
 
-#: xml-support.c:935
+#: xml-support.c:942
 #, possible-c-format
 msgid "XML debugging is %s.\n"
 msgstr ""
 
-#: xml-support.c:1078
+#: xml-support.c:1095
 #, possible-c-format
 msgid "Read error from \"%s\""
 msgstr ""
 
-#: xml-support.c:1105
+#: xml-support.c:1122
 msgid "Set XML parser debugging."
 msgstr ""
 
-#: xml-support.c:1106
+#: xml-support.c:1123
 msgid "Show XML parser debugging."
 msgstr ""
 
-#: xml-support.c:1107
+#: xml-support.c:1124
 msgid "When set, debugging messages for XML parsers are displayed."
 msgstr ""
 
@@ -26822,7 +27001,7 @@ msgstr ""
 msgid "Could not load XML syscalls info; ignoring"
 msgstr ""
 
-#: xml-syscall.c:279 xml-tdesc.c:443
+#: xml-syscall.c:279 xml-tdesc.c:446
 #, possible-c-format
 msgid "Could not open \"%s\""
 msgstr ""
@@ -26843,47 +27022,47 @@ msgid ""
 "GDB will not be able to display syscall names."
 msgstr ""
 
-#: xml-tdesc.c:47
+#: xml-tdesc.c:51
 msgid ""
 "Can not parse XML target description; XML support was disabled at compile "
 "time"
 msgstr ""
 
-#: xml-tdesc.c:104
+#: xml-tdesc.c:108
 #, possible-c-format
 msgid "Target description specified unknown architecture \"%s\""
 msgstr ""
 
-#: xml-tdesc.c:121
+#: xml-tdesc.c:125
 #, possible-c-format
 msgid "Target description specified unknown osabi \"%s\""
 msgstr ""
 
-#: xml-tdesc.c:153
+#: xml-tdesc.c:157
 #, possible-c-format
 msgid "Target description has unsupported version \"%s\""
 msgstr ""
 
-#: xml-tdesc.c:212
+#: xml-tdesc.c:216
 #, possible-c-format
 msgid "Register \"%s\" has unknown type \"%s\""
 msgstr ""
 
-#: xml-tdesc.c:253
+#: xml-tdesc.c:257
 #, possible-c-format
 msgid "Union field \"%s\" references undefined type \"%s\""
 msgstr ""
 
-#: xml-tdesc.c:280
+#: xml-tdesc.c:284
 #, possible-c-format
 msgid "Vector \"%s\" references undefined type \"%s\""
 msgstr ""
 
 #. Expand all XInclude directives.
-#: xml-tdesc.c:379 xml-tdesc.c:398
+#: xml-tdesc.c:383 xml-tdesc.c:402
 msgid "target description"
 msgstr ""
 
-#: xml-tdesc.c:383 xml-tdesc.c:421
+#: xml-tdesc.c:387 xml-tdesc.c:425
 msgid "Could not load XML target description; ignoring"
 msgstr ""

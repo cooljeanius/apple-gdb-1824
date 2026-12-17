@@ -1,4 +1,4 @@
-/* Native-dependent code for FreeBSD/amd64.
+/* amd64fbsd-nat.c: Native-dependent code for FreeBSD/amd64.
 
    Copyright 2003, 2004 Free Software Foundation, Inc.
 
@@ -143,6 +143,8 @@ _initialize_amd64fbsd_nat (void)
   struct target_ops *t;
   int offset;
 
+  const char *bug_report_addr = "bug-gdb@gnu.org";
+
   amd64_native_gregset32_reg_offset = amd64fbsd32_r_reg_offset;
   amd64_native_gregset64_reg_offset = amd64fbsd64_r_reg_offset;
 
@@ -178,10 +180,10 @@ _initialize_amd64fbsd_nat (void)
 
   if (SC_RIP_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_rip) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."),
-	       offset, SC_RIP_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_RIP_OFFSET, bug_report_addr);
     }
 
   SC_RIP_OFFSET = offset;
@@ -191,10 +193,10 @@ Please report this to <bug-gdb@gnu.org>."),
 
   if (SC_RSP_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_rsp) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."),
-	       offset, SC_RSP_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_RSP_OFFSET, bug_report_addr);
     }
 
   SC_RSP_OFFSET = offset;
@@ -204,10 +206,10 @@ Please report this to <bug-gdb@gnu.org>."),
 
   if (SC_RBP_OFFSET != offset)
     {
-      warning (_("\
+      warning(_("\
 offsetof (struct sigcontext, sc_rbp) yields %d instead of %d.\n\
-Please report this to <bug-gdb@gnu.org>."),
-	       offset, SC_RBP_OFFSET);
+Please report this to <%s>."),
+	      offset, SC_RBP_OFFSET, bug_report_addr);
     }
 
   SC_RBP_OFFSET = offset;
@@ -233,3 +235,5 @@ Please report this to <bug-gdb@gnu.org>."),
       }
   }
 }
+
+/* EOF */

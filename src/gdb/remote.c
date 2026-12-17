@@ -2200,7 +2200,7 @@ remote_get_threadlist(int startflag, threadref *nextthread, int result_limit,
       /* FIXME: This is a good reason to drop the packet.  */
       /* Possibly, there is a duplicate response.  */
       /* Possibilities:
-       *  * retransmit immediatly - race conditions
+       *  * retransmit immediately - race conditions
        *  * retransmit after timeout - yes
        *  * exit
        *  * wait for packet, then exit
@@ -4575,7 +4575,7 @@ remote_write_bytes(CORE_ADDR memaddr, const gdb_byte *myaddr, size_t len)
     }
   if (todo <= 0)
     internal_error(__FILE__, __LINE__,
-		   _("minumum packet size too small to write data"));
+		   _("minimum packet size too small to write data"));
 
   /* Append "<memaddr>".  */
   memaddr = remote_address_masked (memaddr);

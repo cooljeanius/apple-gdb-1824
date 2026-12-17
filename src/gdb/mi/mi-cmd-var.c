@@ -750,8 +750,8 @@ mi_cmd_var_list_children (char *command, char **argv, int argc)
   /* APPLE LOCAL: This is dumb, but we can signal the type of
      printing by anyone of one of these methods:
        A command line option-type thing,
-       a numerial at the start, or
-       a numerial at the end.
+       a numeral at the start, or
+       a numeral at the end.
      e.g. these are all valid:
       var-list-children --print-values var1
       var-list-children 1 var1
@@ -1081,7 +1081,7 @@ mi_cmd_var_assign (char *command, char **argv, int argc)
   expression = xstrdup (argv[1]);
 
   if (!varobj_set_value (var, expression))
-    error (_("mi_cmd_var_assign: Could not assign expression to varible object"));
+    error(_("mi_cmd_var_assign: Could not assign expression to variable object"));
 
   ui_out_field_string (uiout, "value", varobj_get_value (var));
   return MI_CMD_DONE;
@@ -1198,7 +1198,7 @@ varobj_update_one(struct varobj *varparam, enum print_values print_values)
   do_cleanups(cleanup);
 
   /* nc == 0 means that nothing has changed.
-     nc == -1 means that an error occured in updating the variable.
+     nc == -1 means that an error occurred in updating the variable.
      nc == -2 means the variable has changed type.
      nc == -3 means that the variable has gone out of scope.
      nc == -4 means that the variable has come in to scope.  */

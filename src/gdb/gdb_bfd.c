@@ -415,10 +415,10 @@ gdb_bfd_map_section (asection *sectp, bfd_size_type *size)
   descriptor->data = NULL;
 
   data = NULL;
-  if (!bfd_get_full_section_contents (abfd, sectp, &data))
-    error (_("Can't read data for section '%s' in file '%s'"),
-	   bfd_get_section_name (abfd, sectp),
-	   bfd_get_filename (abfd));
+  if (!bfd_get_full_section_contents(abfd, sectp, &data))
+    error(_("Cannot read data for section '%s' in file '%s'"),
+	  bfd_get_section_name(abfd, sectp),
+	  bfd_get_filename(abfd));
   descriptor->data = data;
 
  done:

@@ -1909,7 +1909,7 @@ of the stack trace."),
 /* APPLE LOCAL */
   add_setshow_boolean_cmd ("sanity-checks", class_obscure,
 			   &backtrace_sanity_checks, _("\
-Set whether to eanble gdb's backtracing sanity checks."), _("\
+Set whether to enable gdb's backtracing sanity checks."), _("\
 Show whether to enable gdb's backtracing sanity checks."), _("\
 gdb performs a number of sanity checks as it performs a backtrace in case a\n\
 mistake is made or a stack is corrupt; it will stop backtracing when one of\n\

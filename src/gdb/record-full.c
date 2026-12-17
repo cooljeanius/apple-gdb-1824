@@ -2456,8 +2456,8 @@ record_full_restore (void)
   /* Check the magic code.  */
   bfdcore_read (core_bfd, osec, &magic, sizeof (magic), &bfd_offset);
   if (magic != RECORD_FULL_FILE_MAGIC)
-    error (_("Version mis-match or file format error in core file %s."),
-	   bfd_get_filename (core_bfd));
+    error(_("Version mismatch or file format error in core file %s."),
+	  bfd_get_filename(core_bfd));
   if (record_debug)
     fprintf_unfiltered (gdb_stdlog,
 			"  Reading 4-byte magic cookie "
@@ -2892,8 +2892,8 @@ set_record_full_insn_max_num (char *args, int from_tty,
 static void
 set_record_full_command (char *args, int from_tty)
 {
-  printf_unfiltered (_("\"set record full\" must be followed "
-		       "by an apporpriate subcommand.\n"));
+  printf_unfiltered(_("\"set record full\" must be followed "
+		      "by an appropriate subcommand.\n"));
   help_list (set_record_full_cmdlist, "set record full ", all_commands,
 	     gdb_stdout);
 }

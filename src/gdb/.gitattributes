@@ -16,6 +16,7 @@ gdbinit.in linguist-language=gdb
 configure   -whitespace
 aclocal.m4  -whitespace
 m4/libtool.m4 -whitespace
+gdbarch.c -whitespace
 
 # Tab-indented files.
 

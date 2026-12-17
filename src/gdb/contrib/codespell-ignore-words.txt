@@ -3,3 +3,7 @@ SME
 Synopsys
 aranges
 curch
+readin
+stap
+debugee
+statics

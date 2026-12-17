@@ -879,7 +879,7 @@ print_single_dwarf_location(struct ui_file *stream, gdb_byte **loc_ptr,
 	      && (*op_ptr != DW_OP_piece)
 	      && (*op_ptr != DW_OP_APPLE_uninit))
 	    error(_("DWARF-2 expression error: DW_OP_reg operations must be "
-		    "used either alone or in conjuction with DW_OP_piece."));
+		    "used either alone or in conjunction with DW_OP_piece."));
 
 	  result = (op - DW_OP_reg0);
 	  /* APPLE LOCAL print register name instead of number: */
@@ -894,7 +894,7 @@ print_single_dwarf_location(struct ui_file *stream, gdb_byte **loc_ptr,
 	      && (*op_ptr != DW_OP_piece)
 	      && (*op_ptr != DW_OP_APPLE_uninit))
 	    error(_("DWARF-2 expression error: DW_OP_reg operations must be "
-		    "used either alone or in conjuction with DW_OP_piece."));
+		    "used either alone or in conjunction with DW_OP_piece."));
 	  /* APPLE LOCAL print register name instead of number: */
 	  fprintf_filtered(stream, "in register %s",
 			   REGISTER_NAME(DWARF2_REG_TO_REGNUM((int)reg)));

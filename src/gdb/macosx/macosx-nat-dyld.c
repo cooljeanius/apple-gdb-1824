@@ -4133,7 +4133,7 @@ show_shlib_path_substitutions_cmd(struct ui_file *file, int from_tty,
 
   if (shlib_path_substitutions)
     {
-      fprintf_filtered(file, _("Current shared library path substitions:\n"));
+      fprintf_filtered(file, _("Current shared library path substitutions:\n"));
       for (i = 0; shlib_path_substitutions[i] != NULL; i += 2)
 	{
 	  from = shlib_path_substitutions[i];
@@ -4143,11 +4143,13 @@ show_shlib_path_substitutions_cmd(struct ui_file *file, int from_tty,
 	}
     }
   else
-    fprintf_filtered(file, _("No shared library path substitions are currently set.\n"));
+    fprintf_filtered(file,
+		     _("No shared library path substitutions are currently set.\n"));
 
   if (shlib_path_subst_cmd_args)
-    fprintf_filtered(file, _("\nLast shared library pathname substition command was:\n"
-                             "set shlib-path-substitutions%s%s\n"),
+    fprintf_filtered(file,
+		     _("\nLast shared library pathname substitution command was:\n"
+		       "set shlib-path-substitutions%s%s\n"),
 		     (shlib_path_subst_cmd_args[0] ? " " : ""),
 		     shlib_path_subst_cmd_args);
 }

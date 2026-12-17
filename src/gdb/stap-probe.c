@@ -736,8 +736,8 @@ stap_parse_argument_conditionally (struct stap_parse_info *p)
 
       --p->inside_paren_p;
       if (*p->arg != ')')
-	error (_("Missign close-paren on expression `%s'."),
-	       p->saved_arg);
+	error(_("Missing close-paren on expression `%s'."),
+	      p->saved_arg);
 
       ++p->arg;
       if (p->inside_paren_p)

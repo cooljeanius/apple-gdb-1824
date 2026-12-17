@@ -235,7 +235,7 @@ delete_cmd(char *name, struct cmd_list_element **list)
  * giving a command that requires subcommands.  Also called by saying
  * just "help".)
  *
- *   I am going to split this into two seperate comamnds, help_cmd and
+ *   I am going to split this into two seperate commands, help_cmd and
  * help_list.
  */
 

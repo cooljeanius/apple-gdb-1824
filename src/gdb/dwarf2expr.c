@@ -437,7 +437,7 @@ execute_stack_op(struct dwarf_expr_context *ctx,
 	      && (*op_ptr != DW_OP_APPLE_uninit))
 	  /* APPLE LOCAL end variable initialized status  */
 	    error(_("DWARF-2 expression error: DW_OP_reg operations must be "
-		  "used either alone or in conjuction with DW_OP_piece."));
+		  "used either alone or in conjunction with DW_OP_piece."));
 
 	  result = op - DW_OP_reg0;
           result = dwarf2_frame_adjust_regnum(current_gdbarch, (int)result,
@@ -454,7 +454,7 @@ execute_stack_op(struct dwarf_expr_context *ctx,
 	      && (*op_ptr != DW_OP_APPLE_uninit))
 	  /* APPLE LOCAL end variable initialized status  */
 	    error(_("DWARF-2 expression error: DW_OP_reg operations must be "
-		  "used either alone or in conjuction with DW_OP_piece."));
+		  "used either alone or in conjunction with DW_OP_piece."));
 
           result = dwarf2_frame_adjust_regnum(current_gdbarch, (int)reg,
                                               eh_frame_p);

@@ -697,7 +697,7 @@ extern struct cmd_list_element *cmdlist;
  * giving a command that requires subcommands.  Also called by saying
  * just "help".)
  *
- *   I am going to split this into two seperate comamnds, help_cmd and
+ *   I am going to split this into two separate commands, help_cmd and
  * help_list: */
 void
 help_cmd(const char *command, struct ui_file *stream)
@@ -946,7 +946,7 @@ find_cmd(char *command, size_t len, struct cmd_list_element *clist,
    the section of text it matched, set *RESULT_LIST to point to the list in
    which the last word was matched, and will return a pointer to the cmd
    list element which the text matches.  It will return NULL if no match at
-   all was possible.  It will return -1 (cast appropriately, ick) if ambigous
+   all was possible.  It will return -1 (cast appropriately, ick) if ambiguous
    matches are possible; in this case *RESULT_LIST will be set to point to
    the list in which there are ambiguous choices (and *TEXT will be set to
    the ambiguous text string).
@@ -962,7 +962,7 @@ find_cmd(char *command, size_t len, struct cmd_list_element *clist,
    if no prefix command was ever found.  For example, in the case of "info a",
    "info" matches without ambiguity, but "a" could be "args" or "address", so
    *RESULT_LIST is set to the cmd_list_element for "info".  So in this case
-   RESULT_LIST should not be interpeted as a pointer to the beginning of a
+   RESULT_LIST should not be interpreted as a pointer to the beginning of a
    list; it simply points to a specific command.  In the case of an ambiguous
    return *TEXT is advanced past the last non-ambiguous prefix (e.g.
    "info t" can be "info types" or "info target"; upon return *TEXT has been
@@ -1176,7 +1176,7 @@ lookup_cmd(const char **line, struct cmd_list_element *list, const char *cmdtype
     }
   else if (c == (struct cmd_list_element *)-1)
     {
-      /* Ambigous.  Local values should be off prefixlist or called
+      /* Ambiguous.  Local values should be off prefixlist or called
          values.  */
       int local_allow_unknown = (last_list ? last_list->allow_unknown :
 				 allow_unknown);
@@ -1327,7 +1327,7 @@ deprecated_cmd_warning(const char **text)
 
    If LINE refers to an alias, *alias will point to that alias.
 
-   If LINE is a postfix command (i.e. one that is preceeded by a prefix
+   If LINE is a postfix command (i.e. one that is preceded by a prefix
    command) set *prefix_cmd.
 
    Set *cmd to point to the command LINE indicates.

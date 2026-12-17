@@ -1423,7 +1423,7 @@ mips_initialize (void)
 		    serial_write(mips_desc, srec, 8);
 
 		    if (serial_readchar(mips_desc, 0) >= 0)
-		      break;	/* Break immediatly if we get something from
+		      break;	/* Break immediately if we get something from
 				   the board. */
 		  }
 	      }

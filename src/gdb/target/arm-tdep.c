@@ -177,7 +177,7 @@ static const char *arm_register_name_strings[] ATTRIBUTE_USED =
 /* APPLE LOCAL START: Set f0-f7 and fps reg names blank so they
    don't show up in "info all-registers" or "info float" commands.
    We reserve the register numbers and register cache space for them
-   so we can maintian FSF gdbserver compatability. If these register
+   so we can maintain FSF gdbserver compatibility. If these register
    do need to be displayed, we can re-set the names to valid values
    using a new command.  */
   "",    "",    "",    "",	/* 16 17 18 19 */
@@ -707,7 +707,7 @@ thumb_expand_imm_c(uint32_t insn)
 /* APPLE LOCAL END: Centralize the prologue scan and skip code.  */
 
 /* Addresses for calling Thumb functions have the bit 0 set and if
-   bit 1 is set, it has to be thumb since it is NOT a mutliple of four.
+   bit 1 is set, it has to be thumb since it is NOT a multiple of four.
    Here are some macros to test, set, or clear bit 0 of addresses.  */
 #define IS_THUMB_ADDR(addr)	((addr) & 1)
 #define MAKE_THUMB_ADDR(addr)	((addr) | 1)
@@ -1597,7 +1597,7 @@ of function, aborting at 0x%s after consecutive zero opcodes\n",
 	      if (safe_read_memory_unsigned_integer(prologue_pc - 2, 2, &ulongest))
 		 {
 		    uint32_t prev_insn = ulongest;
-		    if ((prev_insn & 0xffffff80) == 0xb080)	/* sub sp, #n (subtract immediated from SP)  */
+		    if ((prev_insn & 0xffffff80) == 0xb080)	/* sub sp, #n (subtract immediate from SP)  */
 		      {
 			/* We found some pretend arguments just before our
 			   PUSH instruction, so this is the start of the
@@ -2866,7 +2866,7 @@ static const struct frame_unwind arm_macosx_sigtramp_frame_unwind = {
 static const struct frame_unwind *
 arm_macosx_sigtramp_unwind_sniffer(struct frame_info *next_frame)
 {
-  /* Function statics that will keep a cached address range from the
+  /* Function static variables that will keep a cached address range from the
      expensive find_pc_partial_function function results.  */
   static struct minimal_symbol *g_sigtramp_msymbol = NULL;
   static CORE_ADDR g_sigtramp_start = 0;
@@ -3236,7 +3236,7 @@ arm_push_dummy_call(struct gdbarch *gdbarch ATTRIBUTE_UNUSED,
       si = pop_stack_item(si);
     }
 
-  /* Finally, update teh SP register: */
+  /* Finally, update the SP register: */
   regcache_cooked_write_unsigned(regcache, ARM_SP_REGNUM, sp);
 
   return sp;
@@ -4861,7 +4861,7 @@ arm_get_next_pc (CORE_ADDR pc)
 	case 0x1: /* CPS, SETEND.  */
 	case 0x2: /* Advanced SIMD data-processing instructions.  */
 	case 0x3: /* Advanced SIMD data-processing instructions.  */
-	case 0x4: /* Advanced SIMD elem or struc load/store inst, PLI.  */
+	case 0x4: /* Advanced SIMD elem or struct load/store inst, PLI.  */
 	case 0x5: /* PLD, CLREX, DSB, DMB, ISB.  */
 	case 0x6: /* PLI.  */
 	case 0x7: /* PLD.  */
@@ -5317,7 +5317,7 @@ static const gdb_byte arm_default_thumb_be_breakpoint[] = THUMB_BE_BREAKPOINT;
    breakpoint should be inserted.  */
 
 /* XXX ??? from old tm-arm.h: if we are using RDP, then we are inserting
-   breakpoints and storing their handles instread of what was in
+   breakpoints and storing their handles instead of what was in
    memory. It is nice that this is the same size as a handle -
    otherwise remote-rdp will have to change.  */
 
@@ -5628,7 +5628,7 @@ arm_store_return_value(struct type *type, struct regcache *regs,
 	{
 	  /* Integral values greater than one word are stored in consecutive
 	     registers starting with r0.  This will always be a multiple of
-	     the regiser size.  */
+	     the register size.  */
 	  int len = TYPE_LENGTH(type);
 	  int regno = ARM_A1_REGNUM;
 
@@ -5769,7 +5769,7 @@ set_arm_command(const char *args ATTRIBUTE_UNUSED,
 		int from_tty ATTRIBUTE_UNUSED)
 {
   printf_unfiltered(_("\
-\"set arm\" must be followed by an apporpriate subcommand.\n"));
+\"set arm\" must be followed by an appropriate subcommand.\n"));
   help_list(setarmcmdlist, "set arm ", all_commands, gdb_stdout);
 }
 
@@ -6093,12 +6093,11 @@ arm_register_reggroup_p(struct gdbarch *gdbarch, int regnum,
 
 
 /* Initialize the current architecture based on INFO.  If possible,
-   re-use an architecture from ARCHES, which is a list of
+   reuse an architecture from ARCHES, which is a list of
    architectures already created during this debugging session.
 
    Called e.g. at program startup, when reading a core file, and when
    reading a binary file.  */
-
 static struct gdbarch *
 arm_gdbarch_init(struct gdbarch_info info, struct gdbarch_list *arches)
 {
