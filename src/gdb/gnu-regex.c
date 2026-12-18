@@ -34,6 +34,9 @@
 # include <config.h>
 #endif
 
+#include "ansidecl.h" /* for ATTRIBUTE_FALLTHROUGH */
+#include "libiberty.h" /* for xmalloc/xrealloc/xfree */
+
 #ifndef PARAMS
 # if defined __GNUC__ || (defined __STDC__ && __STDC__)
 #  define PARAMS(args) args
@@ -952,8 +955,7 @@ reg_syntax_t re_syntax_options;
    defined in gnu-regex.h.  We return the old syntax.  */
 
 reg_syntax_t
-re_set_syntax (syntax)
-    reg_syntax_t syntax;
+re_set_syntax(reg_syntax_t syntax)
 {
   reg_syntax_t ret = re_syntax_options;
 
@@ -1787,11 +1789,8 @@ static boolean group_in_compile_stack _RE_ARGS ((compile_stack_type
   return (xfree (compile_stack.stack), value)
 
 static reg_errcode_t
-regex_compile (pattern, size, syntax, bufp)
-     const char *pattern;
-     size_t size;
-     reg_syntax_t syntax;
-     struct re_pattern_buffer *bufp;
+regex_compile(const char *pattern, size_t size, reg_syntax_t syntax,
+	      struct re_pattern_buffer *bufp)
 {
   /* We fetch characters from PATTERN here.  Even though PATTERN is
      `char *' (i.e., signed), we declare these variables as unsigned, so
@@ -1941,6 +1940,7 @@ regex_compile (pattern, size, syntax, bufp)
           if ((syntax & RE_BK_PLUS_QM)
               || (syntax & RE_LIMITED_OPS))
             goto normal_char;
+	  ATTRIBUTE_FALLTHROUGH;
         handle_plus:
         case '*':
           /* If there is no previous pattern... */
@@ -2952,11 +2952,8 @@ insert_op2(re_opcode_t op, unsigned char *loc, int arg1, int arg2,
 /* P points to just after a ^ in PATTERN.  Return true if that ^ comes
    after an alternative or a begin-subexpression.  We assume there is at
    least one character before the ^.  */
-
 static boolean
-at_begline_loc_p (pattern, p, syntax)
-    const char *pattern, *p;
-    reg_syntax_t syntax;
+at_begline_loc_p(const char *pattern, const char *p, reg_syntax_t syntax)
 {
   const char *prev = p - 2;
   boolean prev_prev_backslash = prev > pattern && prev[-1] == '\\';
@@ -2971,11 +2968,8 @@ at_begline_loc_p (pattern, p, syntax)
 
 /* The dual of at_begline_loc_p.  This one is for $.  We assume there is
    at least one character after the $, i.e., `P < PEND'.  */
-
 static boolean
-at_endline_loc_p (p, pend, syntax)
-    const char *p, *pend;
-    reg_syntax_t syntax;
+at_endline_loc_p(const char *p, const char *pend, reg_syntax_t syntax)
 {
   const char *next = p;
   boolean next_backslash = *next == '\\';
@@ -3019,15 +3013,11 @@ group_in_compile_stack(compile_stack_type compile_stack, regnum_t regnum)
 
    We use these short variable names so we can use the same macros as
    `regex_compile' itself.  */
-
 static reg_errcode_t
-compile_range (p_ptr, pend, translate, syntax, b)
-    const char **p_ptr, *pend;
-    RE_TRANSLATE_TYPE translate;
-    reg_syntax_t syntax;
-    unsigned char *b;
+compile_range(const char **p_ptr, const char *pend, RE_TRANSLATE_TYPE translate,
+	      reg_syntax_t syntax, unsigned char *b)
 {
-  unsigned this_char;
+  unsigned int this_char;
 
   const char *p = *p_ptr;
   unsigned int range_start, range_end;
@@ -3383,13 +3373,9 @@ weak_alias (__re_compile_fastmap, re_compile_fastmap)
    Unless this function is called, the first search or match using
    PATTERN_BUFFER will allocate its own register data, without
    freeing the old data.  */
-
 void
-re_set_registers (bufp, regs, num_regs, starts, ends)
-    struct re_pattern_buffer *bufp;
-    struct re_registers *regs;
-    unsigned num_regs;
-    regoff_t *starts, *ends;
+re_set_registers(struct re_pattern_buffer *bufp, struct re_registers *regs,
+		 unsigned int num_regs, regoff_t *starts, regoff_t *ends)
 {
   if (num_regs)
     {
@@ -3413,13 +3399,9 @@ weak_alias (__re_set_registers, re_set_registers)
 
 /* Like re_search_2, below, but only one string is specified, and
    doesn't let you say where to stop matching. */
-
 int
-re_search (bufp, string, size, startpos, range, regs)
-     struct re_pattern_buffer *bufp;
-     const char *string;
-     int size, startpos, range;
-     struct re_registers *regs;
+re_search(struct re_pattern_buffer *bufp, const char *string, int size,
+	  int startpos, int range, struct re_registers *regs)
 {
   return re_search_2 (bufp, NULL, 0, string, size, startpos, range,
 		      regs, size);
@@ -3449,16 +3431,10 @@ weak_alias (__re_search, re_search)
    We return either the position in the strings at which the match was
    found, -1 if no match, or -2 if error (such as failure
    stack overflow).  */
-
 int
-re_search_2 (bufp, string1, size1, string2, size2, startpos, range, regs, stop)
-     struct re_pattern_buffer *bufp;
-     const char *string1, *string2;
-     int size1, size2;
-     int startpos;
-     int range;
-     struct re_registers *regs;
-     int stop;
+re_search_2(struct re_pattern_buffer *bufp, const char *string1, int size1,
+	    const char *string2, int size2, int startpos, int range,
+	    struct re_registers *regs, int stop)
 {
   int val;
   register char *fastmap = bufp->fastmap;
@@ -3672,11 +3648,8 @@ weak_alias (__re_search_2, re_search_2)
 /* re_match is like re_match_2 except it takes only a single string.  */
 
 int
-re_match (bufp, string, size, pos, regs)
-     struct re_pattern_buffer *bufp;
-     const char *string;
-     int size, pos;
-     struct re_registers *regs;
+re_match(struct re_pattern_buffer *bufp, const char *string, int size, int pos,
+	 struct re_registers *regs)
 {
   int result = re_match_2_internal (bufp, NULL, 0, string, size,
 				    pos, regs, size);
@@ -3738,13 +3711,9 @@ weak_alias (__re_match_2, re_match_2)
 /* This is a separate function so that we can force an alloca cleanup
    afterwards.  */
 static int
-re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
-     struct re_pattern_buffer *bufp;
-     const char *string1, *string2;
-     int size1, size2;
-     int pos;
-     struct re_registers *regs;
-     int stop;
+re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
+		    int size1, const char *string2, int size2, int pos,
+		    struct re_registers *regs, int stop)
 {
   /* General temporaries.  */
   int mcnt;
@@ -4214,24 +4183,24 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
 	case charset_not:
 	  {
 	    register unsigned char c;
-	    boolean not = (re_opcode_t) *(p - 1) == charset_not;
+	    boolean isnot = (re_opcode_t)*(p - 1) == charset_not;
 
-            DEBUG_PRINT2 ("EXECUTING charset%s.\n", not ? "_not" : "");
+	    DEBUG_PRINT2("EXECUTING charset%s.\n", isnot ? "_not" : "");
 
-	    PREFETCH ();
-	    c = TRANSLATE (*d); /* The character to match.  */
+	    PREFETCH();
+	    c = TRANSLATE(*d); /* The character to match.  */
 
-            /* Cast to `unsigned' instead of `unsigned char' in case the
+	    /* Cast to `unsigned int' instead of `unsigned char' in case the
                bit list is a full 32 bytes long.  */
-	    if (c < (unsigned) (*p * BYTEWIDTH)
-		&& p[1 + c / BYTEWIDTH] & (1 << (c % BYTEWIDTH)))
-	      not = !not;
+	    if (c < (unsigned int)(*p * BYTEWIDTH)
+		&& p[1 + (c / BYTEWIDTH)] & (1 << (c % BYTEWIDTH)))
+	      isnot = !isnot;
 
-	    p += 1 + *p;
+	    p += (1 + *p);
 
-	    if (!not) goto fail;
+	    if (!isnot) goto fail;
 
-	    SET_REGS_MATCHED ();
+	    SET_REGS_MATCHED();
             d++;
 	    break;
 	  }
@@ -4362,6 +4331,7 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
                 {
                   case jump_n:
 		    is_a_jump_n = true;
+		    ATTRIBUTE_FALLTHROUGH;
                   case pop_failure_jump:
 		  case maybe_pop_jump:
 		  case jump:
@@ -4698,18 +4668,18 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
 		else if ((re_opcode_t) p1[3] == charset
 			 || (re_opcode_t) p1[3] == charset_not)
 		  {
-		    int not = (re_opcode_t) p1[3] == charset_not;
+		    int isnot = (re_opcode_t)p1[3] == charset_not;
 
-		    if (c < (unsigned char) (p1[4] * BYTEWIDTH)
-			&& p1[5 + c / BYTEWIDTH] & (1 << (c % BYTEWIDTH)))
-		      not = !not;
+		    if (c < (unsigned char)(p1[4] * BYTEWIDTH)
+			&& p1[5 + (c / BYTEWIDTH)] & (1 << (c % BYTEWIDTH)))
+		      isnot = !isnot;
 
-                    /* `not' is equal to 1 if c would match, which means
-                        that we can't change to pop_failure_jump.  */
-		    if (!not)
+		    /* `isnot' is equal to 1 if c would match, which means
+		     * that we cannot change to pop_failure_jump.  */
+		    if (!isnot)
                       {
-  		        p[-3] = (unsigned char) pop_failure_jump;
-                        DEBUG_PRINT1 ("  No match => pop_failure_jump.\n");
+			p[-3] = (unsigned char)pop_failure_jump;
+			DEBUG_PRINT1("  No match => pop_failure_jump.\n");
                       }
 		  }
 	      }
@@ -4718,7 +4688,7 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
 #ifdef DEBUG
 		register unsigned char c
                   = *p2 == (unsigned char) endline ? '\n' : p2[2];
-#endif
+#endif /* DEBUG */
 
 #if 0
                 if ((re_opcode_t) p1[3] == exactn
@@ -4781,7 +4751,7 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
 	      goto unconditional_jump;
 	    }
         /* Note fall through.  */
-
+	ATTRIBUTE_FALLTHROUGH;
 
 	/* The end of a simple repeat has a pop_failure_jump back to
            its matching on_failure_jump, where the latter will push a
@@ -4814,6 +4784,7 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
 	  DEBUG_PRINT2 ("\n0x%x: ", p);
 #endif
           /* Note fall through.  */
+	  ATTRIBUTE_FALLTHROUGH;
 
         /* Unconditionally jump (without popping any failure points).  */
         case jump:
@@ -5095,6 +5066,7 @@ re_match_2_internal (bufp, string1, size1, string2, size2, pos, regs, stop)
                 {
                 case jump_n:
                   is_a_jump_n = true;
+		  ATTRIBUTE_FALLTHROUGH;
                 case maybe_pop_jump:
                 case pop_failure_jump:
                 case jump:
@@ -5357,6 +5329,7 @@ common_op_match_null_string_p(unsigned char **p, unsigned char *end,
 
     case set_number_at:
       p1 += 4;
+      break; /* I think? */
 
     default:
       /* All other opcodes mean we cannot match the empty string.  */
@@ -5439,8 +5412,7 @@ char *
    regcomp/regexec below without link errors.  */
 weak_function
 #endif
-re_comp (s)
-    const char *s;
+re_comp(const char *s)
 {
   reg_errcode_t ret;
 
@@ -5483,8 +5455,7 @@ int
 #ifdef _LIBC
 weak_function
 #endif
-re_exec (s)
-    const char *s;
+re_exec(const char *s)
 {
   const int len = strlen (s);
   return
@@ -5530,12 +5501,8 @@ re_exec (s)
 
    It returns 0 if it succeeds, nonzero if it doesn't.  (See gnu-regex.h for
    the return codes and their meanings.)  */
-
 int
-gdb_regcomp (preg, pattern, cflags)
-    regex_t *preg;
-    const char *pattern;
-    int cflags;
+gdb_regcomp(regex_t *preg, const char *pattern, int cflags)
 {
   reg_errcode_t ret;
   reg_syntax_t syntax
@@ -5611,14 +5578,9 @@ weak_alias (__regcomp, regcomp)
    string; if REG_NOTEOL is set, then $ does not match at the end.
 
    We return 0 if we find a match and REG_NOMATCH if not.  */
-
 int
-gdb_regexec (preg, string, nmatch, pmatch, eflags)
-    const regex_t *preg;
-    const char *string;
-    size_t nmatch;
-    regmatch_t pmatch[];
-    int eflags;
+gdb_regexec(const regex_t *preg, const char *string, size_t nmatch,
+	    regmatch_t pmatch[], int eflags)
 {
   int ret;
   struct re_registers regs;
@@ -5678,14 +5640,9 @@ weak_alias (__regexec, regexec)
 
 
 /* Returns a message corresponding to an error code, ERRCODE, returned
-   from either regcomp or regexec.   We don't use PREG here.  */
-
+   from either regcomp or regexec.   We avoid use of PREG here.  */
 size_t
-__regerror (errcode, preg, errbuf, errbuf_size)
-    int errcode;
-    const regex_t *preg;
-    char *errbuf;
-    size_t errbuf_size;
+__regerror(int errcode, const regex_t *preg, char *errbuf, size_t errbuf_size)
 {
   const char *msg;
   size_t msg_size;
@@ -5725,26 +5682,24 @@ weak_alias (__regerror, regerror)
 #endif
 
 
-/* Free dynamically allocated space used by PREG.  */
-
+/* Free dynamically allocated space used by PREG: */
 void
-gdb_regfree (preg)
-    regex_t *preg;
+gdb_regfree(regex_t *preg)
 {
   if (preg->buffer != NULL)
-    xfree (preg->buffer);
+    xfree(preg->buffer);
   preg->buffer = NULL;
 
   preg->allocated = 0;
   preg->used = 0;
 
   if (preg->fastmap != NULL)
-    xfree (preg->fastmap);
+    xfree(preg->fastmap);
   preg->fastmap = NULL;
   preg->fastmap_accurate = 0;
 
   if (preg->translate != NULL)
-    xfree (preg->translate);
+    xfree(preg->translate);
   preg->translate = NULL;
 }
 #ifdef _LIBC
@@ -5752,3 +5707,5 @@ weak_alias (__regfree, regfree)
 #endif
 
 #endif /* not emacs  */
+
+/* EOF */

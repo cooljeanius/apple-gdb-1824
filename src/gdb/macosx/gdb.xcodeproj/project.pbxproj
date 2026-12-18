@@ -12407,6 +12407,8 @@
 		A5FC806630C4C2430070866A /* fr-dr.s */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.asm; path = "fr-dr.s"; sourceTree = "<group>"; };
 		A5FC809830C5DEA20070866A /* check-gdbarch.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "check-gdbarch.py"; sourceTree = "<group>"; };
 		A5FC809930C5DEA20070866A /* check-include-guards.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "check-include-guards.py"; sourceTree = "<group>"; };
+		A5FC809E30D5AD420070866A /* gnu-regex.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "gnu-regex.h"; sourceTree = "<group>"; };
+		A5FC809F30D5AD420070866A /* gnu-regex.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "gnu-regex.c"; sourceTree = "<group>"; };
 		A5FE698F1A9E935D005583F9 /* macosx-nat-info.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "macosx-nat-info.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -13360,6 +13362,8 @@
 				2609D5020E82C40B008125DE /* gdbthread.h */,
 				2609D61E0E82C40B008125DE /* gdbtypes.c */,
 				2609D61F0E82C40B008125DE /* gdbtypes.h */,
+				A5FC809E30D5AD420070866A /* gnu-regex.h */,
+				A5FC809F30D5AD420070866A /* gnu-regex.c */,
 				2609D6240E82C40B008125DE /* gnu-v2-abi.c */,
 				2609D6250E82C40B008125DE /* gnu-v2-abi.h */,
 				2609D6260E82C40B008125DE /* gnu-v3-abi.c */,
