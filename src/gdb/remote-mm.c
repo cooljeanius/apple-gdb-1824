@@ -87,7 +87,11 @@ static int mm_memory_space(CORE_ADDR *);
 extern int kbd_raw(void);
 extern int kbd_restore(void);
 
-#define FREEZE_MODE     (read_register(CPS_REGNUM) && 0x400)
+#ifdef CPS_REGNUM
+# define FREEZE_MODE     (read_register(CPS_REGNUM) && 0x400)
+#else
+# define FREEZE_MODE     (0x400)
+#endif /* CPS_REGNUM */
 #define USE_SHADOW_PC	((processor_type == a29k_freeze_mode) && FREEZE_MODE)
 
 /* FIXME: Replace with `set remotedebug'.  */
@@ -1421,11 +1425,11 @@ kbd_restore(void)
  * Returns 0/-1 on success/failure.
  */
 static int
-fetch_register (int regno)
+fetch_register(int regno)
 {
   int result;
   out_msg_buf->read_req_msg.code = READ_REQ;
-  out_msg_buf->read_req_msg.length = 4 * 3;
+  out_msg_buf->read_req_msg.length = (4 * 3);
   out_msg_buf->read_req_msg.byte_count = 4;
 
   if (regno == GR1_REGNUM)
@@ -1433,40 +1437,46 @@ fetch_register (int regno)
       out_msg_buf->read_req_msg.memory_space = GLOBAL_REG;
       out_msg_buf->read_req_msg.address = 1;
     }
-  else if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
+#if defined(GR96_REGNUM)
+  else if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
     {
       out_msg_buf->read_req_msg.memory_space = GLOBAL_REG;
-      out_msg_buf->read_req_msg.address = (regno - GR96_REGNUM) + 96;
+      out_msg_buf->read_req_msg.address = ((regno - GR96_REGNUM) + 96);
     }
+#endif /* GR96_REGNUM */
 #if defined(GR64_REGNUM)
-  else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
+  else if ((regno >= GR64_REGNUM) && (regno < (GR64_REGNUM + 32)))
     {
       out_msg_buf->read_req_msg.memory_space = GLOBAL_REG;
-      out_msg_buf->read_req_msg.address = (regno - GR64_REGNUM) + 64;
+      out_msg_buf->read_req_msg.address = ((regno - GR64_REGNUM) + 64);
     }
 #endif /* GR64_REGNUM */
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
+#if defined(LR0_REGNUM)
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
     {
       out_msg_buf->read_req_msg.memory_space = LOCAL_REG;
       out_msg_buf->read_req_msg.address = (regno - LR0_REGNUM);
     }
-  else if (regno >= FPE_REGNUM && regno <= EXO_REGNUM)
+#endif /* LR0_REGNUM */
+#if defined(FPE_REGNUM) && defined(EXO_REGNUM)
+  else if ((regno >= FPE_REGNUM) && (regno <= EXO_REGNUM))
     {
       int val = -1;
-      supply_register (160 + (regno - FPE_REGNUM), &val);
+      supply_register((160 + (regno - FPE_REGNUM)), &val);
       return 0;			/* Pretend Success */
     }
+#endif /* FPE_REGNUM && EXO_REGNUM */
   else
     {
       out_msg_buf->read_req_msg.memory_space = SPECIAL_REG;
-      out_msg_buf->read_req_msg.address = regnum_to_srnum (regno);
+      out_msg_buf->read_req_msg.address = regnum_to_srnum(regno);
     }
 
-  msg_send_serial (out_msg_buf);
+  msg_send_serial(out_msg_buf);
 
-  if (expect_msg (READ_ACK, in_msg_buf, 1))
+  if (expect_msg(READ_ACK, in_msg_buf, 1))
     {
-      supply_register (regno, &(in_msg_buf->read_r_ack_msg.data[0]));
+      supply_register(regno, &(in_msg_buf->read_r_ack_msg.data[0]));
       result = 0;
     }
   else
@@ -1480,14 +1490,14 @@ fetch_register (int regno)
  * Returns 0/-1 on success/failure.
  */
 static int
-store_register (int regno)
+store_register(int regno)
 {
   int result;
 
   out_msg_buf->write_req_msg.code = WRITE_REQ;
-  out_msg_buf->write_req_msg.length = 4 * 4;
+  out_msg_buf->write_req_msg.length = (4 * 4);
   out_msg_buf->write_req_msg.byte_count = 4;
-  out_msg_buf->write_r_msg.data[0] = read_register (regno);
+  out_msg_buf->write_r_msg.data[0] = read_register(regno);
 
   if (regno == GR1_REGNUM)
     {
@@ -1499,39 +1509,45 @@ store_register (int regno)
        * into the registers array, not the value of the register fetched from
        * the inferior.
        */
-      registers_changed ();
+      registers_changed();
     }
 #if defined(GR64_REGNUM)
-  else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
+  else if ((regno >= GR64_REGNUM) && (regno < (GR64_REGNUM + 32)))
     {
       out_msg_buf->write_req_msg.memory_space = GLOBAL_REG;
-      out_msg_buf->write_req_msg.address = (regno - GR64_REGNUM) + 64;
+      out_msg_buf->write_req_msg.address = ((regno - GR64_REGNUM) + 64);
     }
 #endif /* GR64_REGNUM */
-  else if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
+#if defined(GR96_REGNUM)
+  else if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
     {
       out_msg_buf->write_req_msg.memory_space = GLOBAL_REG;
-      out_msg_buf->write_req_msg.address = (regno - GR96_REGNUM) + 96;
+      out_msg_buf->write_req_msg.address = ((regno - GR96_REGNUM) + 96);
     }
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
+#endif /* GR96_REGNUM */
+#if defined(LR0_REGNUM)
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
     {
       out_msg_buf->write_req_msg.memory_space = LOCAL_REG;
       out_msg_buf->write_req_msg.address = (regno - LR0_REGNUM);
     }
-  else if (regno >= FPE_REGNUM && regno <= EXO_REGNUM)
+#endif /* LR0_REGNUM */
+#if defined(FPE_REGNUM) && defined(EXO_REGNUM)
+  else if ((regno >= FPE_REGNUM) && (regno <= EXO_REGNUM))
     {
       return 0;			/* Pretend Success */
     }
+#endif /* FPE_REGNUM && EXO_REGNUM */
   else
     /* An unprotected or protected special register */
     {
       out_msg_buf->write_req_msg.memory_space = SPECIAL_REG;
-      out_msg_buf->write_req_msg.address = regnum_to_srnum (regno);
+      out_msg_buf->write_req_msg.address = regnum_to_srnum(regno);
     }
 
-  msg_send_serial (out_msg_buf);
+  msg_send_serial(out_msg_buf);
 
-  if (expect_msg (WRITE_ACK, in_msg_buf, 1))
+  if (expect_msg(WRITE_ACK, in_msg_buf, 1))
     {
       result = 0;
     }
@@ -1550,32 +1566,58 @@ regnum_to_srnum (int regno)
 {
   switch (regno)
     {
+#ifdef VAB_REGNUM
     case VAB_REGNUM:
       return (0);
+#endif /* VAB_REGNUM */
+#ifdef OPS_REGNUM
     case OPS_REGNUM:
       return (1);
+#endif /* OPS_REGNUM */
+#ifdef CPS_REGNUM
     case CPS_REGNUM:
       return (2);
+#endif /* CPS_REGNUM */
+#ifdef CFG_REGNUM
     case CFG_REGNUM:
       return (3);
+#endif /* CFG_REGNUM */
+#ifdef CHA_REGNUM
     case CHA_REGNUM:
       return (4);
+#endif /* CHA_REGNUM */
+#ifdef CHD_REGNUM
     case CHD_REGNUM:
       return (5);
+#endif /* CHD_REGNUM */
+#ifdef CHC_REGNUM
     case CHC_REGNUM:
       return (6);
+#endif /* CHC_REGNUM */
+#ifdef RBP_REGNUM
     case RBP_REGNUM:
       return (7);
+#endif /* RBP_REGNUM */
+#ifdef TMC_REGNUM
     case TMC_REGNUM:
       return (8);
+#endif /* TMC_REGNUM */
+#ifdef TMR_REGNUM
     case TMR_REGNUM:
       return (9);
+#endif /* TMR_REGNUM */
+#ifdef NPC_REGNUM
     case NPC_REGNUM:
       return (USE_SHADOW_PC ? (20) : (10));
+#endif /* NPC_REGNUM */
+#if defined(PC_REGNUM) && defined(USE_SHADOW_PC) && defined(FREEZE_MODE)
     case PC_REGNUM:
       return (USE_SHADOW_PC ? (21) : (11));
+#endif /* PC_REGNUM && USE_SHADOW_PC && FREEZE_MODE */
+#ifdef PC2_REGNUM
     case PC2_REGNUM:
       return (USE_SHADOW_PC ? (22) : (12));
+#endif /* PC2_REGNUM */
 #ifdef MMU_REGNUM
     case MMU_REGNUM:
       return (13);

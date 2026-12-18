@@ -43,9 +43,45 @@
 #include "target.h"
 #include "gdbcore.h"
 
+#ifdef HAVE_SYS_IOCTL_H
+# ifndef USE_OLD_TTY
+#  define USE_OLD_TTY 1
+# endif /* !USE_OLD_TTY */
+# include <sys/ioctl.h>
+#endif /* HAVE_SYS_IOCTL_H */
+
 extern struct target_ops eb_ops;	/* Forward declaration */
 
-static void eb_close ();
+extern void eb_timer(int);
+
+extern int damn_b(int);
+
+extern void eb_open(const char *, int);
+
+static void eb_close(int);
+
+extern void eb_detach(const char *, int);
+
+extern void eb_resume(ptid_t, int, enum target_signal);
+
+extern ptid_t eb_wait(ptid_t, struct target_waitstatus *, void *);
+
+extern void eb_fetch_register(int);
+
+extern void eb_store_register(int);
+
+extern void eb_prepare_to_store(void);
+
+extern int eb_xfer_inferior_memory(CORE_ADDR, char *, int, int,
+				   struct mem_attrib *, struct target_ops *);
+
+extern void eb_files_info(void);
+
+extern int eb_write_inferior_memory(CORE_ADDR, char *, int);
+
+extern int eb_read_inferior_memory(CORE_ADDR, char *, int);
+
+extern void eb_mourn_inferior(void);
 
 #define LOG_FILE "eb.log"
 #if defined (LOG_FILE)
@@ -97,14 +133,14 @@ readchar (void)
 /* Keep discarding input from the remote system, until STRING is found.
    Let the user break out immediately.  */
 static void
-expect (char *string)
+expect(const char *string)
 {
-  char *p = string;
+  const char *p = string;
 
   immediate_quit++;
   while (1)
     {
-      if (readchar () == *p)
+      if (readchar() == *p)
 	{
 	  p++;
 	  if (*p == '\0')
@@ -180,6 +216,8 @@ get_hex_byte (char *byt)
   *byt = val;
 }
 
+extern void supply_register(int, char *);
+
 /* Get N 32-bit words from remote, each preceded by a space,
    and put them in registers starting at REGNO.  */
 static void
@@ -205,12 +243,12 @@ get_hex_regs (int n, int regno)
 volatile int n_alarms;
 
 void
-eb_timer (void)
+eb_timer(int unused ATTRIBUTE_UNUSED)
 {
-# if 0
+# if defined(DEBUG_KERNEL)
   if (kiodebug)
     printf ("eb_timer called\n");
-# endif /* 0 */
+# endif /* DEBUG_KERNEL */
   n_alarms++;
 }
 #endif /* !HAVE_TERMIO */
@@ -231,7 +269,8 @@ static int need_artificial_trap = 0;
 /* This is called not only when we first attach, but also when the
    user types "run" after having attached.  */
 static void
-eb_create_inferior (char *execfile, char *args, char **env)
+eb_create_inferior(char *execfile, char *args, char **env,
+		   int unused ATTRIBUTE_UNUSED)
 {
   int entry_pt;
 
@@ -365,8 +404,9 @@ baudtab[] =
   ,
 };
 
+/* */
 int
-damn_b (int rate)
+damn_b(int rate)
 {
   int i;
 
@@ -384,11 +424,11 @@ damn_b (int rate)
 static int baudrate = 9600;
 static char *dev_name;
 void
-eb_open (char *name, int from_tty)
+eb_open(const char *name, int from_tty)
 {
   TERMINAL sg;
 
-  char *p;
+  const char *p;
 
   target_preopen (from_tty);
 
@@ -397,16 +437,15 @@ eb_open (char *name, int from_tty)
   if (name == 0)
     goto erroid;
 
-  for (p = name;
-       *p != '\0' && !isspace (*p); p++)
+  for (p = name; (*p != '\0') && !isspace(*p); p++)
     ;
   if (*p == '\0')
   erroid:
     error ("\
 Please include the name of the device for the serial port,\n\
 the baud rate, and the name of the program to run on the remote system.");
-  dev_name = alloca (p - name + 1);
-  strncpy (dev_name, name, p - name);
+  dev_name = (char *)alloca((p - name) + 1);
+  strncpy(dev_name, name, (p - name));
   dev_name[p - name] = '\0';
 
   /* Skip over the whitespace after dev_name */
@@ -482,7 +521,6 @@ the baud rate, and the name of the program to run on the remote system.");
 static void
 eb_close (int quitting)
 {
-
   /* Due to a bug in Unix, fclose closes not only the stdio stream,
      but also the file descriptor.  So we don't actually close
      eb_desc.  */
@@ -510,17 +548,16 @@ eb_close (int quitting)
    Use this when you want to detach and do something else
    with your gdb.  */
 void
-eb_detach (int from_tty)
+eb_detach(const char *unused ATTRIBUTE_UNUSED, int from_tty)
 {
   pop_target ();		/* calls eb_close to do the real work */
   if (from_tty)
     printf ("Ending remote %s debugging\n", target_shortname);
 }
 
-/* Tell the remote machine to resume.  */
-
+/* Tell the remote machine to resume: */
 void
-eb_resume (ptid_t ptid, int step, enum target_signal sig)
+eb_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   if (step)
     {
@@ -558,9 +595,9 @@ eb_resume (ptid_t ptid, int step, enum target_signal sig)
 
 /* Wait until the remote machine stops, then return,
    storing status in STATUS just as `wait' would.  */
-
 ptid_t
-eb_wait (ptid_t ptid, struct target_waitstatus *status)
+eb_wait(ptid_t ptid, struct target_waitstatus *status,
+	void *unused ATTRIBUTE_UNUSED)
 {
   /* Strings to look for.  '?' means match any single character.
      Note that with the algorithm we use, the initial character
@@ -663,19 +700,19 @@ get_reg_name (int regno)
 {
   static char buf[80];
   if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
-    sprintf (buf, "GR%03d", regno - GR96_REGNUM + 96);
+    snprintf(buf, sizeof(buf), "GR%03d", regno - GR96_REGNUM + 96);
   else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
-    sprintf (buf, "LR%03d", regno - LR0_REGNUM);
+    snprintf(buf, sizeof(buf), "LR%03d", regno - LR0_REGNUM);
   else if (regno == Q_REGNUM)
     strcpy (buf, "SR131");
   else if (regno >= BP_REGNUM && regno <= CR_REGNUM)
-    sprintf (buf, "SR%03d", regno - BP_REGNUM + 133);
+    snprintf(buf, sizeof(buf), "SR%03d", regno - BP_REGNUM + 133);
   else if (regno == ALU_REGNUM)
     strcpy (buf, "SR132");
   else if (regno >= IPC_REGNUM && regno <= IPB_REGNUM)
-    sprintf (buf, "SR%03d", regno - IPC_REGNUM + 128);
+    snprintf(buf, sizeof(buf), "SR%03d", regno - IPC_REGNUM + 128);
   else if (regno >= VAB_REGNUM && regno <= LRU_REGNUM)
-    sprintf (buf, "SR%03d", regno - VAB_REGNUM);
+    snprintf(buf, sizeof(buf), "SR%03d", regno - VAB_REGNUM);
   else if (regno == GR1_REGNUM)
     strcpy (buf, "GR001");
   return buf;
@@ -699,14 +736,14 @@ eb_fetch_registers (void)
      and not to the program being debugged.  */
   write (eb_desc, "\001\n");
   expect_prompt ();
-#endif
+#endif /* 0 */
 
   write (eb_desc, "dw gr96,gr127\n", 14);
   for (reg_index = 96, regnum_index = GR96_REGNUM;
        reg_index < 128;
        reg_index += 4, regnum_index += 4)
     {
-      sprintf (tempbuf, "GR%03d ", reg_index);
+      snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
       expect (tempbuf);
       get_hex_regs (4, regnum_index);
       expect ("\n");
@@ -716,13 +753,13 @@ eb_fetch_registers (void)
     {
       /* The PC has a tendency to hang if we get these
          all in one fell swoop ("dw lr0,lr127").  */
-      sprintf (tempbuf, "dw lr%d\n", i);
+      snprintf(tempbuf, sizeof(tempbuf), "dw lr%d\n", i);
       write (eb_desc, tempbuf, strlen (tempbuf));
       for (reg_index = i, regnum_index = LR0_REGNUM + i;
 	   reg_index < i + 32;
 	   reg_index += 4, regnum_index += 4)
 	{
-	  sprintf (tempbuf, "LR%03d ", reg_index);
+	  snprintf(tempbuf, sizeof(tempbuf), "LR%03d ", reg_index);
 	  expect (tempbuf);
 	  get_hex_regs (4, regnum_index);
 	  expect ("\n");
@@ -754,7 +791,7 @@ eb_fetch_registers (void)
        regnum_index <= LRU_REGNUM;
        regnum_index += 4, reg_index += 4)
     {
-      sprintf (tempbuf, "SR%03d ", reg_index);
+      snprintf(tempbuf, sizeof(tempbuf), "SR%03d ", reg_index);
       expect (tempbuf);
       get_hex_regs (reg_index == 12 ? 3 : 4, regnum_index);
       expect ("\n");
@@ -778,7 +815,7 @@ eb_fetch_registers (void)
 /* Fetch register REGNO, or all registers if REGNO is -1.
    Returns errno value.  */
 void
-eb_fetch_register (int regno)
+eb_fetch_register(int regno)
 {
   if (regno == -1)
     eb_fetch_registers ();
@@ -836,7 +873,7 @@ eb_store_registers (void)
 /* Store register REGNO, or all if REGNO == 0.
    Return errno value.  */
 void
-eb_store_register (int regno)
+eb_store_register(int regno)
 {
   if (regno == -1)
     eb_store_registers ();
@@ -861,11 +898,10 @@ eb_store_register (int regno)
    which store all the registers in one fell swoop, this makes sure
    that registers contains all the registers from the program being
    debugged.  */
-
 void
-eb_prepare_to_store (void)
+eb_prepare_to_store(void)
 {
-  /* Do nothing, since we can store individual regs */
+  return; /* Do nothing, since we can store individual regs */
 }
 
 /* Transfer LEN bytes between GDB address MYADDR and target address
@@ -873,11 +909,10 @@ eb_prepare_to_store (void)
    otherwise transfer them from the target.  TARGET is unused.
 
    Returns the number of bytes transferred. */
-
 int
-eb_xfer_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
-			 struct mem_attrib *attrib ATTRIBUTE_UNUSED,
-			 struct target_ops *target ATTRIBUTE_UNUSED)
+eb_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
+			struct mem_attrib *attrib ATTRIBUTE_UNUSED,
+			struct target_ops *target ATTRIBUTE_UNUSED)
 {
   if (write)
     return eb_write_inferior_memory (memaddr, myaddr, len);
@@ -885,8 +920,9 @@ eb_xfer_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
     return eb_read_inferior_memory (memaddr, myaddr, len);
 }
 
+/* */
 void
-eb_files_info (void)
+eb_files_info(void)
 {
   printf ("\tAttached to %s at %d baud and running program %s.\n",
 	  dev_name, baudrate, prog_name);
@@ -895,14 +931,14 @@ eb_files_info (void)
 /* Copy LEN bytes of data from debugger memory at MYADDR
    to inferior's memory at MEMADDR. Returns length moved.  */
 int
-eb_write_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
+eb_write_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
 {
   int i;
 
   for (i = 0; i < len; i++)
     {
       if ((i % 16) == 0)
-	fprintf (eb_stream, "sb %x,", memaddr + i);
+	fprintf(eb_stream, "sb %lx,", (memaddr + i));
       if ((i % 16) == 15 || i == len - 1)
 	{
 	  fprintf (eb_stream, "%x\n", ((unsigned char *) myaddr)[i]);
@@ -917,7 +953,7 @@ eb_write_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
 /* Read LEN bytes from inferior memory at MEMADDR. Put the result
    at debugger address MYADDR. Returns length moved.  */
 int
-eb_read_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
+eb_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
 {
   int i;
 
@@ -955,8 +991,8 @@ eb_read_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
       if (len_this_pass > (len - count))
 	len_this_pass = (len - count);
 
-      fprintf (eb_stream, "db %x,%x\n", startaddr,
-	       (startaddr - 1) + len_this_pass);
+      fprintf(eb_stream, "db %lx,%lx\n", startaddr,
+	      (startaddr - 1) + len_this_pass);
       expect ("\n");
 
       /* Look for 8 hex digits.  */
@@ -997,9 +1033,8 @@ eb_kill (char *args, int from_tty)
    The program actually lives on in the remote processor's RAM, and may be
    run again without a download. Do NOT leave it full of breakpoint
    instructions.  */
-
 void
-eb_mourn_inferior (void)
+eb_mourn_inferior(void)
 {
   remove_breakpoints ();
   unpush_target (&eb_ops);
@@ -1023,16 +1058,22 @@ target amd-eb /dev/ttya 9600 demo",
   eb_ops.to_close = eb_close;
   eb_ops.to_attach = 0;
   eb_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   eb_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   eb_ops.to_detach = eb_detach;
+#ifndef TARGET_H
   eb_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   eb_ops.to_resume = eb_resume;
   eb_ops.to_wait = eb_wait;
   eb_ops.to_post_wait = NULL;
   eb_ops.to_fetch_registers = eb_fetch_register;
   eb_ops.to_store_registers = eb_store_register;
   eb_ops.to_prepare_to_store = eb_prepare_to_store;
+#ifndef TARGET_H
   eb_ops.to_xfer_memory = eb_xfer_inferior_memory;
+#endif /* !TARGET_H */
   eb_ops.to_files_info = eb_files_info;
   eb_ops.to_insert_breakpoint = 0;
   eb_ops.to_remove_breakpoint = 0;	/* Breakpoints */
@@ -1047,19 +1088,25 @@ target amd-eb /dev/ttya 9600 demo",
   eb_ops.to_create_inferior = eb_create_inferior;
   eb_ops.to_post_startup_inferior = NULL;
   eb_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   eb_ops.to_clone_and_follow_inferior = NULL;
   eb_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   eb_ops.to_insert_fork_catchpoint = NULL;
   eb_ops.to_remove_fork_catchpoint = NULL;
   eb_ops.to_insert_vfork_catchpoint = NULL;
   eb_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   eb_ops.to_has_forked = NULL;
   eb_ops.to_has_vforked = NULL;
   eb_ops.to_can_follow_vfork_prior_to_exec = NULL;
   eb_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   eb_ops.to_insert_exec_catchpoint = NULL;
   eb_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   eb_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   eb_ops.to_reported_exec_events_per_exec_call = NULL;
   eb_ops.to_has_exited = NULL;
   eb_ops.to_mourn_inferior = eb_mourn_inferior;
@@ -1069,7 +1116,9 @@ target amd-eb /dev/ttya 9600 demo",
   eb_ops.to_stop = 0;		/* to_stop */
   eb_ops.to_pid_to_exec_file = NULL;
   eb_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   eb_ops.DONT_USE = 0;		/* next */
+#endif /* !TARGET_H */
   eb_ops.to_has_all_memory = 1;
   eb_ops.to_has_memory = 1;
   eb_ops.to_has_stack = 1;
@@ -1080,8 +1129,9 @@ target amd-eb /dev/ttya 9600 demo",
   eb_ops.to_magic = OPS_MAGIC;	/* Always the last thing */
 };
 
+extern void _initialize_remote_eb(void); /* -Wmissing-prototypes */
 void
-_initialize_remote_eb (void)
+_initialize_remote_eb(void)
 {
   init_eb_ops ();
   add_target (&eb_ops);

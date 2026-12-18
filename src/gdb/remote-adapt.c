@@ -42,6 +42,13 @@
 
 #include "cli/cli-decode.h"
 
+#ifdef HAVE_SYS_IOCTL_H
+# ifndef USE_OLD_TTY
+#  define USE_OLD_TTY 1
+# endif /* !USE_OLD_TTY */
+# include <sys/ioctl.h>
+#endif /* HAVE_SYS_IOCTL_H */
+
 /* This processor is getting rusty but I am trying to keep it
    up to date at least with data structure changes.
    Activate this block to compile just this file.
@@ -411,7 +418,7 @@ adapt_load(const char *args, int fromtty)
   fprintf (adapt_stream, "YA T,0\r");
   fflush (adapt_stream);	/* Just in case */
   /* FIXME: should check args for only 1 argument */
-  sprintf (buffer, "cat %s | btoa > /tmp/#adapt-btoa", args);
+  snprintf(buffer, sizeof(buffer), "cat %s | btoa > /tmp/#adapt-btoa", args);
   system (buffer);
   fp = fopen ("/tmp/#adapt-btoa", "r");
   rawmode (adapt_desc, OFF);
@@ -925,28 +932,28 @@ get_reg_name (int regno)
 {
   static char buf[80];
   if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
-    sprintf (buf, "GR%03d", regno - GR96_REGNUM + 96);
+    snprintf(buf, sizeof(buf), "GR%03d", regno - GR96_REGNUM + 96);
 #if defined(GR64_REGNUM)
   else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
-    sprintf (buf, "GR%03d", regno - GR64_REGNUM + 64);
+    snprintf(buf, sizeof(buf), "GR%03d", regno - GR64_REGNUM + 64);
 #endif /* GR64_REGNUM */
   else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
-    sprintf (buf, "LR%03d", regno - LR0_REGNUM);
+    snprintf(buf, sizeof(buf), "LR%03d", regno - LR0_REGNUM);
   else if (regno == Q_REGNUM)
     strcpy (buf, "SR131");
   else if (regno >= BP_REGNUM && regno <= CR_REGNUM)
-    sprintf (buf, "SR%03d", regno - BP_REGNUM + 133);
+    snprintf(buf, sizeof(buf), "SR%03d", regno - BP_REGNUM + 133);
   else if (regno == ALU_REGNUM)
     strcpy (buf, "SR132");
   else if (regno >= IPC_REGNUM && regno <= IPB_REGNUM)
-    sprintf (buf, "SR%03d", regno - IPC_REGNUM + 128);
+    snprintf(buf, sizeof(buf), "SR%03d", regno - IPC_REGNUM + 128);
   else if (regno >= VAB_REGNUM && regno <= LRU_REGNUM)
     {
       /* When a 29050 is in freeze-mode, read shadow pcs instead */
       if ((regno >= NPC_REGNUM && regno <= PC2_REGNUM) && USE_SHADOW_PC)
-	sprintf (buf, "SR%03d", regno - NPC_REGNUM + 20);
+	snprintf(buf, sizeof(buf), "SR%03d", regno - NPC_REGNUM + 20);
       else
-	sprintf (buf, "SR%03d", regno - VAB_REGNUM);
+	snprintf(buf, sizeof(buf), "SR%03d", regno - VAB_REGNUM);
     }
   else if (regno == GR1_REGNUM)
     strcpy (buf, "GR001");
@@ -973,7 +980,7 @@ adapt_fetch_registers (void)
        reg_index < 96;
        reg_index += 4, regnum_index += 4)
     {
-      sprintf (tempbuf, "GR%03d ", reg_index);
+      snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
       expect (tempbuf);
       get_hex_regs (4, regnum_index);
       expect ("\n");
@@ -984,7 +991,7 @@ adapt_fetch_registers (void)
        reg_index < 128;
        reg_index += 4, regnum_index += 4)
     {
-      sprintf (tempbuf, "GR%03d ", reg_index);
+      snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
       expect (tempbuf);
       get_hex_regs (4, regnum_index);
       expect ("\n");
@@ -997,13 +1004,13 @@ adapt_fetch_registers (void)
     {
       /* The PC has a tendency to hang if we get these
          all in one fell swoop ("dw lr0,lr127").  */
-      sprintf (tempbuf, "dw lr%d\r", i);
+      snprintf(tempbuf, sizeof(tempbuf), "dw lr%d\r", i);
       write (adapt_desc, tempbuf, strlen (tempbuf));
       for (reg_index = i, regnum_index = LR0_REGNUM + i;
 	   reg_index < i + 32;
 	   reg_index += 4, regnum_index += 4)
 	{
-	  sprintf (tempbuf, "LR%03d ", reg_index);
+	  snprintf(tempbuf, sizeof(tempbuf), "LR%03d ", reg_index);
 	  expect (tempbuf);
 	  get_hex_regs (4, regnum_index);
 	  expect ("\n");
@@ -1013,11 +1020,11 @@ adapt_fetch_registers (void)
 /*
  * Special registers
  */
-  sprintf (tempbuf, "dw sr0\r");
+  snprintf(tempbuf, sizeof(tempbuf), "dw sr0\r");
   write (adapt_desc, tempbuf, strlen (tempbuf));
   for (i = 0; i < 4; i++)
     {				/* SR0 - SR14 */
-      sprintf (tempbuf, "SR%3d", i * 4);
+      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", i * 4);
       expect (tempbuf);
       for (j = 0; j < (i == 3 ? 3 : 4); j++)
 	sreg_buf[i * 4 + j] = get_hex_word ();
@@ -1036,11 +1043,11 @@ adapt_fetch_registers (void)
     }
   for (i = 0; i < 14; i++)	/* Supply vab -> lru */
     supply_register (VAB_REGNUM + i, (char *) &sreg_buf[i]);
-  sprintf (tempbuf, "dw sr128\r");
+  snprintf(tempbuf, sizeof(tempbuf), "dw sr128\r");
   write (adapt_desc, tempbuf, strlen (tempbuf));
   for (i = 0; i < 2; i++)
     {				/* SR128 - SR135 */
-      sprintf (tempbuf, "SR%3d", 128 + i * 4);
+      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", 128 + i * 4);
       expect (tempbuf);
       for (j = 0; j < 4; j++)
 	sreg_buf[i * 4 + j] = get_hex_word ();
