@@ -27,11 +27,11 @@
    over a serial port) on the other side.
 
    - Originally written by Daniel Mann at AMD for MiniMON and gdb 3.91.6.
-   - David Wood (wood@lab.ultra.nyu.edu) at New York University adapted this
-   file to gdb 3.95.  I was unable to get this working on sun3os4
-   with termio, only with sgtty.
+   - David Wood <wood@lab.ultra.nyu.edu> at New York University adapted this
+     file to gdb 3.95.  I was unable to get this working on sun3os4
+     with termio, only with sgtty.
    - Daniel Mann at AMD took the 3.95 adaptions above and replaced
-   MiniMON interface with UDI-p interface.        */
+     MiniMON interface with UDI-p interface.        */
 
 #include "defs.h"
 #include "frame.h"
@@ -48,29 +48,36 @@
 #include "bfd.h"
 #include "gdbcore.h"		/* For download function */
 #include "regcache.h"
+#include "symfile.h"		/* For symbol_file_add */
+
+#include <readline/tilde.h>
 
 /* access the register store directly, without going through
  * the normal handler functions. This avoids an extra data copy.  */
 
 extern int stop_soon_quietly;	/* for wait_for_inferior */
-extern struct value *call_function_by_hand ();
-static void udi_resume (ptid_t ptid, int step, enum target_signal sig);
-static void udi_fetch_registers (int regno);
-static void udi_load (char *args, int from_tty);
-static void fetch_register (int regno);
-static void udi_store_registers (int regno);
-static int store_register (int regno);
-static int regnum_to_srnum (int regno);
-static void udi_close (int quitting);
-static CPUSpace udi_memory_space (CORE_ADDR addr);
-static int udi_write_inferior_memory (CORE_ADDR memaddr, char *myaddr,
-				      int len);
-static int udi_read_inferior_memory (CORE_ADDR memaddr, char *myaddr,
+static void udi_resume(ptid_t ptid, int step, enum target_signal sig);
+static void udi_fetch_registers(int regno);
+static void udi_load(const char *args, int from_tty);
+static void fetch_register(int regno);
+static void udi_store_registers(int regno);
+static int store_register(int regno);
+static int regnum_to_srnum(int regno);
+static void udi_close(int quitting);
+static CPUSpace udi_memory_space(CORE_ADDR addr);
+static int udi_write_inferior_memory(CORE_ADDR memaddr, char *myaddr,
 				     int len);
-static void download (char *load_arg_string, int from_tty);
+static int udi_read_inferior_memory(CORE_ADDR memaddr, char *myaddr,
+				    int len);
+extern void udi_warning(int num);
+static void download(const char *load_arg_string, int from_tty);
 char CoffFileName[100] = "";
 
-#define FREEZE_MODE     (read_register(CPS_REGNUM) & 0x400)
+#ifdef CPS_REGNUM
+# define FREEZE_MODE     (read_register(CPS_REGNUM) & 0x400)
+#else
+# define FREEZE_MODE     0x400
+#endif /* CPS_REGNUM */
 #define USE_SHADOW_PC	((processor_type == a29k_freeze_mode) && FREEZE_MODE)
 
 static int timeout = 5;
@@ -122,82 +129,86 @@ static char *prog_name = NULL;
 
 /* This is called not only when we first attach, but also when the
    user types "run" after having attached.  */
-
 static void
-udi_create_inferior (char *execfile, char *args, char **env)
+udi_create_inferior(char *execfile, char *args, char **env,
+		    int unused ATTRIBUTE_UNUSED)
 {
   char *args1;
 
   if (execfile)
     {
       if (prog_name != NULL)
-	xfree (prog_name);
-      prog_name = savestring (execfile, strlen (execfile));
+	xfree(prog_name);
+      prog_name = savestring(execfile, strlen(execfile));
     }
   else if (entry.Offset)
-    execfile = "";
+    execfile = (char *)"";
   else
-    error ("No image loaded into target.");
+    error(_("No image loaded into target."));
 
   if (udi_session_id < 0)
     {
-      /* If the TIP is not open, open it.  */
-      if (UDIConnect (udi_config_id, &udi_session_id))
-	error ("UDIConnect() failed: %s\n", dfe_errmsg);
+      /* If the TIP is not open, open it: */
+      if (UDIConnect(udi_config_id, &udi_session_id))
+	error(_("UDIConnect() failed: %s\n"), dfe_errmsg);
       /* We will need to download the program.  */
       entry.Offset = 0;
     }
 
-  inferior_ptid = pid_to_ptid (40000);
+  inferior_ptid = pid_to_ptid(40000);
 
   if (!entry.Offset)
-    download (execfile, 0);
+    download(execfile, 0);
 
-  args1 = alloca (strlen (execfile) + strlen (args) + 2);
+  args1 = (char *)alloca(strlen(execfile) + strlen(args) + 2UL);
 
   if (execfile[0] == '\0')
+    {
+      /* It is empty. We need to quote it somehow, or else the target
+       * will think there is no argument being passed here. According
+       * to the UDI spec it is quoted "according to TIP OS rules" which
+       * I guess means quoting it like the Unix shell should work
+       * (sounds pretty bogus to me...). In fact it does NOT work (with
+       * isstip anyway), but passing in two quotes as the argument seems
+       * like a reasonable enough behavior anyway (I guess).  */
 
-    /* It is empty. We need to quote it somehow, or else the target
-     * will think there is no argument being passed here. According
-     * to the UDI spec it is quoted "according to TIP OS rules" which
-     * I guess means quoting it like the Unix shell should work
-     * (sounds pretty bogus to me...). In fact it does NOT work (with
-     * isstip anyway), but passing in two quotes as the argument seems
-     * like a reasonable enough behavior anyway (I guess).  */
-
-    strcpy (args1, "''");
+      strcpy(args1, "''");
+    }
   else
-    strcpy (args1, execfile);
-  strcat (args1, " ");
-  strcat (args1, args);
+    strcpy(args1, execfile);
+  strcat(args1, " ");
+  strcat(args1, args);
 
-  UDIInitializeProcess (address_ranges,		/* ProcessMemory[] */
-			(UDIInt) 2,	/* NumberOfRanges */
-			entry,	/* EntryPoint */
-			stack_sizes,	/* *StackSizes */
-			(UDIInt) 2,	/* NumberOfStacks */
-			args1);	/* ArgString */
+  UDIInitializeProcess(address_ranges,	/* ProcessMemory[] */
+		       (UDIInt)2,	/* NumberOfRanges */
+		       entry,		/* EntryPoint */
+		       stack_sizes,	/* *StackSizes */
+		       (UDIInt)2,	/* NumberOfStacks */
+		       args1);		/* ArgString */
 
-  init_wait_for_inferior ();
-  clear_proceed_status ();
-  proceed (-1, TARGET_SIGNAL_DEFAULT, 0);
+  init_wait_for_inferior();
+  clear_proceed_status();
+  proceed(-1, TARGET_SIGNAL_DEFAULT, 0);
 }
 
+/* */
 static void
-udi_mourn (void)
+udi_mourn(void)
 {
-#if 0
+#if defined(USE_POP_TARGET) && defined(__ZERO__)
   /* Requiring "target udi" each time you run is a major pain. I suspect
    * this was just blindy copied from remote.c, in which "target" and
    * "run" are combined. Having a udi target without an inferior seems
    * to work between "target udi" and "run", so why not now?  */
-  pop_target ();		/* Pop back to no-child state */
-#endif /* 0 */
+  pop_target();		/* Pop back to no-child state */
+#endif /* USE_POP_TARGET && __ZERO__ */
   /* But if we are going to want to run it again, we better remove the
    * breakpoints...  */
-  remove_breakpoints ();
-  generic_mourn_inferior ();
+  remove_breakpoints();
+  generic_mourn_inferior();
 }
+
+extern void a29k_get_processor_type(void);
 
 /******************************************************************** UDI_OPEN
 ** Open a connection to remote TIP.
@@ -206,13 +217,14 @@ udi_mourn (void)
  * '<udi_udi_config_id>' for example.
  */
 
-/* XXX - need cleanups for udiconnect for various failures!!! */
-
+/* XXX: FIXME: need cleanups for udiconnect for various failures!!! */
 static void
-udi_open (char *name, int from_tty)
+udi_open(const char *name, int from_tty)
 {
+#ifdef ALLOW_UNUSED_VARIABLES
   unsigned int prl;
   char *p;
+#endif /* ALLOW_UNUSED_VARIABLES */
   int cnt;
   UDIMemoryRange KnownMemory[10];
   UDIUInt32 ChipVersions[10];
@@ -221,7 +233,7 @@ udi_open (char *name, int from_tty)
   UDIPId PId;
   UDIUInt32 TIPId, TargetId, DFEId, DFE, TIP, DFEIPCId, TIPIPCId;
 
-  target_preopen (from_tty);
+  target_preopen(from_tty);
 
   entry.Offset = 0;
 
@@ -229,33 +241,36 @@ udi_open (char *name, int from_tty)
     bkpt_table[cnt].Type = 0;
 
   if (udi_config_id)
-    xfree (udi_config_id);
+    xfree(udi_config_id);
 
   if (!name)
-    error ("Usage: target udi config_id, where config_id appears in udi_soc file");
+    error(_("Usage: target udi config_id, where config_id appears in udi_soc file"));
 
-  udi_config_id = xstrdup (strtok (name, " \t"));
+  udi_config_id = xstrdup(strtok((char *)name, " \t"));
 
-  if (UDIConnect (udi_config_id, &udi_session_id))
-    /* FIXME: Should set udi_session_id to -1 here.  */
-    error ("UDIConnect() failed: %s\n", dfe_errmsg);
+  if (UDIConnect(udi_config_id, &udi_session_id))
+    {
+      /* FIXME: Should set udi_session_id to -1 here: */
+      error(_("UDIConnect() failed: %s\n"), dfe_errmsg);
+    }
 
-  push_target (&udi_ops);
+  push_target(&udi_ops);
 
   /*
    * ** Initialize target configuration structure (global)
    */
-  if (UDIGetTargetConfig (KnownMemory, &NumberOfRanges,
-			  ChipVersions, &NumberOfChips))
-    error ("UDIGetTargetConfig() failed");
+  if (UDIGetTargetConfig(KnownMemory, &NumberOfRanges,
+			 ChipVersions, &NumberOfChips))
+    error(_("UDIGetTargetConfig() failed"));
   if (NumberOfChips > 2)
-    fprintf_unfiltered (gdb_stderr, "Target has more than one processor\n");
+    fprintf_unfiltered(gdb_stderr, _("Target has more than one processor\n"));
   for (cnt = 0; cnt < NumberOfRanges; cnt++)
     {
       switch (KnownMemory[cnt].Space)
 	{
 	default:
-	  fprintf_unfiltered (gdb_stderr, "UDIGetTargetConfig() unknown memory space\n");
+	  fprintf_unfiltered(gdb_stderr,
+			     _("UDIGetTargetConfig() unknown memory space\n"));
 	  break;
 	case UDI29KCP_S:
 	  break;
@@ -274,23 +289,27 @@ udi_open (char *name, int from_tty)
 	}
     }
 
-  a29k_get_processor_type ();
+  a29k_get_processor_type();
 
-  if (UDICreateProcess (&PId))
-    fprintf_unfiltered (gdb_stderr, "UDICreateProcess() failed\n");
+  if (UDICreateProcess(&PId))
+    fprintf_unfiltered(gdb_stderr, _("UDICreateProcess() failed\n"));
 
   /* Print out some stuff, letting the user now what is/was going on */
-  if (UDICapabilities (&TIPId, &TargetId, DFEId, DFE, &TIP, &DFEIPCId,
-		       &TIPIPCId, sbuf))
-    error ("UDICapabilities() failed");
+  if (UDICapabilities(&TIPId, &TargetId, DFEId, DFE, &TIP, &DFEIPCId,
+		      &TIPIPCId, sbuf))
+    error(_("UDICapabilities() failed"));
   if (from_tty)
     {
-      printf_filtered ("Connected via UDI socket,\n\
- DFE-IPC version %lx.%lx.%lx  TIP-IPC version %lx.%lx.%lx  TIP version %lx.%lx.%lx\n %s\n",
-	       (DFEIPCId >> 8) & 0xf, (DFEIPCId >> 4) & 0xf, DFEIPCId & 0xf,
-	       (TIPIPCId >> 8) & 0xf, (TIPIPCId >> 4) & 0xf, TIPIPCId & 0xf,
-	       (TargetId >> 8) & 0xf, (TargetId >> 4) & 0xf, TargetId & 0xf,
-		       sbuf);
+      printf_filtered(_("Connected via UDI socket,\n\
+ DFE-IPC version %lx.%lx.%lx  \
+ TIP-IPC version %lx.%lx.%lx  \
+ TIP version %lx.%lx.%lx\n %s\n"),
+		      ((DFEIPCId >> 8) & 0xf), ((DFEIPCId >> 4) & 0xf),
+		      (DFEIPCId & 0xf),
+		      ((TIPIPCId >> 8) & 0xf), ((TIPIPCId >> 4) & 0xf),
+		      (TIPIPCId & 0xf),
+		      ((TargetId >> 8) & 0xf), ((TargetId >> 4) & 0xf),
+		      (TargetId & 0xf), sbuf);
     }
 }
 
@@ -299,8 +318,7 @@ udi_open (char *name, int from_tty)
  * Use this when you want to detach and do something else
  * with your gdb. */
 static void
-udi_close (			/*FIXME: how is quitting used? */
-	    int quitting)
+udi_close(int quitting)
 {
   if (udi_session_id < 0)
     return;
@@ -308,19 +326,19 @@ udi_close (			/*FIXME: how is quitting used? */
   /* We should never get here if there is NOT something valid in
    * udi_session_id.  */
 
-  if (UDIDisconnect (udi_session_id, UDITerminateSession))
+  if (UDIDisconnect(udi_session_id, UDITerminateSession))
     {
       if (quitting)
-	warning ("UDIDisconnect() failed in udi_close");
+	warning(_("UDIDisconnect() failed in udi_close"));
       else
-	error ("UDIDisconnect() failed in udi_close");
+	error(_("UDIDisconnect() failed in udi_close"));
     }
 
   /* Do not try to close udi_session_id again, later in the program.  */
   udi_session_id = -1;
   inferior_ptid = null_ptid;
 
-  printf_filtered ("  Ending remote debugging\n");
+  printf_filtered(_("  Ending remote debugging\n"));
 }
 
 /**************************************************************** UDI_ATACH */
@@ -328,7 +346,7 @@ udi_close (			/*FIXME: how is quitting used? */
  * Upon exiting the process's execution is stopped.
  */
 static void
-udi_attach (char *args, int from_tty)
+udi_attach(const char *args, int from_tty)
 {
   UDIResource From;
   UDIInt32 PC_adds;
@@ -342,48 +360,48 @@ udi_attach (char *args, int from_tty)
     error_no_arg(_("program to attach"));
 
   if (udi_session_id < 0)
-    error ("UDI connection not opened yet, use the 'target udi' command.\n");
+    error(_("UDI connection not opened yet, use the 'target udi' command.\n"));
 
   if (from_tty)
-    printf_unfiltered ("Attaching to remote program %s...\n", prog_name);
+    printf_unfiltered(_("Attaching to remote program %s...\n"), prog_name);
 
-  UDIStop ();
+  UDIStop();
   From.Space = UDI29KSpecialRegs;
   From.Offset = 11;
-  if (err = UDIRead (From, &PC_adds, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead failed in udi_attach");
-  printf_unfiltered ("Remote process is now halted, pc1 = 0x%x.\n", PC_adds);
+  if ((err = UDIRead(From, &PC_adds, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead failed in udi_attach"));
+  printf_unfiltered(_("Remote process is now halted, pc1 = 0x%lx.\n"), PC_adds);
 }
+
 /************************************************************* UDI_DETACH */
 /* Terminate the open connection to the TIP process.
  * Use this when you want to detach and do something else
  * with your gdb. Leave remote process running (with no breakpoints set). */
 static void
-udi_detach (char *args, int from_tty)
+udi_detach(const char *args, int from_tty)
 {
+  remove_breakpoints();	/* Just in case there were any left in */
 
-  remove_breakpoints ();	/* Just in case there were any left in */
-
-  if (UDIDisconnect (udi_session_id, UDIContinueSession))
-    error ("UDIDisconnect() failed in udi_detach");
+  if (UDIDisconnect(udi_session_id, UDIContinueSession))
+    error(_("UDIDisconnect() failed in udi_detach"));
 
   /* Do NOT try to UDIDisconnect it again in udi_close, which is called from
    * pop_target.  */
   udi_session_id = -1;
   inferior_ptid = null_ptid;
 
-  pop_target ();
+  pop_target();
 
   if (from_tty)
-    printf_unfiltered ("Detaching from TIP\n");
+    printf_unfiltered(_("Detaching from TIP\n"));
 }
 
 
 /****************************************************************** UDI_RESUME
 ** Tell the remote machine to resume.  */
-
 static void
-udi_resume (ptid_t ptid, int step, enum target_signal sig)
+udi_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   UDIError tip_error;
   UDIUInt32 Steps = 1;
@@ -392,24 +410,24 @@ udi_resume (ptid_t ptid, int step, enum target_signal sig)
 
   if (step)			/* step 1 instruction */
     {
-      tip_error = UDIStep (Steps, StepType, Range);
+      tip_error = UDIStep(Steps, StepType, Range);
       if (!tip_error)
 	return;
 
-      fprintf_unfiltered (gdb_stderr, "UDIStep() error = %d\n", tip_error);
-      error ("failed in udi_resume");
+      fprintf_unfiltered(gdb_stderr, "UDIStep() error = %d\n", tip_error);
+      error(_("failed in udi_resume"));
     }
 
-  if (UDIExecute ())
-    error ("UDIExecute() failed in udi_resume");
+  if (UDIExecute())
+    error(_("UDIExecute() failed in udi_resume"));
 }
 
 /******************************************************************** UDI_WAIT
 ** Wait until the remote machine stops, then return,
    storing status in STATUS just as `wait' would.  */
-
 static ptid_t
-udi_wait (ptid_t ptid, struct target_waitstatus *status)
+udi_wait(ptid_t ptid, struct target_waitstatus *status,
+	 void *unused ATTRIBUTE_UNUSED)
 {
   UDIInt32 MaxTime;
   UDIPId PId;
@@ -432,40 +450,38 @@ udi_wait (ptid_t ptid, struct target_waitstatus *status)
     {
       i = 0;
       MaxTime = UDIWaitForever;
-      UDIWait (MaxTime, &PId, &StopReason);
+      UDIWait(MaxTime, &PId, (UDIUInt32 *)&StopReason);
       QUIT;			/* Let user quit if they want */
 
       switch (StopReason & UDIGrossState)
 	{
 	case UDIStdoutReady:
-	  if (UDIGetStdout (sbuf, (UDISizeT) SBUF_MAX, &CountDone))
-	    /* This is said to happen if the program tries to output
-	     * a whole bunch of output (more than SBUF_MAX, I would
-	     * guess). It does NOT seem to happen with the simulator.  */
-	    warning ("UDIGetStdout() failed in udi_wait");
-	  fwrite (sbuf, 1, CountDone, stdout);
-	  gdb_flush (gdb_stdout);
+	  if (UDIGetStdout(sbuf, (UDISizeT)SBUF_MAX, &CountDone))
+	    /* This is said to happen if the program tries to output a
+	     * whole bunch of output (more than SBUF_MAX, I would guess).
+	     * It does NOT seem to happen with the simulator.  */
+	    warning(_("UDIGetStdout() failed in udi_wait"));
+	  fwrite(sbuf, 1, CountDone, stdout);
+	  gdb_flush(gdb_stdout);
 	  continue;
 
 	case UDIStderrReady:
-	  UDIGetStderr (sbuf, (UDISizeT) SBUF_MAX, &CountDone);
-	  fwrite (sbuf, 1, CountDone, stderr);
-	  gdb_flush (gdb_stderr);
+	  UDIGetStderr(sbuf, (UDISizeT)SBUF_MAX, &CountDone);
+	  fwrite(sbuf, 1, CountDone, stderr);
+	  gdb_flush(gdb_stderr);
 	  continue;
 
 	case UDIStdinNeeded:
 	  {
 	    int ch;
 	    i = 0;
-	    do
-	      {
-		ch = getchar ();
-		if (ch == EOF)
-		  break;
-		sbuf[i++] = ch;
-	      }
-	    while (i < SBUF_MAX && ch != '\n');
-	    UDIPutStdin (sbuf, (UDISizeT) i, &CountDone);
+	    do {
+	      ch = getchar();
+	      if (ch == EOF)
+		break;
+	      sbuf[i++] = ch;
+	    } while ((i < SBUF_MAX) && (ch != '\n'));
+	    UDIPutStdin(sbuf, (UDISizeT)i, &CountDone);
 	    continue;
 	  }
 
@@ -483,7 +499,8 @@ udi_wait (ptid_t ptid, struct target_waitstatus *status)
   switch (StopReason & UDIGrossState)
     {
     case UDITrapped:
-      printf_unfiltered ("Am290*0 received vector number %d\n", StopReason >> 24);
+      printf_unfiltered("Am290*0 received vector number %ld\n",
+			(StopReason >> 24));
 
       switch ((StopReason >> 8) & 0xff)
 	{
@@ -587,9 +604,11 @@ udi_wait (ptid_t ptid, struct target_waitstatus *status)
   return inferior_ptid;
 }
 
-#if 0
+#ifdef DEBUG_UDI
+extern int udi_pc(void); /* -Wmissing-prototypes */
 /* Handy for debugging */
-udi_pc (void)
+int
+udi_pc(void)
 {
   UDIResource From;
   UDIUInt32 *To;
@@ -604,44 +623,49 @@ udi_pc (void)
 
   From.Space = UDI29KPC;
   From.Offset = 0;
-  To = (UDIUInt32 *) pc;
+  To = (UDIUInt32 *)pc;
   Count = 2;
 
-  err = UDIRead (From, To, Count, Size, &CountDone, HostEndian);
+  err = UDIRead(From, To, Count, Size, &CountDone, HostEndian);
 
-  printf_unfiltered ("err = %d, CountDone = %d, pc[0] = 0x%x, pc[1] = 0x%x\n",
-		     err, CountDone, pc[0], pc[1]);
+  printf_unfiltered("err = %d, CountDone = %d, pc[0] = 0x%x, pc[1] = 0x%x\n",
+		    err, CountDone, pc[0], pc[1]);
 
-  udi_fetch_registers (-1);
+  udi_fetch_registers(-1);
 
-  printf_unfiltered ("other pc1 = 0x%x, pc0 = 0x%x\n", *(int *) &registers[4 * PC_REGNUM],
-		     *(int *) &registers[4 * NPC_REGNUM]);
+#if defined(PC_REGNUM) && defined(NPC_REGNUM)
+  printf_unfiltered("other pc1 = 0x%x, pc0 = 0x%x\n",
+		    *(int *)&registers[4 * PC_REGNUM],
+		    *(int *)&registers[4 * NPC_REGNUM]);
+#endif /* PC_REGNUM && NPC_REGNUM */
 
   /* Now, read all the registers globally */
 
   From.Space = UDI29KGlobalRegs;
   From.Offset = 0;
-  err = UDIRead (From, myregs, 256, 4, &CountDone, HostEndian);
+  err = UDIRead(From, myregs, 256, 4, &CountDone, HostEndian);
 
-  printf ("err = %d, CountDone = %d\n", err, CountDone);
+  printf("err = %d, CountDone = %d\n", err, CountDone);
 
-  printf ("\n");
+  printf("\n");
 
   for (i = 0; i < 256; i += 2)
-    printf ("%d:\t%#10x\t%11d\t%#10x\t%11d\n", i, myregs[i], myregs[i],
-	    myregs[i + 1], myregs[i + 1]);
-  printf ("\n");
+    printf("%d:\t%#10x\t%11d\t%#10x\t%11d\n", i, myregs[i], myregs[i],
+	   myregs[i + 1], myregs[i + 1]);
+  printf("\n");
 
   return pc[0];
 }
-#endif /* 0 */
+#endif /* DEBUG_UDI */
+
+extern void supply_register(int, char *);
 
 /********************************************************** UDI_FETCH_REGISTERS
  * Read a remote register 'regno'.
  * If regno==-1 then read all the registers.
  */
 static void
-udi_fetch_registers (int regno)
+udi_fetch_registers(int regno)
 {
   UDIResource From;
   UDIUInt32 *To;
@@ -654,7 +678,7 @@ udi_fetch_registers (int regno)
 
   if (regno >= 0)
     {
-      fetch_register (regno);
+      fetch_register(regno);
       return;
     }
 
@@ -662,12 +686,19 @@ udi_fetch_registers (int regno)
 
   From.Space = UDI29KGlobalRegs;
   From.Offset = 1;
-  To = (UDIUInt32 *) & registers[4 * GR1_REGNUM];
+#ifdef GR1_REGNUM
+  To = (UDIUInt32 *)&registers[4 * GR1_REGNUM];
+#else
+  To = NULL;
+#endif /* GR1_REGNUM */
   Count = 1;
-  if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
+#ifdef GR1_REGNUM
   register_valid[GR1_REGNUM] = 1;
+#endif /* GR1_REGNUM */
 
 #if defined(GR64_REGNUM)	/* Read gr64-127 */
 
@@ -675,12 +706,13 @@ udi_fetch_registers (int regno)
 
   From.Space = UDI29KGlobalRegs;
   From.Offset = 64;
-  To = (UDIUInt32 *) & registers[4 * GR64_REGNUM];
+  To = (UDIUInt32 *)&registers[4 * GR64_REGNUM];
   Count = 32;
-  if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
-  for (i = GR64_REGNUM; i < GR64_REGNUM + 32; i++)
+  for (i = GR64_REGNUM; i < (GR64_REGNUM + 32); i++)
     register_valid[i] = 1;
 
 #endif /*  GR64_REGNUM */
@@ -689,74 +721,104 @@ udi_fetch_registers (int regno)
 
   From.Space = UDI29KGlobalRegs;
   From.Offset = 96;
-  To = (UDIUInt32 *) & registers[4 * GR96_REGNUM];
+#ifdef GR96_REGNUM
+  To = (UDIUInt32 *)&registers[4 * GR96_REGNUM];
+#endif /* GR96_REGNUM */
   Count = 32;
-  if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
-  for (i = GR96_REGNUM; i < GR96_REGNUM + 32; i++)
+#ifdef GR96_REGNUM
+  for (i = GR96_REGNUM; i < (GR96_REGNUM + 32); i++)
     register_valid[i] = 1;
+#endif /* GR96_REGNUM */
 
 /* Local Registers */
 
   From.Space = UDI29KLocalRegs;
   From.Offset = 0;
-  To = (UDIUInt32 *) & registers[4 * LR0_REGNUM];
+#ifdef LR0_REGNUM
+  To = (UDIUInt32 *)&registers[4 * LR0_REGNUM];
+#endif /* LR0_REGNUM */
   Count = 128;
-  if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
-  for (i = LR0_REGNUM; i < LR0_REGNUM + 128; i++)
+#ifdef LR0_REGNUM
+  for (i = LR0_REGNUM; i < (LR0_REGNUM + 128); i++)
     register_valid[i] = 1;
+#endif /* LR0_REGNUM */
 
 /* Protected Special Registers */
 
   From.Space = UDI29KSpecialRegs;
   From.Offset = 0;
-  To = (UDIUInt32 *) & registers[4 * SR_REGNUM (0)];
+  To = (UDIUInt32 *)&registers[4 * SR_REGNUM(0)];
   Count = 15;
-  if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
-  for (i = SR_REGNUM (0); i < SR_REGNUM (0) + 15; i++)
+  for (i = SR_REGNUM(0); i < (SR_REGNUM(0) + 15); i++)
     register_valid[i] = 1;
 
   if (USE_SHADOW_PC)
-    {				/* Let regno_to_srnum() handle the register number */
-      fetch_register (NPC_REGNUM);
-      fetch_register (PC_REGNUM);
-      fetch_register (PC2_REGNUM);
+    {			/* Let regno_to_srnum() handle the register number */
+#ifdef NPC_REGNUM
+      fetch_register(NPC_REGNUM);
+#endif /* NPC_REGNUM */
+#ifdef PC_REGNUM
+      fetch_register(PC_REGNUM);
+#endif /* PC_REGNUM */
+#ifdef PC2_REGNUM
+      fetch_register(PC2_REGNUM);
+#endif /* PC2_REGNUM */
 
 /* Unprotected Special Registers sr128-sr135 */
 
       From.Space = UDI29KSpecialRegs;
       From.Offset = 128;
-      To = (UDIUInt32 *) & registers[4 * SR_REGNUM (128)];
-      Count = 135 - 128 + 1;
-      if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
-	error ("UDIRead() failed in udi_fetch_registers");
+      To = (UDIUInt32 *)&registers[4 * SR_REGNUM(128)];
+      Count = (135 - 128 + 1);
+      if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+	  != UDINoError)
+	error(_("UDIRead() failed in udi_fetch_registers"));
 
-      for (i = SR_REGNUM (128); i < SR_REGNUM (128) + 135 - 128 + 1; i++)
+      for (i = SR_REGNUM(128); i < (SR_REGNUM(128) + 135 - 128 + 1); i++)
 	register_valid[i] = 1;
     }
 
   if (remote_debug)
     {
-      fprintf_unfiltered (gdb_stdlog, "Fetching all registers\n");
-      fprintf_unfiltered (gdb_stdlog,
-			  "Fetching PC0 = 0x%x, PC1 = 0x%x, PC2 = 0x%x\n",
-			  read_register (NPC_REGNUM),
-			  read_register (PC_REGNUM),
-			  read_register (PC2_REGNUM));
+      fprintf_unfiltered(gdb_stdlog, "Fetching all registers\n");
+#if defined(NPC_REGNUM) && defined(PC_REGNUM) && defined(PC2_REGNUM)
+      fprintf_unfiltered(gdb_stdlog,
+			 "Fetching PC0 = 0x%x, PC1 = 0x%x, PC2 = 0x%x\n",
+			 read_register(NPC_REGNUM),
+			 read_register(PC_REGNUM),
+			 read_register(PC2_REGNUM));
+#endif /* NPC_REGNUM && PC_REGNUM && PC2_REGNUM */
     }
 
-  /* There does NOT seem to be any way to get these.  */
+  /* There does NOT seem to be any way to get these: */
   {
     int val = -1;
-    supply_register (FPE_REGNUM, (char *) &val);
-    supply_register (INTE_REGNUM, (char *) &val);
-    supply_register (FPS_REGNUM, (char *) &val);
-    supply_register (EXO_REGNUM, (char *) &val);
+#ifdef FPE_REGNUM
+    supply_register(FPE_REGNUM, (char *)&val);
+#endif /* FPE_REGNUM */
+#ifdef INTE_REGNUM
+    supply_register(INTE_REGNUM, (char *)&val);
+#endif /* INTE_REGNUM */
+#ifdef FPS_REGNUM
+    supply_register(FPS_REGNUM, (char *)&val);
+#endif /* FPS_REGNUM */
+#ifdef EXO_REGNUM
+    supply_register(EXO_REGNUM, (char *)&val);
+#else
+    (void)val;
+#endif /* EXO_REGNUM */
   }
 }
 
@@ -765,9 +827,8 @@ udi_fetch_registers (int regno)
 ** Store register regno into the target.
  * If regno==-1 then store all the registers.
  */
-
 static void
-udi_store_registers (int regno)
+udi_store_registers(int regno)
 {
   UDIUInt32 *From;
   UDIResource To;
@@ -778,110 +839,111 @@ udi_store_registers (int regno)
 
   if (regno >= 0)
     {
-      store_register (regno);
+      store_register(regno);
       return;
     }
 
   if (remote_debug)
     {
-      fprintf_unfiltered (gdb_stdlog, "Storing all registers\n");
-      fprintf_unfiltered (gdb_stdlog,
-			  "PC0 = 0x%x, PC1 = 0x%x, PC2 = 0x%x\n",
-			  read_register (NPC_REGNUM),
-			  read_register (PC_REGNUM),
-			  read_register (PC2_REGNUM));
+      fprintf_unfiltered(gdb_stdlog, "Storing all registers\n");
+#if defined(NPC_REGNUM) && defined(PC_REGNUM) && defined(PC2_REGNUM)
+      fprintf_unfiltered(gdb_stdlog,
+			 "PC0 = 0x%x, PC1 = 0x%x, PC2 = 0x%x\n",
+			 read_register(NPC_REGNUM),
+			 read_register(PC_REGNUM),
+			 read_register(PC2_REGNUM));
+#endif /* NPC_REGNUM && PC_REGNUM && PC2_REGNUM */
     }
 
 /* Gr1/rsp */
-
-  From = (UDIUInt32 *) & registers[4 * GR1_REGNUM];
+#ifdef GR1_REGNUM
+  From = (UDIUInt32 *)&registers[4 * GR1_REGNUM];
   To.Space = UDI29KGlobalRegs;
   To.Offset = 1;
   Count = 1;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
-
-#if defined(GR64_REGNUM)
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
+#endif /* GR1_REGNUM */
 
 /* Global registers gr64-gr95 */
-
-  From = (UDIUInt32 *) & registers[4 * GR64_REGNUM];
+#ifdef GR64_REGNUM
+  From = (UDIUInt32 *)&registers[4 * GR64_REGNUM];
   To.Space = UDI29KGlobalRegs;
   To.Offset = 64;
   Count = 32;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
-
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 #endif /* GR64_REGNUM */
 
 /* Global registers gr96-gr127 */
-
-  From = (UDIUInt32 *) & registers[4 * GR96_REGNUM];
+#ifdef GR96_REGNUM
+  From = (UDIUInt32 *)&registers[4 * GR96_REGNUM];
   To.Space = UDI29KGlobalRegs;
   To.Offset = 96;
   Count = 32;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
+#endif /* GR96_REGNUM */
 
 /* Local Registers */
-
-  From = (UDIUInt32 *) & registers[4 * LR0_REGNUM];
+#ifdef LR0_REGNUM
+  From = (UDIUInt32 *)&registers[4 * LR0_REGNUM];
   To.Space = UDI29KLocalRegs;
   To.Offset = 0;
   Count = 128;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
-
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
+#endif /* LR0_REGNUM */
 
   /* Protected Special Registers *//* VAB through TMR */
 
-  From = (UDIUInt32 *) & registers[4 * SR_REGNUM (0)];
+  From = (UDIUInt32 *)&registers[4 * SR_REGNUM(0)];
   To.Space = UDI29KSpecialRegs;
   To.Offset = 0;
   Count = 10;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 
 /* PC0, PC1, PC2 possibly as shadow registers */
 
-  From = (UDIUInt32 *) & registers[4 * SR_REGNUM (10)];
+  From = (UDIUInt32 *)&registers[4 * SR_REGNUM(10)];
   To.Space = UDI29KSpecialRegs;
   Count = 3;
   if (USE_SHADOW_PC)
     To.Offset = 20;		/* SPC0 */
   else
     To.Offset = 10;		/* PC0 */
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 
 /* PC1 via UDI29KPC */
 
-  From = (UDIUInt32 *) & registers[4 * PC_REGNUM];
+  From = (UDIUInt32 *)&registers[4 * PC_REGNUM];
   To.Space = UDI29KPC;
   To.Offset = 0;		/* PC1 */
   Count = 1;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 
   /* LRU and MMU */
 
-  From = (UDIUInt32 *) & registers[4 * SR_REGNUM (13)];
+  From = (UDIUInt32 *)&registers[4 * SR_REGNUM(13)];
   To.Space = UDI29KSpecialRegs;
   To.Offset = 13;
   Count = 2;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 
 /* Unprotected Special Registers */
 
-  From = (UDIUInt32 *) & registers[4 * SR_REGNUM (128)];
+  From = (UDIUInt32 *)&registers[4 * SR_REGNUM(128)];
   To.Space = UDI29KSpecialRegs;
   To.Offset = 128;
-  Count = 135 - 128 + 1;
-  if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
-    error ("UDIWrite() failed in udi_store_regisetrs");
+  Count = (135 - 128 + 1);
+  if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
+    error(_("UDIWrite() failed in udi_store_regisetrs"));
 
-  registers_changed ();
+  registers_changed();
 }
 
 /****************************************************** UDI_PREPARE_TO_STORE */
@@ -890,11 +952,10 @@ udi_store_registers (int regno)
    which store all the registers in one fell swoop, this makes sure
    that registers contains all the registers from the program being
    debugged.  */
-
 static void
-udi_prepare_to_store (void)
+udi_prepare_to_store(void)
 {
-  /* Do nothing, since we can store individual regs */
+  return; /* Do nothing, since we can store individual regs */
 }
 
 /********************************************************** TRANSLATE_ADDR */
@@ -908,8 +969,8 @@ translate_addr (CORE_ADDR addr)
   if (addr >= UVADDR)
     {
       /* PADDR_U register holds the physical address of the ublock */
-      CORE_ADDR i = (CORE_ADDR) read_register (PADDR_U_REGNUM);
-      return (i + addr - (CORE_ADDR) UVADDR);
+      CORE_ADDR i = (CORE_ADDR)read_register(PADDR_U_REGNUM);
+      return (i + addr - (CORE_ADDR)UVADDR);
     }
   else
     {
@@ -919,20 +980,21 @@ translate_addr (CORE_ADDR addr)
   return (addr);
 #endif /* ULTRA3 && KERNEL_DEBUGGING */
 }
+
 /************************************************* UDI_XFER_INFERIOR_MEMORY */
-/* FIXME!  Merge these two.  */
+/* FIXME: Merge these two! */
 static int
-udi_xfer_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
-			  struct mem_attrib *attrib ATTRIBUTE_UNUSED,
-			  struct target_ops *target ATTRIBUTE_UNUSED)
+udi_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
+			 struct mem_attrib *attrib ATTRIBUTE_UNUSED,
+			 struct target_ops *target ATTRIBUTE_UNUSED)
 {
 
-  memaddr = translate_addr (memaddr);
+  memaddr = translate_addr(memaddr);
 
   if (write)
-    return udi_write_inferior_memory (memaddr, myaddr, len);
+    return udi_write_inferior_memory(memaddr, myaddr, len);
   else
-    return udi_read_inferior_memory (memaddr, myaddr, len);
+    return udi_read_inferior_memory(memaddr, myaddr, len);
 }
 
 /********************************************************** UDI_FILES_INFO */
@@ -947,7 +1009,7 @@ udi_files_info (struct target_ops *target)
 
 /**************************************************** UDI_INSERT_BREAKPOINT */
 static int
-udi_insert_breakpoint (CORE_ADDR addr, char *contents_cache)
+udi_insert_breakpoint(CORE_ADDR addr, gdb_byte *contents_cache)
 {
   int cnt;
   UDIError err;
@@ -957,28 +1019,28 @@ udi_insert_breakpoint (CORE_ADDR addr, char *contents_cache)
       break;
 
   if (cnt >= BKPT_TABLE_SIZE)
-    error ("Too many breakpoints set");
+    error(_("Too many breakpoints set"));
 
   bkpt_table[cnt].Addr.Offset = addr;
   bkpt_table[cnt].Addr.Space = UDI29KIRAMSpace;
   bkpt_table[cnt].PassCount = 1;
   bkpt_table[cnt].Type = UDIBreakFlagExecute;
 
-  err = UDISetBreakpoint (bkpt_table[cnt].Addr,
-			  bkpt_table[cnt].PassCount,
-			  bkpt_table[cnt].Type,
-			  &bkpt_table[cnt].BreakId);
+  err = UDISetBreakpoint(bkpt_table[cnt].Addr,
+			 bkpt_table[cnt].PassCount,
+			 bkpt_table[cnt].Type,
+			 &bkpt_table[cnt].BreakId);
 
   if (err == 0)
     return 0;			/* Success */
 
   bkpt_table[cnt].Type = 0;
-  error ("UDISetBreakpoint returned error code %d\n", err);
+  error(_("UDISetBreakpoint returned error code %d\n"), err);
 }
 
 /**************************************************** UDI_REMOVE_BREAKPOINT */
 static int
-udi_remove_breakpoint (CORE_ADDR addr, char *contents_cache)
+udi_remove_breakpoint(CORE_ADDR addr, gdb_byte *contents_cache)
 {
   int cnt;
   UDIError err;
@@ -988,46 +1050,46 @@ udi_remove_breakpoint (CORE_ADDR addr, char *contents_cache)
       break;
 
   if (cnt >= BKPT_TABLE_SIZE)
-    error ("Cannot find breakpoint in table");
+    error(_("Cannot find breakpoint in table"));
 
   bkpt_table[cnt].Type = 0;
 
-  err = UDIClearBreakpoint (bkpt_table[cnt].BreakId);
+  err = UDIClearBreakpoint(bkpt_table[cnt].BreakId);
   if (err == 0)
     return 0;			/* Success */
 
-  error ("UDIClearBreakpoint returned error code %d\n", err);
+  error(_("UDIClearBreakpoint returned error code %d\n"), err);
 }
 
+/* */
 static void
-udi_kill (void)
+udi_kill(void)
 {
-
-#if 0
+#if defined(UDISTOP_WORKS_AS_ADVERTISED) && defined(__ZERO__)
 /*
  * UDIStop does not really work as advertised. It causes the TIP to close its
  * connection, which usually results in GDB dying with a SIGPIPE. For now, we
  * just invoke udi_close, which seems to get things right.
  */
-  UDIStop ();
+  UDIStop();
 
   udi_session_id = -1;
   inferior_ptid = null_ptid;
 
   if (from_tty)
-    printf_unfiltered ("Target has been stopped.");
-#endif /* 0 */
-#if 0
-  udi_close (0);
-  pop_target ();
-#endif /* 0 */
+    printf_unfiltered(_("Target has been stopped."));
+#endif /* UDISTOP_WORKS_AS_ADVERTISED && __ZERO__ */
+#if defined(USE_UDI_CLOSE) && defined(USE_POP_TARGET) && defined(__ZERO__)
+  udi_close(0);
+  pop_target();
+#endif /* USE_UDI_CLOSE && USE_POP_TARGET && __ZERO__ */
 
   /* Keep the target around, e.g. so "run" can do the right thing when
      we are already debugging something.  */
 
   if (UDIDisconnect (udi_session_id, UDITerminateSession))
     {
-      warning ("UDIDisconnect() failed");
+      warning(_("UDIDisconnect() failed"));
     }
 
   /* Do not try to close udi_session_id again, later in the program.  */
@@ -1050,9 +1112,8 @@ udi_kill (void)
  * -[bB]        Load BSS section
  * -[lL]        Load Lit section
  */
-
 static void
-download (char *load_arg_string, int from_tty)
+download(const char *load_arg_string, int from_tty)
 {
 #define DEFAULT_MEM_STACK_SIZE 		0x6000
 #define DEFAULT_REG_STACK_SIZE 		0x2000
@@ -1075,25 +1136,25 @@ download (char *load_arg_string, int from_tty)
   stack_sizes[0] = DEFAULT_REG_STACK_SIZE;
   stack_sizes[1] = DEFAULT_MEM_STACK_SIZE;
 
-  dont_repeat ();
+  dont_repeat();
 
-  filename = strtok (load_arg_string, " \t");
+  filename = strtok((char *)load_arg_string, " \t");
   if (!filename)
-    error ("Must specify at least a file name with the load command");
+    error(_("Must specify at least a file name with the load command"));
 
-  filename = tilde_expand (filename);
-  make_cleanup (xfree, filename);
+  filename = tilde_expand(filename);
+  make_cleanup(xfree, filename);
 
-  while (token = strtok (NULL, " \t"))
+  while ((token = strtok(NULL, " \t")) != NULL)
     {
       if (token[0] == '-')
 	{
 	  token++;
 
-	  if (STREQ (token, "ms"))
-	    stack_sizes[1] = atol (strtok (NULL, " \t"));
-	  else if (STREQ (token, "rs"))
-	    stack_sizes[0] = atol (strtok (NULL, " \t"));
+	  if (DEPRECATED_STREQ(token, "ms"))
+	    stack_sizes[1] = atol(strtok(NULL, " \t"));
+	  else if (DEPRECATED_STREQ(token, "rs"))
+	    stack_sizes[0] = atol(strtok(NULL, " \t"));
 	  else
 	    {
 	      load_text = load_data = load_bss = load_lit = 0;
@@ -1119,87 +1180,85 @@ download (char *load_arg_string, int from_tty)
 		      load_lit = 1;
 		      break;
 		    default:
-		      error ("Unknown UDI load option -%s", token - 1);
+		      error(_("Unknown UDI load option -%s"), (token - 1));
 		    }
 		}
 	    }
 	}
     }
 
-  pbfd = bfd_openr (filename, gnutarget);
+  pbfd = bfd_openr(filename, gnutarget);
 
   if (!pbfd)
     /* FIXME: should be using bfd_errmsg, not assuming it was
-	 * bfd_error_system_call.  */
-    perror_with_name (filename);
+     * bfd_error_system_call.  */
+    perror_with_name(filename);
 
-  /* FIXME: should be checking for errors from bfd_close (for one thing,
-   * on error it does not free all the storage associated with the
-   * bfd).  */
-  make_cleanup_bfd_close (pbfd);
+  /* FIXME: should be checking for errors from bfd_close
+   * (for one thing, on error it does not free all the storage associated with
+   * the bfd).  */
+  make_cleanup_bfd_close(pbfd);
 
   QUIT;
   immediate_quit++;
 
-	if (!bfd_check_format (pbfd, bfd_object)) {
-    error ("It does NOT seem to be an object file");
-	}
+  if (!bfd_check_format(pbfd, bfd_object)) {
+    error(_("It does NOT seem to be an object file"));
+  }
 
   for (section = pbfd->sections; section; section = section->next)
     {
-      if (bfd_get_section_flags (pbfd, section) & SEC_ALLOC)
+      if (bfd_get_section_flags(pbfd, section) & SEC_ALLOC)
 	{
 	  UDIResource To;
 	  UDICount Count;
 	  unsigned long section_size, section_end;
 	  const char *section_name;
 
-	  section_name = bfd_get_section_name (pbfd, section);
-	  if (STREQ (section_name, ".text") && !load_text)
+	  section_name = bfd_get_section_name(pbfd, section);
+	  if (DEPRECATED_STREQ(section_name, ".text") && !load_text)
 	    continue;
-	  else if (STREQ (section_name, ".data") && !load_data)
+	  else if (DEPRECATED_STREQ(section_name, ".data") && !load_data)
 	    continue;
-	  else if (STREQ (section_name, ".bss") && !load_bss)
+	  else if (DEPRECATED_STREQ(section_name, ".bss") && !load_bss)
 	    continue;
-	  else if (STREQ (section_name, ".lit") && !load_lit)
+	  else if (DEPRECATED_STREQ(section_name, ".lit") && !load_lit)
 	    continue;
 
-	  To.Offset = bfd_get_section_vma (pbfd, section);
-	  section_size = bfd_section_size (pbfd, section);
-	  section_end = To.Offset + section_size;
+	  To.Offset = bfd_get_section_vma(pbfd, section);
+	  section_size = bfd_section_size(pbfd, section);
+	  section_end = (To.Offset + section_size);
 
-	  if (section_size == 0)
+	  if (section_size == 0UL)
 	    /* This is needed at least in the BSS case, where the code
 	       below starts writing before it even checks the size.  */
 	    continue;
 
-	  printf_unfiltered ("[Loading section %s at %x (%d bytes)]\n",
-			     section_name,
-			     To.Offset,
-			     section_size);
+	  printf_unfiltered("[Loading section %s at %lx (%lu bytes)]\n",
+			    section_name, To.Offset, section_size);
 
-	  if (bfd_get_section_flags (pbfd, section) & SEC_CODE)
+	  if (bfd_get_section_flags(pbfd, section) & SEC_CODE)
 	    {
 	      To.Space = UDI29KIRAMSpace;
 
-	      address_ranges[0].Offset = min (address_ranges[0].Offset,
-					      To.Offset);
-	      address_ranges[0].Size = max (address_ranges[0].Size,
-					    section_end
-					    - address_ranges[0].Offset);
+	      address_ranges[0].Offset = min(address_ranges[0].Offset,
+					     To.Offset);
+	      address_ranges[0].Size = max(address_ranges[0].Size,
+					   (section_end
+					    - address_ranges[0].Offset));
 	    }
 	  else
 	    {
 	      To.Space = UDI29KDRAMSpace;
 
-	      address_ranges[1].Offset = min (address_ranges[1].Offset,
-					      To.Offset);
-	      address_ranges[1].Size = max (address_ranges[1].Size,
-					    section_end
-					    - address_ranges[1].Offset);
+	      address_ranges[1].Offset = min(address_ranges[1].Offset,
+					    To.Offset);
+	      address_ranges[1].Size = max(address_ranges[1].Size,
+					   (section_end
+					    - address_ranges[1].Offset));
 	    }
 
-	  if (bfd_get_section_flags (pbfd, section) & SEC_LOAD)		/* Text, data or lit */
+	  if (bfd_get_section_flags(pbfd, section) & SEC_LOAD) /* Text, data or lit */
 	    {
 	      file_ptr fptr;
 
@@ -1209,19 +1268,19 @@ download (char *load_arg_string, int from_tty)
 		{
 		  char buffer[1024];
 
-		  Count = min (section_size, 1024);
+		  Count = min(section_size, 1024);
 
-		  bfd_get_section_contents (pbfd, section, buffer, fptr,
-					    Count);
+		  bfd_get_section_contents(pbfd, section, buffer, fptr,
+					   Count);
 
-		  err = UDIWrite ((UDIHostMemPtr) buffer,	/* From */
-				  To,	/* To */
-				  Count,	/* Count */
-				  (UDISizeT) 1,		/* Size */
-				  &Count,	/* CountDone */
-				  (UDIBool) 0);		/* HostEndian */
+		  err = UDIWrite((UDIHostMemPtr)buffer, /* From */
+				 To,		/* To */
+				 Count,		/* Count */
+				 (UDISizeT)1UL,	/* Size */
+				 &Count,	/* CountDone */
+				 (UDIBool)0);	/* HostEndian */
 		  if (err)
-		    error ("UDIWrite failed, error = %d", err);
+		    error(_("UDIWrite failed, error = %d"), err);
 
 		  To.Offset += Count;
 		  fptr += Count;
@@ -1232,41 +1291,41 @@ download (char *load_arg_string, int from_tty)
 	    /* BSS */
 	    {
 	      UDIResource From;
-	      unsigned long zero = 0;
+	      unsigned long zero = 0UL;
 
 	      /* Write a zero byte at the vma */
-	      /* FIXME: Broken for sections of 1-3 bytes (we test for
-	         zero above).  */
-	      err = UDIWrite ((UDIHostMemPtr) & zero,	/* From */
-			      To,	/* To */
-			      (UDICount) 1,	/* Count */
-			      (UDISizeT) 4,	/* Size */
-			      &Count,	/* CountDone */
-			      (UDIBool) 0);	/* HostEndian */
+	      /* FIXME: Broken for sections of 1-3 bytes
+	       * (we test for zero above).  */
+	      err = UDIWrite((UDIHostMemPtr)&zero, /* From */
+			     To,		/* To */
+			     (UDICount)1,	/* Count */
+			     (UDISizeT)4UL,	/* Size */
+			     &Count,		/* CountDone */
+			     (UDIBool)0);	/* HostEndian */
 	      if (err)
-		error ("UDIWrite failed, error = %d", err);
+		error(_("UDIWrite failed, error = %d"), err);
 
 	      From = To;
 	      To.Offset += 4;
 
 	      /* Now, duplicate it for the length of the BSS */
-	      err = UDICopy (From,	/* From */
-			     To,	/* To */
-			     (UDICount) (section_size / 4 - 1),		/* Count */
-			     (UDISizeT) 4,	/* Size */
-			     &Count,	/* CountDone */
-			     (UDIBool) 1);	/* Direction */
+	      err = UDICopy(From,	/* From */
+			    To,		/* To */
+			    (UDICount)((section_size / 4) - 1),	/* Count */
+			    (UDISizeT)4UL,	/* Size */
+			    &Count,		/* CountDone */
+			    (UDIBool)1);	/* Direction */
 	      if (err)
 		{
 		  char message[100];
 		  int xerr;
 
-		  xerr = UDIGetErrorMsg (err, 100, message, &Count);
+		  xerr = UDIGetErrorMsg(err, 100, message, (UDISizeT *)&Count);
 		  if (!xerr)
-		    fprintf_unfiltered (gdb_stderr, "Error is %s\n", message);
+		    fprintf_unfiltered(gdb_stderr, "Error is %s\n", message);
 		  else
-		    fprintf_unfiltered (gdb_stderr, "xerr is %d\n", xerr);
-		  error ("UDICopy failed, error = %d", err);
+		    fprintf_unfiltered(gdb_stderr, "xerr is %d\n", xerr);
+		  error(_("UDICopy failed, error = %d"), err);
 		}
 	    }
 
@@ -1274,33 +1333,31 @@ download (char *load_arg_string, int from_tty)
     }
 
   entry.Space = UDI29KIRAMSpace;
-  entry.Offset = bfd_get_start_address (pbfd);
+  entry.Offset = bfd_get_start_address(pbfd);
 
   immediate_quit--;
 }
 
-/* Function to download an image into the remote target.  */
-
+/* Function to download an image into the remote target: */
 static void
-udi_load (char *args, int from_tty)
+udi_load(const char *args, int from_tty)
 {
-  download (args, from_tty);
+  download(args, from_tty);
 
   /* As a convenience, pick up any symbol info that is in the program
      being loaded.  Note that we assume that the program is the``mainline'';
      if this is not always true, then this code will need to be augmented.  */
-  symbol_file_add (strtok (args, " \t"), from_tty, NULL, 1, 0);
+  symbol_file_add(strtok((char *)args, " \t"), from_tty, NULL, 1, 0);
 
-  /* Getting new symbols may change our opinion about what is
-     frameless.  */
-  reinit_frame_cache ();
+  /* Getting new symbols may change our opinion about what is frameless: */
+  reinit_frame_cache();
 }
 
 /*************************************************** UDI_WRITE_INFERIOR_MEMORY
 ** Copy LEN bytes of data from debugger memory at MYADDR
  * to inferior's memory at MEMADDR.  Returns number of bytes written.  */
 static int
-udi_write_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
+udi_write_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
 {
   int nwritten = 0;
   UDIUInt32 *From;
@@ -1310,18 +1367,18 @@ udi_write_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
   UDICount CountDone = 0;
   UDIBool HostEndian = 0;
 
-  To.Space = udi_memory_space (memaddr);
-  From = (UDIUInt32 *) myaddr;
+  To.Space = udi_memory_space(memaddr);
+  From = (UDIUInt32 *)myaddr;
 
   while (nwritten < len)
     {
-      Count = len - nwritten;
+      Count = (len - nwritten);
       if (Count > MAXDATA)
 	Count = MAXDATA;
-      To.Offset = memaddr + nwritten;
-      if (UDIWrite (From, To, Count, Size, &CountDone, HostEndian))
+      To.Offset = (memaddr + nwritten);
+      if (UDIWrite(From, To, Count, Size, &CountDone, HostEndian))
 	{
-	  error ("UDIWrite() failed in udi_write_inferior_memory");
+	  error(_("UDIWrite() failed in udi_write_inferior_memory"));
 	  break;
 	}
       else
@@ -1337,7 +1394,7 @@ udi_write_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
 ** Read LEN bytes from inferior memory at MEMADDR.  Put the result
    at debugger address MYADDR.  Returns number of bytes read.  */
 static int
-udi_read_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
+udi_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
 {
   int nread = 0;
   UDIResource From;
@@ -1348,18 +1405,19 @@ udi_read_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
   UDIBool HostEndian = 0;
   UDIError err;
 
-  From.Space = udi_memory_space (memaddr);
-  To = (UDIUInt32 *) myaddr;
+  From.Space = udi_memory_space(memaddr);
+  To = (UDIUInt32 *)myaddr;
 
   while (nread < len)
     {
-      Count = len - nread;
+      Count = (len - nread);
       if (Count > MAXDATA)
 	Count = MAXDATA;
-      From.Offset = memaddr + nread;
-      if (err = UDIRead (From, To, Count, Size, &CountDone, HostEndian))
+      From.Offset = (memaddr + nread);
+      if ((err = UDIRead(From, To, Count, Size, &CountDone, HostEndian))
+	  != UDINoError)
 	{
-	  error ("UDIRead() failed in udi_read_inferior_memory");
+	  error(_("UDIRead() failed in udi_read_inferior_memory"));
 	  break;
 	}
       else
@@ -1373,9 +1431,10 @@ udi_read_inferior_memory (CORE_ADDR memaddr, char *myaddr, int len)
 
 /********************************************************************* WARNING
 */
-udi_warning (int num)
+void
+udi_warning(int num)
 {
-  error ("ERROR while loading program into remote TIP: $d\n", num);
+  error(_("ERROR while loading program into remote TIP: %d\n"), num);
 }
 
 
@@ -1384,7 +1443,7 @@ udi_warning (int num)
  * Returns 0/-1 on success/failure.
  */
 static void
-fetch_register (int regno)
+fetch_register(int regno)
 {
   UDIResource From;
   UDIUInt32 To;
@@ -1393,62 +1452,70 @@ fetch_register (int regno)
   UDICount CountDone;
   UDIBool HostEndian = 0;
   UDIError err;
+#ifdef ALLOW_UNUSED_VARIABLES
   int result;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
   if (regno == GR1_REGNUM)
     {
       From.Space = UDI29KGlobalRegs;
       From.Offset = 1;
     }
-  else if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
+#ifdef GR96_REGNUM
+  else if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
     {
       From.Space = UDI29KGlobalRegs;
-      From.Offset = (regno - GR96_REGNUM) + 96;;
+      From.Offset = ((regno - GR96_REGNUM) + 96);
     }
-
+#endif /* GR96_REGNUM */
 #if defined(GR64_REGNUM)
-
-  else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
+  else if ((regno >= GR64_REGNUM) && (regno < (GR64_REGNUM + 32)))
     {
       From.Space = UDI29KGlobalRegs;
-      From.Offset = (regno - GR64_REGNUM) + 64;
+      From.Offset = ((regno - GR64_REGNUM) + 64);
     }
-
 #endif /* GR64_REGNUM */
-
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
+#ifdef LR0_REGNUM
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
     {
       From.Space = UDI29KLocalRegs;
       From.Offset = (regno - LR0_REGNUM);
     }
-  else if (regno >= FPE_REGNUM && regno <= EXO_REGNUM)
+#endif /* LR0_REGNUM */
+#if defined(FPE_REGNUM) && defined(EXO_REGNUM)
+  else if ((regno >= FPE_REGNUM) && (regno <= EXO_REGNUM))
     {
       int val = -1;
-      /*supply_register(160 + (regno - FPE_REGNUM),(char *) &val); */
-      supply_register (regno, (char *) &val);
+# if 0
+      supply_register((160 + (regno - FPE_REGNUM)), (char *)&val);
+# endif /* 0 */
+      supply_register(regno, (char *)&val);
       return;			/* Pretend Success */
     }
+#endif /* FPE_REGNUM && EXO_REGNUM */
   else
     {
       From.Space = UDI29KSpecialRegs;
-      From.Offset = regnum_to_srnum (regno);
+      From.Offset = regnum_to_srnum(regno);
     }
 
-  if (err = UDIRead (From, &To, Count, Size, &CountDone, HostEndian))
-    error ("UDIRead() failed in udi_fetch_registers");
+  if ((err = UDIRead(From, &To, Count, Size, &CountDone, HostEndian))
+      != UDINoError)
+    error(_("UDIRead() failed in udi_fetch_registers"));
 
-  supply_register (regno, (char *) &To);
+  supply_register(regno, (char *)&To);
 
   if (remote_debug)
-    fprintf_unfiltered (gdb_stdlog, "Fetching register %s = 0x%x\n",
-			REGISTER_NAME (regno), To);
+    fprintf_unfiltered(gdb_stdlog, "Fetching register %s = 0x%lx\n",
+		       REGISTER_NAME(regno), To);
 }
+
 /*****************************************************************************/
 /* Store a single register indicated by 'regno'.
  * Returns 0/-1 on success/failure.
  */
 static int
-store_register (int regno)
+store_register(int regno)
 {
   int result;
   UDIUInt32 From;
@@ -1458,140 +1525,206 @@ store_register (int regno)
   UDICount CountDone;
   UDIBool HostEndian = 0;
 
-  From = read_register (regno);	/* get data value */
+  From = read_register(regno);	/* get data value */
 
   if (remote_debug)
-    fprintf_unfiltered (gdb_stdlog, "Storing register %s = 0x%x\n",
-			REGISTER_NAME (regno), From);
+    fprintf_unfiltered(gdb_stdlog, "Storing register %s = 0x%lx\n",
+		       REGISTER_NAME(regno), From);
 
   if (regno == GR1_REGNUM)
     {
       To.Space = UDI29KGlobalRegs;
       To.Offset = 1;
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
       /* Setting GR1 changes the numbers of all the locals, so invalidate the
        * register cache.  Do this *after* calling read_register, because we want
        * read_register to return the value that write_register has just stuffed
        * into the registers array, not the value of the register fetched from
        * the inferior.
        */
-      registers_changed ();
+      registers_changed();
     }
 #if defined(GR64_REGNUM)
-  else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
+  else if ((regno >= GR64_REGNUM) && (regno < (GR64_REGNUM + 32)))
     {
       To.Space = UDI29KGlobalRegs;
       To.Offset = (regno - GR64_REGNUM) + 64;
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
     }
 #endif /* GR64_REGNUM */
-  else if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
+#ifdef GR96_REGNUM
+  else if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
     {
       To.Space = UDI29KGlobalRegs;
-      To.Offset = (regno - GR96_REGNUM) + 96;
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      To.Offset = ((regno - GR96_REGNUM) + 96);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
     }
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
+#endif /* GR96_REGNUM */
+#ifdef LR0_REGNUM
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
     {
       To.Space = UDI29KLocalRegs;
       To.Offset = (regno - LR0_REGNUM);
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
     }
-  else if (regno >= FPE_REGNUM && regno <= EXO_REGNUM)
+#endif /* LR0_REGNUM */
+#if defined(FPE_REGNUM) && defined(EXO_REGNUM)
+  else if ((regno >= FPE_REGNUM) && (regno <= EXO_REGNUM))
     return 0;			/* Pretend Success */
+#endif /* FPE_REGNUM && EXO_REGNUM */
   else if (regno == PC_REGNUM)
     {
       /* PC1 via UDI29KPC */
 
       To.Space = UDI29KPC;
       To.Offset = 0;		/* PC1 */
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
 
       /* Writing to this loc actually changes the values of pc0 & pc1 */
 
       register_valid[PC_REGNUM] = 0;	/* pc1 */
+#ifdef NPC_REGNUM
       register_valid[NPC_REGNUM] = 0;	/* pc0 */
+#endif /* NPC_REGNUM */
     }
   else
     /* An unprotected or protected special register */
     {
       To.Space = UDI29KSpecialRegs;
-      To.Offset = regnum_to_srnum (regno);
-      result = UDIWrite (&From, To, Count, Size, &CountDone, HostEndian);
+      To.Offset = regnum_to_srnum(regno);
+      result = UDIWrite(&From, To, Count, Size, &CountDone, HostEndian);
     }
 
   if (result != 0)
-    error ("UDIWrite() failed in store_registers");
+    error(_("UDIWrite() failed in store_registers"));
 
   return 0;
 }
+
 /********************************************************** REGNUM_TO_SRNUM */
 /*
  * Convert a gdb special register number to a 29000 special register number.
  */
 static int
-regnum_to_srnum (int regno)
+regnum_to_srnum(int regno)
 {
   switch (regno)
     {
+#ifdef VAB_REGNUM
     case VAB_REGNUM:
       return (0);
+#endif /* VAB_REGNUM */
+#ifdef OPS_REGNUM
     case OPS_REGNUM:
       return (1);
+#endif /* OPS_REGNUM */
+#ifdef CPS_REGNUM
     case CPS_REGNUM:
       return (2);
+#endif /* CPS_REGNUM */
+#ifdef CFG_RENUM
     case CFG_REGNUM:
       return (3);
+#endif /* CFG_REGNUM */
+#ifdef CHA_REGNUM
     case CHA_REGNUM:
       return (4);
+#endif /* CHA_REGNUM */
+#ifdef CHD_REGNUM
     case CHD_REGNUM:
       return (5);
+#endif /* CHD_REGNUM */
+#ifdef CHC_REGNUM
     case CHC_REGNUM:
       return (6);
+#endif /* CHC_REGNUM */
+#ifdef RBP_REGNUM
     case RBP_REGNUM:
       return (7);
+#endif /* RBP_REGNUM */
+#ifdef TMC_REGNUM
     case TMC_REGNUM:
       return (8);
+#endif /* TMC_REGNUM */
+#ifdef TMR_REGNUM
     case TMR_REGNUM:
       return (9);
+#endif /* TMR_REGNUM */
+#if defined(USE_SHADOW_PC) && defined(FREEZE_MODE)
+# ifdef NPC_REGNUM
     case NPC_REGNUM:
       return (USE_SHADOW_PC ? (20) : (10));
+# endif /* NPC_REGNUM */
+# ifdef PC_REGNUM
     case PC_REGNUM:
       return (USE_SHADOW_PC ? (21) : (11));
+# endif /* PC_REGNUM */
+# ifdef PC2_REGNUM
     case PC2_REGNUM:
       return (USE_SHADOW_PC ? (22) : (12));
+# endif /* PC2_REGNUM */
+#endif /* USE_SHADOW_PC && FREEZE_MODE */
+#ifdef MMU_REGNUM
     case MMU_REGNUM:
       return (13);
+#endif /* MMU_REGNUM */
+#ifdef LRU_REGNUM
     case LRU_REGNUM:
       return (14);
+#endif /* LRU_REGNUM */
+#ifdef IPC_REGNUM
     case IPC_REGNUM:
       return (128);
+#endif /* IPC_REGNUM */
+#ifdef IPA_REGNUM
     case IPA_REGNUM:
       return (129);
+#endif /* IPA_REGNUM */
+#ifdef IPB_REGNUM
     case IPB_REGNUM:
       return (130);
+#endif /* IPB_REGNUM */
+#ifdef Q_REGNUM
     case Q_REGNUM:
       return (131);
+#endif /* Q_REGNUM */
+#ifdef ALU_REGNUM
     case ALU_REGNUM:
       return (132);
+#endif /* ALU_REGNUM */
+#ifdef BP_REGNUM
     case BP_REGNUM:
       return (133);
+#endif /* BP_REGNUM */
+#ifdef FC_REGNUM
     case FC_REGNUM:
       return (134);
+#endif /* FC_REGNUM */
+#ifdef CR_REGNUM
     case CR_REGNUM:
       return (135);
+#endif /* CR_REGNUM */
+#ifdef FPE_REGNUM
     case FPE_REGNUM:
       return (160);
+#endif /* FPE_REGNUM */
+#ifdef INTE_REGNUM
     case INTE_REGNUM:
       return (161);
+#endif /* INTE_REGNUM */
+#ifdef FPS_REGNUM
     case FPS_REGNUM:
       return (162);
+#endif /* FPS_REGNUM */
+#ifdef EXO_REGNUM
     case EXO_REGNUM:
       return (164);
+#endif /* EXO_REGNUM */
     default:
-      return (255);		/* Failure ? */
+      return (255);		/* Failure? */
     }
 }
+
 /****************************************************************************/
 /*
  * Determine the Target memory space qualifier based on the addr.
@@ -1599,26 +1732,26 @@ regnum_to_srnum (int regno)
  * FIXME: Does NOT know anything about I_CACHE/D_CACHE.
  */
 static CPUSpace
-udi_memory_space (CORE_ADDR addr)
+udi_memory_space(CORE_ADDR addr)
 {
   UDIUInt32 tstart = IMemStart;
-  UDIUInt32 tend = tstart + IMemSize;
+  UDIUInt32 tend = (tstart + IMemSize);
   UDIUInt32 dstart = DMemStart;
-  UDIUInt32 dend = tstart + DMemSize;
+  UDIUInt32 dend = (tstart + DMemSize);
   UDIUInt32 rstart = RMemStart;
-  UDIUInt32 rend = tstart + RMemSize;
+  UDIUInt32 rend = (tstart + RMemSize);
 
-  if (((UDIUInt32) addr >= tstart) && ((UDIUInt32) addr < tend))
+  if (((UDIUInt32)addr >= tstart) && ((UDIUInt32)addr < tend))
     {
       return UDI29KIRAMSpace;
     }
-  else if (((UDIUInt32) addr >= dstart) && ((UDIUInt32) addr < dend))
+  else if (((UDIUInt32)addr >= dstart) && ((UDIUInt32)addr < dend))
     {
       return UDI29KDRAMSpace;
     }
-  else if (((UDIUInt32) addr >= rstart) && ((UDIUInt32) addr < rend))
+  else if (((UDIUInt32)addr >= rstart) && ((UDIUInt32)addr < rend))
     {
-      /* FIXME: how do we determine between D_ROM and I_ROM */
+      /* FIXME: how do we determine between D_ROM and I_ROM? */
       return UDI29KIROMSpace;
     }
   else				/* FIXME: what do me do now? */
@@ -1627,19 +1760,11 @@ udi_memory_space (CORE_ADDR addr)
 /*********************************************************************** STUBS
 */
 
-void
-convert16 (void)
-{;
-}
-void
-convert32 (void)
-{;
-}
-struct ui_file *EchoFile = 0;	/* used for debugging */
+struct ui_file *EchoFile = NULL; /* used for debugging */
 int QuietMode = 0;		/* used for debugging */
 
 #ifdef NO_HIF_SUPPORT
-service_HIF (union msg_t *msg)
+service_HIF(union msg_t *msg)
 {
   return (0);			/* Emulate a failure */
 }
@@ -1653,7 +1778,7 @@ service_HIF (union msg_t *msg)
 struct target_ops udi_ops;
 
 static void
-init_udi_ops (void)
+init_udi_ops(void)
 {
   udi_ops.to_shortname = "udi";
   udi_ops.to_longname = "Remote UDI connected TIP";
@@ -1685,7 +1810,15 @@ To connect using a local connection to the \"tip.exe\" program which is\n\
   udi_ops.to_fetch_registers = udi_fetch_registers;
   udi_ops.to_store_registers = udi_store_registers;
   udi_ops.to_prepare_to_store = udi_prepare_to_store;
+#ifndef TARGET_H
   udi_ops.to_xfer_memory = udi_xfer_inferior_memory;
+#else
+# if defined(USE_DEPRECATED)
+  udi_ops.deprecated_xfer_memory = udi_xfer_inferior_memory;
+# else
+  (void)udi_xfer_inferior_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   udi_ops.to_files_info = udi_files_info;
   udi_ops.to_insert_breakpoint = udi_insert_breakpoint;
   udi_ops.to_remove_breakpoint = udi_remove_breakpoint;
@@ -1704,7 +1837,9 @@ To connect using a local connection to the \"tip.exe\" program which is\n\
   udi_ops.to_thread_alive = 0;
   udi_ops.to_stop = 0;
   udi_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   udi_ops.DONT_USE = 0;
+#endif /* !TARGET_H */
   udi_ops.to_has_all_memory = 1;
   udi_ops.to_has_memory = 1;
   udi_ops.to_has_stack = 1;
@@ -1715,11 +1850,12 @@ To connect using a local connection to the \"tip.exe\" program which is\n\
   udi_ops.to_magic = OPS_MAGIC;
 };
 
+extern void _initialize_remote_udi(void); /* -Wmissing-prototypes */
 void
-_initialize_remote_udi (void)
+_initialize_remote_udi(void)
 {
-  init_udi_ops ();
-  add_target (&udi_ops);
+  init_udi_ops();
+  add_target(&udi_ops);
 }
 
 /* EOF */

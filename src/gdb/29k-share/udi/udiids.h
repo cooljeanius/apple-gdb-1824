@@ -1,4 +1,4 @@
-/* udiids.h
+/* udiids.h -*- C -*-
    This file contains the DFE and TIP IDs to be used by AMD products for
    the UDICapabilities call.
 
@@ -18,7 +18,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA.  */
+
+#ifndef UDIIDS_H
+#define UDIIDS_H 1
 
 	/* Company Codes -- AMD assigns these */
 #define UDICompanyCode_AMD 1
@@ -43,5 +46,7 @@
 #define UDIProductCode_Isstip UDIAMDProduct(1)
 
 #define UDILatestVersion 0x120	/* UDI 1.2.0, can be used in DFE and TIP desired UDI params */
+
+#endif /* !UDIIDS_H */
 
 /* EOF */

@@ -1,4 +1,4 @@
-/* udiproc.h
+/* udiproc.h -*- C -*-
    local type decs. and macro defs.
 
    Copyright 1993 Free Software Foundation, Inc.
@@ -17,7 +17,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA */
+
+#ifndef UDIPROC_H
+#define UDIPROC_H 1
 
 #include "udiphcfg.h"	/* Get host specific configuration */
 #include "udiptcfg.h"	/* Get target specific configuration */
@@ -307,5 +310,7 @@ UDIError UDIGetTrans UDIParams((
 UDIError UDITransMode UDIParams((
   UDIMode	*Mode			/* Out */
   ));
+
+#endif /* !UDIPROC_H */
 
 /* EOF */

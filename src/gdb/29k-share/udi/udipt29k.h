@@ -1,4 +1,4 @@
-/* udipt29k.h
+/* udipt29k.h -*- C -*-
    This file is to be used to reconfigure the UDI Procedural interface
    for a given target.
 
@@ -18,7 +18,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA */
+
+#ifndef UDIPT29K_H
+#define UDIPT29K_H 1
 
 /* This file should be placed so that it will be
  * included from udiproc.h. Everything in here will probably need to
@@ -86,5 +89,7 @@ typedef	UDIUInt32		UDISize;
 typedef UDIInt			CPUSpace;
 typedef UDIUInt32		CPUOffset;
 typedef	UDIUInt32		CPUSizeT;
+
+#endif /* !UDIPT29K_H */
 
 /* EOF */

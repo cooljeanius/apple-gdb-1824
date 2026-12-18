@@ -1,4 +1,4 @@
-/* udiphcfg.h
+/* udiphcfg.h -*- C -*-
    This file just picks the correct udiphxxx.h depending on the host.
    The two hosts that are now defined are UNIX and MSDOS.
 
@@ -18,7 +18,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA.  */
+
+#ifndef UDIPHCFG_H
+#define UDIPHCFG_H 1
 
 /*
  * For the moment, we will default to BSD_IPC; this might change if/when
@@ -32,12 +35,14 @@
 # ifdef DOS_IPC
 #  include "udiphdos.h"
 # else
-/*#ifdef BSD_IPC*/
-#  include "udiphunix.h"
-/*#endif*/
+#  if defined(BSD_IPC) || defined(__unix__) || defined(unix) || defined(__BSD__)
+#   include "udiphunix.h"
+#  endif /* BSD_IPC || __unix__ || unix || __BSD__ */
 # endif /* DOS_IPC */
 #else /* !0 */
 # include "udiphunix.h"
 #endif /* 0 */
+
+#endif /* !UDIPHCFG_H */
 
 /* EOF */

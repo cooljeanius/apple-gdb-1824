@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:37-0500\n"
+"POT-Creation-Date: 2026-12-18 16:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19293,8 +19293,178 @@ msgid ""
 "Use <CR>~. or <CR>~^D to break out."
 msgstr ""
 
-#: remote-udi.c:342
+#: remote-udi.c:147
+msgid "No image loaded into target."
+msgstr ""
+
+#. FIXME: Should set udi_session_id to -1 here:
+#: remote-udi.c:153 remote-udi.c:254
+#, possible-c-format
+msgid "UDIConnect() failed: %s\n"
+msgstr ""
+
+#: remote-udi.c:247
+msgid "Usage: target udi config_id, where config_id appears in udi_soc file"
+msgstr ""
+
+#: remote-udi.c:264
+msgid "UDIGetTargetConfig() failed"
+msgstr ""
+
+#: remote-udi.c:266
+msgid "Target has more than one processor\n"
+msgstr ""
+
+#: remote-udi.c:273
+msgid "UDIGetTargetConfig() unknown memory space\n"
+msgstr ""
+
+#: remote-udi.c:295
+msgid "UDICreateProcess() failed\n"
+msgstr ""
+
+#: remote-udi.c:300
+msgid "UDICapabilities() failed"
+msgstr ""
+
+#: remote-udi.c:303
+#, possible-c-format
+msgid ""
+"Connected via UDI socket,\n"
+" DFE-IPC version %lx.%lx.%lx   TIP-IPC version %lx.%lx.%lx   TIP version %lx."
+"%lx.%lx\n"
+" %s\n"
+msgstr ""
+
+#: remote-udi.c:332 remote-udi.c:334
+msgid "UDIDisconnect() failed in udi_close"
+msgstr ""
+
+#: remote-udi.c:341
+msgid "  Ending remote debugging\n"
+msgstr ""
+
+#: remote-udi.c:360
 msgid "program to attach"
+msgstr ""
+
+#: remote-udi.c:363
+msgid "UDI connection not opened yet, use the 'target udi' command.\n"
+msgstr ""
+
+#: remote-udi.c:366
+#, possible-c-format
+msgid "Attaching to remote program %s...\n"
+msgstr ""
+
+#: remote-udi.c:373
+msgid "UDIRead failed in udi_attach"
+msgstr ""
+
+#: remote-udi.c:374
+#, possible-c-format
+msgid "Remote process is now halted, pc1 = 0x%lx.\n"
+msgstr ""
+
+#: remote-udi.c:387
+msgid "UDIDisconnect() failed in udi_detach"
+msgstr ""
+
+#: remote-udi.c:397
+msgid "Detaching from TIP\n"
+msgstr ""
+
+#: remote-udi.c:418
+msgid "failed in udi_resume"
+msgstr ""
+
+#: remote-udi.c:422
+msgid "UDIExecute() failed in udi_resume"
+msgstr ""
+
+#. This is said to happen if the program tries to output a
+#. * whole bunch of output (more than SBUF_MAX, I would guess).
+#. * It does NOT seem to happen with the simulator.
+#: remote-udi.c:463
+msgid "UDIGetStdout() failed in udi_wait"
+msgstr ""
+
+#: remote-udi.c:697 remote-udi.c:713 remote-udi.c:730 remote-udi.c:747
+#: remote-udi.c:762 remote-udi.c:787 remote-udi.c:1504
+msgid "UDIRead() failed in udi_fetch_registers"
+msgstr ""
+
+#: remote-udi.c:865 remote-udi.c:875 remote-udi.c:885 remote-udi.c:895
+#: remote-udi.c:905 remote-udi.c:917 remote-udi.c:926 remote-udi.c:935
+#: remote-udi.c:944
+msgid "UDIWrite() failed in udi_store_regisetrs"
+msgstr ""
+
+#: remote-udi.c:1022
+msgid "Too many breakpoints set"
+msgstr ""
+
+#: remote-udi.c:1038
+#, possible-c-format
+msgid "UDISetBreakpoint returned error code %d\n"
+msgstr ""
+
+#: remote-udi.c:1053
+msgid "Cannot find breakpoint in table"
+msgstr ""
+
+#. Success
+#: remote-udi.c:1061
+#, possible-c-format
+msgid "UDIClearBreakpoint returned error code %d\n"
+msgstr ""
+
+#: remote-udi.c:1080
+msgid "Target has been stopped."
+msgstr ""
+
+#: remote-udi.c:1092
+msgid "UDIDisconnect() failed"
+msgstr ""
+
+#: remote-udi.c:1143
+msgid "Must specify at least a file name with the load command"
+msgstr ""
+
+#: remote-udi.c:1183
+#, possible-c-format
+msgid "Unknown UDI load option -%s"
+msgstr ""
+
+#: remote-udi.c:1206
+msgid "It does NOT seem to be an object file"
+msgstr ""
+
+#: remote-udi.c:1283 remote-udi.c:1306
+#, possible-c-format
+msgid "UDIWrite failed, error = %d"
+msgstr ""
+
+#: remote-udi.c:1328
+#, possible-c-format
+msgid "UDICopy failed, error = %d"
+msgstr ""
+
+#: remote-udi.c:1381
+msgid "UDIWrite() failed in udi_write_inferior_memory"
+msgstr ""
+
+#: remote-udi.c:1420
+msgid "UDIRead() failed in udi_read_inferior_memory"
+msgstr ""
+
+#: remote-udi.c:1437
+#, possible-c-format
+msgid "ERROR while loading program into remote TIP: %d\n"
+msgstr ""
+
+#: remote-udi.c:1599
+msgid "UDIWrite() failed in store_registers"
 msgstr ""
 
 #: remote-utils.c:91

@@ -1,4 +1,4 @@
-/* udiphunix.h
+/* udiphunix.h -*- C -*-
    Originally called "udiphsun.h", however it was not very
    Sun-specific; now it is used for generic-unix-with-bsd-ipc.
 
@@ -18,7 +18,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA */
+
+#ifndef UDIPHUNIX_H
+#define UDIPHUNIX_H 1
 
 /* This file is to be used to reconfigure the UDI Procedural interface
  * for a given host. This file should be placed so that it will be
@@ -75,10 +78,12 @@ typedef	int		UDIBool;
 /* Now indicate whether your compiler support full ANSI style
  * prototypes. If so, use #if 1. If not use #if 0.
  */
-#if 0
+#if defined(__STDC__) || defined(__STRICT_ANSI__)
 # define UDIParams(x)	x
 #else
 # define UDIParams(x)	()
-#endif /* 0 */
+#endif /* __STDC__ || __STRICT_ANSI__ */
+
+#endif /* !UDIPHUNIX_H */
 
 /* EOF */

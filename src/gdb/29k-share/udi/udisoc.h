@@ -1,4 +1,4 @@
-/* udisoc.h
+/* udisoc.h -*- C -*-
    This module defines constants used in the UDI IPC modules.
 
    Copyright 1993 Free Software Foundation, Inc.
@@ -17,7 +17,10 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA. */
+
+#ifndef UDISOC_H
+#define UDISOC_H 1
 
 static char udisoc_h[]="@(#)udisoc.h	2.6  Daniel Mann";
 static char udisoc_h_AMD[]="@(#)udisoc.h	2.4, AMD";
@@ -183,5 +186,7 @@ int udr_align UDIParams((
   UDR*	udrs,
   int	size,
   ));
+
+#endif /* !UDISOC_H */
 
 /* EOF */
