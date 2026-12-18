@@ -1098,8 +1098,8 @@ extern void discard_all_intermediate_continuations(void);
 extern char *current_directory;
 
 /* Default radixes for input and output.  Only some values supported.  */
-extern unsigned input_radix;
-extern unsigned output_radix;
+extern unsigned int input_radix;
+extern unsigned int output_radix;
 
 /* Possibilities for prettyprint parameters to routines which print
    things.  Like enum language, this should be in value.h, but needs

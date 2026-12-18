@@ -75,7 +75,7 @@ extern void eb_prepare_to_store(void);
 extern int eb_xfer_inferior_memory(CORE_ADDR, char *, int, int,
 				   struct mem_attrib *, struct target_ops *);
 
-extern void eb_files_info(void);
+extern void eb_files_info(struct target_ops *);
 
 extern int eb_write_inferior_memory(CORE_ADDR, char *, int);
 
@@ -84,7 +84,7 @@ extern int eb_read_inferior_memory(CORE_ADDR, char *, int);
 extern void eb_mourn_inferior(void);
 
 #define LOG_FILE "eb.log"
-#if defined (LOG_FILE)
+#if defined(LOG_FILE)
 FILE *log_file;
 #endif /* LOG_FILE */
 
@@ -102,30 +102,30 @@ FILE *eb_stream;
 /* Read a character from the remote system, doing all the fancy
    timeout stuff.  */
 static int
-readchar (void)
+readchar(void)
 {
   char buf;
 
   buf = '\0';
 #ifdef HAVE_TERMIO
-  /* termio does the timeout for us.  */
-  read (eb_desc, &buf, 1);
+  /* termio does the timeout for us: */
+  read(eb_desc, &buf, 1);
 #else /* !HAVE_TERMIO */
-  alarm (timeout);
-  if (read (eb_desc, &buf, 1) < 0)
+  alarm(timeout);
+  if (read(eb_desc, &buf, 1) < 0)
     {
       if (errno == EINTR)
-	error ("Timeout reading from remote system.");
+	error("Timeout reading from remote system.");
       else
-	perror_with_name ("remote");
+	perror_with_name("remote");
     }
-  alarm (0);
+  alarm(0);
 #endif /* HAVE_TERMIO */
 
   if (buf == '\0')
-    error ("Timeout reading from remote system.");
+    error("Timeout reading from remote system.");
 #if defined(LOG_FILE)
-  putc (buf & 0x7f, log_file);
+  putc(buf & 0x7f, log_file);
 #endif /* LOG_FILE */
   return buf & 0x7f;
 }
@@ -169,37 +169,37 @@ expect(const char *string)
    necessary to prevent getting into states from which we cannot
    recover.  */
 static void
-expect_prompt (void)
+expect_prompt(void)
 {
 #if defined(LOG_FILE)
   /* This is a convenient place to do this. The idea is to do it often
      enough that we never lose much data if we terminate abnormally.  */
-  fflush (log_file);
+  fflush(log_file);
 #endif /* LOG_FILE */
-  expect ("\n# ");
+  expect("\n# ");
 }
 
 /* Get a hex digit from the remote system & return its value.
    If ignore_space is nonzero, ignore spaces (not newline, tab, etc).  */
 static int
-get_hex_digit (int ignore_space)
+get_hex_digit(int ignore_space)
 {
   int ch;
   while (1)
     {
-      ch = readchar ();
-      if (ch >= '0' && ch <= '9')
-	return ch - '0';
-      else if (ch >= 'A' && ch <= 'F')
-	return ch - 'A' + 10;
-      else if (ch >= 'a' && ch <= 'f')
-	return ch - 'a' + 10;
+      ch = readchar();
+      if ((ch >= '0') && (ch <= '9'))
+	return (ch - '0');
+      else if ((ch >= 'A') && (ch <= 'F'))
+	return (ch - 'A' + 10);
+      else if ((ch >= 'a') && (ch <= 'f'))
+	return (ch - 'a' + 10);
       else if (ch == ' ' && ignore_space)
 	;
       else
 	{
-	  expect_prompt ();
-	  error ("Invalid hex digit from remote system.");
+	  expect_prompt();
+	  error("Invalid hex digit from remote system.");
 	}
     }
 }
@@ -207,12 +207,12 @@ get_hex_digit (int ignore_space)
 /* Get a byte from eb_desc and put it in *BYT. Accept any number
    leading spaces.  */
 static void
-get_hex_byte (char *byt)
+get_hex_byte(char *byt)
 {
   int val;
 
-  val = get_hex_digit (1) << 4;
-  val |= get_hex_digit (0);
+  val = (get_hex_digit(1) << 4);
+  val |= get_hex_digit(0);
   *byt = val;
 }
 
@@ -221,7 +221,7 @@ extern void supply_register(int, char *);
 /* Get N 32-bit words from remote, each preceded by a space,
    and put them in registers starting at REGNO.  */
 static void
-get_hex_regs (int n, int regno)
+get_hex_regs(int n, int regno)
 {
   long val;
   int i;
@@ -232,8 +232,8 @@ get_hex_regs (int n, int regno)
 
       val = 0;
       for (j = 0; j < 8; j++)
-	val = (val << 4) + get_hex_digit (j == 0);
-      supply_register (regno++, (char *) &val);
+	val = ((val << 4) + get_hex_digit(j == 0));
+      supply_register(regno++, (char *)&val);
     }
 }
 
@@ -275,47 +275,48 @@ eb_create_inferior(char *execfile, char *args, char **env,
   int entry_pt;
 
   if (args && *args)
-    error ("Cannot pass arguments to remote EBMON process");
+    error("Cannot pass arguments to remote EBMON process");
 
   if (execfile == 0 || exec_bfd == 0)
-    error ("No executable file specified");
+    error("No executable file specified");
 
-  entry_pt = (int) bfd_get_start_address (exec_bfd);
+  entry_pt = (int)bfd_get_start_address(exec_bfd);
 
   {
     /* OK, now read in the file. Y=read, C=COFF, D=no symbols
        0=start address, %s=filename.  */
 
-    fprintf (eb_stream, "YC D,0:%s", prog_name);
+    fprintf(eb_stream, "YC D,0:%s", prog_name);
 
     if (args != NULL)
-      fprintf (eb_stream, " %s", args);
+      fprintf(eb_stream, " %s", args);
 
-    fprintf (eb_stream, "\n");
-    fflush (eb_stream);
+    fprintf(eb_stream, "\n");
+    fflush(eb_stream);
 
-    expect_prompt ();
+    expect_prompt();
 
     need_gi = 1;
   }
 
 /* The "process" (board) is already stopped awaiting our commands, and
    the program is already downloaded.  We just set its PC and go.  */
+  clear_proceed_status();
 
-  clear_proceed_status ();
-
-  /* Tell wait_for_inferior that we've started a new process.  */
-  init_wait_for_inferior ();
+  /* Tell wait_for_inferior that we have started a new process: */
+  init_wait_for_inferior();
 
   /* Set up the "saved terminal modes" of the inferior
      based on what modes we are starting it with.  */
-  target_terminal_init ();
+  target_terminal_init();
 
-  /* Install inferior's terminal modes.  */
-  target_terminal_inferior ();
+  /* Install inferior's terminal modes: */
+  target_terminal_inferior();
 
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
-  proceed ((CORE_ADDR) entry_pt, TARGET_SIGNAL_DEFAULT, 0);	/* Let 'er rip... */
+#ifdef WE_NEED_A_BREAKPOINT_HERE
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* WE_NEED_A_BREAKPOINT_HERE */
+  proceed((CORE_ADDR)entry_pt, TARGET_SIGNAL_DEFAULT, 0); /* Let 'er rip... */
 }
 
 /* Translate baud rates from integers to damn B_codes. Unix should
@@ -441,107 +442,110 @@ eb_open(const char *name, int from_tty)
     ;
   if (*p == '\0')
   erroid:
-    error ("\
+    error("\
 Please include the name of the device for the serial port,\n\
 the baud rate, and the name of the program to run on the remote system.");
   dev_name = (char *)alloca((p - name) + 1);
   strncpy(dev_name, name, (p - name));
   dev_name[p - name] = '\0';
 
-  /* Skip over the whitespace after dev_name */
-  for (; isspace (*p); p++)
+  /* Skip over the whitespace after dev_name: */
+  for (; isspace(*p); p++)
     /*EMPTY */ ;
 
-  if (1 != sscanf (p, "%d ", &baudrate))
+  if (1 != sscanf(p, "%d ", &baudrate))
     goto erroid;
 
-  /* Skip the number and then the spaces */
-  for (; isdigit (*p); p++)
+  /* Skip the number and then the spaces: */
+  for (; isdigit(*p); p++)
     /*EMPTY */ ;
-  for (; isspace (*p); p++)
+  for (; isspace(*p); p++)
     /*EMPTY */ ;
 
   if (prog_name != NULL)
-    xfree (prog_name);
-  prog_name = savestring (p, strlen (p));
+    xfree(prog_name);
+  prog_name = savestring(p, strlen(p));
 
-  eb_close (0);
+  eb_close(0);
 
-  eb_desc = open (dev_name, O_RDWR);
+  eb_desc = open(dev_name, O_RDWR);
   if (eb_desc < 0)
-    perror_with_name (dev_name);
-  ioctl (eb_desc, TIOCGETP, &sg);
+    perror_with_name(dev_name);
+  ioctl(eb_desc, TIOCGETP, &sg);
 #ifdef HAVE_TERMIO
   sg.c_cc[VMIN] = 0;		/* read with timeout.  */
-  sg.c_cc[VTIME] = timeout * 10;
+  sg.c_cc[VTIME] = (timeout * 10);
   sg.c_lflag &= ~(ICANON | ECHO);
-  sg.c_cflag = (sg.c_cflag & ~CBAUD) | damn_b (baudrate);
+  sg.c_cflag = ((sg.c_cflag & ~CBAUD) | damn_b(baudrate));
 #else
-  sg.sg_ispeed = damn_b (baudrate);
-  sg.sg_ospeed = damn_b (baudrate);
-  sg.sg_flags |= RAW | ANYP;
+  sg.sg_ispeed = damn_b(baudrate);
+  sg.sg_ospeed = damn_b(baudrate);
+  sg.sg_flags |= (RAW | ANYP);
   sg.sg_flags &= ~ECHO;
 #endif
 
-  ioctl (eb_desc, TIOCSETP, &sg);
-  eb_stream = fdopen (eb_desc, "r+");
+  ioctl(eb_desc, TIOCSETP, &sg);
+  eb_stream = fdopen(eb_desc, "r+");
 
-  push_target (&eb_ops);
+  push_target(&eb_ops);
   if (from_tty)
-    printf ("Remote %s debugging %s using %s\n", target_shortname,
-	    prog_name, dev_name);
+    printf("Remote %s debugging %s using %s\n", target_shortname,
+	   prog_name, dev_name);
 
 #ifndef HAVE_TERMIO
-#ifndef NO_SIGINTERRUPT
+# ifndef NO_SIGINTERRUPT
   /* Cause SIGALRM's to make reads fail with EINTR instead of resuming
      the read.  */
-  if (siginterrupt (SIGALRM, 1) != 0)
-    perror ("eb_open: error in siginterrupt");
+  if (siginterrupt(SIGALRM, 1) != 0)
+    perror("eb_open: error in siginterrupt");
+# endif
+
+  /* Set up read timeout timer: */
+  if ((void (*))signal(SIGALRM, eb_timer) == (void (*))-1)
+    perror("eb_open: error in signal");
 #endif
 
-  /* Set up read timeout timer.  */
-  if ((void (*)) signal (SIGALRM, eb_timer) == (void (*)) -1)
-    perror ("eb_open: error in signal");
-#endif
-
-#if defined (LOG_FILE)
-  log_file = fopen (LOG_FILE, "w");
+#if defined(LOG_FILE)
+  log_file = fopen(LOG_FILE, "w");
   if (log_file == NULL)
-    perror_with_name (LOG_FILE);
+    perror_with_name(LOG_FILE);
 #endif
 
   /* Hello?  Are you there?  */
-  write (eb_desc, "\n", 1);
+  write(eb_desc, "\n", 1);
 
-  expect_prompt ();
+  expect_prompt();
 }
 
-/* Close out all files and local state before this target loses control. */
-
+/* Close out all files and local state before this target loses control: */
 static void
-eb_close (int quitting)
+eb_close(int quitting)
 {
   /* Due to a bug in Unix, fclose closes not only the stdio stream,
      but also the file descriptor.  So we don't actually close
      eb_desc.  */
   if (eb_stream)
-    fclose (eb_stream);		/* This also closes eb_desc */
+    fclose(eb_stream);		/* This also closes eb_desc */
   if (eb_desc >= 0)
-    /* close (eb_desc); */
+    {
+#ifdef CLOSE_EB_DESC
+      close(eb_desc);
+#endif /* CLOSE_EB_DESC */
 
-    /* Do not try to close eb_desc again, later in the program.  */
-    eb_stream = NULL;
+      /* Do not try to close eb_desc again, later in the program: */
+      eb_stream = NULL;
+    }
   eb_desc = -1;
 
-#if defined (LOG_FILE)
+#if defined(LOG_FILE)
   if (log_file)
     {
-      if (ferror (log_file))
-	printf ("Error writing log file.\n");
-      if (fclose (log_file) != 0)
-	printf ("Error closing log file.\n");
+      if (ferror(log_file))
+	printf("Error writing log file.\n");
+      if (fclose(log_file) != 0)
+	printf("Error closing log file.\n");
     }
-#endif
+#endif /* LOG_FILE */
 }
 
 /* Terminate the open connection to the remote debugger.
@@ -550,9 +554,9 @@ eb_close (int quitting)
 void
 eb_detach(const char *unused ATTRIBUTE_UNUSED, int from_tty)
 {
-  pop_target ();		/* calls eb_close to do the real work */
+  pop_target();		/* calls eb_close to do the real work */
   if (from_tty)
-    printf ("Ending remote %s debugging\n", target_shortname);
+    printf("Ending remote %s debugging\n", target_shortname);
 }
 
 /* Tell the remote machine to resume: */
@@ -561,13 +565,13 @@ eb_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   if (step)
     {
-      write (eb_desc, "t 1,s\n", 6);
-      /* Wait for the echo.  */
-      expect ("t 1,s\r");
-      /* Then comes a line containing the instruction we stepped to.  */
-      expect ("\n@");
-      /* Then we get the prompt.  */
-      expect_prompt ();
+      write(eb_desc, "t 1,s\n", 6);
+      /* Wait for the echo: */
+      expect("t 1,s\r");
+      /* Then comes a line containing the instruction we stepped to: */
+      expect("\n@");
+      /* Then we get the prompt: */
+      expect_prompt();
 
       /* Force the next eb_wait to return a trap.  Not doing anything
          about I/O from the target means that the user has to type
@@ -579,16 +583,16 @@ eb_resume(ptid_t ptid, int step, enum target_signal sig)
       if (need_gi)
 	{
 	  need_gi = 0;
-	  write (eb_desc, "gi\n", 3);
+	  write(eb_desc, "gi\n", 3);
 
-	  /* Swallow the echo of "gi".  */
-	  expect ("gi\r");
+	  /* Swallow the echo of "gi": */
+	  expect("gi\r");
 	}
       else
 	{
-	  write (eb_desc, "GR\n", 3);
-	  /* Swallow the echo.  */
-	  expect ("GR\r");
+	  write(eb_desc, "GR\n", 3);
+	  /* Swallow the echo: */
+	  expect("GR\r");
 	}
     }
 }
@@ -612,9 +616,9 @@ eb_wait(ptid_t ptid, struct target_waitstatus *status,
   char *bp = bpt;
   char *ep = exitmsg;
 
-  /* Large enough for either sizeof (bpt) or sizeof (exitmsg) chars.  */
+  /* Large enough for either sizeof(bpt) or sizeof(exitmsg) chars: */
   char swallowed[50];
-  /* Current position in swallowed.  */
+  /* Current position in swallowed: */
   char *swallowed_p = swallowed;
 
   int ch;
@@ -630,10 +634,10 @@ eb_wait(ptid_t ptid, struct target_waitstatus *status,
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_TRAP;
       need_artificial_trap--;
-      return 0;
+      return null_ptid;
     }
 
-  timeout = 0;			/* Don't time out -- user program is running. */
+  timeout = 0;		/* Refuse to time out -- user program is running. */
   while (1)
     {
       ch_handled = 0;
@@ -669,10 +673,10 @@ eb_wait(ptid_t ptid, struct target_waitstatus *status,
 
 	  /* Print out any characters which have been swallowed.  */
 	  for (p = swallowed; p < swallowed_p; ++p)
-	    putc (*p, stdout);
+	    putc(*p, stdout);
 	  swallowed_p = swallowed;
 
-	  putc (ch, stdout);
+	  putc(ch, stdout);
 	}
     }
   expect_prompt ();
@@ -688,7 +692,7 @@ eb_wait(ptid_t ptid, struct target_waitstatus *status,
     }
   timeout = old_timeout;
 
-  return 0;
+  return null_ptid;
 }
 
 /* Return the name of register number REGNO
@@ -696,120 +700,164 @@ eb_wait(ptid_t ptid, struct target_waitstatus *status,
 
    Returns a pointer to a static buffer containing the answer.  */
 static char *
-get_reg_name (int regno)
+get_reg_name(int regno)
 {
   static char buf[80];
-  if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
-    snprintf(buf, sizeof(buf), "GR%03d", regno - GR96_REGNUM + 96);
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
-    snprintf(buf, sizeof(buf), "LR%03d", regno - LR0_REGNUM);
+  if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
+    snprintf(buf, sizeof(buf), "GR%03d", (regno - GR96_REGNUM + 96));
+#ifdef LR0_REGNUM
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
+    snprintf(buf, sizeof(buf), "LR%03d", (regno - LR0_REGNUM));
+#endif /* LR0_REGNUM */
+#ifdef Q_REGNUM
   else if (regno == Q_REGNUM)
-    strcpy (buf, "SR131");
-  else if (regno >= BP_REGNUM && regno <= CR_REGNUM)
-    snprintf(buf, sizeof(buf), "SR%03d", regno - BP_REGNUM + 133);
+    strcpy(buf, "SR131");
+#endif /* Q_REGNUM */
+#if defined(BP_REGNUM) && defined(CR_REGNUM)
+  else if ((regno >= BP_REGNUM) && (regno <= CR_REGNUM))
+    snprintf(buf, sizeof(buf), "SR%03d", (regno - BP_REGNUM + 133));
+#endif /* BP_REGNUM && CR_REGNUM */
+#ifdef ALU_REGNUM
   else if (regno == ALU_REGNUM)
-    strcpy (buf, "SR132");
-  else if (regno >= IPC_REGNUM && regno <= IPB_REGNUM)
-    snprintf(buf, sizeof(buf), "SR%03d", regno - IPC_REGNUM + 128);
-  else if (regno >= VAB_REGNUM && regno <= LRU_REGNUM)
-    snprintf(buf, sizeof(buf), "SR%03d", regno - VAB_REGNUM);
+    strcpy(buf, "SR132");
+#endif /* ALU_REGNUM */
+#if defined(IPC_REGNUM) && defined(IPB_REGNUM)
+  else if ((regno >= IPC_REGNUM) && (regno <= IPB_REGNUM))
+    snprintf(buf, sizeof(buf), "SR%03d", (regno - IPC_REGNUM + 128));
+#endif /* IPB_REGNUM */
+#if defined(VAB_REGNUM) && defined(LRU_REGNUM)
+  else if ((regno >= VAB_REGNUM) && (regno <= LRU_REGNUM))
+    snprintf(buf, sizeof(buf), "SR%03d", (regno - VAB_REGNUM));
+#endif /* VAB_REGNUM && LRU_REGNUM */
+#ifdef GR1_REGNUM
   else if (regno == GR1_REGNUM)
-    strcpy (buf, "GR001");
+    strcpy(buf, "GR001");
+#endif /* GR1_REGNUM */
+  else
+    strcpy(buf, "");
   return buf;
 }
 
-/* Read the remote registers into the block REGS.  */
-
+/* Read the remote registers into the block REGS: */
 static void
-eb_fetch_registers (void)
+eb_fetch_registers(void)
 {
   int reg_index;
   int regnum_index;
   char tempbuf[10];
   int i;
 
-#if 0
+#if defined(ACTUALLY_THIS_IS_NECESSARY) && defined(__ZERO__)
   /* This should not be necessary, because one is supposed to read the
      registers only when the inferior is stopped (at least with
      ptrace() and why not make it the same for remote?).  */
   /* ^A is the "normal character" used to make sure we are talking to EBMON
      and not to the program being debugged.  */
-  write (eb_desc, "\001\n");
-  expect_prompt ();
-#endif /* 0 */
+  write(eb_desc, "\001\n");
+  expect_prompt();
+#endif /* ACTUALLY_THIS_IS_NECESSARY && __ZERO__ */
 
-  write (eb_desc, "dw gr96,gr127\n", 14);
+  write(eb_desc, "dw gr96,gr127\n", 14);
+#ifdef GR96_REGNUM
   for (reg_index = 96, regnum_index = GR96_REGNUM;
        reg_index < 128;
        reg_index += 4, regnum_index += 4)
     {
       snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
-      expect (tempbuf);
-      get_hex_regs (4, regnum_index);
-      expect ("\n");
+      expect(tempbuf);
+      get_hex_regs(4, regnum_index);
+      expect("\n");
     }
+#endif /* GR96_REGNUM */
 
   for (i = 0; i < 128; i += 32)
     {
       /* The PC has a tendency to hang if we get these
          all in one fell swoop ("dw lr0,lr127").  */
       snprintf(tempbuf, sizeof(tempbuf), "dw lr%d\n", i);
-      write (eb_desc, tempbuf, strlen (tempbuf));
-      for (reg_index = i, regnum_index = LR0_REGNUM + i;
-	   reg_index < i + 32;
+      write(eb_desc, tempbuf, strlen(tempbuf));
+#ifdef LR0_REGNUM
+      for (reg_index = i, regnum_index = (LR0_REGNUM + i);
+	   reg_index < (i + 32);
 	   reg_index += 4, regnum_index += 4)
 	{
 	  snprintf(tempbuf, sizeof(tempbuf), "LR%03d ", reg_index);
-	  expect (tempbuf);
-	  get_hex_regs (4, regnum_index);
-	  expect ("\n");
+	  expect(tempbuf);
+	  get_hex_regs(4, regnum_index);
+	  expect("\n");
 	}
+#endif /* LR0_REGNUM */
     }
 
-  write (eb_desc, "dw sr133,sr133\n", 15);
-  expect ("SR133          ");
-  get_hex_regs (1, BP_REGNUM);
-  expect ("\n");
+  write(eb_desc, "dw sr133,sr133\n", 15);
+  expect("SR133          ");
+#ifdef BP_REGNUM
+  get_hex_regs(1, BP_REGNUM);
+#endif /* BP_REGNUM */
+  expect("\n");
 
-  write (eb_desc, "dw sr134,sr134\n", 15);
-  expect ("SR134                   ");
-  get_hex_regs (1, FC_REGNUM);
-  expect ("\n");
+  write(eb_desc, "dw sr134,sr134\n", 15);
+  expect("SR134                   ");
+#ifdef FC_REGNUM
+  get_hex_regs(1, FC_REGNUM);
+#endif /* FC_REGNUM */
+  expect("\n");
 
-  write (eb_desc, "dw sr135,sr135\n", 15);
-  expect ("SR135                            ");
-  get_hex_regs (1, CR_REGNUM);
-  expect ("\n");
+  write(eb_desc, "dw sr135,sr135\n", 15);
+  expect("SR135                            ");
+#ifdef CR_REGNUM
+  get_hex_regs(1, CR_REGNUM);
+#endif /* CR_REGNUM */
+  expect("\n");
 
-  write (eb_desc, "dw sr131,sr131\n", 15);
-  expect ("SR131                            ");
-  get_hex_regs (1, Q_REGNUM);
-  expect ("\n");
+  write(eb_desc, "dw sr131,sr131\n", 15);
+  expect("SR131                            ");
+#ifdef Q_REGNUM
+  get_hex_regs(1, Q_REGNUM);
+#endif /* Q_REGNUM */
+  expect("\n");
 
-  write (eb_desc, "dw sr0,sr14\n", 12);
+  write(eb_desc, "dw sr0,sr14\n", 12);
+#if defined(VAB_REGNUM) && defined(LRU_REGNUM)
   for (reg_index = 0, regnum_index = VAB_REGNUM;
        regnum_index <= LRU_REGNUM;
        regnum_index += 4, reg_index += 4)
     {
       snprintf(tempbuf, sizeof(tempbuf), "SR%03d ", reg_index);
-      expect (tempbuf);
-      get_hex_regs (reg_index == 12 ? 3 : 4, regnum_index);
-      expect ("\n");
+      expect(tempbuf);
+      get_hex_regs(reg_index == 12 ? 3 : 4, regnum_index);
+      expect("\n");
     }
+#else
+  (void)reg_index;
+  (void)regnum_index;
+#endif /* VAB_REGNUM && LRU_REGNUM */
 
-  /* There doesn't seem to be any way to get these.  */
+  /* It seems we lack a way to get these: */
   {
     int val = -1;
-    supply_register (FPE_REGNUM, (char *) &val);
-    supply_register (INTE_REGNUM, (char *) &val);
-    supply_register (FPS_REGNUM, (char *) &val);
-    supply_register (EXO_REGNUM, (char *) &val);
+#ifdef FPE_REGNUM
+    supply_register(FPE_REGNUM, (char *)&val);
+#endif /* FPE_REGNUM */
+#ifdef INTE_REGNUM
+    supply_register(INTE_REGNUM, (char *)&val);
+#endif /* INTE_REGNUM */
+#ifdef FPS_REGNUM
+    supply_register(FPS_REGNUM, (char *)&val);
+#endif /* FPS_REGNUM */
+#ifdef EXO_REGNUM
+    supply_register(EXO_REGNUM, (char *)&val);
+#else
+    (void)val;
+#endif /* EXO_REGNUM */
   }
 
-  write (eb_desc, "dw gr1,gr1\n", 11);
-  expect ("GR001 ");
-  get_hex_regs (1, GR1_REGNUM);
-  expect_prompt ();
+  write(eb_desc, "dw gr1,gr1\n", 11);
+  expect("GR001 ");
+#ifdef GR1_REGNUM
+  get_hex_regs(1, GR1_REGNUM);
+#endif /* GR1_REGNUM */
+  expect_prompt();
 }
 
 /* Fetch register REGNO, or all registers if REGNO is -1.
@@ -821,53 +869,66 @@ eb_fetch_register(int regno)
     eb_fetch_registers ();
   else
     {
-      char *name = get_reg_name (regno);
-      fprintf (eb_stream, "dw %s,%s\n", name, name);
-      expect (name);
-      expect (" ");
-      get_hex_regs (1, regno);
-      expect_prompt ();
+      char *name = get_reg_name(regno);
+      fprintf(eb_stream, "dw %s,%s\n", name, name);
+      expect(name);
+      expect(" ");
+      get_hex_regs(1, regno);
+      expect_prompt();
     }
   return;
 }
 
-/* Store the remote registers from the contents of the block REGS.  */
-
+/* Store the remote registers from the contents of the block REGS: */
 static void
-eb_store_registers (void)
+eb_store_registers(void)
 {
   int i, j;
-  fprintf (eb_stream, "s gr1,%x\n", read_register (GR1_REGNUM));
-  expect_prompt ();
+#ifdef GR1_REGNUM
+  fprintf(eb_stream, "s gr1,%x\n", read_register(GR1_REGNUM));
+#endif /* GR1_REGNUM */
+  expect_prompt();
 
   for (j = 0; j < 32; j += 16)
     {
-      fprintf (eb_stream, "s gr%d,", j + 96);
+      fprintf(eb_stream, "s gr%d,", (j + 96));
+#ifdef GR96_REGNUM
       for (i = 0; i < 15; ++i)
-	fprintf (eb_stream, "%x,", read_register (GR96_REGNUM + j + i));
-      fprintf (eb_stream, "%x\n", read_register (GR96_REGNUM + j + 15));
-      expect_prompt ();
+	fprintf(eb_stream, "%x,", read_register(GR96_REGNUM + j + i));
+      fprintf(eb_stream, "%x\n", read_register(GR96_REGNUM + j + 15));
+#endif /* GR96_REGNUM */
+      expect_prompt();
     }
 
   for (j = 0; j < 128; j += 16)
     {
-      fprintf (eb_stream, "s lr%d,", j);
+      fprintf(eb_stream, "s lr%d,", j);
+#ifdef LR0_REGNUM
       for (i = 0; i < 15; ++i)
-	fprintf (eb_stream, "%x,", read_register (LR0_REGNUM + j + i));
-      fprintf (eb_stream, "%x\n", read_register (LR0_REGNUM + j + 15));
-      expect_prompt ();
+	fprintf(eb_stream, "%x,", read_register(LR0_REGNUM + j + i));
+      fprintf(eb_stream, "%x\n", read_register(LR0_REGNUM + j + 15));
+#endif /* LR0_REGNUM */
+      expect_prompt();
     }
 
-  fprintf (eb_stream, "s sr133,%x,%x,%x\n", read_register (BP_REGNUM),
-	   read_register (FC_REGNUM), read_register (CR_REGNUM));
-  expect_prompt ();
-  fprintf (eb_stream, "s sr131,%x\n", read_register (Q_REGNUM));
-  expect_prompt ();
-  fprintf (eb_stream, "s sr0,");
+#if defined(BP_REGNUM) && defined(FC_REGNUM) && defined(CR_REGNUM)
+  fprintf(eb_stream, "s sr133,%x,%x,%x\n", read_register(BP_REGNUM),
+	  read_register(FC_REGNUM), read_register(CR_REGNUM));
+#endif /* BP_REGNUM && FC_REGNUM && CR_REGNUM */
+  expect_prompt();
+#ifdef Q_REGNUM
+  fprintf(eb_stream, "s sr131,%x\n", read_register(Q_REGNUM));
+#endif /* Q_REGNUM */
+  expect_prompt();
+  fprintf(eb_stream, "s sr0,");
+#ifdef VAB_REGNUM
   for (i = 0; i < 11; ++i)
-    fprintf (eb_stream, "%x,", read_register (VAB_REGNUM + i));
-  fprintf (eb_stream, "%x\n", read_register (VAB_REGNUM + 11));
-  expect_prompt ();
+    fprintf(eb_stream, "%x,", read_register(VAB_REGNUM + i));
+  fprintf(eb_stream, "%x\n", read_register(VAB_REGNUM + 11));
+#else
+  (void)i;
+#endif /* VAB_REGNUM */
+  expect_prompt();
 }
 
 /* Store register REGNO, or all if REGNO == 0.
@@ -876,11 +937,12 @@ void
 eb_store_register(int regno)
 {
   if (regno == -1)
-    eb_store_registers ();
+    eb_store_registers();
   else
     {
       char *name = get_reg_name (regno);
-      fprintf (eb_stream, "s %s,%x\n", name, read_register (regno));
+      fprintf(eb_stream, "s %s,%lx\n", name, read_register(regno));
+#ifdef GR1_REGNUM
       /* Setting GR1 changes the numbers of all the locals, so
          invalidate the register cache.  Do this *after* calling
          read_register, because we want read_register to return the
@@ -888,8 +950,9 @@ eb_store_register(int regno)
          array, not the value of the register fetched from the
          inferior.  */
       if (regno == GR1_REGNUM)
-	registers_changed ();
-      expect_prompt ();
+	registers_changed();
+#endif /* GR1_REGNUM */
+      expect_prompt();
     }
 }
 
@@ -922,10 +985,10 @@ eb_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
 
 /* */
 void
-eb_files_info(void)
+eb_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
-  printf ("\tAttached to %s at %d baud and running program %s.\n",
-	  dev_name, baudrate, prog_name);
+  printf("\tAttached to %s at %d baud and running program %s.\n",
+	 dev_name, baudrate, prog_name);
 }
 
 /* Copy LEN bytes of data from debugger memory at MYADDR
@@ -1022,8 +1085,9 @@ eb_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
   return len;
 }
 
+/* */
 static void
-eb_kill (char *args, int from_tty)
+eb_kill(void)
 {
   return;			/* Ignore attempts to kill target system */
 }
