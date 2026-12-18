@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 16:06-0500\n"
+"POT-Creation-Date: 2026-12-17 21:33-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16559,7 +16559,7 @@ msgstr ""
 msgid "Failed to connect to OCD."
 msgstr ""
 
-#: ocd.c:328 remote-es.c:485 remote-es.c:1951 remote-mips.c:1682
+#: ocd.c:328 remote-es.c:482 remote-es.c:1948 remote-mips.c:1682
 #: remote-utils.c:438 remote.c:3156
 msgid "Argument given to \"detach\" when remotely debugging."
 msgstr ""
@@ -18744,8 +18744,8 @@ msgstr ""
 msgid "Cannot pass arguments to remote E7000DEBUG process"
 msgstr ""
 
-#: remote-e7000.c:385 remote-m32r-sdi.c:320 remote-nindy.c:575 remote-st.c:250
-#: remote-utils.c:499
+#: remote-e7000.c:385 remote-es.c:1405 remote-m32r-sdi.c:320 remote-nindy.c:588
+#: remote-st.c:250 remote-utils.c:499
 msgid "No executable file specified"
 msgstr ""
 
@@ -18835,24 +18835,32 @@ msgstr ""
 msgid "serial port device name"
 msgstr ""
 
-#: remote-es.c:619 remote-es.c:663
+#: remote-es.c:503
+msgid "Cannot send signals to a remote system."
+msgstr ""
+
+#: remote-es.c:617 remote-es.c:661
 #, possible-c-format
 msgid "Emulator reply is too short: %s"
 msgstr ""
 
-#: remote-es.c:1266
+#: remote-es.c:1263
 msgid "Downloading format not defined\n"
 msgstr ""
 
-#: remote-es.c:1638
+#: remote-es.c:1385
+msgid "Cannot pass arguments to remote ES1800 process"
+msgstr ""
+
+#: remote-es.c:1635
 msgid "input buffer overrun\n"
 msgstr ""
 
-#: remote-es.c:1882
+#: remote-es.c:1879
 msgid "a trap vector"
 msgstr ""
 
-#: remote-es.c:1942 wince.c:1571
+#: remote-es.c:1939 wince.c:1571
 msgid "Use the \"run\" command to start a child process."
 msgstr ""
 
@@ -19061,23 +19069,23 @@ msgstr ""
 msgid "Cannot read from serial line"
 msgstr ""
 
-#: remote-nindy.c:572
+#: remote-nindy.c:585
 msgid "Cannot pass arguments to remote NINDY process"
 msgstr ""
 
-#: remote-nindy.c:610
+#: remote-nindy.c:623
 msgid "No target system to reset -- use 'target nindy' command."
 msgstr ""
 
-#: remote-nindy.c:612
+#: remote-nindy.c:625
 msgid "Really reset the target system?"
 msgstr ""
 
-#: remote-nindy.c:664
+#: remote-nindy.c:677
 msgid "cannot prove it is/was an object file\n"
 msgstr ""
 
-#: remote-nindy.c:709
+#: remote-nindy.c:722
 msgid ""
 "\n"
 "Attach /dev/ttyNN -- specify NN, or \"quit\" to quit:  "

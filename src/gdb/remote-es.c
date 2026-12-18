@@ -126,7 +126,7 @@ static void es1800_child_open(const char *, int);
 static void es1800_transparent(const char *, int);
 #endif /* PROVIDE_TRANSPARENT */
 
-static void es1800_create_inferior(char *, char *, char **);
+static void es1800_create_inferior(char *, char *, char **, int);
 
 static void es1800_load(const char *, int);
 
@@ -134,19 +134,19 @@ static void es1800_kill(void);
 
 static int verify_break(int);
 
-static int es1800_remove_breakpoint(CORE_ADDR, const char *);
+static int es1800_remove_breakpoint(CORE_ADDR, gdb_byte *);
 
-static int es1800_insert_breakpoint(CORE_ADDR, const char *);
+static int es1800_insert_breakpoint(CORE_ADDR, gdb_byte *);
 
 static void es1800_files_info(struct target_ops *);
 
-static int
+extern int
 es1800_xfer_inferior_memory(CORE_ADDR, const char *, int, int,
 			    struct mem_attrib *, struct target_ops *);
 
 static void es1800_prepare_to_store(void);
 
-static ptid_t es1800_wait(ptid_t, struct target_waitstatus *);
+static ptid_t es1800_wait(ptid_t, struct target_waitstatus *, void *);
 
 static void es1800_resume(ptid_t, int, enum target_signal);
 
@@ -168,9 +168,9 @@ static void expect_prompt(void);
 
 static void download(FILE *, int, int);
 
-#if 0
+#if defined(NEED_BFD_COPY) && defined(__ZERO__)
 static void bfd_copy(bfd *, bfd *);
-#endif /* 0 */
+#endif /* NEED_BFD_COPY && __ZERO__ */
 
 static void get_break_addr(int, CORE_ADDR *);
 
@@ -194,7 +194,7 @@ static void send_with_reply(const char *, char *, int);
 
 static void send_command(const char *);
 
-static void send(const char *);
+static void send_string(const char *);
 
 static void getmessage(char *, int);
 
@@ -230,7 +230,7 @@ static int m68020;
 #define ES1800_BREAK_VEC (0xf)
 
 /* Descriptor for I/O to remote machine.  Initialize it to NULL so that
-   es1800_open knows that we don't have a file open when the program
+   es1800_open knows that we lack a file open when the program
    starts.  */
 
 static struct serial *es1800_desc = NULL;
@@ -275,7 +275,7 @@ es1800_reset (char *quit)
       printf ("\nResetting emulator...  ");
     }
   strcpy (buf, "\032");
-  send (buf);
+  send_string(buf);
   expect_prompt ();
   if (quit)
     {
@@ -357,24 +357,22 @@ es1800_open(const char *name, int from_tty)
       printf ("Remote ES1800 debugging using %s\n", name);
     }
 
-#if defined (LOG_FILE)
-
+#if defined(LOG_FILE)
   log_file = fopen (LOG_FILE, "w");
   if (log_file == NULL)
     {
       perror_with_name (LOG_FILE);
     }
-
 #endif /* LOG_FILE */
 
   /* Hello?  Are you there?, also check mode  */
-#if 0
+#if defined(CHECK_IF_YOU_ARE_THERE) && defined(CHECK_MODE)
   send_with_reply("DB 0 TO 1", buf, sizeof(buf));
   for (p = buf, i = 0; *p++ =='0';) /* count the number of zeros */
     i++;
-#endif /* 0 */
+#endif /* CHECK_IF_YOU_ARE_THERE && CHECK_MODE */
 
-  send ("\032");
+  send_string("\032");
   getmessage (buf, sizeof (buf));	/* send reset character */
 
   if (from_tty)
@@ -406,8 +404,7 @@ es1800_open(const char *name, int from_tty)
 
   /* if no init_break statement is present in .gdb file we have to check
      whether to download a breakpoint routine or not */
-
-#if 0
+#if defined(ES1800_BREAK_VEC) && defined(__ZERO__)
   if ((es1800_break_vec == 0) || (verify_break (es1800_break_vec) != 0)
       && query ("No breakpoint routine in ES 1800 emulator!\nDownload a breakpoint routine to the emulator? "))
     {
@@ -417,7 +414,7 @@ es1800_open(const char *name, int from_tty)
       es1800_init_break ((es1800_break_vec ? es1800_break_vec :
 			  ES1800_BREAK_VEC), memaddress);
     }
-#endif /* 0 */
+#endif /* ES1800_BREAK_VEC && __ZERO__ */
 }
 
 /*  Close out all files and local state before this target loses control.
@@ -503,12 +500,12 @@ es1800_resume (ptid_t ptid, int step, enum target_signal siggnal)
 
   if (siggnal)
     {
-      error ("Can't send signals to a remote system.");
+      error(_("Cannot send signals to a remote system."));
     }
   if (step)
     {
       strcpy (buf, "STP\r");
-      send (buf);
+      send_string(buf);
     }
   else
     {
@@ -521,7 +518,8 @@ es1800_resume (ptid_t ptid, int step, enum target_signal siggnal)
    status -  */
 
 static ptid_t
-es1800_wait(ptid_t ptid, struct target_waitstatus *status)
+es1800_wait(ptid_t ptid, struct target_waitstatus *status,
+	    void *unused ATTRIBUTE_UNUSED)
 {
   unsigned char buf[PBUFSIZ];
   int old_timeout = timeout;
@@ -529,7 +527,7 @@ es1800_wait(ptid_t ptid, struct target_waitstatus *status)
   status->kind = TARGET_WAITKIND_EXITED;
   status->value.integer = 0;
 
-  timeout = 0;			/* Don't time out -- user program is running. */
+  timeout = 0;		/* Refuse to time out -- user program is running. */
   if (!setjmp(interrupt))
     {
       old_sigint = signal(SIGINT, es1800_request_quit);
@@ -956,8 +954,7 @@ tohex (int nib)
    len     - number of bytes
    write   - write if != 0 otherwise read
    tops    - unused */
-
-static int
+int
 es1800_xfer_inferior_memory(CORE_ADDR memaddr, const char *myaddr, int len,
 			    int write, struct mem_attrib *attrib,
 			    struct target_ops *target)
@@ -1086,11 +1083,11 @@ es1800_files_info(struct target_ops *tops)
    the target_arch transfer vector, if we ever have one...  */
 
 static int
-es1800_insert_breakpoint(CORE_ADDR addr, const char *contents_cache)
+es1800_insert_breakpoint(CORE_ADDR addr, gdb_byte *contents_cache)
 {
   int val;
 
-  val = target_read_memory(addr, (gdb_byte *)contents_cache,
+  val = target_read_memory(addr, contents_cache,
 			   sizeof(es1800_break_insn));
 
   if (val == 0)
@@ -1111,9 +1108,9 @@ es1800_insert_breakpoint(CORE_ADDR addr, const char *contents_cache)
    BREAKPOINT bytes.    */
 
 static int
-es1800_remove_breakpoint(CORE_ADDR addr, const char *contents_cache)
+es1800_remove_breakpoint(CORE_ADDR addr, gdb_byte *contents_cache)
 {
-  return (target_write_memory(addr, (gdb_byte *)contents_cache,
+  return (target_write_memory(addr, contents_cache,
 			      sizeof(es1800_break_insn)));
 }
 
@@ -1318,7 +1315,7 @@ es1800_load(const char *filename, int from_tty)
   immediate_quit--;
 }
 
-#if 0
+#if defined(NEED_BFD_COPY) && defined(__ZERO__)
 # define NUMCPYBYTES 20
 static void
 bfd_copy (bfd *from_bfd, bfd *to_bfd)
@@ -1363,7 +1360,7 @@ bfd_copy (bfd *from_bfd, bfd *to_bfd)
 				(bfd_size_type) (p->_cooked_size - i));
     }
 }
-#endif /* 0 */
+#endif /* NEED_BFD_COPY && __ZERO__ */
 
 /* Start an process on the es1800 and set inferior_ptid to the new
    process' pid.
@@ -1372,22 +1369,23 @@ bfd_copy (bfd *from_bfd, bfd *to_bfd)
    env      - the environment vector to pass    */
 
 static void
-es1800_create_inferior (char *execfile, char *args, char **env)
+es1800_create_inferior(char *execfile, char *args, char **env,
+		       int unused ATTRIBUTE_UNUSED)
 {
   int entry_pt;
   int pid;
-#if 0
+#ifdef ALLOW_UNUSED_VARIABLES
   struct expression *expr;
   register struct cleanup *old_chain = 0;
   register value val;
-#endif /* 0 */
+#endif /* ALLOW_UNUSED_VARIABLES */
 
   if (args && *args)
     {
-      error ("Cannot pass arguments to remote ES1800 process");
+      error(_("Cannot pass arguments to remote ES1800 process"));
     }
 
-#if 0
+#if defined(USE_UNUSED_VARIABLES) && defined(__ZERO__)
   if (query ("Use 'start' as entry point? "))
     {
       expr = parse_c_expression ("start");
@@ -1400,11 +1398,11 @@ es1800_create_inferior (char *execfile, char *args, char **env)
       printf ("Enter the program's entry point (in hexadecimal): ");
       scanf ("%x", &entry_pt);
     }
-#endif /* 0 */
+#endif /* USE_UNUSED_VARIABLES && __ZERO__ */
 
   if (execfile == 0 || exec_bfd == 0)
     {
-      error ("No executable file specified");
+      error(_("No executable file specified"));
     }
 
   entry_pt = (int) bfd_get_start_address (exec_bfd);
@@ -1492,9 +1490,9 @@ expect(const char *string, int nowait)
 	}
       else
 	{
-	  printf ("\'%s\' expected\n", string);
-	  printf ("char %d is %d", p - string, c);
-	  error ("\n");
+	  printf("\'%s\' expected\n", string);
+	  printf("char %td is %d", (p - string), c);
+	  error("\n");
 	}
     }
 }
@@ -1568,7 +1566,7 @@ readchar (void)
 static void
 send_with_reply(const char *string, char *buf, int len)
 {
-  send(string);
+  send_string(string);
   serial_write(es1800_desc, "\r", 1);
 
 #ifndef DEBUG_STDIN
@@ -1587,7 +1585,7 @@ send_with_reply(const char *string, char *buf, int len)
 static void
 send_command(const char *string)
 {
-  send(string);
+  send_string(string);
   serial_write(es1800_desc, "\r", 1);
 
 #ifndef DEBUG_STDIN
@@ -1598,9 +1596,8 @@ send_command(const char *string)
 
 /* Send a string
    string - the es1800 command  */
-
 static void
-send(const char *string)
+send_string(const char *string)
 {
   if (kiodebug)
     {
@@ -1674,7 +1671,7 @@ download(FILE *instream, int from_tty, int format)
   send_command ("DFB = $10");
   send_command ("PUR");
   send_command ("CES");
-  send ("DNL\r");
+  send_string("DNL\r");
   expect ("DNL", 1);
   if (from_tty)
     {
@@ -1682,7 +1679,7 @@ download(FILE *instream, int from_tty, int format)
     }
   while (fgets (buf, 160, instream))
     {
-      send (buf);
+      send_string(buf);
       if (from_tty)
 	{
 	  printf ("%5d\b\b\b\b\b", ++i);
@@ -1974,16 +1971,26 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_ops.to_close = es1800_close;
   es1800_ops.to_attach = es1800_attach;
   es1800_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   es1800_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   es1800_ops.to_detach = es1800_detach;
+#ifndef TARGET_H
   es1800_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   es1800_ops.to_resume = es1800_resume;
   es1800_ops.to_wait = NULL;
   es1800_ops.to_post_wait = NULL;
   es1800_ops.to_fetch_registers = NULL;
   es1800_ops.to_store_registers = NULL;
   es1800_ops.to_prepare_to_store = es1800_prepare_to_store;
+#ifndef TARGET_H
   es1800_ops.to_xfer_memory = es1800_xfer_inferior_memory;
+#else
+# if defined(USE_DEPRECATED)
+  es1800_ops.deprecated_xfer_memory = es1800_xfer_inferior_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   es1800_ops.to_files_info = es1800_files_info;
   es1800_ops.to_insert_breakpoint = es1800_insert_breakpoint;
   es1800_ops.to_remove_breakpoint = es1800_remove_breakpoint;
@@ -1998,19 +2005,25 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_ops.to_create_inferior = es1800_create_inferior;
   es1800_ops.to_post_startup_inferior = NULL;
   es1800_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   es1800_ops.to_clone_and_follow_inferior = NULL;
   es1800_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   es1800_ops.to_insert_fork_catchpoint = NULL;
   es1800_ops.to_remove_fork_catchpoint = NULL;
   es1800_ops.to_insert_vfork_catchpoint = NULL;
   es1800_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   es1800_ops.to_has_forked = NULL;
   es1800_ops.to_has_vforked = NULL;
   es1800_ops.to_can_follow_vfork_prior_to_exec = NULL;
   es1800_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   es1800_ops.to_insert_exec_catchpoint = NULL;
   es1800_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   es1800_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   es1800_ops.to_reported_exec_events_per_exec_call = NULL;
   es1800_ops.to_has_exited = NULL;
   es1800_ops.to_mourn_inferior = NULL;
@@ -2020,7 +2033,9 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_ops.to_stop = 0;
   es1800_ops.to_pid_to_exec_file = NULL;
   es1800_ops.to_stratum = core_stratum;
+#ifndef TARGET_H
   es1800_ops.DONT_USE = 0;
+#endif /* !TARGET_H */
   es1800_ops.to_has_all_memory = 0;
   es1800_ops.to_has_memory = 1;
   es1800_ops.to_has_stack = 0;
@@ -2046,16 +2061,26 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_child_ops.to_close = NULL;
   es1800_child_ops.to_attach = es1800_attach;
   es1800_child_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   es1800_child_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   es1800_child_ops.to_detach = es1800_child_detach;
+#ifndef TARGET_H
   es1800_child_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   es1800_child_ops.to_resume = es1800_resume;
   es1800_child_ops.to_wait = es1800_wait;
   es1800_child_ops.to_post_wait = NULL;
   es1800_child_ops.to_fetch_registers = es1800_fetch_register;
   es1800_child_ops.to_store_registers = es1800_store_register;
   es1800_child_ops.to_prepare_to_store = es1800_prepare_to_store;
+#ifndef TARGET_H
   es1800_child_ops.to_xfer_memory = es1800_xfer_inferior_memory;
+#else
+# if defined(USE_DEPRECATED)
+  es1800_child_ops.deprecated_xfer_memory = es1800_xfer_inferior_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   es1800_child_ops.to_files_info = es1800_files_info;
   es1800_child_ops.to_insert_breakpoint = es1800_insert_breakpoint;
   es1800_child_ops.to_remove_breakpoint = es1800_remove_breakpoint;
@@ -2070,19 +2095,25 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_child_ops.to_create_inferior = es1800_create_inferior;
   es1800_child_ops.to_post_startup_inferior = NULL;
   es1800_child_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   es1800_child_ops.to_clone_and_follow_inferior = NULL;
   es1800_child_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   es1800_child_ops.to_insert_fork_catchpoint = NULL;
   es1800_child_ops.to_remove_fork_catchpoint = NULL;
   es1800_child_ops.to_insert_vfork_catchpoint = NULL;
   es1800_child_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   es1800_child_ops.to_has_forked = NULL;
   es1800_child_ops.to_has_vforked = NULL;
   es1800_child_ops.to_can_follow_vfork_prior_to_exec = NULL;
   es1800_child_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   es1800_child_ops.to_insert_exec_catchpoint = NULL;
   es1800_child_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   es1800_child_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   es1800_child_ops.to_reported_exec_events_per_exec_call = NULL;
   es1800_child_ops.to_has_exited = NULL;
   es1800_child_ops.to_mourn_inferior = es1800_mourn_inferior;
@@ -2092,7 +2123,9 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   es1800_child_ops.to_stop = 0;
   es1800_child_ops.to_pid_to_exec_file = NULL;
   es1800_child_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   es1800_child_ops.DONT_USE = 0;
+#endif /* !TARGET_H */
   es1800_child_ops.to_has_all_memory = 1;
   es1800_child_ops.to_has_memory = 1;
   es1800_child_ops.to_has_stack = 1;

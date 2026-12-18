@@ -494,8 +494,21 @@ nindy_fetch_registers(int regno)
 #ifndef REGISTER_BYTES
 # ifdef DEPRECATED_REGISTER_BYTES
 #  define REGISTER_BYTES DEPRECATED_REGISTER_BYTES
+# else
+/* copying from another file */
+#  ifdef NUM_REGS
+#   define REGISTER_BYTES (NUM_REGS * 4)
+#  else
+#   define REGISTER_BYTES 4
+#  endif /* NUM_REGS */
 # endif /* DEPRECATED_REGISTER_BYTES */
 #endif /* !REGISTER_BYTES */
+
+#ifndef read_register_bytes
+# ifdef REGCACHE_H
+#  define read_register_bytes(r, m, l) deprecated_read_register_bytes(r, m, l)
+# endif /* REGCACHE_H */
+#endif /* !read_register_bytes */
 
 /* */
 static void
@@ -671,7 +684,7 @@ nindy_load(const char *filename, int from_tty)
 	{
 	  char *buffer = (char *)xmalloc(s->rawsize);
 	  bfd_get_section_contents(file, s, buffer, 0, s->rawsize);
-	  printf("Loading section %s, size %x vma %" BFD_VMA_FMT "x\n",
+	  printf("Loading section %s, size %zx vma %" BFD_VMA_FMT "x\n",
 		 s->name, s->rawsize, s->vma);
 	  ninMemPut(s->vma, buffer, s->rawsize);
 	  xfree(buffer);
@@ -765,16 +778,26 @@ specified when you started GDB.";
   nindy_ops.to_close = nindy_close;
   nindy_ops.to_attach = 0;
   nindy_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   nindy_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   nindy_ops.to_detach = nindy_detach;
+#ifndef TARGET_H
   nindy_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   nindy_ops.to_resume = nindy_resume;
   nindy_ops.to_wait = nindy_wait;
   nindy_ops.to_post_wait = NULL;
   nindy_ops.to_fetch_registers = nindy_fetch_registers;
   nindy_ops.to_store_registers = nindy_store_registers;
   nindy_ops.to_prepare_to_store = nindy_prepare_to_store;
+#ifndef TARGET_H
   nindy_ops.to_xfer_memory = nindy_xfer_inferior_memory;
+#else
+# if defined(USE_DEPRECATED)
+  nindy_ops.deprecated_xfer_memory = nindy_xfer_inferior_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   nindy_ops.to_files_info = nindy_files_info;
   nindy_ops.to_insert_breakpoint = memory_insert_breakpoint;
   nindy_ops.to_remove_breakpoint = memory_remove_breakpoint;
@@ -789,19 +812,25 @@ specified when you started GDB.";
   nindy_ops.to_create_inferior = nindy_create_inferior;
   nindy_ops.to_post_startup_inferior = NULL;
   nindy_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   nindy_ops.to_clone_and_follow_inferior = NULL;
   nindy_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   nindy_ops.to_insert_fork_catchpoint = NULL;
   nindy_ops.to_remove_fork_catchpoint = NULL;
   nindy_ops.to_insert_vfork_catchpoint = NULL;
   nindy_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   nindy_ops.to_has_forked = NULL;
   nindy_ops.to_has_vforked = NULL;
   nindy_ops.to_can_follow_vfork_prior_to_exec = NULL;
   nindy_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   nindy_ops.to_insert_exec_catchpoint = NULL;
   nindy_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   nindy_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   nindy_ops.to_reported_exec_events_per_exec_call = NULL;
   nindy_ops.to_has_exited = NULL;
   nindy_ops.to_mourn_inferior = nindy_mourn_inferior;
@@ -811,7 +840,9 @@ specified when you started GDB.";
   nindy_ops.to_stop = 0;	/* to_stop */
   nindy_ops.to_pid_to_exec_file = NULL;
   nindy_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   nindy_ops.DONT_USE = 0;	/* next */
+#endif /* !TARGET_H */
   nindy_ops.to_has_all_memory = 1;
   nindy_ops.to_has_memory = 1;
   nindy_ops.to_has_stack = 1;

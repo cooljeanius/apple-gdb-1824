@@ -40,11 +40,18 @@
 #include <errno.h>
 #include "gdb_string.h"
 #include "terminal.h"
-#include "minimon.h"
+#include "minimon.h" /* for INT32, etc. */
 #include "target.h"
 #include "regcache.h"
 #include <readline/tilde.h>
 #include "monitor.h"
+
+#ifdef HAVE_SYS_IOCTL_H
+# ifndef USE_OLD_TTY
+#  define USE_OLD_TTY 1
+# endif /* !USE_OLD_TTY */
+# include <sys/ioctl.h>
+#endif /* HAVE_SYS_IOCTL_H */
 
 /* Offset of member MEMBER in a struct of type TYPE.  */
 #ifndef offsetof
@@ -164,10 +171,12 @@ mm_create_inferior(char *execfile, char *args, char **env,
 {
 #define MAX_TOKENS 25
 #define BUFFER_SIZE 256
+#ifdef ALLOW_UNUSED_VARIABLES
   int token_count;
   int result;
   char *token[MAX_TOKENS];
   char cmd_line[BUFFER_SIZE];
+#endif /* ALLOW_UNUSED_VARIABLES */
 
   if (args && *args)
     error ("Cannot pass arguments to remote mm process (yet).");
@@ -303,6 +312,8 @@ damn_b (int rate)
 }
 
 
+extern void a29k_get_processor_type(void);
+
 /***************************************************************** REMOTE_OPEN
 ** Open a connection to remote minimon.
    NAME is the filename used for communication, then a space,
@@ -316,7 +327,9 @@ static void
 mm_open(const char *name, int from_tty)
 {
   TERMINAL sg;
+#ifdef ALLOW_UNUSED_VARIABLES
   unsigned int prl = 0U;
+#endif /* ALLOW_UNUSED_VARIABLES */
   const char *p;
 
   /* Find the first whitespace character, it separates dev_name from
@@ -364,8 +377,12 @@ mm_open(const char *name, int from_tty)
 #else
   sg.sg_ispeed = damn_b (baudrate);
   sg.sg_ospeed = damn_b (baudrate);
+# ifdef RAW
   sg.sg_flags |= RAW;
+# endif /* RAW */
+# ifdef ANYP
   sg.sg_flags |= ANYP;
+# endif /* ANYP */
   sg.sg_flags &= ~ECHO;
 #endif /* HAVE_TERMIO */
 
@@ -388,11 +405,11 @@ mm_open(const char *name, int from_tty)
     perror ("mm_open: error in signal");
 #endif
 
-#if defined (LOG_FILE)
+#if defined(LOG_FILE)
   log_file = fopen (LOG_FILE, "w");
   if (log_file == NULL)
     perror_with_name (LOG_FILE);
-#endif
+#endif /* LOG_FILE */
   /*
      ** Initialize target configuration structure (global)
    */
@@ -433,16 +450,16 @@ mm_open(const char *name, int from_tty)
   if (from_tty)
     {
       printf ("Connected to MiniMON :\n");
-      printf ("    Debugcore version            %d.%d\n",
+      printf ("    Debugcore version            %ld.%ld\n",
 	      0x0f & (target_config.version >> 4),
 	      0x0f & (target_config.version));
-      printf ("    Configuration version        %d.%d\n",
+      printf ("    Configuration version        %ld.%ld\n",
 	      0x0f & (target_config.version >> 12),
 	      0x0f & (target_config.version >> 8));
-      printf ("    Message system version       %d.%d\n",
+      printf ("    Message system version       %ld.%ld\n",
 	      0x0f & (target_config.version >> 20),
 	      0x0f & (target_config.version >> 16));
-      printf ("    Communication driver version %d.%d\n",
+      printf ("    Communication driver version %ld.%ld\n",
 	      0x0f & (target_config.version >> 28),
 	      0x0f & (target_config.version >> 24));
     }
@@ -620,18 +637,18 @@ mm_wait(ptid_t ptid, struct target_waitstatus *status,
 	}
     }
 halted:
-  /* FIXME, these printfs should not be here.  This is a source level
+  /* FIXME: these printfs should not be here.  This is a source level
      debugger, guys!  */
   if (in_msg_buf->halt_msg.trap_number == 0)
     {
-      printf ("Am290*0 received vector number %d (break point)\n",
+      printf ("Am290*0 received vector number %ld (break point)\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_TRAP;
     }
   else if (in_msg_buf->halt_msg.trap_number == 1)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_BUS;
@@ -639,14 +656,14 @@ halted:
   else if (in_msg_buf->halt_msg.trap_number == 3
 	   || in_msg_buf->halt_msg.trap_number == 4)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_FPE;
     }
   else if (in_msg_buf->halt_msg.trap_number == 5)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_ILL;
@@ -654,7 +671,7 @@ halted:
   else if (in_msg_buf->halt_msg.trap_number >= 6
 	   && in_msg_buf->halt_msg.trap_number <= 11)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_SEGV;
@@ -662,14 +679,14 @@ halted:
   else if (in_msg_buf->halt_msg.trap_number == 12
 	   || in_msg_buf->halt_msg.trap_number == 13)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_ILL;
     }
   else if (in_msg_buf->halt_msg.trap_number == 14)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_ALRM;
@@ -682,14 +699,14 @@ halted:
   else if (in_msg_buf->halt_msg.trap_number >= 16
 	   && in_msg_buf->halt_msg.trap_number <= 21)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_INT;
     }
   else if (in_msg_buf->halt_msg.trap_number == 22)
     {
-      printf ("Am290*0 received vector number %d\n",
+      printf ("Am290*0 received vector number %ld\n",
 	      in_msg_buf->halt_msg.trap_number);
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_ILL;
@@ -1559,34 +1576,62 @@ regnum_to_srnum (int regno)
       return (USE_SHADOW_PC ? (21) : (11));
     case PC2_REGNUM:
       return (USE_SHADOW_PC ? (22) : (12));
+#ifdef MMU_REGNUM
     case MMU_REGNUM:
       return (13);
+#endif /* MMU_REGNUM */
+#ifdef LRU_REGNUM
     case LRU_REGNUM:
       return (14);
+#endif /* LRU_REGNUM */
+#ifdef IPC_REGNUM
     case IPC_REGNUM:
       return (128);
+#endif /* IPC_REGNUM */
+#ifdef IPA_REGNUM
     case IPA_REGNUM:
       return (129);
+#endif /* IPA_REGNUM */
+#ifdef IPB_REGNUM
     case IPB_REGNUM:
       return (130);
+#endif /* IPB_REGNUM */
+#ifdef Q_REGNUM
     case Q_REGNUM:
       return (131);
+#endif /* Q_REGNUM */
+#ifdef ALU_REGNUM
     case ALU_REGNUM:
       return (132);
+#endif /* ALU_REGNUM */
+#ifdef BP_REGNUM
     case BP_REGNUM:
       return (133);
+#endif /* BP_REGNUM */
+#ifdef FC_REGNUM
     case FC_REGNUM:
       return (134);
+#endif /* FC_REGNUM */
+#ifdef CR_REGNUM
     case CR_REGNUM:
       return (135);
+#endif /* CR_REGNUM */
+#ifdef FPE_REGNUM
     case FPE_REGNUM:
       return (160);
+#endif /* FPE_REGNUM */
+#ifdef INTE_REGNUM
     case INTE_REGNUM:
       return (161);
+#endif /* INTE_REGNUM */
+#ifdef FPS_REGNUM
     case FPS_REGNUM:
       return (162);
+#endif /* FPS_REGNUM */
+#ifdef EXO_REGNUM
     case EXO_REGNUM:
       return (164);
+#endif /* EXO_REGNUM */
     default:
       return (255);		/* Failure ? */
     }
@@ -1626,28 +1671,28 @@ msg_str (INT32 code)
   switch (code)
     {
     case BKPT_SET_ACK:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "BKPT_SET_ACK", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "BKPT_SET_ACK", code);
       break;
     case BKPT_RM_ACK:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "BKPT_RM_ACK", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "BKPT_RM_ACK", code);
       break;
     case INIT_ACK:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "INIT_ACK", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "INIT_ACK", code);
       break;
     case READ_ACK:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "READ_ACK", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "READ_ACK", code);
       break;
     case WRITE_ACK:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "WRITE_ACK", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "WRITE_ACK", code);
       break;
     case ERROR:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "ERROR", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "ERROR", code);
       break;
     case HALT:
-      snprintf(cbuf, sizeof(cbuf), "%s (%d)", "HALT", code);
+      snprintf(cbuf, sizeof(cbuf), "%s (%ld)", "HALT", code);
       break;
     default:
-      snprintf(cbuf, sizeof(cbuf), "UNKNOWN (%d)", code);
+      snprintf(cbuf, sizeof(cbuf), "UNKNOWN (%ld)", code);
       break;
     }
   return (cbuf);
@@ -1711,7 +1756,7 @@ error_msg_str(INT32 code)
     case EMCOMMERR:
       return ("EMCOMMERR: Communication error");
     default:
-      snprintf(cbuf, sizeof(cbuf), "error number %d", code);
+      snprintf(cbuf, sizeof(cbuf), "error number %ld", code);
       break;
     }				/* end switch */
 
@@ -1799,9 +1844,13 @@ init_mm_ops (void)
   mm_ops.to_close = mm_close;
   mm_ops.to_attach = mm_attach;
   mm_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   mm_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   mm_ops.to_detach = mm_detach;
+#ifndef TARGET_H
   mm_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   mm_ops.to_resume = mm_resume;
   mm_ops.to_wait = mm_wait;
   mm_ops.to_post_wait = NULL;
@@ -1823,19 +1872,25 @@ init_mm_ops (void)
   mm_ops.to_create_inferior = mm_create_inferior;
   mm_ops.to_post_startup_inferior = NULL;
   mm_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   mm_ops.to_clone_and_follow_inferior = NULL;
   mm_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   mm_ops.to_insert_fork_catchpoint = NULL;
   mm_ops.to_remove_fork_catchpoint = NULL;
   mm_ops.to_insert_vfork_catchpoint = NULL;
   mm_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   mm_ops.to_has_forked = NULL;
   mm_ops.to_has_vforked = NULL;
   mm_ops.to_can_follow_vfork_prior_to_exec = NULL;
   mm_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   mm_ops.to_insert_exec_catchpoint = NULL;
   mm_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   mm_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   mm_ops.to_reported_exec_events_per_exec_call = NULL;
   mm_ops.to_has_exited = NULL;
   mm_ops.to_mourn_inferior = mm_mourn;
@@ -1845,7 +1900,9 @@ init_mm_ops (void)
   mm_ops.to_stop = 0;
   mm_ops.to_pid_to_exec_file = NULL;
   mm_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   mm_ops.DONT_USE = 0;
+#endif /* !TARGET_H */
   mm_ops.to_has_all_memory = 1;
   mm_ops.to_has_memory = 1;
   mm_ops.to_has_stack = 1;

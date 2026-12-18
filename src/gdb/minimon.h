@@ -18,10 +18,13 @@
    Foundation, Inc., 59 Temple Place - Suite 330,
    Boston, MA 02111-1307, USA.  */
 
+#ifndef MINIMON_H
+#define MINIMON_H 1
+
 /*
- * Some basic types.  FIXME, this should be done by declaring bitfield
- * sizes in the structs.  We can't portably depend on a "long int" being
- * 32 bits, etc.
+ * Some basic types.
+ * FIXME: this should be done by declaring bitfield sizes in the structs.
+ * We cannot portably depend on a "long int" being 32 bits, etc.
  */
 typedef long int INT32;		/* 32 bit integer */
 typedef unsigned long int UINT32;	/* 32 bit integer (unsigned) */
@@ -599,5 +602,7 @@ union msg_t
     struct channel0_ack_msg_t channel0_ack_msg;
     struct channel1_msg_t channel1_msg;
   };
+
+#endif /* !MINIMON_H */
 
 /* EOF */
