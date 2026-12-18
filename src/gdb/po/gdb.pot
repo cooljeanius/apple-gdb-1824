@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 01:22-0500\n"
+"POT-Creation-Date: 2026-12-18 13:02-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -14438,8 +14438,8 @@ msgid "Invalid hex digit %d"
 msgstr ""
 
 #. Polls shouldn't generate timeout errors
-#: monitor.c:460 monitor.c:535 remote-e7000.c:215 remote-st.c:117
-#: remote-utils.c:243
+#: monitor.c:460 monitor.c:535 remote-e7000.c:215 remote-eb.c:118
+#: remote-eb.c:126 remote-st.c:117 remote-utils.c:243
 msgid "Timeout reading from remote system."
 msgstr ""
 
@@ -18655,6 +18655,19 @@ msgid ""
 "Takes an optional file parameter."
 msgstr ""
 
+#: remote-adapt.c:476
+msgid "Cannot pass arguments to remote adapt process."
+msgstr ""
+
+#: remote-adapt.c:479 remote-e7000.c:385 remote-eb.c:281 remote-es.c:1405
+#: remote-m32r-sdi.c:320 remote-nindy.c:588 remote-st.c:250 remote-utils.c:499
+msgid "No executable file specified"
+msgstr ""
+
+#: remote-adapt.c:1328 remote-eb.c:1070
+msgid "Hex digit expected from remote system."
+msgstr ""
+
 #: remote-array.c:230
 msgid "Bad argument passed to debuglogs(), needs valid debug level"
 msgstr ""
@@ -18744,11 +18757,6 @@ msgstr ""
 msgid "Cannot pass arguments to remote E7000DEBUG process"
 msgstr ""
 
-#: remote-e7000.c:385 remote-es.c:1405 remote-m32r-sdi.c:320 remote-nindy.c:588
-#: remote-st.c:250 remote-utils.c:499
-msgid "No executable file specified"
-msgstr ""
-
 #: remote-e7000.c:466
 msgid "Syntax is ftplogin <machine> <user> <passwd> <directory>"
 msgstr ""
@@ -18829,6 +18837,20 @@ msgstr ""
 
 #: remote-e7000.c:2252
 msgid "Show use of hardware breakpoints for all breakpoints."
+msgstr ""
+
+#: remote-eb.c:202 remote-st.c:202 remote-utils.c:360
+msgid "Invalid hex digit from remote system."
+msgstr ""
+
+#: remote-eb.c:278
+msgid "Cannot pass arguments to remote EBMON process"
+msgstr ""
+
+#: remote-eb.c:445
+msgid ""
+"Please include the name of the device for the serial port,\n"
+"the baud rate, and the name of the program to run on the remote system."
 msgstr ""
 
 #: remote-es.c:306 remote-nindy.c:201 remote-rdp.c:1113
@@ -19241,10 +19263,6 @@ msgstr ""
 
 #: remote-st.c:120
 msgid "remote-st2000"
-msgstr ""
-
-#: remote-st.c:202 remote-utils.c:360
-msgid "Invalid hex digit from remote system."
 msgstr ""
 
 #: remote-st.c:247

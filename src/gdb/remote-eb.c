@@ -115,7 +115,7 @@ readchar(void)
   if (read(eb_desc, &buf, 1) < 0)
     {
       if (errno == EINTR)
-	error("Timeout reading from remote system.");
+	error(_("Timeout reading from remote system."));
       else
 	perror_with_name("remote");
     }
@@ -123,7 +123,7 @@ readchar(void)
 #endif /* HAVE_TERMIO */
 
   if (buf == '\0')
-    error("Timeout reading from remote system.");
+    error(_("Timeout reading from remote system."));
 #if defined(LOG_FILE)
   putc(buf & 0x7f, log_file);
 #endif /* LOG_FILE */
@@ -199,7 +199,7 @@ get_hex_digit(int ignore_space)
       else
 	{
 	  expect_prompt();
-	  error("Invalid hex digit from remote system.");
+	  error(_("Invalid hex digit from remote system."));
 	}
     }
 }
@@ -275,10 +275,10 @@ eb_create_inferior(char *execfile, char *args, char **env,
   int entry_pt;
 
   if (args && *args)
-    error("Cannot pass arguments to remote EBMON process");
+    error(_("Cannot pass arguments to remote EBMON process"));
 
   if (execfile == 0 || exec_bfd == 0)
-    error("No executable file specified");
+    error(_("No executable file specified"));
 
   entry_pt = (int)bfd_get_start_address(exec_bfd);
 
@@ -442,9 +442,9 @@ eb_open(const char *name, int from_tty)
     ;
   if (*p == '\0')
   erroid:
-    error("\
+    error(_("\
 Please include the name of the device for the serial port,\n\
-the baud rate, and the name of the program to run on the remote system.");
+the baud rate, and the name of the program to run on the remote system."));
   dev_name = (char *)alloca((p - name) + 1);
   strncpy(dev_name, name, (p - name));
   dev_name[p - name] = '\0';
@@ -1055,30 +1055,30 @@ eb_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
 	len_this_pass = (len - count);
 
       fprintf(eb_stream, "db %lx,%lx\n", startaddr,
-	      (startaddr - 1) + len_this_pass);
-      expect ("\n");
+	      ((startaddr - 1) + len_this_pass));
+      expect("\n");
 
       /* Look for 8 hex digits.  */
       i = 0;
       while (1)
 	{
-	  if (isxdigit (readchar ()))
+	  if (isxdigit(readchar()))
 	    ++i;
 	  else
 	    {
-	      expect_prompt ();
-	      error ("Hex digit expected from remote system.");
+	      expect_prompt();
+	      error(_("Hex digit expected from remote system."));
 	    }
 	  if (i >= 8)
 	    break;
 	}
 
-      expect ("  ");
+      expect("  ");
 
       for (i = 0; i < len_this_pass; i++)
-	get_hex_byte (&myaddr[count++]);
+	get_hex_byte(&myaddr[count++]);
 
-      expect_prompt ();
+      expect_prompt();
 
       startaddr += len_this_pass;
     }

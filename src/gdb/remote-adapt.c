@@ -387,11 +387,11 @@ static char *prog_name = NULL;
 static int need_artificial_trap = 0;
 
 static void
-adapt_kill(char *arg, int from_tty)
+adapt_kill(void)
 {
-  fprintf (adapt_stream, "K");
-  fprintf (adapt_stream, "\r");
-  expect_prompt ();
+  fprintf(adapt_stream, "K");
+  fprintf(adapt_stream, "\r");
+  expect_prompt();
 }
 
 /*
@@ -467,36 +467,37 @@ adapt_load(const char *args, int fromtty)
 /* This is called not only when we first attach, but also when the
    user types "run" after having attached.  */
 static void
-adapt_create_inferior(char *execfile, char *args, char **env)
+adapt_create_inferior(char *execfile, char *args, char **env,
+		      int unused ATTRIBUTE_UNUSED)
 {
   int entry_pt;
 
   if (args && *args)
-    error ("Cannot pass arguments to remote adapt process.");
+    error(_("Cannot pass arguments to remote adapt process."));
 
   if (execfile == 0 || exec_bfd == 0)
-    error ("No executable file specified");
+    error(_("No executable file specified"));
 
-  entry_pt = (int) bfd_get_start_address (exec_bfd);
+  entry_pt = (int)bfd_get_start_address(exec_bfd);
 
   if (adapt_stream)
     {
-      adapt_kill(NULL, 0);
-      adapt_clear_breakpoints ();
-      init_wait_for_inferior ();
+      adapt_kill();
+      adapt_clear_breakpoints();
+      init_wait_for_inferior();
       /* Clear the input because what the adapt sends back is different
        * depending on whether it was running or not.
        */
-      slurp_input ();		/* After this there should be a prompt */
-      fprintf (adapt_stream, "\r");
-      expect_prompt ();
-      printf_filtered ("Do you want to download '%s' (y/n)? [y] : ", prog_name);
+      slurp_input();		/* After this there should be a prompt */
+      fprintf(adapt_stream, "\r");
+      expect_prompt();
+      printf_filtered("Do you want to download '%s' (y/n)? [y] : ", prog_name);
       {
 	char buffer[10];
 	fgets(buffer, sizeof(buffer), stdin);
 	if (*buffer != 'n')
 	  {
-	    adapt_load (prog_name, 0);
+	    adapt_load(prog_name, 0);
 	  }
       }
 
@@ -831,7 +832,8 @@ adapt_resume(ptid_t ptid, int step, enum target_signal sig)
 /* Wait until the remote machine stops, then return,
    storing status in STATUS just as `wait' would.  */
 static ptid_t
-adapt_wait(ptid_t ptid, struct target_waitstatus *status)
+adapt_wait(ptid_t ptid, struct target_waitstatus *status,
+	   void *unused ATTRIBUTE_UNUSED)
 {
   /* Strings to look for. '?' means match any single character.
      Note that with the algorithm we use, the initial character
@@ -928,42 +930,43 @@ adapt_wait(ptid_t ptid, struct target_waitstatus *status)
 
    Returns a pointer to a static buffer containing the answer.  */
 static char *
-get_reg_name (int regno)
+get_reg_name(int regno)
 {
   static char buf[80];
-  if (regno >= GR96_REGNUM && regno < GR96_REGNUM + 32)
-    snprintf(buf, sizeof(buf), "GR%03d", regno - GR96_REGNUM + 96);
+  if ((regno >= GR96_REGNUM) && (regno < (GR96_REGNUM + 32)))
+    snprintf(buf, sizeof(buf), "GR%03d", (regno - GR96_REGNUM + 96));
 #if defined(GR64_REGNUM)
-  else if (regno >= GR64_REGNUM && regno < GR64_REGNUM + 32)
-    snprintf(buf, sizeof(buf), "GR%03d", regno - GR64_REGNUM + 64);
+  else if ((regno >= GR64_REGNUM) && (regno < (GR64_REGNUM + 32)))
+    snprintf(buf, sizeof(buf), "GR%03d", (regno - GR64_REGNUM + 64));
 #endif /* GR64_REGNUM */
-  else if (regno >= LR0_REGNUM && regno < LR0_REGNUM + 128)
-    snprintf(buf, sizeof(buf), "LR%03d", regno - LR0_REGNUM);
+  else if ((regno >= LR0_REGNUM) && (regno < (LR0_REGNUM + 128)))
+    snprintf(buf, sizeof(buf), "LR%03d", (regno - LR0_REGNUM));
   else if (regno == Q_REGNUM)
     strcpy (buf, "SR131");
-  else if (regno >= BP_REGNUM && regno <= CR_REGNUM)
-    snprintf(buf, sizeof(buf), "SR%03d", regno - BP_REGNUM + 133);
+  else if ((regno >= BP_REGNUM) && (regno <= CR_REGNUM)) /* -Wlogical-op */
+    snprintf(buf, sizeof(buf), "SR%03d", (regno - BP_REGNUM + 133));
   else if (regno == ALU_REGNUM)
     strcpy (buf, "SR132");
-  else if (regno >= IPC_REGNUM && regno <= IPB_REGNUM)
-    snprintf(buf, sizeof(buf), "SR%03d", regno - IPC_REGNUM + 128);
-  else if (regno >= VAB_REGNUM && regno <= LRU_REGNUM)
+  else if (regno >= IPC_REGNUM && regno <= IPB_REGNUM) /* -Wlogical-op */
+    snprintf(buf, sizeof(buf), "SR%03d", (regno - IPC_REGNUM + 128));
+  else if ((regno >= VAB_REGNUM) && (regno <= LRU_REGNUM))
     {
       /* When a 29050 is in freeze-mode, read shadow pcs instead */
-      if ((regno >= NPC_REGNUM && regno <= PC2_REGNUM) && USE_SHADOW_PC)
-	snprintf(buf, sizeof(buf), "SR%03d", regno - NPC_REGNUM + 20);
+      if (((regno >= NPC_REGNUM) && (regno <= PC2_REGNUM)) && USE_SHADOW_PC)
+	snprintf(buf, sizeof(buf), "SR%03d", (regno - NPC_REGNUM + 20));
       else
-	snprintf(buf, sizeof(buf), "SR%03d", regno - VAB_REGNUM);
+	snprintf(buf, sizeof(buf), "SR%03d", (regno - VAB_REGNUM));
     }
   else if (regno == GR1_REGNUM)
-    strcpy (buf, "GR001");
+    strcpy(buf, "GR001");
+  else
+    strcpy(buf, "");
   return buf;
 }
 
-/* Read the remote registers.  */
-
+/* Read the remote registers: */
 static void
-adapt_fetch_registers (void)
+adapt_fetch_registers(void)
 {
   int reg_index;
   int regnum_index;
@@ -975,26 +978,26 @@ adapt_fetch_registers (void)
  * Global registers
  */
 #if defined(GR64_REGNUM)
-  write (adapt_desc, "dw gr64,gr95\r", 13);
+  write(adapt_desc, "dw gr64,gr95\r", 13);
   for (reg_index = 64, regnum_index = GR64_REGNUM;
        reg_index < 96;
        reg_index += 4, regnum_index += 4)
     {
       snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
-      expect (tempbuf);
-      get_hex_regs (4, regnum_index);
-      expect ("\n");
+      expect(tempbuf);
+      get_hex_regs(4, regnum_index);
+      expect("\n");
     }
 #endif /* GR64_REGNUM */
-  write (adapt_desc, "dw gr96,gr127\r", 14);
+  write(adapt_desc, "dw gr96,gr127\r", 14);
   for (reg_index = 96, regnum_index = GR96_REGNUM;
        reg_index < 128;
        reg_index += 4, regnum_index += 4)
     {
       snprintf(tempbuf, sizeof(tempbuf), "GR%03d ", reg_index);
-      expect (tempbuf);
-      get_hex_regs (4, regnum_index);
-      expect ("\n");
+      expect(tempbuf);
+      get_hex_regs(4, regnum_index);
+      expect("\n");
     }
 
 /*
@@ -1005,15 +1008,15 @@ adapt_fetch_registers (void)
       /* The PC has a tendency to hang if we get these
          all in one fell swoop ("dw lr0,lr127").  */
       snprintf(tempbuf, sizeof(tempbuf), "dw lr%d\r", i);
-      write (adapt_desc, tempbuf, strlen (tempbuf));
-      for (reg_index = i, regnum_index = LR0_REGNUM + i;
-	   reg_index < i + 32;
+      write(adapt_desc, tempbuf, strlen(tempbuf));
+      for (reg_index = i, regnum_index = (LR0_REGNUM + i);
+	   reg_index < (i + 32);
 	   reg_index += 4, regnum_index += 4)
 	{
 	  snprintf(tempbuf, sizeof(tempbuf), "LR%03d ", reg_index);
-	  expect (tempbuf);
-	  get_hex_regs (4, regnum_index);
-	  expect ("\n");
+	  expect(tempbuf);
+	  get_hex_regs(4, regnum_index);
+	  expect("\n");
 	}
     }
 
@@ -1021,15 +1024,15 @@ adapt_fetch_registers (void)
  * Special registers
  */
   snprintf(tempbuf, sizeof(tempbuf), "dw sr0\r");
-  write (adapt_desc, tempbuf, strlen (tempbuf));
+  write(adapt_desc, tempbuf, strlen(tempbuf));
   for (i = 0; i < 4; i++)
     {				/* SR0 - SR14 */
-      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", i * 4);
-      expect (tempbuf);
+      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", (i * 4));
+      expect(tempbuf);
       for (j = 0; j < (i == 3 ? 3 : 4); j++)
-	sreg_buf[i * 4 + j] = get_hex_word ();
+	sreg_buf[(i * 4) + j] = get_hex_word();
     }
-  expect_prompt ();
+  expect_prompt();
   /*
    * Read the pcs individually if we are in freeze mode.
    * See get_reg_name(), it translates the register names for the pcs to
@@ -1037,118 +1040,117 @@ adapt_fetch_registers (void)
    */
   if (USE_SHADOW_PC)
     {
-      sreg_buf[10] = read_register (NPC_REGNUM);	/* pc0 */
-      sreg_buf[11] = read_register (PC_REGNUM);		/* pc1 */
-      sreg_buf[12] = read_register (PC2_REGNUM);	/* pc2 */
+      sreg_buf[10] = read_register(NPC_REGNUM);	/* pc0 */
+      sreg_buf[11] = read_register(PC_REGNUM);	/* pc1 */
+      sreg_buf[12] = read_register(PC2_REGNUM);	/* pc2 */
     }
   for (i = 0; i < 14; i++)	/* Supply vab -> lru */
-    supply_register (VAB_REGNUM + i, (char *) &sreg_buf[i]);
+    supply_register((VAB_REGNUM + i), (char *)&sreg_buf[i]);
   snprintf(tempbuf, sizeof(tempbuf), "dw sr128\r");
-  write (adapt_desc, tempbuf, strlen (tempbuf));
+  write(adapt_desc, tempbuf, strlen(tempbuf));
   for (i = 0; i < 2; i++)
     {				/* SR128 - SR135 */
-      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", 128 + i * 4);
-      expect (tempbuf);
+      snprintf(tempbuf, sizeof(tempbuf), "SR%3d", (128 + (i * 4)));
+      expect(tempbuf);
       for (j = 0; j < 4; j++)
-	sreg_buf[i * 4 + j] = get_hex_word ();
+	sreg_buf[(i * 4) + j] = get_hex_word();
     }
   expect_prompt ();
-  supply_register (IPC_REGNUM, (char *) &sreg_buf[0]);
-  supply_register (IPA_REGNUM, (char *) &sreg_buf[1]);
-  supply_register (IPB_REGNUM, (char *) &sreg_buf[2]);
-  supply_register (Q_REGNUM, (char *) &sreg_buf[3]);
+  supply_register(IPC_REGNUM, (char *)&sreg_buf[0]);
+  supply_register(IPA_REGNUM, (char *)&sreg_buf[1]);
+  supply_register(IPB_REGNUM, (char *)&sreg_buf[2]);
+  supply_register(Q_REGNUM, (char *)&sreg_buf[3]);
   /* Skip ALU */
-  supply_register (BP_REGNUM, (char *) &sreg_buf[5]);
-  supply_register (FC_REGNUM, (char *) &sreg_buf[6]);
-  supply_register (CR_REGNUM, (char *) &sreg_buf[7]);
+  supply_register(BP_REGNUM, (char *)&sreg_buf[5]);
+  supply_register(FC_REGNUM, (char *)&sreg_buf[6]);
+  supply_register(CR_REGNUM, (char *)&sreg_buf[7]);
 
-  /* There does NOT seem to be any way to get these.  */
+  /* There does NOT seem to be any way to get these: */
   {
     int val = -1;
-    supply_register (FPE_REGNUM, (char *) &val);
-    supply_register (INTE_REGNUM, (char *) &val);
-    supply_register (FPS_REGNUM, (char *) &val);
-    supply_register (EXO_REGNUM, (char *) &val);
+    supply_register(FPE_REGNUM, (char *)&val);
+    supply_register(INTE_REGNUM, (char *)&val);
+    supply_register(FPS_REGNUM, (char *)&val);
+    supply_register(EXO_REGNUM, (char *)&val);
   }
 
-  write (adapt_desc, "dw gr1,gr1\r", 11);
-  expect ("GR001 ");
-  get_hex_regs (1, GR1_REGNUM);
-  expect_prompt ();
+  write(adapt_desc, "dw gr1,gr1\r", 11);
+  expect("GR001 ");
+  get_hex_regs(1, GR1_REGNUM);
+  expect_prompt();
 }
 
 /* Fetch register REGNO, or all registers if REGNO is -1.
  */
 static void
-adapt_fetch_register (int regno)
+adapt_fetch_register(int regno)
 {
   if (regno == -1)
-    adapt_fetch_registers ();
+    adapt_fetch_registers();
   else
     {
-      char *name = get_reg_name (regno);
-      fprintf (adapt_stream, "dw %s,%s\r", name, name);
-      expect (name);
-      expect (" ");
-      get_hex_regs (1, regno);
-      expect_prompt ();
+      char *name = get_reg_name(regno);
+      fprintf(adapt_stream, "dw %s,%s\r", name, name);
+      expect(name);
+      expect(" ");
+      get_hex_regs(1, regno);
+      expect_prompt();
     }
 }
 
-/* Store the remote registers from the contents of the block REGS.  */
-
+/* Store the remote registers from the contents of the block REGS: */
 static void
-adapt_store_registers (void)
+adapt_store_registers(void)
 {
   int i, j;
 
-  fprintf (adapt_stream, "s gr1,%x\r", read_register (GR1_REGNUM));
-  expect_prompt ();
+  fprintf(adapt_stream, "s gr1,%lx\r", read_register(GR1_REGNUM));
+  expect_prompt();
 
 #if defined(GR64_REGNUM)
   for (j = 0; j < 32; j += 16)
     {
-      fprintf (adapt_stream, "s gr%d,", j + 64);
+      fprintf(adapt_stream, "s gr%d,", (j + 64));
       for (i = 0; i < 15; ++i)
-	fprintf (adapt_stream, "%x,", read_register (GR64_REGNUM + j + i));
-      fprintf (adapt_stream, "%x\r", read_register (GR64_REGNUM + j + 15));
-      expect_prompt ();
+	fprintf(adapt_stream, "%lx,", read_register(GR64_REGNUM + j + i));
+      fprintf(adapt_stream, "%lx\r", read_register(GR64_REGNUM + j + 15));
+      expect_prompt();
     }
 #endif /* GR64_REGNUM */
   for (j = 0; j < 32; j += 16)
     {
-      fprintf (adapt_stream, "s gr%d,", j + 96);
+      fprintf(adapt_stream, "s gr%d,", (j + 96));
       for (i = 0; i < 15; ++i)
-	fprintf (adapt_stream, "%x,", read_register (GR96_REGNUM + j + i));
-      fprintf (adapt_stream, "%x\r", read_register (GR96_REGNUM + j + 15));
-      expect_prompt ();
+	fprintf(adapt_stream, "%lx,", read_register(GR96_REGNUM + j + i));
+      fprintf(adapt_stream, "%lx\r", read_register(GR96_REGNUM + j + 15));
+      expect_prompt();
     }
 
   for (j = 0; j < 128; j += 16)
     {
-      fprintf (adapt_stream, "s lr%d,", j);
+      fprintf(adapt_stream, "s lr%d,", j);
       for (i = 0; i < 15; ++i)
-	fprintf (adapt_stream, "%x,", read_register (LR0_REGNUM + j + i));
-      fprintf (adapt_stream, "%x\r", read_register (LR0_REGNUM + j + 15));
-      expect_prompt ();
+	fprintf(adapt_stream, "%lx,", read_register(LR0_REGNUM + j + i));
+      fprintf(adapt_stream, "%lx\r", read_register(LR0_REGNUM + j + 15));
+      expect_prompt();
     }
 
-  fprintf (adapt_stream, "s sr128,%x,%x,%x\r", read_register (IPC_REGNUM),
-	   read_register (IPA_REGNUM), read_register (IPB_REGNUM));
-  expect_prompt ();
-  fprintf (adapt_stream, "s sr133,%x,%x,%x\r", read_register (BP_REGNUM),
-	   read_register (FC_REGNUM), read_register (CR_REGNUM));
-  expect_prompt ();
-  fprintf (adapt_stream, "s sr131,%x\r", read_register (Q_REGNUM));
-  expect_prompt ();
-  fprintf (adapt_stream, "s sr0,");
+  fprintf(adapt_stream, "s sr128,%lx,%lx,%lx\r", read_register(IPC_REGNUM),
+	  read_register(IPA_REGNUM), read_register(IPB_REGNUM));
+  expect_prompt();
+  fprintf(adapt_stream, "s sr133,%lx,%lx,%lx\r", read_register(BP_REGNUM),
+	  read_register(FC_REGNUM), read_register(CR_REGNUM));
+  expect_prompt();
+  fprintf(adapt_stream, "s sr131,%lx\r", read_register(Q_REGNUM));
+  expect_prompt();
+  fprintf(adapt_stream, "s sr0,");
   for (i = 0; i < 7; ++i)
-    fprintf (adapt_stream, "%x,", read_register (VAB_REGNUM + i));
-  expect_prompt ();
-  fprintf (adapt_stream, "s sr7,");
+    fprintf(adapt_stream, "%lx,", read_register(VAB_REGNUM + i));
+  expect_prompt();
+  fprintf(adapt_stream, "s sr7,");
   for (i = 7; i < 14; ++i)
-    fprintf (adapt_stream, "%x,", read_register (VAB_REGNUM + i));
-  expect_prompt ();
+    fprintf(adapt_stream, "%lx,", read_register(VAB_REGNUM + i));
+  expect_prompt();
 }
 
 /* Store register REGNO, or all if REGNO == -1.
@@ -1156,15 +1158,15 @@ adapt_store_registers (void)
 static void
 adapt_store_register(int regno)
 {
-#if 0
+#if defined(DEBUG_ADAPT) && defined(__ZERO__)
   printf("adapt_store_register() called.\n"); fflush(stdout); /* */
-#endif /* 0 */
+#endif /* DEBUG_ADAPT && __ZERO__ */
   if (regno == -1)
-    adapt_store_registers ();
+    adapt_store_registers();
   else
     {
-      char *name = get_reg_name (regno);
-      fprintf (adapt_stream, "s %s,%x\r", name, read_register (regno));
+      char *name = get_reg_name(regno);
+      fprintf(adapt_stream, "s %s,%lx\r", name, read_register(regno));
       /* Setting GR1 changes the numbers of all the locals, so
          invalidate the register cache. Do this *after* calling
          read_register, because we want read_register to return the
@@ -1172,8 +1174,8 @@ adapt_store_register(int regno)
          array, not the value of the register fetched from the
          inferior.  */
       if (regno == GR1_REGNUM)
-	registers_changed ();
-      expect_prompt ();
+	registers_changed();
+      expect_prompt();
     }
 }
 
@@ -1197,8 +1199,8 @@ translate_addr (CORE_ADDR addr)
   if (addr >= UVADDR)
     {
       /* PADDR_U register holds the physical address of the ublock */
-      CORE_ADDR i = (CORE_ADDR) read_register (PADDR_U_REGNUM);
-      return (i + addr - (CORE_ADDR) UVADDR);
+      CORE_ADDR i = (CORE_ADDR)read_register(PADDR_U_REGNUM);
+      return (i + addr - (CORE_ADDR)UVADDR);
     }
   else
     {
@@ -1212,7 +1214,7 @@ translate_addr (CORE_ADDR addr)
 extern int adapt_write_inferior_memory(CORE_ADDR, char *, int);
 extern int adapt_read_inferior_memory(CORE_ADDR, char *, int);
 
-/* FIXME!  Merge these two.  */
+/* FIXME: Merge these two! */
 static int
 adapt_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
 			   struct mem_attrib *attrib ATTRIBUTE_UNUSED,
@@ -1228,7 +1230,7 @@ adapt_xfer_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
 
 /* */
 static void
-adapt_files_info(void)
+adapt_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
   printf_filtered("\tAttached to %s at %d baud and running program %s\n",
 		  dev_name, baudrate, prog_name);
@@ -1246,25 +1248,27 @@ adapt_write_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
   unsigned int cps;
 
   /* Turn TU bit off so we can do 'sb' commands */
-  cps = read_register (CPS_REGNUM);
+  cps = read_register(CPS_REGNUM);
   if (cps & 0x00000800)
-    write_register (CPS_REGNUM, cps & ~(0x00000800));
+    write_register(CPS_REGNUM, cps & ~(0x00000800));
 
   for (i = 0; i < len; i++)
     {
       if ((i % 16) == 0)
-	fprintf (adapt_stream, "sb %x,", memaddr + i);
-      if ((i % 16) == 15 || i == len - 1)
+	fprintf(adapt_stream, "sb %lx,", (memaddr + i));
+      if ((i % 16) == 15 || i == (len - 1))
 	{
-	  fprintf (adapt_stream, "%x\r", ((unsigned char *) myaddr)[i]);
-	  expect_prompt ();
+	  fprintf(adapt_stream, "%x\r",
+		  (unsigned int)((unsigned char *)myaddr)[i]);
+	  expect_prompt();
 	}
       else
-	fprintf (adapt_stream, "%x,", ((unsigned char *) myaddr)[i]);
+	fprintf(adapt_stream, "%x,",
+		(unsigned int)((unsigned char *)myaddr)[i]);
     }
   /* Restore the old value of cps if the TU bit was on */
   if (cps & 0x00000800)
-    write_register (CPS_REGNUM, cps);
+    write_register(CPS_REGNUM, cps);
   return len;
 }
 
@@ -1303,12 +1307,12 @@ adapt_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
     {
       len_this_pass = 16;
       if ((startaddr % 16) != 0)
-	len_this_pass -= startaddr % 16;
+	len_this_pass -= (startaddr % 16);
       if (len_this_pass > (len - count))
 	len_this_pass = (len - count);
 
-      fprintf (adapt_stream, "db %x,%x\r", startaddr,
-	       (startaddr - 1) + len_this_pass);
+      fprintf(adapt_stream, "db %lx,%lx\r", startaddr,
+	      ((startaddr - 1) + len_this_pass));
 
 #ifdef NOTDEF			/* Why do this */
       expect ("\n");
@@ -1316,12 +1320,12 @@ adapt_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
       i = 0;
       while (1)
 	{
-	  if (isxdigit (readchar ()))
+	  if (isxdigit(readchar()))
 	    ++i;
 	  else
 	    {
-	      expect_prompt ();
-	      error ("Hex digit expected from remote system.");
+	      expect_prompt();
+	      error(_("Hex digit expected from remote system."));
 	    }
 	  if (i >= 8)
 	    break;
@@ -1331,9 +1335,9 @@ adapt_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
       expect ("  ");
 
       for (i = 0; i < len_this_pass; i++)
-	get_hex_byte (&myaddr[count++]);
+	get_hex_byte(&myaddr[count++]);
 
-      expect_prompt ();
+      expect_prompt();
 
       startaddr += len_this_pass;
     }
@@ -1347,22 +1351,21 @@ static int num_brkpts = 0;
    pattern buffer where the instruction that the breakpoint overwrites
    is saved. It is unused here since the Adapt Monitor is responsible
    for saving/restoring the original instruction. */
-
 static int
-adapt_insert_breakpoint (CORE_ADDR addr, char *save)
+adapt_insert_breakpoint(CORE_ADDR addr, gdb_byte *save)
 {
   if (num_brkpts < MAX_BREAKS)
     {
       num_brkpts++;
-      fprintf (adapt_stream, "B %x", addr);
-      fprintf (adapt_stream, "\r");
-      expect_prompt ();
+      fprintf(adapt_stream, "B %lx", addr);
+      fprintf(adapt_stream, "\r");
+      expect_prompt();
       return (0);		/* Success */
     }
   else
     {
-      fprintf_filtered (gdb_stderr,
-		      "Too many break points, break point not installed\n");
+      fprintf_filtered(gdb_stderr,
+		       "Too many break points, break point not installed\n");
       return (1);		/* Failure */
     }
 
@@ -1372,12 +1375,12 @@ adapt_insert_breakpoint (CORE_ADDR addr, char *save)
    saved pattern, but is unused here as the Adapt Monitor is
    responsible for saving/restoring instructions. */
 static int
-adapt_remove_breakpoint(CORE_ADDR addr, char *save)
+adapt_remove_breakpoint(CORE_ADDR addr, gdb_byte *save)
 {
   if (num_brkpts > 0)
     {
       num_brkpts--;
-      fprintf(adapt_stream, "BR %x", addr);
+      fprintf(adapt_stream, "BR %lx", addr);
       fprintf(adapt_stream, "\r");
       fflush(adapt_stream);
       expect_prompt();
@@ -1510,24 +1513,24 @@ init_adapt_ops (void)
   adapt_ops.to_close = adapt_close;
   adapt_ops.to_attach = adapt_attach;
   adapt_ops.to_post_attach = NULL;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_require_attach = NULL;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_detach = adapt_detach;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_require_detach = NULL;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_resume = adapt_resume;
   adapt_ops.to_wait = adapt_wait;
   adapt_ops.to_post_wait = NULL;
   adapt_ops.to_fetch_registers = adapt_fetch_register;
   adapt_ops.to_store_registers = adapt_store_register;
   adapt_ops.to_prepare_to_store = adapt_prepare_to_store;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_xfer_memory = adapt_xfer_inferior_memory;
 #else
   (void)adapt_xfer_inferior_memory;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_files_info = adapt_files_info;
   adapt_ops.to_insert_breakpoint = adapt_insert_breakpoint;
   adapt_ops.to_remove_breakpoint = adapt_remove_breakpoint;
@@ -1542,25 +1545,25 @@ init_adapt_ops (void)
   adapt_ops.to_create_inferior = adapt_create_inferior;
   adapt_ops.to_post_startup_inferior = NULL;
   adapt_ops.to_acknowledge_created_inferior = NULL;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_clone_and_follow_inferior = NULL;
   adapt_ops.to_post_follow_inferior_by_clone = NULL;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_insert_fork_catchpoint = NULL;
   adapt_ops.to_remove_fork_catchpoint = NULL;
   adapt_ops.to_insert_vfork_catchpoint = NULL;
   adapt_ops.to_remove_vfork_catchpoint = NULL;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_has_forked = NULL;
   adapt_ops.to_has_vforked = NULL;
   adapt_ops.to_can_follow_vfork_prior_to_exec = NULL;
   adapt_ops.to_post_follow_vfork = NULL;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_insert_exec_catchpoint = NULL;
   adapt_ops.to_remove_exec_catchpoint = NULL;
-#if 0
+#ifndef TARGET_H
   adapt_ops.to_has_execd = NULL;
-#endif /* 0 */
+#endif /* !TARGET_H */
   adapt_ops.to_reported_exec_events_per_exec_call = NULL;
   adapt_ops.to_has_exited = NULL;
   adapt_ops.to_mourn_inferior = adapt_mourn;
