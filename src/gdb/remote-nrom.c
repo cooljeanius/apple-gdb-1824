@@ -38,14 +38,12 @@
 #define DEFAULT_NETROM_LOAD_PORT    1236
 #define DEFAULT_NETROM_CONTROL_PORT 1237
 
-static void nrom_close (int quitting);
+static void nrom_close(int quitting);
 
-/* New commands.  */
+/* New commands: */
+static void nrom_passthru(const char *, int);
 
-static void nrom_passthru (char *, int);
-
-/* We talk to the NetROM over these sockets.  */
-
+/* We talk to the NetROM over these sockets: */
 static struct serial *load_desc = NULL;
 static struct serial *ctrl_desc = NULL;
 
@@ -54,24 +52,22 @@ static int control_port = DEFAULT_NETROM_CONTROL_PORT;
 
 static char nrom_hostname[100];
 
-/* Forward data declaration. */
-
+/* Forward data declaration: */
 extern struct target_ops nrom_ops;
 
 /* Scan input from the remote system, until STRING is found.  Print chars that
    don't match.  */
-
 static int
-expect (char *string)
+expect(const char *string)
 {
-  char *p = string;
+  const char *p = string;
   int c;
 
   immediate_quit++;
 
   while (1)
     {
-      c = serial_readchar (ctrl_desc, 5);
+      c = serial_readchar(ctrl_desc, 5);
 
       if (c == *p++)
 	{
@@ -83,7 +79,7 @@ expect (char *string)
 	}
       else
 	{
-	  fputc_unfiltered (c, gdb_stdout);
+	  fputc_unfiltered(c, gdb_stdout);
 	  p = string;
 	  if (c == *p)
 	    p++;
@@ -91,83 +87,88 @@ expect (char *string)
     }
 }
 
+/* */
 static void
-nrom_kill (void)
+nrom_kill(void)
 {
-  nrom_close (0);
+  nrom_close(0);
 }
 
+/* */
 static struct serial *
-open_socket (char *name, int port)
+open_socket(char *name, int port)
 {
-  char sockname[100];
+  char sockname[112];
   struct serial *desc;
 
-  sprintf (sockname, "%s:%d", name, port);
-  desc = serial_open (sockname);
+  snprintf(sockname, sizeof(sockname), "%s:%d", name, port);
+  desc = serial_open(sockname);
   if (!desc)
-    perror_with_name (sockname);
+    perror_with_name(sockname);
 
   return desc;
 }
 
+/* */
 static void
-load_cleanup (void)
+load_cleanup(void *unused ATTRIBUTE_UNUSED)
 {
-  serial_close (load_desc);
+  serial_close(load_desc);
   load_desc = NULL;
 }
 
-/* Download a file specified in ARGS to the netROM.  */
-
+/* Download a file specified in ARGS to the netROM: */
 static void
-nrom_load (char *args, int fromtty)
+nrom_load(const char *args, int fromtty)
 {
+#ifdef ALLOW_UNUSED_VARIABLES
   int fd, rd_amt, fsize;
+#endif /* ALLOW_UNUSED_VARIABLES */
   bfd *pbfd;
   asection *section;
-  char *downloadstring = "download 0\n";
+  const char *downloadstring = "download 0\n";
   struct cleanup *old_chain;
 
-  /* Tell the netrom to get ready to download. */
-  if (serial_write (ctrl_desc, downloadstring, strlen (downloadstring)))
-    error ("nrom_load: control_send() of `%s' failed", downloadstring);
+  /* Tell the netrom to get ready to download: */
+  if (serial_write(ctrl_desc, downloadstring, strlen(downloadstring)))
+    error("nrom_load: control_send() of `%s' failed", downloadstring);
 
-  expect ("Waiting for a connection...\n");
+  expect("Waiting for a connection...\n");
 
-  load_desc = open_socket (nrom_hostname, load_port);
+  load_desc = open_socket(nrom_hostname, load_port);
 
-  old_chain = make_cleanup (load_cleanup, 0);
+  old_chain = make_cleanup(load_cleanup, 0);
 
-  pbfd = bfd_openr (args, 0);
+  pbfd = bfd_openr(args, 0);
 
   if (pbfd)
     {
-      make_cleanup (bfd_close, pbfd);
+      make_cleanup((make_cleanup_ftype *)bfd_close, pbfd);
 
-      if (!bfd_check_format (pbfd, bfd_object))
-	error ("\"%s\": not in executable format: %s",
-	       args, bfd_errmsg (bfd_get_error ()));
+      if (!bfd_check_format(pbfd, bfd_object))
+	error("\"%s\": not in executable format: %s",
+	      args, bfd_errmsg(bfd_get_error()));
 
       for (section = pbfd->sections; section; section = section->next)
 	{
-	  if (bfd_get_section_flags (pbfd, section) & SEC_ALLOC)
+	  if (bfd_get_section_flags(pbfd, section) & SEC_ALLOC)
 	    {
 	      bfd_vma section_address;
 	      unsigned long section_size;
 	      const char *section_name;
 
-	      section_name = bfd_get_section_name (pbfd, section);
-	      section_address = bfd_get_section_vma (pbfd, section);
-	      section_size = bfd_section_size (pbfd, section);
+	      section_name = bfd_get_section_name(pbfd, section);
+	      section_address = bfd_get_section_vma(pbfd, section);
+	      section_size = bfd_section_size(pbfd, section);
 
-	      if (bfd_get_section_flags (pbfd, section) & SEC_LOAD)
+	      if (bfd_get_section_flags(pbfd, section) & SEC_LOAD)
 		{
 		  file_ptr fptr;
 
-		  printf_filtered ("[Loading section %s at %x (%d bytes)]\n",
-				   section_name, section_address,
-				   section_size);
+		  printf_filtered("\
+[Loading section %s at %" BFD_VMA_FMT "x (%lu bytes)]\n",
+				  section_name, section_address,
+				  section_size);
 
 		  fptr = 0;
 
@@ -176,12 +177,12 @@ nrom_load (char *args, int fromtty)
 		      char buffer[1024];
 		      int count;
 
-		      count = min (section_size, 1024);
+		      count = min(section_size, 1024);
 
-		      bfd_get_section_contents (pbfd, section, buffer, fptr,
-						count);
+		      bfd_get_section_contents(pbfd, section, buffer, fptr,
+					       count);
 
-		      serial_write (load_desc, buffer, count);
+		      serial_write(load_desc, buffer, count);
 		      section_address += count;
 		      fptr += count;
 		      section_size -= count;
@@ -190,72 +191,71 @@ nrom_load (char *args, int fromtty)
 	      else
 		/* BSS and such */
 		{
-		  printf_filtered ("[section %s: not loading]\n",
-				   section_name);
+		  printf_filtered("[section %s: not loading]\n",
+				  section_name);
 		}
 	    }
 	}
     }
   else
-    error ("\"%s\": Could not open", args);
+    error("\"%s\": Could not open", args);
 
-  do_cleanups (old_chain);
+  do_cleanups(old_chain);
 }
 
-/* Open a connection to the remote NetROM devices.  */
-
+/* Open a connection to the remote NetROM devices: */
 static void
-nrom_open (char *name, int from_tty)
+nrom_open(const char *name, int from_tty)
 {
+#ifdef ALLOW_UNUSED_VARIABLES
   int errn;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
-  if (!name || strchr (name, '/') || strchr (name, ':'))
-    error (
-	    "To open a NetROM connection, you must specify the hostname\n\
-or IP address of the NetROM device you wish to use.");
+  if (!name || strchr(name, '/') || strchr(name, ':'))
+    error(_("To open a NetROM connection, you must specify the hostname\n\
+or IP address of the NetROM device you wish to use."));
 
-  strcpy (nrom_hostname, name);
+  strcpy(nrom_hostname, name);
 
-  target_preopen (from_tty);
+  target_preopen(from_tty);
 
-  unpush_target (&nrom_ops);
+  unpush_target(&nrom_ops);
 
-  ctrl_desc = open_socket (nrom_hostname, control_port);
+  ctrl_desc = open_socket(nrom_hostname, control_port);
 
-  push_target (&nrom_ops);
+  push_target(&nrom_ops);
 
   if (from_tty)
-    printf_filtered ("Connected to NetROM device \"%s\"\n", nrom_hostname);
+    printf_filtered("Connected to NetROM device \"%s\"\n", nrom_hostname);
 }
 
-/* Close out all files and local state before this target loses control. */
-
+/* Close out all files and local state before this target loses control: */
 static void
-nrom_close (int quitting)
+nrom_close(int quitting)
 {
   if (load_desc)
-    serial_close (load_desc);
+    serial_close(load_desc);
   if (ctrl_desc)
-    serial_close (ctrl_desc);
+    serial_close(ctrl_desc);
 }
 
-/* Pass arguments directly to the NetROM. */
-
+/* Pass arguments directly to the NetROM: */
 static void
-nrom_passthru (char *args, int fromtty)
+nrom_passthru(const char *args, int fromtty)
 {
   char buf[1024];
 
-  sprintf (buf, "%s\n", args);
-  if (serial_write (ctrl_desc, buf, strlen (buf)))
-    error ("nrom_reset: control_send() of `%s'failed", args);
+  snprintf(buf, sizeof(buf), "%s\n", args);
+  if (serial_write(ctrl_desc, buf, strlen(buf)))
+    error ("nrom_reset: control_send() of `%s' failed", args);
 }
 
+/* */
 static void
-nrom_mourn (void)
+nrom_mourn(void)
 {
-  unpush_target (&nrom_ops);
-  generic_mourn_inferior ();
+  unpush_target(&nrom_ops);
+  generic_mourn_inferior();
 }
 
 /* Define the target vector. */
@@ -263,7 +263,7 @@ nrom_mourn (void)
 struct target_ops nrom_ops;
 
 static void
-init_nrom_ops (void)
+init_nrom_ops(void)
 {
   nrom_ops.to_shortname = "nrom";
   nrom_ops.to_longname = "Remote XDI `NetROM' target";
@@ -272,16 +272,26 @@ init_nrom_ops (void)
   nrom_ops.to_close = nrom_close;
   nrom_ops.to_attach = NULL;
   nrom_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   nrom_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_detach = NULL;
+#ifndef TARGET_H
   nrom_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_resume = NULL;
   nrom_ops.to_wait = NULL;
   nrom_ops.to_post_wait = NULL;
   nrom_ops.to_fetch_registers = NULL;
   nrom_ops.to_store_registers = NULL;
   nrom_ops.to_prepare_to_store = NULL;
+#ifndef TARGET_H
   nrom_ops.to_xfer_memory = NULL;
+#else
+# ifdef USE_DEPRECATED
+  nrom_ops.deprecated_xfer_memory = NULL;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   nrom_ops.to_files_info = NULL;
   nrom_ops.to_insert_breakpoint = NULL;
   nrom_ops.to_remove_breakpoint = NULL;
@@ -296,19 +306,25 @@ init_nrom_ops (void)
   nrom_ops.to_create_inferior = NULL;
   nrom_ops.to_post_startup_inferior = NULL;
   nrom_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   nrom_ops.to_clone_and_follow_inferior = NULL;
   nrom_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_insert_fork_catchpoint = NULL;
   nrom_ops.to_remove_fork_catchpoint = NULL;
   nrom_ops.to_insert_vfork_catchpoint = NULL;
   nrom_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   nrom_ops.to_has_forked = NULL;
   nrom_ops.to_has_vforked = NULL;
   nrom_ops.to_can_follow_vfork_prior_to_exec = NULL;
   nrom_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_insert_exec_catchpoint = NULL;
   nrom_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   nrom_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_reported_exec_events_per_exec_call = NULL;
   nrom_ops.to_has_exited = NULL;
   nrom_ops.to_mourn_inferior = nrom_mourn;
@@ -318,7 +334,9 @@ init_nrom_ops (void)
   nrom_ops.to_stop = 0;
   nrom_ops.to_pid_to_exec_file = NULL;
   nrom_ops.to_stratum = download_stratum;
+#ifndef TARGET_H
   nrom_ops.DONT_USE = NULL;
+#endif /* !TARGET_H */
   nrom_ops.to_has_all_memory = 1;
   nrom_ops.to_has_memory = 1;
   nrom_ops.to_has_stack = 1;
@@ -329,25 +347,28 @@ init_nrom_ops (void)
   nrom_ops.to_magic = OPS_MAGIC;
 }
 
+extern void _initialize_remote_nrom(void); /* -Wmissing-prototypes */
 void
-_initialize_remote_nrom (void)
+_initialize_remote_nrom(void)
 {
-  init_nrom_ops ();
-  add_target (&nrom_ops);
+  init_nrom_ops();
+  add_target(&nrom_ops);
 
-  add_show_from_set (
-  add_set_cmd ("nrom_load_port", no_class, var_zinteger, (char *) &load_port,
-	       "Set the port to use for NetROM downloads\n", &setlist),
-		      &showlist);
+  add_show_from_set(add_set_cmd("nrom_load_port", no_class, var_zinteger,
+				(char *)&load_port,
+				"Set the port to use for NetROM downloads\n",
+				&setlist),
+		    &showlist);
 
-  add_show_from_set (
-		      add_set_cmd ("nrom_control_port", no_class, var_zinteger, (char *) &control_port,
-	    "Set the port to use for NetROM debugger services\n", &setlist),
-		      &showlist);
+  add_show_from_set(add_set_cmd("nrom_control_port", no_class, var_zinteger,
+				(char *)&control_port,
+				"Set the port to use for NetROM debugger services\n",
+				&setlist),
+		    &showlist);
 
-  add_cmd ("nrom", no_class, nrom_passthru,
-	   "Pass arguments as command to NetROM",
-	   &cmdlist);
+  add_cmd("nrom", no_class, nrom_passthru,
+	  "Pass arguments as command to NetROM",
+	  &cmdlist);
 }
 
 /* EOF */

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 16:30-0500\n"
+"POT-Creation-Date: 2026-12-18 20:01-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8612,91 +8612,91 @@ msgstr ""
 msgid "Show if GDB should honor the 'stride' parameter of array types."
 msgstr ""
 
-#: gnu-regex.c:982 gnulib/import/regcomp.c:122
+#: gnu-regex.c:980 gnulib/import/regcomp.c:122
 msgid "Success"
 msgstr ""
 
 #. REG_NOERROR
-#: gnu-regex.c:983 gnulib/import/regcomp.c:125
+#: gnu-regex.c:981 gnulib/import/regcomp.c:125
 msgid "No match"
 msgstr ""
 
 #. REG_NOMATCH
-#: gnu-regex.c:984 gnulib/import/regcomp.c:128
+#: gnu-regex.c:982 gnulib/import/regcomp.c:128
 msgid "Invalid regular expression"
 msgstr ""
 
 #. REG_BADPAT
-#: gnu-regex.c:985 gnulib/import/regcomp.c:131
+#: gnu-regex.c:983 gnulib/import/regcomp.c:131
 msgid "Invalid collation character"
 msgstr ""
 
 #. REG_ECOLLATE
-#: gnu-regex.c:986 gnulib/import/regcomp.c:134
+#: gnu-regex.c:984 gnulib/import/regcomp.c:134
 msgid "Invalid character class name"
 msgstr ""
 
 #. REG_ECTYPE
-#: gnu-regex.c:987 gnulib/import/regcomp.c:137
+#: gnu-regex.c:985 gnulib/import/regcomp.c:137
 msgid "Trailing backslash"
 msgstr ""
 
 #. REG_EESCAPE
-#: gnu-regex.c:988 gnulib/import/regcomp.c:140
+#: gnu-regex.c:986 gnulib/import/regcomp.c:140
 msgid "Invalid back reference"
 msgstr ""
 
 #. REG_ESUBREG
-#: gnu-regex.c:989
+#: gnu-regex.c:987
 msgid "Unmatched [ or [^"
 msgstr ""
 
 #. REG_EBRACK
-#: gnu-regex.c:990 gnulib/import/regcomp.c:146
+#: gnu-regex.c:988 gnulib/import/regcomp.c:146
 msgid "Unmatched ( or \\("
 msgstr ""
 
 #. REG_EPAREN
-#: gnu-regex.c:991 gnulib/import/regcomp.c:149
+#: gnu-regex.c:989 gnulib/import/regcomp.c:149
 msgid "Unmatched \\{"
 msgstr ""
 
 #. REG_EBRACE
-#: gnu-regex.c:992 gnulib/import/regcomp.c:152
+#: gnu-regex.c:990 gnulib/import/regcomp.c:152
 msgid "Invalid content of \\{\\}"
 msgstr ""
 
 #. REG_BADBR
-#: gnu-regex.c:993 gnulib/import/regcomp.c:155
+#: gnu-regex.c:991 gnulib/import/regcomp.c:155
 msgid "Invalid range end"
 msgstr ""
 
 #. REG_ERANGE
-#: gnu-regex.c:994 gnulib/import/regcomp.c:158
+#: gnu-regex.c:992 gnulib/import/regcomp.c:158
 msgid "Memory exhausted"
 msgstr ""
 
 #. REG_ESPACE
-#: gnu-regex.c:995 gnulib/import/regcomp.c:161
+#: gnu-regex.c:993 gnulib/import/regcomp.c:161
 msgid "Invalid preceding regular expression"
 msgstr ""
 
 #. REG_BADRPT
-#: gnu-regex.c:996 gnulib/import/regcomp.c:164
+#: gnu-regex.c:994 gnulib/import/regcomp.c:164
 msgid "Premature end of regular expression"
 msgstr ""
 
 #. REG_EEND
-#: gnu-regex.c:997 gnulib/import/regcomp.c:167
+#: gnu-regex.c:995 gnulib/import/regcomp.c:167
 msgid "Regular expression too big"
 msgstr ""
 
 #. REG_ESIZE
-#: gnu-regex.c:998 gnulib/import/regcomp.c:170
+#: gnu-regex.c:996 gnulib/import/regcomp.c:170
 msgid "Unmatched ) or \\)"
 msgstr ""
 
-#: gnu-regex.c:5422 gnulib/import/regcomp.c:650
+#: gnu-regex.c:5420 gnulib/import/regcomp.c:650
 msgid "No previous regular expression"
 msgstr ""
 
@@ -19124,6 +19124,12 @@ msgstr ""
 #: remote-notif.c:280
 msgid ""
 "When non-zero, debugging output about async remote notifications is enabled."
+msgstr ""
+
+#: remote-nrom.c:215
+msgid ""
+"To open a NetROM connection, you must specify the hostname\n"
+"or IP address of the NetROM device you wish to use."
 msgstr ""
 
 #: remote-rdi.c:204
