@@ -7,6 +7,8 @@ on:
     branches:
       - "**/*"
   pull_request:
+permissions:
+  contents: read
 jobs:
   test-macos:
     # "latest" defaults to arm, which requires work to properly support,
