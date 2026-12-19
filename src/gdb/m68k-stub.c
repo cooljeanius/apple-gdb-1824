@@ -111,36 +111,48 @@
 
 #include "stubs/gdbstubs.h"
 
+#include "ansidecl.h"
+
 /************************************************************************
  *
  * external low-level support routines 
  */
 typedef void (*ExceptionHook)(int);   /* pointer to function with int parm */
-typedef void (*Function)();           /* pointer to a function */
+typedef void (*Function)(void);           /* pointer to a function */
 
-extern void putDebugChar();	/* write a single character      */
+extern void putDebugChar(char);	/* write a single character      */
 extern int getDebugChar(void);	/* read and return a single char */
 
-extern Function exceptionHandler();  /* assign an exception handler */
+extern Function exceptionHandler(int, Function); /* assign an exc. handler */
 extern ExceptionHook exceptionHook;  /* hook variable for errors/exceptions */
+
+extern int hex(int);
+extern unsigned char *getpacket(void);
+extern void putpacket(char *);
+extern void debug_error(const char *);
+extern char *mem2hex(char *, char *, int);
+extern char *hex2mem(char *, char *, int);
+extern void handle_buserror(void) ATTRIBUTE_NORETURN;
+extern int computeSignal(int);
+extern int hexToInt(char **, int *);
+extern void handle_exception(int) ATTRIBUTE_NORETURN;
 
 /************************/
 /* FORWARD DECLARATIONS */
 /************************/
-static void
-initializeRemcomErrorFrame(void);
+static void initializeRemcomErrorFrame(void);
 
 /************************************************************************/
 /* BUFMAX defines the maximum number of characters in inbound/outbound buffers*/
-/* at least NUMREGBYTES*2 are needed for register packets */
+/* at least (NUMREGBYTES * 2) are needed for register packets */
 #define BUFMAX 400
 
 static char initialized;  /* boolean flag. != 0 means we've been initialized */
 
-int     remote_debug;
-/*  debug >  0 prints ill-formed commands in valid packets & checksum errors */ 
+int remote_debug;
+/* debug > 0 prints ill-formed commands in valid packets & checksum errors */
 
-static const char hexchars[]="0123456789abcdef";
+static const char hexchars[] = "0123456789abcdef";
 
 /* there are 180 bytes of registers on a 68020 w/68881      */
 /* many of the fpa registers are 12 byte (96 bit) registers */
@@ -157,7 +169,7 @@ enum regnames {D0,D1,D2,D3,D4,D5,D6,D7,
    GDB handle that sort of thing?"  Well, yes, I believe the only
    reason for this cache is to save and restore floating point state
    (fsave/frestore).  A cleaner way to do this would be to make the
- fsave data part of the registers which GDB deals with like any
+   fsave data part of the registers which GDB deals with like any
    other registers.  This should not be a performance problem if the
    ability to read individual registers is added to the protocol.  */
 
@@ -175,18 +187,21 @@ typedef struct FrameStruct
 } Frame;
 
 #define FRAMESIZE 500
-int   gdbFrameStack[FRAMESIZE];
+int gdbFrameStack[FRAMESIZE];
 static Frame *lastFrame;
+
+/* prototypes for functions that use this type: */
+extern void _returnFromException(Frame *);
 
 /*
  * these should not be static cuz they can be used outside this module
  */
-int registers[NUMREGBYTES/4];
+int registers[NUMREGBYTES / 4];
 int superStack;
 
 #define STACKSIZE 10000
-int remcomStack[STACKSIZE/sizeof(int)];
-static int* stackPtr = &remcomStack[STACKSIZE/sizeof(int) - 1];
+int remcomStack[STACKSIZE / sizeof(int)];
+static int* stackPtr = &remcomStack[STACKSIZE / sizeof(int) - 1];
 
 /*
  * In many cases, the system will want to continue exception processing
@@ -202,11 +217,11 @@ static ExceptionHook oldExceptionHook;
  * for each exception format.
  */
 const short exceptionSize[] = { 4,4,6,4,4,4,4,4,29,10,16,46,12,4,4,4 };
-#endif
+#endif /* mc68020 */
 
 #ifdef mc68332
 static const short exceptionSize[] = { 4,4,6,4,4,4,4,4,4,4,4,4,16,4,4,4 };
-#endif
+#endif /* mc68332 */
 
 /************* jump buffer used for setjmp/longjmp **************************/
 jmp_buf remcomEnv;
@@ -216,10 +231,10 @@ jmp_buf remcomEnv;
 
 #ifdef __HAVE_68881__
 /* do an fsave, then remember the address to begin a restore from */
-#define SAVE_FP_REGS()    asm(" fsave   a0@-");		\
-			  asm(" fmovemx fp0-fp7,_registers+72");        \
-			  asm(" fmoveml fpcr/fpsr/fpi,_registers+168"); 
-#define RESTORE_FP_REGS()                              \
+# define SAVE_FP_REGS()    asm(" fsave   a0@-");		\
+			   asm(" fmovemx fp0-fp7,_registers+72");        \
+			   asm(" fmoveml fpcr/fpsr/fpi,_registers+168");
+# define RESTORE_FP_REGS()                              \
 asm("                                                \n\
     fmoveml  _registers+168,fpcr/fpsr/fpi            \n\
     fmovemx  _registers+72,fp0-fp7                   \n\
@@ -230,12 +245,12 @@ skip_frestore:                                       \n\
 ");
 
 #else
-#define SAVE_FP_REGS()
-#define RESTORE_FP_REGS()
+# define SAVE_FP_REGS()
+# define RESTORE_FP_REGS()
 #endif /* __HAVE_68881__ */
 
-void return_to_super();
-void return_to_user();
+void return_to_super(void);
+void return_to_user(void);
 
 asm(" \
 .text \
@@ -282,7 +297,7 @@ asm(" \
 .globl __debug_level7 \
 __debug_level7: \
 	movew   d0,sp@-");
-#if defined (mc68020) || defined (mc68332)
+#if defined(mc68020) || defined(mc68332)
 asm("	movew   sp@(2),d0");
 #else
 asm("	movew   sp@(6),d0");
@@ -294,14 +309,14 @@ asm("	andiw   #0x700,d0 \
         bra     __catchException \
 _already7: \
 	movew   sp@+,d0");
-#if !defined (mc68020) && !defined (mc68332)
+#if !defined(mc68020) && !defined(mc68332)
 asm("	lea     sp@(4),sp");     /* pull off 68000 return address */
-#endif
+#endif /* !mc68020 && !mc68332 */
 asm("	rte");
 
-extern void _catchException ();
+extern void _catchException(void);
 
-#if defined (mc68020) || defined (mc68332)
+#if defined(mc68020) || defined(mc68332)
 /* This function is called when a 68020 exception occurs.  It saves
  * all the cpu and fpcp regs in the _registers array, creates a frame on a
  * linked list of frames which has the cpu and fpcp stack frames needed
@@ -479,8 +494,9 @@ asm("		movel   d0,sp@-");	/* push exception onto stack  */
 asm("		jbsr    _handle_exception");    /* this never returns */
 asm("           rts");                  /* return */
 
+/* */
 void
-_returnFromException (Frame * frame)
+_returnFromException(Frame *frame)
 {
   /* if no passed in frame, use the last one */
   if (!frame)
@@ -491,31 +507,32 @@ _returnFromException (Frame * frame)
       frame->fsaveHeader = -1;	/* restore regs, but we dont have fsave info */
     }
 
-#if !defined (mc68020) && !defined (mc68332)
+#if !defined(mc68020) && !defined(mc68332)
   /* a 68000 cannot use the internal info pushed onto a bus error
    * or address error frame when doing an RTE so don't put this info
    * onto the stack or the stack will creep every time this happens.
    */
   frame->frameSize = 3;
-#endif
+#endif /* !mc68020 && !mc68332 */
 
   /* throw away any frames in the list after this frame */
   lastFrame = frame;
 
-  frame->sr = registers[(int) PS];
-  frame->pc = registers[(int) PC];
+  frame->sr = registers[(int)PS];
+  frame->pc = registers[(int)PC];
 
-  if (registers[(int) PS] & 0x2000)
+  if (registers[(int)PS] & 0x2000)
     {
       /* return to supervisor mode... */
-      return_to_super ();
+      return_to_super();
     }
   else
     {				/* return to user mode */
-      return_to_user ();
+      return_to_user();
     }
 }
 
+/* */
 int
 hex(int ch)
 {
@@ -532,11 +549,10 @@ static char remcomInBuffer[BUFMAX];
 static char remcomOutBuffer[BUFMAX];
 
 /* scan for the sequence $<data>#<checksum>     */
-
 unsigned char *
-getpacket (void)
+getpacket(void)
 {
-  unsigned char *buffer = &remcomInBuffer[0];
+  unsigned char *buffer = (unsigned char *)&remcomInBuffer[0];
   unsigned char checksum;
   unsigned char xmitcsum;
   int count;
@@ -545,7 +561,7 @@ getpacket (void)
   while (1)
     {
       /* wait around for the start character, ignore all other characters */
-      while ((ch = getDebugChar ()) != '$')
+      while ((ch = getDebugChar()) != '$')
 	;
 
     retry:
@@ -556,31 +572,32 @@ getpacket (void)
       /* now, read until a # or end of buffer is found */
       while (count < BUFMAX)
 	{
-	  ch = getDebugChar ();
+	  ch = getDebugChar();
 	  if (ch == '$')
 	    goto retry;
 	  if (ch == '#')
 	    break;
-	  checksum = checksum + ch;
+	  checksum = (checksum + ch);
 	  buffer[count] = ch;
-	  count = count + 1;
+	  count = (count + 1);
 	}
-      buffer[count] = 0;
+      if (count < BUFMAX)
+        buffer[count] = 0;
 
       if (ch == '#')
 	{
-	  ch = getDebugChar ();
-	  xmitcsum = hex (ch) << 4;
-	  ch = getDebugChar ();
-	  xmitcsum += hex (ch);
+	  ch = getDebugChar();
+	  xmitcsum = (hex(ch) << 4);
+	  ch = getDebugChar();
+	  xmitcsum += hex(ch);
 
 	  if (checksum != xmitcsum)
 	    {
 	      if (remote_debug)
 		{
-		  fprintf (stderr,
-			   "bad checksum.  My count = 0x%x, sent=0x%x. buf=%s\n",
-			   checksum, xmitcsum, buffer);
+		  fprintf(stderr,
+			  "bad checksum.  My count = 0x%x, sent=0x%x. buf=%s\n",
+			  checksum, xmitcsum, buffer);
 		}
 	      putDebugChar ('-');	/* failed checksum */
 	    }
@@ -604,7 +621,6 @@ getpacket (void)
 }
 
 /* send the packet in buffer. */
-
 void
 putpacket(char *buffer)
 {
@@ -613,33 +629,30 @@ putpacket(char *buffer)
   char ch;
 
   /*  $<packet info>#<checksum>. */
-  do
-    {
-      putDebugChar ('$');
-      checksum = 0;
-      count = 0;
+  do {
+    putDebugChar('$');
+    checksum = 0;
+    count = 0;
 
-      while (ch = buffer[count])
-	{
-	  putDebugChar (ch);
-	  checksum += ch;
-	  count += 1;
-	}
+    while ((ch = buffer[count]))
+      {
+	putDebugChar(ch);
+	checksum += ch;
+	count += 1;
+      }
 
-      putDebugChar ('#');
-      putDebugChar (hexchars[checksum >> 4]);
-      putDebugChar (hexchars[checksum % 16]);
-
-    }
-  while (getDebugChar () != '+');
-
+    putDebugChar('#');
+    putDebugChar(hexchars[checksum >> 4]);
+    putDebugChar(hexchars[checksum % 16]);
+  } while (getDebugChar() != '+');
 }
 
+/* */
 void
-debug_error(char *format, char *parm)
+debug_error(const char *format)
 {
   if (remote_debug)
-    fprintf (stderr, format, parm);
+    fprintf(stderr, "%s", format);
 }
 
 /* convert the memory pointed to by mem into hex, placing result in buf */
@@ -668,8 +681,8 @@ hex2mem(char *buf, char *mem, int count)
   unsigned char ch;
   for (i = 0; i < count; i++)
     {
-      ch = hex (*buf++) << 4;
-      ch = ch + hex (*buf++);
+      ch = (hex(*buf++) << 4);
+      ch = (ch + hex(*buf++));
       *mem++ = ch;
     }
   return (mem);
@@ -677,11 +690,10 @@ hex2mem(char *buf, char *mem, int count)
 
 /* a bus error has occurred, perform a longjmp
    to return execution and allow handling of the error */
-
-void
+void ATTRIBUTE_NORETURN
 handle_buserror(void)
 {
-  longjmp (remcomEnv, 1);
+  longjmp(remcomEnv, 1);
 }
 
 /* this function takes the 68000 exception number and attempts to 
@@ -689,7 +701,7 @@ handle_buserror(void)
 int
 computeSignal(int exceptionVector)
 {
-  int sigval;
+  volatile int sigval;
   switch (exceptionVector)
     {
     case 2:
@@ -776,7 +788,7 @@ computeSignal(int exceptionVector)
 /* RETURN NUMBER OF CHARS PROCESSED           */
 /**********************************************/
 int
-hexToInt (char **ptr, int *intValue)
+hexToInt(char **ptr, int *intValue)
 {
   int numChars = 0;
   int hexValue;
@@ -785,10 +797,10 @@ hexToInt (char **ptr, int *intValue)
 
   while (**ptr)
     {
-      hexValue = hex (**ptr);
+      hexValue = hex(**ptr);
       if (hexValue >= 0)
 	{
-	  *intValue = (*intValue << 4) | hexValue;
+	  *intValue = ((*intValue << 4) | hexValue);
 	  numChars++;
 	}
       else
@@ -803,8 +815,8 @@ hexToInt (char **ptr, int *intValue)
 /*
  * This function does all command procesing for interfacing to gdb.
  */
-void
-handle_exception (int exceptionVector)
+void ATTRIBUTE_NORETURN
+handle_exception(int exceptionVector)
 {
   int sigval, stepping;
   int addr, length;
@@ -813,24 +825,24 @@ handle_exception (int exceptionVector)
   Frame *frame;
 
   if (remote_debug)
-    printf ("vector=%d, sr=0x%x, pc=0x%x\n",
-	    exceptionVector, registers[PS], registers[PC]);
+    printf("vector=%d, sr=0x%x, pc=0x%x\n",
+	   exceptionVector, registers[PS], registers[PC]);
 
   /* reply to host that an exception has occurred */
-  sigval = computeSignal (exceptionVector);
+  sigval = computeSignal(exceptionVector);
   remcomOutBuffer[0] = 'S';
   remcomOutBuffer[1] = hexchars[sigval >> 4];
   remcomOutBuffer[2] = hexchars[sigval % 16];
   remcomOutBuffer[3] = 0;
 
-  putpacket (remcomOutBuffer);
+  putpacket(remcomOutBuffer);
 
   stepping = 0;
 
   while (1 == 1)
     {
       remcomOutBuffer[0] = 0;
-      ptr = getpacket ();
+      ptr = (char *)getpacket();
       switch (*ptr++)
 	{
 	case '?':
@@ -843,83 +855,84 @@ handle_exception (int exceptionVector)
 	  remote_debug = !(remote_debug);	/* toggle debug flag */
 	  break;
 	case 'g':		/* return the value of the CPU registers */
-	  mem2hex ((char *) registers, remcomOutBuffer, NUMREGBYTES);
+	  mem2hex((char *)registers, remcomOutBuffer, NUMREGBYTES);
 	  break;
-	case 'G':		/* set the value of the CPU registers - return OK */
-	  hex2mem (ptr, (char *) registers, NUMREGBYTES);
-	  strcpy (remcomOutBuffer, "OK");
+	case 'G':	/* set the value of the CPU registers - return OK */
+	  hex2mem(ptr, (char *)registers, NUMREGBYTES);
+	  strcpy(remcomOutBuffer, "OK");
 	  break;
 
 	  /* mAA..AA,LLLL  Read LLLL bytes at address AA..AA */
 	case 'm':
 	  if (setjmp (remcomEnv) == 0)
 	    {
-	      exceptionHandler (2, handle_buserror);
+	      exceptionHandler(2, handle_buserror);
 
 	      /* TRY TO READ %x,%x.  IF SUCCEED, SET PTR = 0 */
-	      if (hexToInt (&ptr, &addr))
+	      if (hexToInt(&ptr, &addr))
 		if (*(ptr++) == ',')
-		  if (hexToInt (&ptr, &length))
+		  if (hexToInt(&ptr, &length))
 		    {
 		      ptr = 0;
-		      mem2hex ((char *) addr, remcomOutBuffer, length);
+		      mem2hex((char *)(intptr_t)addr, remcomOutBuffer, length);
 		    }
 
 	      if (ptr)
 		{
-		  strcpy (remcomOutBuffer, "E01");
+		  strcpy(remcomOutBuffer, "E01");
 		}
 	    }
 	  else
 	    {
-	      exceptionHandler (2, _catchException);
-	      strcpy (remcomOutBuffer, "E03");
-	      debug_error ("bus error");
+	      exceptionHandler(2, _catchException);
+	      strcpy(remcomOutBuffer, "E03");
+	      debug_error("bus error");
 	    }
 
 	  /* restore handler for bus error */
-	  exceptionHandler (2, _catchException);
+	  exceptionHandler(2, _catchException);
 	  break;
 
 	  /* MAA..AA,LLLL: Write LLLL bytes at address AA.AA return OK */
 	case 'M':
-	  if (setjmp (remcomEnv) == 0)
+	  if (setjmp(remcomEnv) == 0)
 	    {
-	      exceptionHandler (2, handle_buserror);
+	      exceptionHandler(2, handle_buserror);
 
 	      /* TRY TO READ '%x,%x:'.  IF SUCCEED, SET PTR = 0 */
-	      if (hexToInt (&ptr, &addr))
+	      if (hexToInt(&ptr, &addr))
 		if (*(ptr++) == ',')
-		  if (hexToInt (&ptr, &length))
+		  if (hexToInt(&ptr, &length))
 		    if (*(ptr++) == ':')
 		      {
-			hex2mem (ptr, (char *) addr, length);
+			hex2mem(ptr, (char *)(intptr_t)addr, length);
 			ptr = 0;
-			strcpy (remcomOutBuffer, "OK");
+			strcpy(remcomOutBuffer, "OK");
 		      }
 	      if (ptr)
 		{
-		  strcpy (remcomOutBuffer, "E02");
+		  strcpy(remcomOutBuffer, "E02");
 		}
 	    }
 	  else
 	    {
-	      exceptionHandler (2, _catchException);
-	      strcpy (remcomOutBuffer, "E03");
-	      debug_error ("bus error");
+	      exceptionHandler(2, _catchException);
+	      strcpy(remcomOutBuffer, "E03");
+	      debug_error("bus error");
 	    }
 
 	  /* restore handler for bus error */
-	  exceptionHandler (2, _catchException);
+	  exceptionHandler(2, _catchException);
 	  break;
 
 	  /* cAA..AA    Continue at address AA..AA(optional) */
 	  /* sAA..AA   Step one instruction from AA..AA(optional) */
 	case 's':
 	  stepping = 1;
+	  ATTRIBUTE_FALLTHROUGH; /* ??? */
 	case 'c':
 	  /* try to read optional parameter, pc unchanged if no parm */
-	  if (hexToInt (&ptr, &addr))
+	  if (hexToInt(&ptr, &addr))
 	    registers[PC] = addr;
 
 	  newPC = registers[PC];
@@ -927,7 +940,7 @@ handle_exception (int exceptionVector)
 	  /* clear the trace bit */
 	  registers[PS] &= 0x7fff;
 
-	  /* set the trace bit if we're stepping */
+	  /* set the trace bit if we are stepping */
 	  if (stepping)
 	    registers[PS] |= 0x8000;
 
@@ -942,8 +955,8 @@ handle_exception (int exceptionVector)
 	  while (frame)
 	    {
 	      if (remote_debug)
-		printf ("frame at 0x%x has pc=0x%x, except#=%d\n",
-			frame, frame->exceptionPC, frame->exceptionVector);
+		printf("frame at 0x%p has pc=0x%x, except#=%d\n",
+		       frame, frame->exceptionPC, frame->exceptionVector);
 	      if (frame->exceptionPC == newPC)
 		break;		/* bingo! a match */
 	      /*
@@ -951,8 +964,8 @@ handle_exception (int exceptionVector)
 	       * be off by two due to re-executing the instruction
 	       * replaced by the trap instruction.  Check for this.
 	       */
-	      if ((frame->exceptionVector == 33) &&
-		  (frame->exceptionPC == (newPC + 2)))
+	      if ((frame->exceptionVector == 33)
+		  && (frame->exceptionPC == (newPC + 2)))
 		break;
 	      if (frame == frame->previous)
 		{
@@ -970,101 +983,104 @@ handle_exception (int exceptionVector)
 	   */
 	  if (frame)
 	    {
-	      if ((frame->exceptionVector != 9) &&
-		  (frame->exceptionVector != 31) &&
-		  (frame->exceptionVector != 33))
+	      if ((frame->exceptionVector != 9)
+		  && (frame->exceptionVector != 31)
+		  && (frame->exceptionVector != 33))
 		{
 		  /*
 		   * invoke the previous handler.
 		   */
 		  if (oldExceptionHook)
-		    (*oldExceptionHook) (frame->exceptionVector);
+		    (*oldExceptionHook)(frame->exceptionVector);
 		  newPC = registers[PC];	/* pc may have changed  */
 		  if (newPC != frame->exceptionPC)
 		    {
 		      if (remote_debug)
-			printf ("frame at 0x%x has pc=0x%x, except#=%d\n",
-				frame, frame->exceptionPC,
-				frame->exceptionVector);
+			printf("frame at 0x%p has pc=0x%x, except#=%d\n",
+			       frame, frame->exceptionPC,
+			       frame->exceptionVector);
 		      /* re-use the last frame, we're skipping it (longjump?) */
-		      frame = (Frame *) 0;
-		      _returnFromException (frame);	/* this is a jump */
+		      frame = (Frame *)0;
+		      _returnFromException(frame);	/* this is a jump */
 		    }
 		}
 	    }
 
-	  /* if we couldn't find a frame, create one */
+	  /* if we failed to find a frame, create one */
 	  if (frame == 0)
 	    {
-	      frame = lastFrame - 1;
+	      frame = (lastFrame - 1);
 
-	      /* by using a bunch of print commands with breakpoints,
-	         it's possible for the frame stack to creep down.  If it creeps
-	         too far, give up and reset it to the top.  Normal use should
-	         not see this happen.
+	      /* by using a bunch of print commands with breakpoints, it is
+	       * possible for the frame stack to creep down.  If it creeps too
+	       * far, give up and reset it to the top.  Normal use should not
+	       * see this happen.
 	       */
-	      if ((unsigned int) (frame - 2) < (unsigned int) &gdbFrameStack)
+	      if ((unsigned int)(uintptr_t)(frame - 2)
+		  < (unsigned int)(uintptr_t)&gdbFrameStack)
 		{
-		  initializeRemcomErrorFrame ();
+		  initializeRemcomErrorFrame();
 		  frame = lastFrame;
 		}
 	      frame->previous = lastFrame;
 	      lastFrame = frame;
-	      frame = 0;	/* null so _return... will properly initialize it */
+	      frame = 0; /* null so _return... will properly initialize it */
 	    }
 
-	  _returnFromException (frame);	/* this is a jump */
+	  _returnFromException(frame);	/* this is a jump */
 
 	  break;
 
 	  /* kill the program */
 	case 'k':		/* do nothing */
 	  break;
+	default:;
 	}			/* switch */
 
       /* reply to the request */
-      putpacket (remcomOutBuffer);
+      putpacket(remcomOutBuffer);
     }
 }
 
-
+/* */
 void
-initializeRemcomErrorFrame (void)
+initializeRemcomErrorFrame(void)
 {
-  lastFrame = ((Frame *) & gdbFrameStack[FRAMESIZE - 1]) - 1;
+  lastFrame = (((Frame *)&gdbFrameStack[FRAMESIZE - 1]) - 1);
   lastFrame->previous = lastFrame;
 }
 
-/* this function is used to set up exception handlers for tracing and 
+extern void _debug_level7(void);
+extern ExceptionHook remcomHandler;
+
+/* this function is used to set up exception handlers for tracing and
    breakpoints */
 void
 set_debug_traps(void)
 {
-  extern void _debug_level7 ();
-  extern void remcomHandler ();
   int exception;
 
-  initializeRemcomErrorFrame ();
-  stackPtr = &remcomStack[STACKSIZE / sizeof (int) - 1];
+  initializeRemcomErrorFrame();
+  stackPtr = &remcomStack[STACKSIZE / sizeof(int) - 1];
 
   for (exception = 2; exception <= 23; exception++)
-    exceptionHandler (exception, _catchException);
+    exceptionHandler(exception, _catchException);
 
   /* level 7 interrupt              */
-  exceptionHandler (31, _debug_level7);
+  exceptionHandler(31, _debug_level7);
 
   /* breakpoint exception (trap #1) */
-  exceptionHandler (33, _catchException);
+  exceptionHandler(33, _catchException);
 
   /* This is a trap #8 instruction.  Apparently it is someone's software
      convention for some sort of SIGFPE condition.  Whose?  How many
      people are being screwed by having this code the way it is?
      Is there a clean solution?  */
-  exceptionHandler (40, _catchException);
+  exceptionHandler(40, _catchException);
 
   /* 48 to 54 are floating point coprocessor errors */
   for (exception = 48; exception <= 54; exception++)
-    exceptionHandler (exception, _catchException);
+    exceptionHandler(exception, _catchException);
 
   if (oldExceptionHook != remcomHandler)
     {
@@ -1073,17 +1089,17 @@ set_debug_traps(void)
     }
 
   initialized = 1;
-
 }
 
 /* This function will generate a breakpoint exception.  It is used at the
    beginning of a program to sync up with a debugger and can be used
    otherwise as a quick means to stop program execution and "break" into
    the debugger. */
-
 void
 breakpoint(void)
 {
   if (initialized)
-    BREAKPOINT ();
+    BREAKPOINT();
 }
+
+/* EOF */

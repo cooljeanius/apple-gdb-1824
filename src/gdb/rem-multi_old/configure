@@ -7320,13 +7320,17 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
   done
  done
 done
-# Provide a safe default value:
+# Provide a "safe" default value:
 : ${gdb_cv_func_ptrace_args='int,int,long,long'}
  ;;
 esac
 fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $gdb_cv_func_ptrace_args" >&5
 printf '%s\n' "$gdb_cv_func_ptrace_args" >&6; }
+if test "x${gdb_cv_func_ptrace_args}" = "xint,int,long,long"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: WARNING: '${gdb_cv_func_ptrace_args}' is the default value for ptrace args; check config.log to make sure that all the previous conftests for ptrace args didn't fail for unrelated reasons" >&5
+printf '%s\n' "$as_me: WARNING: '${gdb_cv_func_ptrace_args}' is the default value for ptrace args; check config.log to make sure that all the previous conftests for ptrace args didn't fail for unrelated reasons" >&2;}
+fi
 ac_save_IFS=${IFS}; IFS=','
 set dummy `echo "${gdb_cv_func_ptrace_args}" | sed 's/\*/\*/g'`
 IFS=${ac_save_IFS}

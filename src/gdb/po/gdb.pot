@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 20:01-0500\n"
+"POT-Creation-Date: 2026-12-19 16:18-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,383 +68,387 @@ msgstr ""
 msgid "invalid Ada operator name: %s"
 msgstr ""
 
-#: ada-lang.c:1251 ada-lang.c:1268 ada-lang.c:1338
+#: ada-lang.c:1251 ada-lang.c:1268 ada-lang.c:1339
 msgid "Bad GNAT array descriptor"
 msgstr ""
 
-#: ada-lang.c:1375
+#: ada-lang.c:1353
+msgid "invalid type passed to fat_pntr_data_bitpos()"
+msgstr ""
+
+#: ada-lang.c:1381
 msgid "Bad GNAT array descriptor bounds"
 msgstr ""
 
-#: ada-lang.c:1596
+#: ada-lang.c:1602
 msgid "Bounds unavailable for null array pointer."
 msgstr ""
 
-#: ada-lang.c:1704
+#: ada-lang.c:1710
 msgid "could not find bounds information on packed array"
 msgstr ""
 
-#: ada-lang.c:1711
+#: ada-lang.c:1717
 msgid "could not understand bounds information on packed array"
 msgstr ""
 
-#: ada-lang.c:1717
+#: ada-lang.c:1723
 msgid "failed to understand bit size info on packed array"
 msgstr ""
 
-#: ada-lang.c:1742
-msgid "can't unpack array"
+#: ada-lang.c:1748
+msgid "cannot unpack array"
 msgstr ""
 
-#: ada-lang.c:1794
+#: ada-lang.c:1800
 msgid "attempt to do packed indexing of something other than a packed array"
 msgstr ""
 
-#: ada-lang.c:1803
+#: ada-lang.c:1809
 msgid "do NOT know bounds of array"
 msgstr ""
 
-#: ada-lang.c:1809
+#: ada-lang.c:1815
 #, possible-c-format
 msgid "packed array index %ld out of bounds"
 msgstr ""
 
-#: ada-lang.c:1816
+#: ada-lang.c:1822
 msgid "NULL elt_type"
 msgstr ""
 
-#: ada-lang.c:1891
+#: ada-lang.c:1897
 msgid "Unable to allocate enough space for bytes.\n"
 msgstr ""
 
-#: ada-lang.c:2114 valops.c:653
+#: ada-lang.c:2120 valops.c:653
 msgid "Left operand of assignment is not a modifiable lvalue."
 msgstr ""
 
-#: ada-lang.c:2129
+#: ada-lang.c:2135
 msgid "Unable to allocate enough space for buffer.\n"
 msgstr ""
 
-#: ada-lang.c:2183 ada-lang.c:2205
+#: ada-lang.c:2189 ada-lang.c:2211
 #, possible-c-format
 msgid "too many subscripts (%d expected)"
 msgstr ""
 
-#: ada-lang.c:2515
+#: ada-lang.c:2521
 msgid "Could not find operator name for opcode"
 msgstr ""
 
-#: ada-lang.c:2685
+#: ada-lang.c:2691
 msgid "Unexpected operator during name resolution"
 msgstr ""
 
-#: ada-lang.c:2734
+#: ada-lang.c:2740
 msgid "Unexpected Ada operator during name resolution"
 msgstr ""
 
-#: ada-lang.c:2809
+#: ada-lang.c:2815
 #, possible-c-format
 msgid "No definition found for %s"
 msgstr ""
 
-#: ada-lang.c:2821 ada-lang.c:2873
+#: ada-lang.c:2827 ada-lang.c:2879
 #, possible-c-format
 msgid "Could not find a match for %s"
 msgstr ""
 
-#: ada-lang.c:2826 ada-lang.c:3126
+#: ada-lang.c:2832 ada-lang.c:3132
 #, possible-c-format
 msgid "Multiple matches for %s\n"
 msgstr ""
 
-#: ada-lang.c:3213
+#: ada-lang.c:3219
 msgid "Request to select 0 symbols!"
 msgstr ""
 
-#: ada-lang.c:3217
+#: ada-lang.c:3223
 msgid "[0] cancel\n"
 msgstr ""
 
-#: ada-lang.c:3219
+#: ada-lang.c:3225
 msgid "[1] all\n"
 msgstr ""
 
-#: ada-lang.c:3233
+#: ada-lang.c:3239
 #, possible-c-format
 msgid "[%d] %s at <no source file available>:%d\n"
 msgstr ""
 
-#: ada-lang.c:3238 ada-lang.c:3252
+#: ada-lang.c:3244 ada-lang.c:3258
 #, possible-c-format
 msgid "[%d] %s at %s:%d\n"
 msgstr ""
 
-#: ada-lang.c:3262
+#: ada-lang.c:3268
 #, possible-c-format
 msgid "'(%s) (enumeral)\n"
 msgstr ""
 
-#: ada-lang.c:3267
+#: ada-lang.c:3273
 #, possible-c-format
 msgid "[%d] %s in %s (enumeral)\n"
 msgstr ""
 
-#: ada-lang.c:3268
+#: ada-lang.c:3274
 #, possible-c-format
 msgid "[%d] %s at %s:?\n"
 msgstr ""
 
-#: ada-lang.c:3274
+#: ada-lang.c:3280
 #, possible-c-format
 msgid "[%d] %s (enumeral)\n"
 msgstr ""
 
-#: ada-lang.c:3275
+#: ada-lang.c:3281
 #, possible-c-format
 msgid "[%d] %s at ?\n"
 msgstr ""
 
-#: ada-lang.c:3325 ada-lang.c:3339 linespec.c:909
+#: ada-lang.c:3331 ada-lang.c:3345 linespec.c:909
 msgid "one or more choice numbers"
 msgstr ""
 
-#: ada-lang.c:3346
+#: ada-lang.c:3352
 msgid "Argument must be choice number"
 msgstr ""
 
-#: ada-lang.c:3350
+#: ada-lang.c:3356
 msgid "cancelled"
 msgstr ""
 
-#: ada-lang.c:3376
+#: ada-lang.c:3382
 #, possible-c-format
 msgid "Select no more than %d of the above"
 msgstr ""
 
-#: ada-lang.c:3620 ada-lang.c:3625
+#: ada-lang.c:3626 ada-lang.c:3631
 msgid "Improperly encoded renaming."
 msgstr ""
 
-#: ada-lang.c:3726
+#: ada-lang.c:3732
 msgid "formal_type is NULL."
 msgstr ""
 
-#: ada-lang.c:5692 ada-lang.c:5710
+#: ada-lang.c:5697 ada-lang.c:5715
 #, possible-c-format
 msgid "Bad value type in a %s."
 msgstr ""
 
-#: ada-lang.c:5728 valops.c:1843
+#: ada-lang.c:5733 valops.c:1843
 #, possible-c-format
 msgid "Attempt to extract a component of a value that is not a %s."
 msgstr ""
 
-#: ada-lang.c:5766 valops.c:1874
+#: ada-lang.c:5771 valops.c:1874
 #, possible-c-format
 msgid "There is no member named %s."
 msgstr ""
 
-#: ada-lang.c:5819
+#: ada-lang.c:5824
 msgid "Type (null) is not a structure or union type"
 msgstr ""
 
 #. XXX: type_sprint
-#: ada-lang.c:5823 ada-lang.c:5889 ada-lang.c:5896
+#: ada-lang.c:5828 ada-lang.c:5894 ada-lang.c:5901
 msgid "Type "
 msgstr ""
 
-#: ada-lang.c:5825
+#: ada-lang.c:5830
 msgid " is not a structure or union type"
 msgstr ""
 
-#: ada-lang.c:5891
+#: ada-lang.c:5896
 msgid " has no component named <null>"
 msgstr ""
 
-#: ada-lang.c:5898
+#: ada-lang.c:5903
 #, possible-c-format
 msgid " has no component named %s"
 msgstr ""
 
-#: ada-lang.c:6024
+#: ada-lang.c:6029
 msgid "No name for field; requires no alignment(?)\n"
 msgstr ""
 
-#: ada-lang.c:6417
+#: ada-lang.c:6422
 #, possible-c-format
 msgid "Invalid type size for `%s' detected: %d."
 msgstr ""
 
-#: ada-lang.c:6420
+#: ada-lang.c:6425
 #, possible-c-format
 msgid "Invalid type size for <unnamed> detected: %d."
 msgstr ""
 
-#: ada-lang.c:6431
+#: ada-lang.c:6436
 msgid "record type with dynamic size is larger than varsize-limit"
 msgstr ""
 
-#: ada-lang.c:6714
+#: ada-lang.c:6719
 msgid "array type with dynamic size is larger than varsize-limit"
 msgstr ""
 
-#: ada-lang.c:6941
+#: ada-lang.c:6946
 msgid "'POS only defined on discrete types"
 msgstr ""
 
-#: ada-lang.c:6953
+#: ada-lang.c:6958
 msgid "enumeration value is invalid: cannot find 'POS"
 msgstr ""
 
-#: ada-lang.c:6974
+#: ada-lang.c:6979
 msgid "'VAL only defined on discrete types"
 msgstr ""
 
-#: ada-lang.c:6976
+#: ada-lang.c:6981
 msgid "'VAL requires integral argument"
 msgstr ""
 
-#: ada-lang.c:6982
+#: ada-lang.c:6987
 msgid "argument to 'VAL out of range"
 msgstr ""
 
-#: ada-lang.c:7287
+#: ada-lang.c:7292
 msgid "Incompatible types in assignment"
 msgstr ""
 
-#: ada-lang.c:7321
+#: ada-lang.c:7326
 #, possible-c-format
 msgid "second operand of %s must not be zero."
 msgstr ""
 
-#: ada-lang.c:7360
+#: ada-lang.c:7366
 msgid "Attempt to compare array with non-array"
 msgstr ""
 
-#: ada-lang.c:7452
+#: ada-lang.c:7459
 msgid "Fixed-point values must be assigned to fixed-point variables"
 msgstr ""
 
-#: ada-lang.c:7465
+#: ada-lang.c:7472
 msgid "Operands of fixed-point addition must have the same type"
 msgstr ""
 
-#: ada-lang.c:7476
+#: ada-lang.c:7483
 msgid "Operands of fixed-point subtraction must have the same type"
 msgstr ""
 
 #. Only encountered when an unresolved symbol occurs in a
 #. * context other than a function call, in which case, it is
 #. * illegal.
-#: ada-lang.c:7546 ada-lang.c:7575
+#: ada-lang.c:7553 ada-lang.c:7582
 #, possible-c-format
 msgid "Unexpected unresolved symbol, %s, during evaluation"
 msgstr ""
 
-#: ada-lang.c:7610
+#: ada-lang.c:7617
 #, possible-c-format
 msgid "cannot subscript or call something of type `%s'"
 msgstr ""
 
-#: ada-lang.c:7629
+#: ada-lang.c:7636
 msgid "cannot subscript or call a record"
 msgstr ""
 
-#: ada-lang.c:7631
+#: ada-lang.c:7638
 #, possible-c-format
 msgid "wrong number of subscripts; expecting %d"
 msgstr ""
 
-#: ada-lang.c:7644 ada-lang.c:7657
+#: ada-lang.c:7651 ada-lang.c:7664
 msgid "element type of array unknown"
 msgstr ""
 
-#: ada-lang.c:7666
+#: ada-lang.c:7673
 msgid ""
 "Attempt to index or call something other than an                       array "
 "or function"
 msgstr ""
 
-#: ada-lang.c:7695
+#: ada-lang.c:7702
 msgid "cannot slice a packed array"
 msgstr ""
 
-#: ada-lang.c:7723 valops.c:3062
+#: ada-lang.c:7730 valops.c:3062
 msgid "cannot take slice of non-array"
 msgstr ""
 
-#: ada-lang.c:7762
+#: ada-lang.c:7769
 msgid "invalid dimension number to 'range"
 msgstr ""
 
-#: ada-lang.c:7814
+#: ada-lang.c:7821
 msgid "Attempt to dereference null array pointer."
 msgstr ""
 
-#: ada-lang.c:7833 eval.c:2152 eval.c:2456 valops.c:1101
+#: ada-lang.c:7840 eval.c:2152 eval.c:2456 valops.c:1101
 msgid "Attempt to take contents of a non-pointer value."
 msgstr ""
 
-#: ada-lang.c:7891 eval.c:2286
+#: ada-lang.c:7898 eval.c:2286
 msgid "Attempt to use a type name as an expression"
 msgstr ""
 
-#: ada-lang.c:7938
+#: ada-lang.c:7945
 #, possible-c-format
 msgid "Invalid operand to '%s"
 msgstr ""
 
-#: ada-lang.c:7954 ada-lang.c:8011
+#: ada-lang.c:7961 ada-lang.c:8018
 #, possible-c-format
 msgid "invalid dimension number to '%s"
 msgstr ""
 
-#: ada-lang.c:7961 ada-lang.c:8016
+#: ada-lang.c:7968 ada-lang.c:8023
 msgid "attempt to take bound of something that is not an array"
 msgstr ""
 
 #. Should never happen.
-#: ada-lang.c:7968 ada-lang.c:7992 ada-lang.c:8023
+#: ada-lang.c:7975 ada-lang.c:7999 ada-lang.c:8030
 msgid "unexpected attribute encountered"
 msgstr ""
 
-#: ada-lang.c:7998
+#: ada-lang.c:8005
 msgid "the 'length attribute applies only to array types"
 msgstr ""
 
-#: ada-lang.c:8002
+#: ada-lang.c:8009
 msgid "unimplemented type attribute"
 msgstr ""
 
-#: ada-lang.c:8065
+#: ada-lang.c:8072
 msgid "'modulus must be applied to modular type"
 msgstr ""
 
-#: ada-lang.c:8132
+#: ada-lang.c:8139
 msgid ""
 "Membership test incompletely implemented;                               "
 "always returns true"
 msgstr ""
 
-#: ada-lang.c:8298
+#: ada-lang.c:8305
 msgid "invalid VAX floating-point type"
 msgstr ""
 
-#: ada-lang.c:8463
+#: ada-lang.c:8470
 msgid "Unknown lower bound, using 1."
 msgstr ""
 
-#: ada-lang.c:8481
+#: ada-lang.c:8488
 #, possible-c-format
 msgid "Unknown upper bound, using %ld."
 msgstr ""
 
 #. XXX: gdb_sprint_host_address, type_sprint
-#: ada-lang.c:8699
+#: ada-lang.c:8706
 msgid "Type @"
 msgstr ""
 
-#: ada-lang.c:8915
+#: ada-lang.c:8922
 #, possible-c-format
 msgid "internal error: no Ada fundamental type %d"
 msgstr ""
@@ -847,8 +851,8 @@ msgstr ""
 
 #. multiply
 #: arch/arm-get-next-pcs.c:680 arch/arm-get-next-pcs.c:701
-#: arch/arm-get-next-pcs.c:817 arch/arm.c:127 target/arm-tdep.c:4935
-#: target/arm-tdep.c:5043
+#: arch/arm-get-next-pcs.c:817 arch/arm.c:127 target/arm-tdep.c:4934
+#: target/arm-tdep.c:5042
 msgid "Invalid update to pc in instruction"
 msgstr ""
 
@@ -4331,7 +4335,7 @@ msgid ""
 "`.eb' symbol without matching `.bb' symbol ignored starting at symnum %d"
 msgstr ""
 
-#: coffread.c:1087 xcoffread.c:171
+#: coffread.c:1087 xcoffread.c:174
 #, possible-c-format
 msgid "Mismatched .eb symbol ignored starting at symnum %d"
 msgstr ""
@@ -6409,7 +6413,7 @@ msgstr ""
 msgid "bad string table offset in symbol %d"
 msgstr ""
 
-#: dbxread.c:1530 mdebugread.c:2158 xcoffread.c:2142
+#: dbxread.c:1530 mdebugread.c:2158 xcoffread.c:2145
 #, possible-c-format
 msgid "function `%s' appears to be defined outside of all compilation units"
 msgstr ""
@@ -6441,7 +6445,7 @@ msgstr ""
 #. * if not, since we certainly do NOT want to spend the time
 #. * searching to the end of every string looking for a
 #. * backslash.
-#: dbxread.c:2935 mdebugread.c:3257 xcoffread.c:2853
+#: dbxread.c:2935 mdebugread.c:3257 xcoffread.c:2856
 #, possible-c-format
 msgid "unknown symbol descriptor `%c'"
 msgstr ""
@@ -8696,7 +8700,7 @@ msgstr ""
 msgid "Unmatched ) or \\)"
 msgstr ""
 
-#: gnu-regex.c:5420 gnulib/import/regcomp.c:650
+#: gnu-regex.c:5426 gnulib/import/regcomp.c:650
 msgid "No previous regular expression"
 msgstr ""
 
@@ -12867,114 +12871,114 @@ msgstr ""
 msgid "Show current sequence number for KDP exception transactions."
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:836 target/arm-tdep.c:3278
+#: macosx/arm-macosx-tdep.c:836 target/arm-tdep.c:3277
 #, c-format
 msgid "VFP fpscr = 0x%8.8x\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:837 target/arm-tdep.c:3279
+#: macosx/arm-macosx-tdep.c:837 target/arm-tdep.c:3278
 #, c-format
 msgid "     N = %u  Set if comparison produces a less than result\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:839 target/arm-tdep.c:3281
+#: macosx/arm-macosx-tdep.c:839 target/arm-tdep.c:3280
 #, c-format
 msgid "     Z = %u  Set if comparison produces an equal result\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:841 target/arm-tdep.c:3283
+#: macosx/arm-macosx-tdep.c:841 target/arm-tdep.c:3282
 #, c-format
 msgid ""
 "     C = %u  Set if comparison produces an equal, greater than, or unordered "
 "result\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:844 target/arm-tdep.c:3286
+#: macosx/arm-macosx-tdep.c:844 target/arm-tdep.c:3285
 #, c-format
 msgid "     V = %u  Set if comparison produces an unordered result\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:847 target/arm-tdep.c:3289
+#: macosx/arm-macosx-tdep.c:847 target/arm-tdep.c:3288
 #, c-format
 msgid "    DN = %u  default NaN mode %s\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:849 target/arm-tdep.c:3291
+#: macosx/arm-macosx-tdep.c:849 target/arm-tdep.c:3290
 #, c-format
 msgid "    Fz = %u  flush-to-zero mode %s\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:851 target/arm-tdep.c:3293
+#: macosx/arm-macosx-tdep.c:851 target/arm-tdep.c:3292
 #, c-format
 msgid " Rmode = %u  %s\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:852 target/arm-tdep.c:3294
+#: macosx/arm-macosx-tdep.c:852 target/arm-tdep.c:3293
 #, c-format
 msgid "Stride = %u\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:853 target/arm-tdep.c:3295
+#: macosx/arm-macosx-tdep.c:853 target/arm-tdep.c:3294
 #, c-format
 msgid "   LEN = %u\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:854 target/arm-tdep.c:3296
+#: macosx/arm-macosx-tdep.c:854 target/arm-tdep.c:3295
 #, c-format
 msgid "   IDE = %u  Input Subnormal exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:855 target/arm-tdep.c:3297
+#: macosx/arm-macosx-tdep.c:855 target/arm-tdep.c:3296
 #, c-format
 msgid "   IXE = %u  Inexact exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:856 target/arm-tdep.c:3298
+#: macosx/arm-macosx-tdep.c:856 target/arm-tdep.c:3297
 #, c-format
 msgid "   UFE = %u  Underflow exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:857 target/arm-tdep.c:3299
+#: macosx/arm-macosx-tdep.c:857 target/arm-tdep.c:3298
 #, c-format
 msgid "   OFE = %u  Overflow exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:858 target/arm-tdep.c:3300
+#: macosx/arm-macosx-tdep.c:858 target/arm-tdep.c:3299
 #, c-format
 msgid "   DZE = %u  Division by Zero exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:859 target/arm-tdep.c:3301
+#: macosx/arm-macosx-tdep.c:859 target/arm-tdep.c:3300
 #, c-format
 msgid "   IOE = %u  Invalid Operation exception\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:860 target/arm-tdep.c:3302
+#: macosx/arm-macosx-tdep.c:860 target/arm-tdep.c:3301
 #, c-format
 msgid "   IDC = %u  Input Subnormal cumulative\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:861 target/arm-tdep.c:3303
+#: macosx/arm-macosx-tdep.c:861 target/arm-tdep.c:3302
 #, c-format
 msgid "   IXC = %u  Inexact cumulative\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:862 target/arm-tdep.c:3304
+#: macosx/arm-macosx-tdep.c:862 target/arm-tdep.c:3303
 #, c-format
 msgid "   UFC = %u  Underflow cumulative\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:863 target/arm-tdep.c:3305
+#: macosx/arm-macosx-tdep.c:863 target/arm-tdep.c:3304
 #, c-format
 msgid "   OFC = %u  Overflow cumulative\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:864 target/arm-tdep.c:3306
+#: macosx/arm-macosx-tdep.c:864 target/arm-tdep.c:3305
 #, c-format
 msgid "   DZC = %u  Division by Zero cumulative\n"
 msgstr ""
 
-#: macosx/arm-macosx-tdep.c:865 target/arm-tdep.c:3307
+#: macosx/arm-macosx-tdep.c:865 target/arm-tdep.c:3306
 #, c-format
 msgid "   IOC = %u  Invalid Operation cumulative\n"
 msgstr ""
@@ -23557,7 +23561,7 @@ msgstr ""
 msgid "When non-zero, microblaze specific debugging is enabled."
 msgstr ""
 
-#: target/armnbsd-tdep.c:67 target/arm-tdep.c:6259 target/arm-tdep.c:6395
+#: target/armnbsd-tdep.c:67 target/arm-tdep.c:6261 target/arm-tdep.c:6397
 msgid "arm_gdbarch_init: bad byte order for float format"
 msgstr ""
 
@@ -24492,37 +24496,37 @@ msgstr ""
 msgid "ARM debugging is %s.\n"
 msgstr ""
 
-#: target/arm-tdep.c:3318
+#: target/arm-tdep.c:3317
 #, c-format
 msgid "Hardware FPU type %d\n"
 msgstr ""
 
-#: target/arm-tdep.c:3320
+#: target/arm-tdep.c:3319
 #, c-format
 msgid "Software FPU type %d\n"
 msgstr ""
 
 #. i18n: [floating point unit] mask
-#: target/arm-tdep.c:3322
+#: target/arm-tdep.c:3321
 msgid "mask: "
 msgstr ""
 
 #. i18n: [floating point unit] flags
-#: target/arm-tdep.c:3325
+#: target/arm-tdep.c:3324
 msgid "flags: "
 msgstr ""
 
-#: target/arm-tdep.c:3467
+#: target/arm-tdep.c:3466
 #, possible-c-format
 msgid "Bad REGNUM %d"
 msgstr ""
 
-#: target/arm-tdep.c:3779
+#: target/arm-tdep.c:3778
 #, possible-c-format
 msgid "arm_scan_prolog_insn_fstmdb unhandled float op: 0x%x"
 msgstr ""
 
-#: target/arm-tdep.c:3799
+#: target/arm-tdep.c:3798
 #, possible-c-format
 msgid "arm_scan_prolog_insn_fstmdb got invalid register range: s%d-s%d"
 msgstr ""
@@ -24534,119 +24538,119 @@ msgstr ""
 #. thumb_scan_prolog_insn_ldr_rd_pc_relative ()). We may need to
 #. add support for more ways to load a register in the future. Post
 #. a warning so we know that we need to take care of such issues.
-#: target/arm-tdep.c:4003
+#: target/arm-tdep.c:4002
 #, possible-c-format
 msgid ""
 "thumb_scan_prolog_insn_add_sp_rm: add sp, r%u encountered with unknown "
 "contents for r%u"
 msgstr ""
 
-#: target/arm-tdep.c:4491 target/arm-tdep.c:4635 target/arm-tdep.c:4644
-#: target/arm-tdep.c:4670 target/arm-tdep.c:4705 target/arm-tdep.c:4895
-#: target/arm-tdep.c:4910 target/arm-tdep.c:4946 target/arm-tdep.c:5025
-#: target/arm-tdep.c:5068 target/arm-tdep.c:5104 target/arm-tdep.c:5115
+#: target/arm-tdep.c:4490 target/arm-tdep.c:4634 target/arm-tdep.c:4643
+#: target/arm-tdep.c:4669 target/arm-tdep.c:4704 target/arm-tdep.c:4894
+#: target/arm-tdep.c:4909 target/arm-tdep.c:4945 target/arm-tdep.c:5024
+#: target/arm-tdep.c:5067 target/arm-tdep.c:5103 target/arm-tdep.c:5114
 msgid "Infinite loop detected"
 msgstr ""
 
-#: target/arm-tdep.c:5126
+#: target/arm-tdep.c:5125
 msgid "Bad bit-field extraction\n"
 msgstr ""
 
-#: target/arm-tdep.c:5400
+#: target/arm-tdep.c:5402
 msgid "arm_extract_return_value: Floating point model not supported"
 msgstr ""
 
-#: target/arm-tdep.c:5604
+#: target/arm-tdep.c:5606
 msgid "arm_store_return_value: Floating point model not supported"
 msgstr ""
 
-#: target/arm-tdep.c:5771
+#: target/arm-tdep.c:5773
 msgid "\"set arm\" must be followed by an appropriate subcommand.\n"
 msgstr ""
 
-#: target/arm-tdep.c:5816
+#: target/arm-tdep.c:5818
 #, possible-c-format
 msgid "Invalid fp model accepted: %s."
 msgstr ""
 
-#: target/arm-tdep.c:5831
+#: target/arm-tdep.c:5833
 #, possible-c-format
 msgid "The current ARM floating point model is \"auto\" (currently \"%s\").\n"
 msgstr ""
 
-#: target/arm-tdep.c:5835
+#: target/arm-tdep.c:5837
 #, possible-c-format
 msgid "The current ARM floating point model is \"%s\".\n"
 msgstr ""
 
-#: target/arm-tdep.c:5855
+#: target/arm-tdep.c:5857
 #, possible-c-format
 msgid "Invalid ABI accepted: %s."
 msgstr ""
 
-#: target/arm-tdep.c:5870
+#: target/arm-tdep.c:5872
 #, possible-c-format
 msgid "The current ARM ABI is \"auto\" (currently \"%s\").\n"
 msgstr ""
 
-#: target/arm-tdep.c:5874
+#: target/arm-tdep.c:5876
 #, possible-c-format
 msgid "The current ARM ABI is \"%s\".\n"
 msgstr ""
 
-#: target/arm-tdep.c:6159
+#: target/arm-tdep.c:6161
 #, possible-c-format
 msgid "unknown ARM EABI version 0x%x"
 msgstr ""
 
-#: target/arm-tdep.c:6409
+#: target/arm-tdep.c:6411
 #, possible-c-format
 msgid "arm_dump_tdep: Lowest pc = 0x%s"
 msgstr ""
 
-#: target/arm-tdep.c:6453 target/arm-tdep.c:6457
+#: target/arm-tdep.c:6455 target/arm-tdep.c:6459
 msgid "Various ARM-specific commands."
 msgstr ""
 
-#: target/arm-tdep.c:6490
+#: target/arm-tdep.c:6492
 msgid "The valid values are:\n"
 msgstr ""
 
-#: target/arm-tdep.c:6492
+#: target/arm-tdep.c:6494
 msgid "The default is \"std\"."
 msgstr ""
 
-#: target/arm-tdep.c:6498
+#: target/arm-tdep.c:6500
 msgid "Set the disassembly style."
 msgstr ""
 
-#: target/arm-tdep.c:6499
+#: target/arm-tdep.c:6501
 msgid "Show the disassembly style."
 msgstr ""
 
-#: target/arm-tdep.c:6505
+#: target/arm-tdep.c:6507
 msgid "Set ARM and Thumb opcode byte display in disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6506
+#: target/arm-tdep.c:6508
 msgid "Show ARM and Thumb opcode byte display in disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6507
+#: target/arm-tdep.c:6509
 msgid ""
 "When on, the hex representation of the opcode bytes will be displayed along\n"
 "with any disassembly."
 msgstr ""
 
-#: target/arm-tdep.c:6514
+#: target/arm-tdep.c:6516
 msgid "Set the ARM stepping mode."
 msgstr ""
 
-#: target/arm-tdep.c:6515
+#: target/arm-tdep.c:6517
 msgid "Show the ARM stepping mode."
 msgstr ""
 
-#: target/arm-tdep.c:6516
+#: target/arm-tdep.c:6518
 msgid ""
 "Valid values are 'auto', 'software' or 'hardware'.\n"
 "auto: lets each OS ABI automatically determine which single stepping mode to "
@@ -24657,27 +24661,27 @@ msgid ""
 "'target remote' variants)."
 msgstr ""
 
-#: target/arm-tdep.c:6527
+#: target/arm-tdep.c:6529
 msgid "Set usage of ARM 32-bit mode."
 msgstr ""
 
-#: target/arm-tdep.c:6528
+#: target/arm-tdep.c:6530
 msgid "Show usage of ARM 32-bit mode."
 msgstr ""
 
-#: target/arm-tdep.c:6529
+#: target/arm-tdep.c:6531
 msgid "When off, a 26-bit PC will be used."
 msgstr ""
 
-#: target/arm-tdep.c:6536
+#: target/arm-tdep.c:6538
 msgid "Set the floating point type."
 msgstr ""
 
-#: target/arm-tdep.c:6537
+#: target/arm-tdep.c:6539
 msgid "Show the floating point type."
 msgstr ""
 
-#: target/arm-tdep.c:6538
+#: target/arm-tdep.c:6540
 msgid ""
 "auto - Determine the FP typefrom the OS-ABI.\n"
 "softfpa - Software FP, mixed-endian doubles on little-endian ARMs.\n"
@@ -24687,23 +24691,23 @@ msgid ""
 "none - No floating point hardware or software emulation."
 msgstr ""
 
-#: target/arm-tdep.c:6549
+#: target/arm-tdep.c:6551
 msgid "Set the ABI."
 msgstr ""
 
-#: target/arm-tdep.c:6550
+#: target/arm-tdep.c:6552
 msgid "Show the ABI."
 msgstr ""
 
-#: target/arm-tdep.c:6556
+#: target/arm-tdep.c:6558
 msgid "Set ARM debugging."
 msgstr ""
 
-#: target/arm-tdep.c:6557
+#: target/arm-tdep.c:6559
 msgid "Show ARM debugging."
 msgstr ""
 
-#: target/arm-tdep.c:6558
+#: target/arm-tdep.c:6560
 msgid "When non-zero, arm-specific debugging is enabled."
 msgstr ""
 
@@ -26972,11 +26976,11 @@ msgid ""
 "debugging over a network."
 msgstr ""
 
-#: xcoffread.c:157
+#: xcoffread.c:160
 msgid "line numbers off, `.bf' symbol not found"
 msgstr ""
 
-#: xcoffread.c:164
+#: xcoffread.c:167
 #, possible-c-format
 msgid "Mismatched .ef symbol ignored starting at symnum %d"
 msgstr ""
@@ -26986,74 +26990,74 @@ msgstr ""
 #. This can happen with old versions of GCC.
 #. GCC 2.3.3-930426 does not exhibit this on a test case which
 #. a user said produced the message for him.
-#: xcoffread.c:490
+#: xcoffread.c:493
 msgid "Nested C_BINCL symbols"
 msgstr ""
 
-#: xcoffread.c:507
+#: xcoffread.c:510
 msgid "Mismatched C_BINCL/C_EINCL pair"
 msgstr ""
 
-#: xcoffread.c:770
+#: xcoffread.c:773
 msgid "Bad line table offset in C_EINCL directive"
 msgstr ""
 
-#: xcoffread.c:881 xcoffread.c:898
+#: xcoffread.c:884 xcoffread.c:901
 msgid "Unexpected symbol continuation"
 msgstr ""
 
-#: xcoffread.c:1346
+#: xcoffread.c:1349
 #, possible-c-format
 msgid "Unrecognized storage class %d."
 msgstr ""
 
-#: xcoffread.c:1539
+#: xcoffread.c:1542
 #, possible-c-format
 msgid "Unexpected storage class: %d"
 msgstr ""
 
-#: xcoffread.c:1623
+#: xcoffread.c:1626
 msgid "Invalid symbol offset"
 msgstr ""
 
-#: xcoffread.c:1827
+#: xcoffread.c:1830
 msgid "Null bfd for symbols"
 msgstr ""
 
-#: xcoffread.c:1905
+#: xcoffread.c:1908
 #, possible-c-format
 msgid "cannot seek to string table in %s: %s"
 msgstr ""
 
-#: xcoffread.c:1933
+#: xcoffread.c:1936
 #, possible-c-format
 msgid "cannot read string table from %s: %s"
 msgstr ""
 
-#: xcoffread.c:1936
+#: xcoffread.c:1939
 msgid "bad symbol file: string table does not end with null character"
 msgstr ""
 
-#: xcoffread.c:2326
+#: xcoffread.c:2329
 msgid "More than one XMC_TC0 symbol found."
 msgstr ""
 
-#: xcoffread.c:2496
+#: xcoffread.c:2499
 #, possible-c-format
 msgid "Storage class %d not recognized during scan"
 msgstr ""
 
-#: xcoffread.c:2945
+#: xcoffread.c:2948
 #, possible-c-format
 msgid "Error reading .debug section of `%s': %s"
 msgstr ""
 
-#: xcoffread.c:2959
+#: xcoffread.c:2962
 #, possible-c-format
 msgid "Error reading symbols from %s: %s"
 msgstr ""
 
-#: xcoffread.c:2970
+#: xcoffread.c:2973
 msgid "reading symbol table"
 msgstr ""
 

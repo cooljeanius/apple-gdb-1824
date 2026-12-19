@@ -1285,16 +1285,17 @@ fat_pntr_bounds_bitpos(struct type *type)
 
 /* If TYPE is the type of an array-descriptor (fat pointer), the bit
    size of the field containing the address of the bounds data.  */
-
 static int
 fat_pntr_bounds_bitsize(struct type *type)
 {
-  type = desc_base_type (type);
+  type = desc_base_type(type);
 
-  if (TYPE_FIELD_BITSIZE (type, 1) > 0)
-    return TYPE_FIELD_BITSIZE (type, 1);
+  if ((type != NULL) && (TYPE_FIELD_BITSIZE(type, 1) > 0))
+    return TYPE_FIELD_BITSIZE(type, 1);
+  else if (type != NULL)
+    return (8 * TYPE_LENGTH(ada_check_typedef(TYPE_FIELD_TYPE(type, 1))));
   else
-    return 8 * TYPE_LENGTH (ada_check_typedef (TYPE_FIELD_TYPE (type, 1)));
+    return (8 * 1);
 }
 
 /* If TYPE is the type of an array descriptor (fat or thin pointer) or a
@@ -1343,25 +1344,30 @@ desc_data (struct value *arr)
 
 /* If TYPE is the type of an array-descriptor (fat pointer), the bit
    position of the field containing the address of the data.  */
-
-static int
-fat_pntr_data_bitpos (struct type *type)
+static int ATTRIBUTE_NONNULL(1)
+fat_pntr_data_bitpos(struct type *type)
 {
-  return TYPE_FIELD_BITPOS (desc_base_type (type), 0);
+  type = desc_base_type(type);
+
+  if ((type == NULL) || (TYPE_MAIN_TYPE(type) == NULL))
+    error(_("invalid type passed to fat_pntr_data_bitpos()"));
+  else
+    return TYPE_FIELD_BITPOS(type, 0);
 }
 
 /* If TYPE is the type of an array-descriptor (fat pointer), the bit
    size of the field containing the address of the data.  */
-
 static int
-fat_pntr_data_bitsize (struct type *type)
+fat_pntr_data_bitsize(struct type *type)
 {
-  type = desc_base_type (type);
+  type = desc_base_type(type);
 
-  if (TYPE_FIELD_BITSIZE (type, 0) > 0)
-    return TYPE_FIELD_BITSIZE (type, 0);
+  if ((type != NULL) && (TYPE_FIELD_BITSIZE(type, 0) > 0))
+    return TYPE_FIELD_BITSIZE(type, 0);
+  else if (type != NULL)
+    return (TARGET_CHAR_BIT * TYPE_LENGTH(TYPE_FIELD_TYPE(type, 0)));
   else
-    return TARGET_CHAR_BIT * TYPE_LENGTH (TYPE_FIELD_TYPE (type, 0));
+    return (TARGET_CHAR_BIT * 1);
 }
 
 /* If BOUNDS is an array-bounds structure (or pointer to one), return
@@ -1739,7 +1745,7 @@ decode_packed_array (struct value *arr)
   type = decode_packed_array_type (value_type (arr));
   if (type == NULL)
     {
-      error (_("can't unpack array"));
+      error(_("cannot unpack array"));
       return NULL;
     }
 
@@ -5004,7 +5010,6 @@ ada_add_block_symbols(struct obstack *obstackp,
   found_sym = 0;
   if (wild)
     {
-      struct symbol *sym;
       ALL_BLOCK_SYMBOLS (block, iter, sym)
       {
         if (SYMBOL_DOMAIN (sym) == domain
@@ -5670,8 +5675,8 @@ ada_search_struct_field(const char *name, struct value *arg, int offset,
    ERR is a name (for use in error messages) that identifies the class
    of entity that ARG is supposed to be.  ERR may be null, indicating
    that on error, the function simply returns NULL, and does not
-   throw an error.  (FIXME: True only if ARG is a pointer or reference
-   at the moment). */
+   throw an error.
+   FIXME: True only if ARG is a pointer or reference at the moment. */
 
 struct value *
 ada_value_struct_elt(struct value *arg, const char *name, const char *err)
@@ -7347,6 +7352,7 @@ ada_value_binop (struct value *arg1, struct value *arg2, enum exp_opcode op)
   return val;
 }
 
+/* */
 static int
 ada_value_equal (struct value *arg1, struct value *arg2)
 {
@@ -7358,9 +7364,9 @@ ada_value_equal (struct value *arg1, struct value *arg2)
       if (TYPE_CODE (value_type (arg1)) != TYPE_CODE_ARRAY
           || TYPE_CODE (value_type (arg2)) != TYPE_CODE_ARRAY)
         error (_("Attempt to compare array with non-array"));
-      /* FIXME: The following works only for types whose
-         representations use all bits (no padding or undefined bits)
-         and do not have user-defined equality.  */
+      /* FIXME: The following works only for types whose representations use
+       * all bits (no padding or undefined bits) and do not have user-defined
+       * equality.  */
       return
         TYPE_LENGTH (value_type (arg1)) == TYPE_LENGTH (value_type (arg2))
         && memcmp (value_contents (arg1), value_contents (arg2),
@@ -7369,6 +7375,7 @@ ada_value_equal (struct value *arg1, struct value *arg2)
   return value_equal (arg1, arg2);
 }
 
+/* */
 struct value *
 ada_evaluate_subexp(struct type *expect_type, struct expression *exp,
                     int *pos, enum noside noside)

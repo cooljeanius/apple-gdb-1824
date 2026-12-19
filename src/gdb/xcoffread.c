@@ -38,7 +38,10 @@
 #include "gdb_stat.h"
 
 #include "coff/internal.h"
-#include "libcoff.h"		/* FIXME, internal data from BFD */
+#if defined(__cplusplus)
+# error "libcoff.h needs to be updated to work with C++"
+#endif /* !__cplusplus */
+#include "libcoff.h"		/* FIXME: internal data from BFD */
 #include "coff/xcoff.h"
 #include "libxcoff.h"
 #include "coff/rs6000.h"

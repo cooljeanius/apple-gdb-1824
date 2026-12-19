@@ -2399,12 +2399,12 @@ arm_make_prologue_cache(struct frame_info *next_frame)
   if (cache->prev_fp != 0)
     {
       cache->prev_sp = (cache->prev_fp + cache->framesize - cache->frameoffset);
-  /* Calculate actual addresses of saved registers using offsets
-     determined by arm_scan_prologue.  */
-  for (reg = 0; reg < NUM_REGS; reg++)
+      /* Calculate actual addresses of saved registers using offsets
+       * determined by arm_scan_prologue.  */
+      for (reg = 0; reg < NUM_REGS; reg++)
 	{
-    if (trad_frame_addr_p(cache->saved_regs, reg))
-      cache->saved_regs[reg].addr += cache->prev_sp;
+	  if (trad_frame_addr_p(cache->saved_regs, reg))
+	    cache->saved_regs[reg].addr += cache->prev_sp;
 	  else if (cache->framereg == ARM_FP_REGNUM)
 	    {
 	      /* If we do NOT have anything on our previous registers and the
@@ -2423,7 +2423,6 @@ arm_make_prologue_cache(struct frame_info *next_frame)
 
   if (arm_debug > 6)
     {
-      int reg;
       fprintf_unfiltered(gdb_stdlog, "#%i (arm_prologue_cache_t *)%p:\n"
 	"\tprev_sp = 0x%s\n\tprologue_start = 0x%s\n"
 	"\tframesize = %i\n\tframeoffset = %i\n\tframereg = %i\n"
@@ -5179,6 +5178,9 @@ arm_software_single_step (enum target_signal sig, int insert_bpt)
 }
 
 #include "bfd-in2.h"
+#if defined(__cplusplus)
+# error "libcoff.h needs to be updated to work with C++"
+#endif /* !__cplusplus */
 #include "libcoff.h"
 extern char g_examine_i_size;
 

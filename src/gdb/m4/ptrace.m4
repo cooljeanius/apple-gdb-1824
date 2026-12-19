@@ -64,9 +64,12 @@ gdb_cv_func_ptrace_args="${gdb_arg1},${gdb_arg2},${gdb_arg3},${gdb_arg4},${gdb_a
   done
  done
 done
-# Provide a safe default value:
+# Provide a "safe" default value:
 : ${gdb_cv_func_ptrace_args='int,int,long,long'}
 ])
+if test "x${gdb_cv_func_ptrace_args}" = "xint,int,long,long"; then
+  AC_MSG_WARN(['${gdb_cv_func_ptrace_args}' is the default value for ptrace args; check config.log to make sure that all the previous conftests for ptrace args didn't fail for unrelated reasons])
+fi
 ac_save_IFS=${IFS}; IFS=','
 set dummy `echo "${gdb_cv_func_ptrace_args}" | sed 's/\*/\*/g'`
 IFS=${ac_save_IFS}
@@ -84,7 +87,9 @@ if test "x$[3]" = "xcaddr_t"; then
 # if defined(__GNUC__) && (__GNUC__ > 5)
 #  pragma GCC diagnostic push
 #  pragma GCC diagnostic ignored "-Wfloat-conversion"
-#  pragma GCC diagnostic ignored "-Wtraditional-conversion"
+#  if !defined(__cplusplus)
+#   pragma GCC diagnostic ignored "-Wtraditional-conversion"
+#  endif /* !__cplusplus */
 #  pragma GCC diagnostic ignored "-Wdouble-promotion"
 # endif /* GCC6+ */
 # include <sys/types.h>

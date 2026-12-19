@@ -27,7 +27,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
 #if defined(__GNUC__) && (__GNUC__ > 5)
 # pragma GCC diagnostic push
 # pragma GCC diagnostic ignored "-Wfloat-conversion"
-# pragma GCC diagnostic ignored "-Wtraditional-conversion"
+# if !defined(__cplusplus)
+#  pragma GCC diagnostic ignored "-Wtraditional-conversion"
+# endif /* !C++ */
 # pragma GCC diagnostic ignored "-Wdouble-promotion"
 #endif /* GCC6+ */
 #include <mach/mach.h>

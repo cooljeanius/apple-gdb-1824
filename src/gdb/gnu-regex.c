@@ -510,8 +510,8 @@ typedef enum
 
 #define STORE_NUMBER(destination, number)				\
   do {									\
-    (destination)[0] = (number) & 0377;					\
-    (destination)[1] = (number) >> 8;					\
+    (destination)[0] = ((number) & 0377);				\
+    (destination)[1] = (unsigned char)((number) >> 8);			\
   } while (0)
 
 /* Same as STORE_NUMBER, except increment DESTINATION to
@@ -871,27 +871,28 @@ print_compiled_pattern(struct re_pattern_buffer *bufp)
 {
   unsigned char *buffer = bufp->buffer;
 
-  print_partial_compiled_pattern (buffer, buffer + bufp->used);
-  printf ("%ld bytes used/%ld bytes allocated.\n",
-	  bufp->used, bufp->allocated);
+  print_partial_compiled_pattern(buffer, (buffer + bufp->used));
+  printf("%ld bytes used/%ld bytes allocated.\n",
+	 bufp->used, bufp->allocated);
 
   if (bufp->fastmap_accurate && bufp->fastmap)
     {
-      printf ("fastmap: ");
-      print_fastmap (bufp->fastmap);
+      printf("fastmap: ");
+      print_fastmap(bufp->fastmap);
     }
 
-  printf ("re_nsub: %d\t", bufp->re_nsub);
-  printf ("regs_alloc: %d\t", bufp->regs_allocated);
-  printf ("can_be_null: %d\t", bufp->can_be_null);
-  printf ("newline_anchor: %d\n", bufp->newline_anchor);
-  printf ("no_sub: %d\t", bufp->no_sub);
-  printf ("not_bol: %d\t", bufp->not_bol);
-  printf ("not_eol: %d\t", bufp->not_eol);
-  printf ("syntax: %lx\n", bufp->syntax);
+  printf("re_nsub: %zu\t", bufp->re_nsub);
+  printf("regs_alloc: %d\t", bufp->regs_allocated);
+  printf("can_be_null: %d\t", bufp->can_be_null);
+  printf("newline_anchor: %d\n", bufp->newline_anchor);
+  printf("no_sub: %d\t", bufp->no_sub);
+  printf("not_bol: %d\t", bufp->not_bol);
+  printf("not_eol: %d\t", bufp->not_eol);
+  printf("syntax: %lx\n", bufp->syntax);
   /* Perhaps we should print the translate table?  */
 }
 
+/* */
 void
 print_double_string(const char *where, const char *string1, int size1,
 		    const char *string2, int size2)
@@ -1175,7 +1176,7 @@ typedef struct
    Assumes the variable `fail_stack'.  Probably should only
    be called from within `PUSH_FAILURE_POINT'.  */
 #define PUSH_FAILURE_INT(item)					\
-  fail_stack.stack[fail_stack.avail++].integer = (item)
+  fail_stack.stack[fail_stack.avail++].integer = (int)(item)
 
 /* Push a fail_stack_elt_t value onto the failure stack.
    Assumes the variable `fail_stack'.  Probably should only
@@ -2454,7 +2455,7 @@ regex_compile(const char *pattern, size_t size, reg_syntax_t syntax,
                     unsigned char *inner_group_loc
                       = bufp->buffer + COMPILE_STACK_TOP.inner_group_offset;
 
-                    *inner_group_loc = regnum - this_group_regnum;
+		    *inner_group_loc = (unsigned char)(regnum - this_group_regnum);
                     BUF_PUSH_3 (stop_memory, this_group_regnum,
                                 regnum - this_group_regnum);
                   }
@@ -2650,8 +2651,8 @@ regex_compile(const char *pattern, size_t size, reg_syntax_t syntax,
                             We insert this at the beginning of the loop
                             so that if we fail during matching, we'll
                             reinitialize the bounds.  */
-                         insert_op2 (set_number_at, laststart, b - laststart,
-                                     upper_bound - 1, b);
+			 insert_op2(set_number_at, laststart,
+				    (int)(b - laststart), (upper_bound - 1), b);
                          b += 5;
                        }
                    }
@@ -3131,7 +3132,6 @@ re_compile_fastmap(struct re_pattern_buffer *bufp)
 
       switch (SWITCH_ENUM_CAST ((re_opcode_t) *p++))
 	{
-
         /* I guess the idea here is to simply not bother with a fastmap
            if a backreference is used, since it's too hard to figure out
            the fastmap for the corresponding group.  Setting
@@ -3192,7 +3192,7 @@ re_compile_fastmap(struct re_pattern_buffer *bufp)
 
 	    /* ... except perhaps newline.  */
 	    if (!(bufp->syntax & RE_DOT_NEWLINE))
-	      fastmap['\n'] = fastmap_newline;
+	      fastmap['\n'] = (char)fastmap_newline;
 
 	    /* Return if we have already set `can_be_null'; if we have,
 	       then the fastmap is irrelevant.  Something's wrong here.  */
@@ -4032,7 +4032,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                 { /* No.  So allocate them with malloc.  We need one
                      extra element beyond `num_regs' for the `-1' marker
                      GNU code uses.  */
-                  regs->num_regs = MAX (RE_NREGS, num_regs + 1);
+		  regs->num_regs = MAX(RE_NREGS, (unsigned int)(num_regs + 1U));
                   regs->start = TALLOC (regs->num_regs, regoff_t);
                   regs->end = TALLOC (regs->num_regs, regoff_t);
                   if (regs->start == NULL || regs->end == NULL)
@@ -4046,9 +4046,9 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                 { /* Yes.  If we need more elements than were already
                      allocated, reallocate them.  If we need fewer, just
                      leave it alone.  */
-                  if (regs->num_regs < num_regs + 1)
+		  if (regs->num_regs < (num_regs + 1U))
                     {
-                      regs->num_regs = num_regs + 1;
+		      regs->num_regs = (unsigned int)(num_regs + 1U);
                       RETALLOC (regs->start, regs->num_regs, regoff_t);
                       RETALLOC (regs->end, regs->num_regs, regoff_t);
                       if (regs->start == NULL || regs->end == NULL)
@@ -4097,7 +4097,8 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                  we (re)allocated the registers, this is the case,
                  because we always allocate enough to have at least one
                  -1 at the end.  */
-	      for (mcnt = num_regs; (unsigned int)mcnt < regs->num_regs; mcnt++)
+	      for (mcnt = (int)num_regs; (unsigned int)mcnt < regs->num_regs;
+		   mcnt++)
                 regs->start[mcnt] = regs->end[mcnt] = -1;
 	    } /* regs && !bufp->no_sub */
 
@@ -4106,9 +4107,9 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                         nfailure_points_pushed - nfailure_points_popped);
           DEBUG_PRINT2 ("%u registers pushed.\n", num_regs_pushed);
 
-          mcnt = d - pos - (MATCHING_IN_FIRST_STRING
-			    ? string1
-			    : string2 - size1);
+	  mcnt = (int)(d - pos - (MATCHING_IN_FIRST_STRING
+				  ? string1
+				  : (string2 - size1)));
 
           DEBUG_PRINT2 ("Returning %d from re_match_2.\n", mcnt);
 
@@ -4768,12 +4769,15 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                `pop_failure_point'.  */
             active_reg_t dummy_low_reg, dummy_high_reg;
             unsigned char *pdummy;
-            const char *sdummy;
+	    const char *sdummy = NULL;
 
             DEBUG_PRINT1 ("EXECUTING pop_failure_jump.\n");
             POP_FAILURE_POINT (sdummy, pdummy,
                                dummy_low_reg, dummy_high_reg,
                                reg_dummy, reg_dummy, reg_info_dummy);
+	    if ((pdummy == NULL) || (sdummy == NULL)) {
+	      ; /* ??? */
+	    }
           }
 	  /* Note fall through.  */
 
@@ -5525,14 +5529,14 @@ gdb_regcomp(regex_t *preg, const char *pattern, int cflags)
       unsigned int i;
 
       preg->translate
-	= (RE_TRANSLATE_TYPE) xmalloc (CHAR_SET_SIZE
-				      * sizeof (*(RE_TRANSLATE_TYPE)0));
+	= (RE_TRANSLATE_TYPE)xmalloc(CHAR_SET_SIZE
+				     * sizeof (*(RE_TRANSLATE_TYPE)0));
       if (preg->translate == NULL)
-        return (int) REG_ESPACE;
+	return (int)REG_ESPACE;
 
-      /* Map uppercase characters to corresponding lowercase ones.  */
-      for (i = 0; i < CHAR_SET_SIZE; i++)
-        preg->translate[i] = ISUPPER (i) ? tolower (i) : i;
+      /* Map uppercase characters to corresponding lowercase ones: */
+      for (i = 0U; i < CHAR_SET_SIZE; i++)
+	preg->translate[i] = (char)(ISUPPER(i) ? tolower(i) : i);
     }
   else
     preg->translate = NULL;
