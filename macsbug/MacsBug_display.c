@@ -1690,7 +1690,9 @@ void __display_side_bar(char *arg, int from_tty)
     	prev_cr_color = changed;
     	screen_fprintf(stdout, SIDE_BAR, GOTO "%s" "CR  ", row, left_col, bar_left);
     	for (i = 28; i >= 0; i -= 4)
-    	    screen_fprintf(stdout, SIDE_BAR, "%s" "%.1X", COLOR_CHANGE((prev_cr.cr>>i&15) != (cr.cr>>i&15)), (cr.cr>>i&15));
+    	    screen_fprintf(stdout, SIDE_BAR, "%s" "%.1X",
+                           COLOR_CHANGE((prev_cr.cr >> i & 15) != (cr.cr >> i & 15)),
+                           (unsigned int)(cr.cr >> i & 15));
     	if (*bar_right) {
 	    if (target_arch != 4)
 		screen_fprintf(stdout, SIDE_BAR, "        ");
@@ -1740,10 +1742,14 @@ void __display_side_bar(char *arg, int from_tty)
     	screen_fprintf(stdout, SIDE_BAR, GOTO "%s" "XER ", row, left_col, bar_left);
     	if (target_arch != 4)
     	    screen_fprintf(stdout, SIDE_BAR, "%.8lX", (unsigned long)((xer >> 32) & 0xFFFFFFFF));
-    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.1X" COLOR_OFF, COLOR_CHANGE((prev_xer>>28&0xF) != (xer32>>28&0xF)), xer32>>28&0xF);
-    	screen_fprintf(stdout, SIDE_BAR, "%.3X", (xer32>>16&0xFFF));
-    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.2X", COLOR_CHANGE((prev_xer>>8&0xFF) != (xer32>>8&0xFF)), xer32>>8&0xFF);
-    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.2X", COLOR_CHANGE((prev_xer&0xFF) != (xer32&0xFF)), xer32&0xFF);
+    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.1X" COLOR_OFF,
+                       COLOR_CHANGE((prev_xer >> 28 & 0xF) != (xer32 >> 28 & 0xF)),
+                       (unsigned int)(xer32 >> 28 & 0xF));
+    	screen_fprintf(stdout, SIDE_BAR, "%.3X", (unsigned int)(xer32 >> 16 & 0xFFF));
+    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.2X", COLOR_CHANGE((prev_xer>>8&0xFF) != (xer32>>8&0xFF)),
+                       (unsigned int)(xer32 >> 8 & 0xFF));
+    	screen_fprintf(stdout, SIDE_BAR, "%s" "%.2X", COLOR_CHANGE((prev_xer&0xFF) != (xer32&0xFF)),
+                       (unsigned int)(xer32 & 0xFF));
    	if (*bar_right)
 	    screen_fputs(bar_right, stdout, SIDE_BAR);
     }

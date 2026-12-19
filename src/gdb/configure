@@ -60627,18 +60627,18 @@ if test "x${ax_cv_c_compiler_vendor}" = "xclang"; then
 -Wembedded-directive -Wempty-init-stmt -Wempty-translation-unit \
 -Wfixed-enum-extension -Wflexible-array-extensions -Wmicrosoft \
 -Wfloat-overflow-conversion -Wfloat-zero-conversion -Wformat-non-iso \
--Wformat-pedantic -Widiomatic-parentheses -Wimplicit-float-conversion \
--Wimplicit-int-conversion -Winfinite-recursion -Wkeyword-macro \
--Wlanguage-extension-token -Wmissing-method-return-type -Wnested-anon-types \
--Wnonportable-system-include-path -Wnullability-extension -Wgnu-case-range \
--Wnullable-to-nonnull-conversion -Wover-aligned -Wreserved-id-macro \
--Wpragma-pack-suspicious-include -Wprofile-instr-missing -Wgnu-binary-literal \
--Wquoted-include-in-framework-header -Wredundant-parens -Wgnu-auto-type \
--Wself-assign-overloaded -Wsigned-enum-bitfield -Wsometimes-uninitialized \
--Wtautological-overlap-compare -Wtautological-type-limit-compare \
--Wtautological-unsigned-enum-zero-compare -Wzero-length-array \
--Wtautological-unsigned-zero-compare -Wthread-safety -Wvector-conversion \
--Wgnu-complex-integer -Wgnu-compound-literal-initializer \
+-Wformat-pedantic -Wformat-type-confusion -Widiomatic-parentheses \
+-Wimplicit-float-conversion -Wimplicit-int-conversion -Winfinite-recursion \
+-Wkeyword-macro -Wlanguage-extension-token -Wmissing-method-return-type \
+-Wnested-anon-types -Wnonportable-system-include-path -Wnullability-extension \
+-Wgnu-case-range -Wnullable-to-nonnull-conversion -Wover-aligned \
+-Wreserved-id-macro -Wpragma-pack-suspicious-include -Wprofile-instr-missing \
+-Wgnu-binary-literal -Wquoted-include-in-framework-header -Wredundant-parens \
+-Wgnu-auto-type -Wself-assign-overloaded -Wsigned-enum-bitfield \
+-Wsometimes-uninitialized -Wtautological-overlap-compare \
+-Wtautological-type-limit-compare -Wtautological-unsigned-enum-zero-compare \
+-Wzero-length-array -Wtautological-unsigned-zero-compare -Wthread-safety \
+-Wvector-conversion -Wgnu-complex-integer -Wgnu-compound-literal-initializer \
 -Wgnu-conditional-omitted-operand -Wgnu-empty-initializer -Wgnu-empty-struct \
 -Wgnu-flexible-array-initializer -Wgnu-flexible-array-union-member \
 -Wgnu-imaginary-constant -Wgnu-include-next -Wgnu-label-as-value \

@@ -605,32 +605,31 @@ static int debug = 0;
 
 
 /* Print the fastmap in human-readable form.  */
-
 void
 print_fastmap(char *fastmap)
 {
-  unsigned was_a_range = 0;
-  unsigned i = 0;
+  unsigned int was_a_range = 0U;
+  unsigned int i = 0U;
 
-  while (i < (1 << BYTEWIDTH))
+  while (i < (1U << BYTEWIDTH))
     {
       if (fastmap[i++])
 	{
-	  was_a_range = 0;
-          putchar (i - 1);
-          while (i < (1 << BYTEWIDTH)  &&  fastmap[i])
+	  was_a_range = 0U;
+	  putchar(i - 1U);
+	  while (i < (1U << BYTEWIDTH) && fastmap[i])
             {
-              was_a_range = 1;
+	      was_a_range = 1U;
               i++;
             }
 	  if (was_a_range)
             {
-              printf ("-");
-              putchar (i - 1);
+	      printf("-");
+	      putchar(i - 1U);
             }
         }
     }
-  putchar ('\n');
+  putchar('\n');
 }
 
 
@@ -653,7 +652,7 @@ print_partial_compiled_pattern(unsigned char *start, unsigned char *end)
   /* Loop over pattern commands: */
   while (p < pend)
     {
-      printf("%d:\t", (p - start));
+      printf("%td:\t", (p - start));
 
       switch ((re_opcode_t)*p++)
 	{
@@ -741,17 +740,17 @@ print_partial_compiled_pattern(unsigned char *start, unsigned char *end)
 
 	case on_failure_jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/on_failure_jump to %d", (p + mcnt - start));
+	  printf("/on_failure_jump to %td", (p + mcnt - start));
           break;
 
 	case on_failure_keep_string_jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/on_failure_keep_string_jump to %d", (p + mcnt - start));
+	  printf("/on_failure_keep_string_jump to %td", (p + mcnt - start));
           break;
 
 	case dummy_failure_jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/dummy_failure_jump to %d", (p + mcnt - start));
+	  printf("/dummy_failure_jump to %td", (p + mcnt - start));
           break;
 
 	case push_dummy_failure:
@@ -760,22 +759,22 @@ print_partial_compiled_pattern(unsigned char *start, unsigned char *end)
 
         case maybe_pop_jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/maybe_pop_jump to %d", (p + mcnt - start));
+	  printf("/maybe_pop_jump to %td", (p + mcnt - start));
 	  break;
 
         case pop_failure_jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/pop_failure_jump to %d", (p + mcnt - start));
+	  printf("/pop_failure_jump to %td", (p + mcnt - start));
 	  break;
 
         case jump_past_alt:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/jump_past_alt to %d", (p + mcnt - start));
+	  printf("/jump_past_alt to %td", (p + mcnt - start));
 	  break;
 
         case jump:
 	  extract_number_and_incr(&mcnt, &p);
-	  printf("/jump to %d", (p + mcnt - start));
+	  printf("/jump to %td", (p + mcnt - start));
 	  break;
 
         case succeed_n:
@@ -1938,7 +1937,9 @@ regex_compile(const char *pattern, size_t size, reg_syntax_t syntax,
           if ((syntax & RE_BK_PLUS_QM)
               || (syntax & RE_LIMITED_OPS))
             goto normal_char;
+#ifndef __clang__
 	  ATTRIBUTE_FALLTHROUGH;
+#endif /* __clang __ */
         handle_plus:
         case '*':
           /* If there is no previous pattern... */
@@ -2210,10 +2211,10 @@ regex_compile(const char *pattern, size_t size, reg_syntax_t syntax,
 # ifdef _LIBC
 			    if (__iswctype (__btowc (ch), wt))
 			      SET_LIST_BIT (ch);
-#else
+# else
 			    if (iswctype (btowc (ch), wt))
 			      SET_LIST_BIT (ch);
-#endif
+# endif /* _LIBC */
 
 			    if (translate && (is_upper || is_lower)
 				&& (ISUPPER (ch) || ISLOWER (ch)))
@@ -3729,7 +3730,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
 
   /* Where we are in the pattern, and the end of the pattern.  */
   unsigned char *p = bufp->buffer;
-  register unsigned char *pend = p + bufp->used;
+  register unsigned char *pend = (p + bufp->used);
 
   /* Mark the opcode just after a start_memory, so we can test for an
      empty subpattern when we get to the stop_memory.  */
@@ -3751,8 +3752,8 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
   fail_stack_type fail_stack;
 #endif
 #ifdef DEBUG
-  static unsigned failure_id = 0;
-  unsigned nfailure_points_pushed = 0, nfailure_points_popped = 0;
+  static unsigned int failure_id = 0U;
+  unsigned int nfailure_points_pushed = 0U, nfailure_points_popped = 0U;
 #endif
 
 #ifdef REL_ALLOC
@@ -3764,7 +3765,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
   /* We fill all the registers internally, independent of what we
      return, for use in backreferences.  The number here includes
      an element for register zero.  */
-  size_t num_regs = bufp->re_nsub + 1;
+  size_t num_regs = (bufp->re_nsub + 1UL);
 
   /* The currently active registers.  */
   active_reg_t lowest_active_reg = NO_LOWEST_ACTIVE_REG;
@@ -3804,7 +3805,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
      variables when we find a match better than any we've seen before.
      This happens as we backtrack through the failure points, which in
      turn happens only if we have not yet matched the entire string. */
-  unsigned best_regs_set = false;
+  unsigned int best_regs_set = false;
 #ifdef MATCH_MAY_ALLOCATE /* otherwise, these are global.  */
   const char **best_regstart, **best_regend;
 #endif
@@ -3882,7 +3883,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
   /* Initialize subexpression text positions to -1 to mark ones that no
      start_memory/stop_memory has been seen for. Also initialize the
      register information struct.  */
-  for (mcnt = 1; (unsigned) mcnt < num_regs; mcnt++)
+  for (mcnt = 1; (size_t)mcnt < num_regs; mcnt++)
     {
       regstart[mcnt] = regend[mcnt]
         = old_regstart[mcnt] = old_regend[mcnt] = REG_UNSET_VALUE;
@@ -3986,7 +3987,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
 
                       DEBUG_PRINT1 ("\nSAVING match as best so far.\n");
 
-                      for (mcnt = 1; (unsigned) mcnt < num_regs; mcnt++)
+		      for (mcnt = 1; (size_t)mcnt < num_regs; mcnt++)
                         {
                           best_regstart[mcnt] = regstart[mcnt];
                           best_regend[mcnt] = regend[mcnt];
@@ -4012,7 +4013,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                   dend = ((d >= string1 && d <= end1)
 		           ? end_match_1 : end_match_2);
 
-		  for (mcnt = 1; (unsigned) mcnt < num_regs; mcnt++)
+		  for (mcnt = 1; (size_t)mcnt < num_regs; mcnt++)
 		    {
 		      regstart[mcnt] = best_regstart[mcnt];
 		      regend[mcnt] = best_regend[mcnt];
@@ -4077,7 +4078,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
 
               /* Go through the first `min (num_regs, regs->num_regs)'
                  registers, since that is all we initialized.  */
-	      for (mcnt = 1; (unsigned) mcnt < MIN (num_regs, regs->num_regs);
+	      for (mcnt = 1; (unsigned int)mcnt < MIN(num_regs, regs->num_regs);
 		   mcnt++)
 		{
                   if (REG_UNSET (regstart[mcnt]) || REG_UNSET (regend[mcnt]))
@@ -4096,7 +4097,7 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
                  we (re)allocated the registers, this is the case,
                  because we always allocate enough to have at least one
                  -1 at the end.  */
-              for (mcnt = num_regs; (unsigned) mcnt < regs->num_regs; mcnt++)
+	      for (mcnt = num_regs; (unsigned int)mcnt < regs->num_regs; mcnt++)
                 regs->start[mcnt] = regs->end[mcnt] = -1;
 	    } /* regs && !bufp->no_sub */
 
@@ -4364,12 +4365,13 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
 
                   if (EVER_MATCHED_SOMETHING (reg_info[*p]))
 		    {
-		      unsigned r;
+		      unsigned int r;
 
                       EVER_MATCHED_SOMETHING (reg_info[*p]) = 0;
 
 		      /* Restore this and inner groups' (if any) registers.  */
-                      for (r = *p; r < (unsigned) *p + (unsigned) *(p + 1);
+		      for (r = *p;
+			   r < (unsigned int)*p + (unsigned int)*(p + 1);
 			   r++)
                         {
                           regstart[r] = old_regstart[r];
@@ -4435,12 +4437,12 @@ re_match_2_internal(struct re_pattern_buffer *bufp, const char *string1,
 		PREFETCH ();
 
 		/* How many characters left in this segment to match.  */
-		mcnt = dend - d;
+		mcnt = (int)(dend - d);
 
 		/* Want how many consecutive characters we can match in
                    one shot, so, if necessary, adjust the count.  */
-                if (mcnt > dend2 - d2)
-		  mcnt = dend2 - d2;
+		if (mcnt > (dend2 - d2))
+		  mcnt = (int)(dend2 - d2);
 
 		/* Compare that many; failure if mismatch, else move
                    past them.  */
@@ -5455,9 +5457,9 @@ weak_function
 #endif
 re_exec(const char *s)
 {
-  const int len = strlen (s);
-  return
-    0 <= re_search (&re_comp_buf, s, len, 0, len, (struct re_registers *) 0);
+  const size_t len = strlen(s);
+  return (0 <= re_search(&re_comp_buf, s, (int)len, 0, (int)len,
+			 (struct re_registers *)0));
 }
 
 #endif /* _REGEX_RE_COMP */
@@ -5520,7 +5522,7 @@ gdb_regcomp(regex_t *preg, const char *pattern, int cflags)
 
   if (cflags & REG_ICASE)
     {
-      unsigned i;
+      unsigned int i;
 
       preg->translate
 	= (RE_TRANSLATE_TYPE) xmalloc (CHAR_SET_SIZE
@@ -5583,7 +5585,7 @@ gdb_regexec(const regex_t *preg, const char *string, size_t nmatch,
   int ret;
   struct re_registers regs;
   regex_t private_preg;
-  int len = strlen (string);
+  size_t len = strlen(string);
   boolean want_reg_info = !preg->no_sub && nmatch > 0;
 
   private_preg = *preg;
@@ -5598,24 +5600,24 @@ gdb_regexec(const regex_t *preg, const char *string, size_t nmatch,
 
   if (want_reg_info)
     {
-      regs.num_regs = nmatch;
+      regs.num_regs = (unsigned int)nmatch;
       regs.start = TALLOC (nmatch, regoff_t);
       regs.end = TALLOC (nmatch, regoff_t);
       if (regs.start == NULL || regs.end == NULL)
         return (int) REG_NOMATCH;
     }
 
-  /* Perform the searching operation.  */
-  ret = re_search (&private_preg, string, len,
-                   /* start: */ 0, /* range: */ len,
-                   want_reg_info ? &regs : (struct re_registers *) 0);
+  /* Perform the searching operation: */
+  ret = re_search(&private_preg, string, (int)len,
+		  /* start: */ 0, /* range: */ (int)len,
+		  want_reg_info ? &regs : (struct re_registers *)0);
 
   /* Copy the register information to the POSIX structure.  */
   if (want_reg_info)
     {
       if (ret >= 0)
         {
-          unsigned r;
+	  unsigned int r;
 
           for (r = 0; r < nmatch; r++)
             {
