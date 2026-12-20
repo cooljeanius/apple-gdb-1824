@@ -1430,12 +1430,35 @@ import DOMPurify from 'dompurify';
     }
 
     /* Handle messages received via the Message API.  */
+    /** Return whether VALUE is a valid LINKID ("page" or "page.anchor"). */
+    function
+    is_valid_linkid (value)
+    {
+      return (typeof value === "string"
+              && /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)?$/.test (value));
+    }
+
+    /** Return whether VALUE is a valid optional section hash (without '#'). */
+    function
+    is_valid_section_hash (value)
+    {
+      return (value === null || value === undefined
+              || (typeof value === "string"
+                  && /^[A-Za-z0-9_-]+$/.test (value)));
+    }
+
     function
     on_message (event)
     {
       var data = event.data;
+      if (!data || typeof data !== "object")
+        return;
       if (data.message_kind === "update-sidebar")
         {
+          if (!is_valid_linkid (data.selected)
+              || !is_valid_section_hash (data.section_hash))
+            return;
+
           var toc_div = document.getElementById ("slider");
 
           /* Reset previous calls to 'scan_toc'.  */
@@ -1801,7 +1824,8 @@ import DOMPurify from 'dompurify';
       {
         /* XXX: Do not use the URL API for IE portability.  */
         var url = with_sidebar_query.url;
-        url.setAttribute ("href", href);
+        var sanitizedHref = DOMPurify.sanitize(href);
+        url.setAttribute ("href", sanitizedHref);
         var new_hash = "#" + basename (url.pathname, /[.]x?html/);
         /* XXX: 'new_hash !== url.hash' is a workaround to work with links
            produced by makeinfo which link to an anchor element in a page
