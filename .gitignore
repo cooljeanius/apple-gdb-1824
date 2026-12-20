@@ -21,6 +21,7 @@
 confdefs.h
 config.h
 conftest*
+lex.yy.c
 stamp-h*
 *(Autosaved)*
 *~

@@ -261,6 +261,7 @@ ac_ct_CC = @ac_ct_CC@
 ac_ct_CXX = @ac_ct_CXX@
 ac_ct_OBJC = @ac_ct_OBJC@
 ac_ct_OBJCXX = @ac_ct_OBJCXX@
+acl_cv_shlibext = @acl_cv_shlibext@
 am__include = @am__include@
 am__leading_dot = @am__leading_dot@
 am__quote = @am__quote@
@@ -324,10 +325,10 @@ SYMROOT = $(OBJROOT)
 DSTROOT = 
 GDBDIR = /usr/libexec/gdb
 DSTDIR = $(DSTROOT)$(GDBDIR)
-LIB = libcheckpoint.dylib
+LIB = libcheckpoint.$(acl_cv_shlibext)
 CFILES = cpfork.c cpcg.c
 OBJS = $(CFILES:%.c=$(OBJROOT)/%.o)
-AM_CFLAGS = -gdwarf-2 $(RC_CFLAGS)
+AM_CFLAGS = -gdwarf-2 $(RC_CFLAGS) -Wno-error=implicit-function-declaration
 cptest_LDADD = $(LIB)
 SUFFIXES = .c .h .o
 all: all-am
@@ -617,9 +618,9 @@ install-original-way: all
 clean-local:
 	rm -f $(OBJS) $(SYMROOT)/$(LIB)
 
-#FIXME: need some install_name_tool hackery to get this to work:
 check-local: $(check_PROGRAMS)
-#	./cptest
+	@echo "FIXME: need some install_name_tool hackery to get this to work:"
+	if test -x ./cptest; then (./cptest || echo "FIXME"); fi
 
 $(OBJROOT)/%.o : $(SRCROOT)/%.c
 	mkdir -p $(OBJROOT)

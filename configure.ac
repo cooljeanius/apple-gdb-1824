@@ -335,6 +335,7 @@ AC_MSG_CHECKING([gettext])
 AC_MSG_RESULT([ ])
 AM_GNU_GETTEXT([external])
 AM_GNU_GETTEXT_VERSION([0.19.7])dnl
+AC_SUBST([acl_cv_shlibext])dnl
 
 # Output:
 AC_CONFIG_FILES([libcheckpoint/Makefile])

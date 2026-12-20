@@ -11,7 +11,7 @@ DSTROOT =
 GDBDIR = /usr/libexec/gdb
 DSTDIR = $(DSTROOT)$(GDBDIR)
 
-LIB = libcheckpoint.dylib
+LIB = libcheckpoint.$(acl_cv_shlibext)
 
 CFILES = cpfork.c cpcg.c
 
@@ -23,7 +23,7 @@ CC = @CC@
 
 CFLAGS = @CFLAGS@
 
-AM_CFLAGS = -gdwarf-2 $(RC_CFLAGS)
+AM_CFLAGS = -gdwarf-2 $(RC_CFLAGS) -Wno-error=implicit-function-declaration
 
 check_PROGRAMS = cptest
 cptest_LDADD = $(LIB)
@@ -46,9 +46,9 @@ install-original-way: all
 clean-local:
 	rm -f $(OBJS) $(SYMROOT)/$(LIB)
 
-#FIXME: need some install_name_tool hackery to get this to work:
 check-local: $(check_PROGRAMS)
-#	./cptest
+	@echo "FIXME: need some install_name_tool hackery to get this to work:"
+	if test -x ./cptest; then (./cptest || echo "FIXME"); fi
 
 $(OBJROOT)/%.o : $(SRCROOT)/%.c
 	mkdir -p $(OBJROOT)

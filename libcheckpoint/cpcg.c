@@ -91,6 +91,7 @@ struct cg_state *cgstate;
 /* Set this to 1 to get interesting debugging output to stdout: */
 int debug_cpcg = 1;
 
+/* */
 int
 _gdbcp_cg_save(pid_t cpid)
 {
@@ -131,7 +132,8 @@ _gdbcp_cg_save(pid_t cpid)
                             &displayID, &depth, data, bytesPerRow);
       if (debug_cpcg)
 	printf("    %x %x size %f x %f depth %lud rb %d %d\n",
-               (unsigned int)data[0], (unsigned int)data[1],
+               (unsigned int)(uintptr_t)data[0],
+               (unsigned int)(uintptr_t)data[1],
                rect.size.width, rect.size.height, depth,
                bytesPerRow[0], bytesPerRow[1]);
       /* copy somewhere: */
@@ -171,6 +173,7 @@ _gdbcp_cg_save(pid_t cpid)
   return 0;
 }
 
+/* */
 int
 _gdbcp_cg_rollback(pid_t cpid)
 {
@@ -240,7 +243,8 @@ _gdbcp_cg_rollback(pid_t cpid)
                                       &displayID, &depth, data, bytesPerRow);
 		if (debug_cpcg)
 		  printf("    %x %x size %f x %f depth %lud rb %d %d\n",
-                         (unsigned int)data[0], (unsigned int)data[1],
+                         (unsigned int)(uintptr_t)data[0],
+                         (unsigned int)(uintptr_t)data[1],
                          rect.size.width, rect.size.height,
                          depth, bytesPerRow[0], bytesPerRow[1]);
 		/* copy somewhere: */

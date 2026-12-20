@@ -40,7 +40,7 @@ jobs:
             libgettextpo-dev tix tix-dev splint comprez cxref cxref-emacs \
             exuberant-ctags universal-ctags texi2html eslint uglifyjs \
             libjs-modernizr node-optionator node-babel-eslint npm doxygen \
-            doxygen-latex graphviz dot2tex yamllint
+            doxygen-latex graphviz dot2tex yamllint libossp-uuid-dev
       - run: cd .profile.d && test -e ./.profile_generic && test -r ./.profile_generic && sync && source ./.profile_generic && sync && (env | uniq | sort | uniq | grep -v "\*\*\*" | grep -v "PWD\=") && sync && sleep 1 && sync
       # TODO: also ensure CXX and OBJCXX are set based on ${{ matrix.compiler }} (but how to transform it?)
       - run: cd src && ./configure --with-x --disable-werror --disable-opts-test --enable-64-bit-bfd --enable-silent-rules --with-system-zlib CC=${{ matrix.compiler }} OBJC=${{ matrix.compiler }}

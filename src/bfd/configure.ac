@@ -849,6 +849,7 @@ AC_CHECK_DECLS([stpcpy])dnl
 AC_CHECK_DECLS([strstr])dnl
 AC_CHECK_DECLS([snprintf])dnl
 AC_CHECK_DECLS([vsnprintf])dnl
+AC_CHECK_DECLS([vasprintf])dnl
 AC_CHECK_DECLS([strnlen])dnl
 
 # Link in zlib if we can. This allows us to read compressed debug sections.

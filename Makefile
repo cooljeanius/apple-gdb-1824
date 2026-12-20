@@ -1141,4 +1141,4 @@ EXTRA_DIST += .last-cl-gen
 
 ## so subdirs can use automake:
 am--refresh:
-	@:
+	@echo "hello from '$@'"

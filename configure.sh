@@ -633,6 +633,7 @@ ac_subst_vars='am__EXEEXT_FALSE
 am__EXEEXT_TRUE
 LTLIBOBJS
 subdirs
+acl_cv_shlibext
 POSUB
 LTLIBINTL
 LIBINTL
