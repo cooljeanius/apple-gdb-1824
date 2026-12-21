@@ -227,7 +227,7 @@ int *master_out;	/* 1st ready master, not set if none */
 int timeout;		/* seconds */
 int key;
 {
-	static rr = 0;	/* round robin ptr */
+	static int rr = 0;	/* round robin ptr */
 	int i;	/* index into in-array */
 #ifdef HAVE_PTYTRAP
 	struct request_info ioctl_info;

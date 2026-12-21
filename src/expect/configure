@@ -4451,7 +4451,7 @@ if test "x${GCC}" = "xyes" && test "x${WERROR_CFLAGS}" = "x"; then
   WERROR_CFLAGS="-Werror"
 fi
 save_CFLAGS="${CFLAGS}"
-for real_option in -Wreturn-type -Wtrailing-whitespace -Wfatal-errors; do
+for real_option in -Wreturn-type -Wold-style-declaration -Wimplicit -Wfatal-errors; do
   # Do the check with the no- prefix removed since gcc silently accepts
   # any -Wno-* option on purpose:
   case ${real_option} in
