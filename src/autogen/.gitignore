@@ -32,5 +32,6 @@ site.bak
 /*.cpx
 /patches
 config/mk-shdefs
+config/shdef-temp.in
 po/Makefile.in
 

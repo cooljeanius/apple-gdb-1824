@@ -254,10 +254,12 @@ jobs:
             npm install typescript; \
             (npx eslint -c build-aux/eslint.json info.js -f unix) || \
               (npx tsc --allowJs --checkJS --noEmit --lib dom,es2017 info.js) || \
+              (npx tsc --allowJs --checkJS --noEmit --ignoreConfig --lib dom,es2017 info.js) || \
               (npx uglifyjs info.js -o info.min.js --mangle --compress) || \
               (npx modernizr -c build-aux/modernizr.json) || \
               (npx esparse info.js info.js.json) || (npx esvalidate info.js); \
             if test -e info.js && test ! -e info.js.json; then \
+              echo "info.js is present, but not info.js.json..."; \
               (npx esparse info.js info.js.json) || (npx esvalidate info.js) \
                 || (if test -x "$(which jsc)"; then jsc info.js; \
                     else echo "warning: jsc is missing!" >&2 && exit 1; fi) \

@@ -94,12 +94,12 @@ AM_WITH_DMALLOC
 # ----------------------------------------------------------------------
 AC_MSG_CHECKING([programs])
 AC_MSG_RESULT([ ])
-if test "x${ac_cv_prog_AR}" = "x"; then
+if test "x${ac_cv_prog_AR}" = "x" && test "x${AR}" = "x"; then
   test -z "${ac_cv_prog_AR}" || unset ac_cv_prog_AR
+  test -z "${AR}" || unset AR
   AC_PROG_AR
 fi
 AM_PROG_CC_C_O
-AC_PROG_CC_STDC
 AC_PROG_CXX
 gl_FUNC_GLIBC_UNLOCKED_IO
 AC_EXEEXT
@@ -133,15 +133,11 @@ dnl# gmp, guile, ltdl, pthread
 # ----------------------------------------------------------------------
 AC_MSG_CHECKING([headers])
 AC_MSG_RESULT([ ])
-AC_DEFUN([AC_REQUIRE_HEADER_STDC],[
-  AC_REQUIRE([AC_HEADER_STDC])dnl
-])dnl
-AC_REQUIRE_HEADER_STDC
 AC_HEADER_DIRENT
 AC_HEADER_STAT
 AC_HEADER_STDBOOL dnl# also "_CHECK"s it
 AC_HEADER_SYS_WAIT
-AC_CHECK_HEADERS([float.h libintl.h locale.h stddef.h stdio.h \
+AC_CHECK_HEADERS([float.h libintl.h locale.h stddef.h \
                   sys/ioctl.h sys/systeminfo.h])dnl
 dnl# (might need an extra section for keeping autoscan happy)
 # ----------------------------------------------------------------------

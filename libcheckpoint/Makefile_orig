@@ -8,7 +8,8 @@ DSTROOT =
 GDBDIR = /usr/libexec/gdb
 DSTDIR = $(DSTROOT)$(GDBDIR)
 
-LIB = libcheckpoint.dylib
+acl_cv_shlibext = dylib
+LIB = libcheckpoint.$(acl_cv_shlibext)
 
 CFILES = cpfork.c cpcg.c
 
