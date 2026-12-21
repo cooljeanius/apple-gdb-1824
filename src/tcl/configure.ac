@@ -177,5 +177,6 @@ AC_CHECK_FUNCS([dup2 floor ftime ftruncate getcwd gettimeofday getwd \
                 strtoul strtoull tzset utime])dnl
 
 # Output.
+AC_CONFIG_SUBDIRS([tools])dnl
 AC_CONFIG_FILES([Makefile])dnl
 AC_OUTPUT

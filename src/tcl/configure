@@ -745,7 +745,8 @@ YACC
 YFLAGS'
 ac_subdirs_all='cygwin
 win
-unix'
+unix
+tools'
 
 # Initialize some variables set by options.
 ac_init_help=
@@ -8537,6 +8538,7 @@ then :
 fi
 
 # Output.
+subdirs="$subdirs tools"
 ac_config_files="$ac_config_files Makefile"
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure

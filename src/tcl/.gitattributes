@@ -2,3 +2,6 @@ aclocal.m4 linguist-generated
 config.h.in linguist-generated
 mac/*.r linguist-language=rez
 Apple*[Mm]akefile* linguist-language=Makefile
+
+# reduce whitespace warnings in generated files:
+generic/tclInt.h whitespace=space-before-tab,trailing-space

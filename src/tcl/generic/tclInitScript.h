@@ -99,12 +99,14 @@ static char *          tclPreInitScript = NULL;
  * Side effects:
  *	Changes the way Tcl_Init() routine behaves.
  *
+ * Arguments:
+ *	string: Pointer to a script.
+ *
  *----------------------------------------------------------------------
  */
 
 char *
-TclSetPreInitScript (string)
-    char *string;		/* Pointer to a script. */
+TclSetPreInitScript(char *string)
 {
     char *prevString = tclPreInitScript;
     tclPreInitScript = string;
