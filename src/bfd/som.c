@@ -5865,7 +5865,7 @@ som_bfd_ar_write_symbol_stuff (bfd *abfd,
   /* Make sure we're properly aligned.  */
   curr_som_offset = (curr_som_offset + 0x1) & ~0x1;
 
-  /* FIXME should be done with buffers just like everything else...  */
+  /* FIXME: should be done with buffers just like everything else...  */
   amt = nsyms;
   amt *= sizeof (struct lst_symbol_record);
   lst_syms = bfd_malloc (amt);

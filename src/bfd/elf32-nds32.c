@@ -8390,29 +8390,28 @@ nds32_get_section_contents (bfd *abfd, asection *sec, bfd_byte **contents_p)
   return TRUE;
 }
 
-/* Get the contents of the internal symbol of abfd.  */
-
+/* Get the contents of the internal symbol of abfd: */
 static int
-nds32_get_local_syms (bfd *abfd, asection *sec ATTRIBUTE_UNUSED,
-		      Elf_Internal_Sym **isymbuf_p)
+nds32_get_local_syms(bfd *abfd, asection *sec ATTRIBUTE_UNUSED,
+		     Elf_Internal_Sym **isymbuf_p)
 {
   Elf_Internal_Shdr *symtab_hdr;
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
 
   /* Read this BFD's local symbols if we haven't done so already.  */
   if (*isymbuf_p == NULL && symtab_hdr->sh_info != 0)
     {
-      *isymbuf_p = (Elf_Internal_Sym *) symtab_hdr->contents;
+      *isymbuf_p = (Elf_Internal_Sym *)symtab_hdr->contents;
       if (*isymbuf_p == NULL)
 	{
-	  *isymbuf_p = bfd_elf_get_elf_syms (abfd, symtab_hdr,
-					     symtab_hdr->sh_info, 0,
-					     NULL, NULL, NULL);
+	  *isymbuf_p = bfd_elf_get_elf_syms(abfd, symtab_hdr,
+					    symtab_hdr->sh_info, 0,
+					    NULL, NULL, NULL);
 	  if (*isymbuf_p == NULL)
 	    return FALSE;
 	}
     }
-  symtab_hdr->contents = (bfd_byte *) (*isymbuf_p);
+  symtab_hdr->contents = (bfd_byte *)(*isymbuf_p);
 
   return TRUE;
 }
@@ -8421,11 +8420,12 @@ nds32_get_local_syms (bfd *abfd, asection *sec ATTRIBUTE_UNUSED,
 static bfd_vma sdata_range[5][2];
 static bfd_vma const sdata_init_range[5] = { 0x2000, 0x4000, 0x8000, 0x10000, 0x40000 };
 
+/* */
 static int
-nds32_elf_insn_size (bfd *abfd ATTRIBUTE_UNUSED,
-		     bfd_byte *contents, bfd_vma addr)
+nds32_elf_insn_size(bfd *abfd ATTRIBUTE_UNUSED,
+		    bfd_byte *contents, bfd_vma addr)
 {
-  unsigned long insn = bfd_getb32 (contents + addr);
+  unsigned long insn = bfd_getb32(contents + addr);
 
   if (insn & 0x80000000)
     return 2;

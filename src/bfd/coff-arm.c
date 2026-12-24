@@ -1192,7 +1192,7 @@ coff_arm_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
         {
           if (info->relocatable)
             continue;
-	  /* FIXME - it is not clear which targets need this next test
+	  /* FIXME: it is not clear which targets need this next test
 	     and which do not.  It is known that it is needed for the
 	     VxWorks and EPOC-PE targets, but it is also known that it
 	     was suppressed for other ARM targets.  This ought to be
@@ -2014,7 +2014,7 @@ bfd_arm_process_before_allocation (bfd *                   abfd,
 	      continue;
 	    }
 
-	  h = obj_coff_sym_hashes (abfd)[symndx];
+	  h = obj_coff_sym_hashes(abfd)[symndx];
 
 	  /* If the relocation is against a static symbol it must be within
 	     the current section and so cannot be a cross ARM/Thumb relocation.  */

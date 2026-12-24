@@ -91,8 +91,8 @@ ieee_write_int(bfd *abfd, bfd_vma value)
     {
       unsigned int length;
 
-      /* How many significant bytes ?  */
-      /* FIXME FOR LONGER INTS.  */
+      /* How many significant bytes?  */
+      /* FIXME: FIXME FOR LONGER INTS.  */
       if (value & 0xff000000)
 	length = 4;
       else if (value & 0x00ff0000)

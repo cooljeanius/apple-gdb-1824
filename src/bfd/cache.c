@@ -69,7 +69,7 @@ static file_ptr
 cache_bread(struct bfd *abfd, void *buf, file_ptr nbytes)
 {
   file_ptr nread;
-  /* FIXME - this looks like an optimization, but it is really to cover
+  /* FIXME: this looks like an optimization, but it is really to cover
      up for a feature of some OSes (not solaris - sigh) that
      ld/pe-dll.c takes advantage of (apparently) when it creates BFDs
      internally and tries to link against them.  BFD seems to be smart

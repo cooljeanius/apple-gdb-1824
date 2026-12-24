@@ -1583,55 +1583,57 @@ bfd_generic_stat_arch_elt(bfd *abfd, struct stat *buf)
   foo2(ar_gid, st_gid, 10, gid_t);
   foo(ar_mode, st_mode, 8, mode_t);
 
-  buf->st_size = arch_eltdata (abfd)->parsed_size;
+  buf->st_size = arch_eltdata(abfd)->parsed_size;
 
   return 0;
 }
 
+/* */
 void
-bfd_dont_truncate_arname (bfd *abfd, const char *pathname, char *arhdr)
+bfd_dont_truncate_arname(bfd *abfd, const char *pathname, char *arhdr)
 {
   /* FIXME: This interacts unpleasantly with ar's quick-append option.
      Fortunately ic960 users will never use that option.  Fixing this
      is very hard; fortunately I know how to do it and will do so once
      intel's release is out the door.  */
 
-  struct ar_hdr *hdr = (struct ar_hdr *) arhdr;
+  struct ar_hdr *hdr = (struct ar_hdr *)arhdr;
   size_t length;
   const char *filename;
-  size_t maxlen = ar_maxnamelen (abfd);
+  size_t maxlen = ar_maxnamelen(abfd);
 
-  if ((bfd_get_file_flags (abfd) & BFD_TRADITIONAL_FORMAT) != 0)
+  if ((bfd_get_file_flags(abfd) & BFD_TRADITIONAL_FORMAT) != 0)
     {
-      bfd_bsd_truncate_arname (abfd, pathname, arhdr);
+      bfd_bsd_truncate_arname(abfd, pathname, arhdr);
       return;
     }
 
-  filename = normalize (abfd, pathname);
+  filename = normalize(abfd, pathname);
   if (filename == NULL)
     {
-      /* FIXME */
-      abort ();
+      /* FIXME: avoid this abort: */
+      abort();
     }
 
-  length = strlen (filename);
+  length = strlen(filename);
 
   if (length <= maxlen)
-    memcpy (hdr->ar_name, filename, length);
+    memcpy(hdr->ar_name, filename, length);
 
   /* Add the padding character if there is room for it.  */
-  if (length < maxlen
-      || (length == maxlen && length < sizeof hdr->ar_name))
-    (hdr->ar_name)[length] = ar_padchar (abfd);
+  if ((length < maxlen)
+      || (length == maxlen && length < sizeof(hdr->ar_name)))
+    (hdr->ar_name)[length] = ar_padchar(abfd);
 }
 
+/* */
 void
-bfd_bsd_truncate_arname (bfd *abfd, const char *pathname, char *arhdr)
+bfd_bsd_truncate_arname(bfd *abfd, const char *pathname, char *arhdr)
 {
-  struct ar_hdr *hdr = (struct ar_hdr *) arhdr;
+  struct ar_hdr *hdr = (struct ar_hdr *)arhdr;
   size_t length;
-  const char *filename = strrchr (pathname, '/');
-  size_t maxlen = ar_maxnamelen (abfd);
+  const char *filename = strrchr(pathname, '/');
+  size_t maxlen = ar_maxnamelen(abfd);
 
 #ifdef HAVE_DOS_BASED_FILE_SYSTEM
   {

@@ -375,9 +375,10 @@ static bfd_reloc_status_type ppc_imglue_reloc PARAMS((bfd *abfd,
 
 static bfd_boolean in_reloc_p PARAMS((bfd *abfd, reloc_howto_type *howto));
 
-/* FIXME: It'll take a while to get through all of these. I only need a few to
-   get us started, so those I'll make sure work. Those marked FIXME are either
-   completely unverified or have a specific unknown marked in the comment.  */
+/* FIXME: It may take a while to get through all of these. I only need a few
+ * to get us started, so those I must make sure work. Those marked "FIXME" are
+ * either completely unverified, or have a specific unknown marked in the
+ * comment.  */
 
 /* Relocation entries for Windows/NT on PowerPC.
 
@@ -1300,7 +1301,7 @@ coff_ppc_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
 	    const char *my_name;
 
 	    if (h == 0)
-	      my_name = (syms+symndx)->_n._n_name;
+	      my_name = (syms + symndx)->_n._n_name;
 	    else
 	      my_name = h->root.root.root.string;
 
@@ -1308,8 +1309,8 @@ coff_ppc_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
 	      (_("Warning: unsupported reloc %s <file %B, section %A>\n"
 		 "sym %ld (%s), r_vaddr %ld (%lx)"),
 	       input_bfd, input_section, howto->name,
-	       rel->r_symndx, my_name, (long) rel->r_vaddr,
-	       (unsigned long) rel->r_vaddr);
+	       rel->r_symndx, my_name, (long)rel->r_vaddr,
+	       (unsigned long)rel->r_vaddr);
 	  }
 	  break;
 	case IMAGE_REL_PPC_IMGLUE:
@@ -1318,6 +1319,7 @@ coff_ppc_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
 	       pass over the relocs, and the glue instruction extracted.  */
 	    const char *my_name;
 
+	    BFD_ASSERT(h != NULL);
 	    if (h->symbol_is_glue == 1)
 	      break;
 	    my_name = h->root.root.root.string;

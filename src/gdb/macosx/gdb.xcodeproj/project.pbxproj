@@ -638,6 +638,8 @@
 		A589CB681A30F23F00E717B9 /* ApplicationServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A589CB671A30F23F00E717B9 /* ApplicationServices.framework */; };
 		A589D5C81A311DF100E717B9 /* cptest.c in Sources */ = {isa = PBXBuildFile; fileRef = A589D5C01A311DA800E717B9 /* cptest.c */; };
 		A589D5C91A311DF700E717B9 /* libcheckpoint.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = A589CB581A30F15100E717B9 /* libcheckpoint.dylib */; };
+		A58CC9EC30DD0CE0008551EF /* elf32-nios2.h in Headers */ = {isa = PBXBuildFile; fileRef = A58CC9EA30DD0CE0008551EF /* elf32-nios2.h */; };
+		A58CC9ED30DD0CE0008551EF /* elf32-nios2.c in Sources */ = {isa = PBXBuildFile; fileRef = A58CC9EB30DD0CE0008551EF /* elf32-nios2.c */; };
 		A5A18642247DA5DD00B30E00 /* elf-ifunc.c in Sources */ = {isa = PBXBuildFile; fileRef = A5A18641247DA5DD00B30E00 /* elf-ifunc.c */; };
 		A5A18647247DA6F800B30E00 /* elf-nacl.c in Sources */ = {isa = PBXBuildFile; fileRef = A5A18645247DA6F800B30E00 /* elf-nacl.c */; };
 		A5A18648247DA6F800B30E00 /* elf-nacl.h in Headers */ = {isa = PBXBuildFile; fileRef = A5A18646247DA6F800B30E00 /* elf-nacl.h */; };
@@ -9930,6 +9932,8 @@
 		A589D79F1A313AAF00E717B9 /* Special_Versions */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = Special_Versions; path = ../../../Special_Versions; sourceTree = "<group>"; };
 		A589D7A01A313AB900E717B9 /* texi2html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.perl; name = texi2html; path = ../../../texi2html; sourceTree = "<group>"; };
 		A58CC9E830DCFFD9008551EF /* vms-alpha.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "vms-alpha.c"; sourceTree = "<group>"; };
+		A58CC9EA30DD0CE0008551EF /* elf32-nios2.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "elf32-nios2.h"; sourceTree = "<group>"; };
+		A58CC9EB30DD0CE0008551EF /* elf32-nios2.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "elf32-nios2.c"; sourceTree = "<group>"; };
 		A590CA052CCB45D3000FEB87 /* .yamllint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; name = .yamllint.yml; path = ../../../.yamllint.yml; sourceTree = "<group>"; };
 		A59249D41AAFEF1A00050903 /* AUTHORS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
 		A59249D51AAFEF1A00050903 /* ChangeLog */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ChangeLog; sourceTree = "<group>"; };
@@ -12738,6 +12742,8 @@
 				2609CF290E82C407008125DE /* elf32-msp430.c */,
 				A5FC80B030DC83B60070866A /* elf32-nds32.h */,
 				A5FC80B130DC83B60070866A /* elf32-nds32.c */,
+				A58CC9EA30DD0CE0008551EF /* elf32-nios2.h */,
+				A58CC9EB30DD0CE0008551EF /* elf32-nios2.c */,
 				2609CF2A0E82C407008125DE /* elf32-openrisc.c */,
 				2609CF2B0E82C407008125DE /* elf32-or32.c */,
 				2609CF2C0E82C407008125DE /* elf32-pj.c */,
@@ -27256,6 +27262,7 @@
 				61D22162192D61C300FA979E /* liboasys.h in Headers */,
 				61D22163192D61C300FA979E /* libpei.h in Headers */,
 				61D22164192D61C300FA979E /* libxcoff.h in Headers */,
+				A58CC9EC30DD0CE0008551EF /* elf32-nios2.h in Headers */,
 				61D2216E192D61C300FA979E /* mach-o.h in Headers */,
 				61D22173192D61C300FA979E /* netbsd.h in Headers */,
 				61D22175192D61C300FA979E /* nlm-target.h in Headers */,
@@ -27967,6 +27974,7 @@
 				61D220EE192D617D00FA979E /* elf32-am33lin.c in Sources */,
 				61D220EF192D617D00FA979E /* elf32-arc.c in Sources */,
 				61D220F0192D617D00FA979E /* elf32-arm.c in Sources */,
+				A58CC9ED30DD0CE0008551EF /* elf32-nios2.c in Sources */,
 				61D220F2192D617D00FA979E /* elf32-avr.c in Sources */,
 				61D220F3192D617D00FA979E /* elf32-cr16c.c in Sources */,
 				61D220F4192D617D00FA979E /* elf32-cris.c in Sources */,

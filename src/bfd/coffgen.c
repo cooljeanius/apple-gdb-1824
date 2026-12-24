@@ -1429,34 +1429,33 @@ copy_name(bfd *abfd, char *name, size_t maxlen)
 }
 
 /* Read in the external symbols.  */
-
 bfd_boolean
-_bfd_coff_get_external_symbols (bfd *abfd)
+_bfd_coff_get_external_symbols(bfd *abfd)
 {
   bfd_size_type symesz;
   bfd_size_type size;
-  void * syms;
+  void *syms;
 
-  if (obj_coff_external_syms (abfd) != NULL)
+  if (obj_coff_external_syms(abfd) != NULL)
     return TRUE;
 
-  symesz = bfd_coff_symesz (abfd);
+  symesz = bfd_coff_symesz(abfd);
 
-  size = obj_raw_syment_count (abfd) * symesz;
+  size = (obj_raw_syment_count(abfd) * symesz);
 
-  syms = bfd_malloc (size);
+  syms = bfd_malloc(size);
   if (syms == NULL && size != 0)
     return FALSE;
 
-  if (bfd_seek (abfd, obj_sym_filepos (abfd), SEEK_SET) != 0
-      || bfd_bread (syms, size, abfd) != size)
+  if ((bfd_seek(abfd, obj_sym_filepos(abfd), SEEK_SET) != 0)
+      || (bfd_bread(syms, size, abfd) != size))
     {
       if (syms != NULL)
-	free (syms);
+	free(syms);
       return FALSE;
     }
 
-  obj_coff_external_syms (abfd) = syms;
+  obj_coff_external_syms(abfd) = syms;
 
   return TRUE;
 }
@@ -1464,9 +1463,8 @@ _bfd_coff_get_external_symbols (bfd *abfd)
 /* Read in the external strings.  The strings are not loaded until
    they are needed.  This is because we have no simple way of
    detecting a missing string table in an archive.  */
-
 const char *
-_bfd_coff_read_string_table (bfd *abfd)
+_bfd_coff_read_string_table(bfd *abfd)
 {
   char extstrsize[STRING_SIZE_SIZE];
   bfd_size_type strsize;
@@ -1530,21 +1528,20 @@ _bfd_coff_read_string_table (bfd *abfd)
 }
 
 /* Free up the external symbols and strings read from a COFF file.  */
-
 bfd_boolean
-_bfd_coff_free_symbols (bfd *abfd)
+_bfd_coff_free_symbols(bfd *abfd)
 {
-  if (obj_coff_external_syms (abfd) != NULL
-      && ! obj_coff_keep_syms (abfd))
+  if ((obj_coff_external_syms(abfd) != NULL)
+      && !obj_coff_keep_syms(abfd))
     {
-      free (obj_coff_external_syms (abfd));
-      obj_coff_external_syms (abfd) = NULL;
+      free(obj_coff_external_syms(abfd));
+      obj_coff_external_syms(abfd) = NULL;
     }
-  if (obj_coff_strings (abfd) != NULL
-      && ! obj_coff_keep_strings (abfd))
+  if ((obj_coff_strings(abfd) != NULL)
+      && !obj_coff_keep_strings(abfd))
     {
-      free (obj_coff_strings (abfd));
-      obj_coff_strings (abfd) = NULL;
+      free(obj_coff_strings(abfd));
+      obj_coff_strings(abfd) = NULL;
     }
   return TRUE;
 }
@@ -1553,7 +1550,6 @@ _bfd_coff_free_symbols (bfd *abfd)
    knit the symbol names into a normalized form.  By normalized here I
    mean that all symbols have an n_offset pointer that points to a null-
    terminated string.  */
-
 combined_entry_type *
 coff_get_normalized_symtab(bfd *abfd)
 {
@@ -1571,20 +1567,20 @@ coff_get_normalized_symtab(bfd *abfd)
   if (obj_raw_syments(abfd) != NULL)
     return obj_raw_syments(abfd);
 
-  size = obj_raw_syment_count(abfd) * sizeof(combined_entry_type);
+  size = (obj_raw_syment_count(abfd) * sizeof(combined_entry_type));
   internal = (combined_entry_type *)bfd_zalloc(abfd, size);
   if ((internal == NULL) && (size != 0))
     return NULL;
   internal_end = (internal + obj_raw_syment_count(abfd));
 
-  if (! _bfd_coff_get_external_symbols(abfd))
+  if (!_bfd_coff_get_external_symbols(abfd))
     return NULL;
 
-  raw_src = (char *) obj_coff_external_syms (abfd);
+  raw_src = (char *)obj_coff_external_syms(abfd);
 
   /* Mark the end of the symbols.  */
-  symesz = bfd_coff_symesz (abfd);
-  raw_end = (char *) raw_src + obj_raw_syment_count (abfd) * symesz;
+  symesz = bfd_coff_symesz(abfd);
+  raw_end = ((char *)raw_src + (obj_raw_syment_count(abfd) * symesz));
 
   /* FIXME SOMEDAY.  A string table size of zero is very weird, but
      probably possible.  If one shows up, it will probably kill us.  */
@@ -1605,19 +1601,19 @@ coff_get_normalized_symtab(bfd *abfd)
 	{
 	  internal_ptr++;
 	  raw_src += symesz;
-	  bfd_coff_swap_aux_in (abfd, (void *) raw_src,
-				symbol_ptr->u.syment.n_type,
-				symbol_ptr->u.syment.n_sclass,
-				(int) i, symbol_ptr->u.syment.n_numaux,
-				&(internal_ptr->u.auxent));
-	  coff_pointerize_aux (abfd, internal, symbol_ptr, i,
-			       internal_ptr);
+	  bfd_coff_swap_aux_in(abfd, (void *)raw_src,
+			       symbol_ptr->u.syment.n_type,
+			       symbol_ptr->u.syment.n_sclass,
+			       (int)i, symbol_ptr->u.syment.n_numaux,
+			       &(internal_ptr->u.auxent));
+	  coff_pointerize_aux(abfd, internal, symbol_ptr, i,
+			      internal_ptr);
 	}
     }
 
   /* Free the raw symbols, but not the strings (if we have them).  */
-  obj_coff_keep_strings (abfd) = TRUE;
-  if (! _bfd_coff_free_symbols (abfd))
+  obj_coff_keep_strings(abfd) = TRUE;
+  if (!_bfd_coff_free_symbols(abfd))
     return NULL;
 
   for (internal_ptr = internal; internal_ptr < internal_end;
@@ -2215,6 +2211,7 @@ coff_find_nearest_line(bfd *abfd, asection *section, asymbol **symbols,
   return TRUE;
 }
 
+/* */
 bfd_boolean
 coff_find_inliner_info(bfd *abfd, const char **filename_ptr,
                        const char **functionname_ptr,
@@ -2228,13 +2225,14 @@ coff_find_inliner_info(bfd *abfd, const char **filename_ptr,
   return (found);
 }
 
-/* FIXME: have this return 'size_t' or 'bfd_size_type' instead of 'int': */
+/* FIXME: have this return 'size_t' or 'bfd_size_type' instead of 'int'...
+ * but which, though? */
 int
 coff_sizeof_headers(bfd *abfd, bfd_boolean reloc)
 {
   size_t size;
 
-  if (! reloc)
+  if (!reloc)
     size = (bfd_coff_filhsz(abfd) + bfd_coff_aoutsz(abfd));
   else
     size = bfd_coff_filhsz(abfd);
@@ -2245,10 +2243,10 @@ coff_sizeof_headers(bfd *abfd, bfd_boolean reloc)
 
 /* Change the class of a coff symbol held by BFD: */
 bfd_boolean
-bfd_coff_set_symbol_class(bfd * abfd, asymbol * symbol,
+bfd_coff_set_symbol_class(bfd *abfd, asymbol *symbol,
                           unsigned int symclass)
 {
-  coff_symbol_type * csym;
+  coff_symbol_type *csym;
 
   csym = coff_symbol_from(abfd, symbol);
   if (csym == NULL)
@@ -2264,7 +2262,7 @@ bfd_coff_set_symbol_class(bfd * abfd, asymbol * symbol,
 	 coff_write_alien_symbol().  */
 
       combined_entry_type *native;
-      bfd_size_type amt = sizeof(* native);
+      bfd_size_type amt = sizeof(*native);
 
       native = (combined_entry_type *)bfd_zalloc(abfd, amt);
       if (native == NULL)
@@ -2294,7 +2292,7 @@ bfd_coff_set_symbol_class(bfd * abfd, asymbol * symbol,
 
 	  /* Copy the any flags from the file header into the symbol.
 	     FIXME: Why?  */
-	  native->u.syment.n_flags = (unsigned short)bfd_asymbol_bfd(& csym->symbol)->flags;
+	  native->u.syment.n_flags = (unsigned short)bfd_asymbol_bfd(&csym->symbol)->flags;
 	}
 
       csym->native = native;
@@ -2305,6 +2303,7 @@ bfd_coff_set_symbol_class(bfd * abfd, asymbol * symbol,
   return TRUE;
 }
 
+/* */
 struct coff_comdat_info *
 bfd_coff_get_comdat_section(bfd *abfd, struct bfd_section *sec)
 {
@@ -2314,3 +2313,5 @@ bfd_coff_get_comdat_section(bfd *abfd, struct bfd_section *sec)
   else
     return NULL;
 }
+
+/* EOF */

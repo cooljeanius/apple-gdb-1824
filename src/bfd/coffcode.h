@@ -2129,7 +2129,7 @@ coff_set_arch_mach_hook(bfd *abfd, void *filehdr)
     case H8300MAGIC:
       arch = bfd_arch_h8300;
       machine = bfd_mach_h8300;
-      /* !! FIXME this probably is NOT the right place for this.  */
+      /* !! FIXME: this probably is NOT the right place for this.  */
       abfd->flags |= BFD_IS_RELAXABLE;
       break;
 #endif /* H8300MAGIC */
@@ -2138,7 +2138,7 @@ coff_set_arch_mach_hook(bfd *abfd, void *filehdr)
     case H8300HMAGIC:
       arch = bfd_arch_h8300;
       machine = bfd_mach_h8300h;
-      /* !! FIXME this probably is NOT the right place for this.  */
+      /* !! FIXME: this probably is NOT the right place for this.  */
       abfd->flags |= BFD_IS_RELAXABLE;
       break;
 #endif /* H8300HMAGIC */
@@ -2147,7 +2147,7 @@ coff_set_arch_mach_hook(bfd *abfd, void *filehdr)
     case H8300SMAGIC:
       arch = bfd_arch_h8300;
       machine = bfd_mach_h8300s;
-      /* !! FIXME this probably is NOT the right place for this.  */
+      /* !! FIXME: this probably is NOT the right place for this.  */
       abfd->flags |= BFD_IS_RELAXABLE;
       break;
 #endif /* H8300SMAGIC */
@@ -2156,7 +2156,7 @@ coff_set_arch_mach_hook(bfd *abfd, void *filehdr)
     case H8300HNMAGIC:
       arch = bfd_arch_h8300;
       machine = bfd_mach_h8300hn;
-      /* !! FIXME this probably is NOT the right place for this.  */
+      /* !! FIXME: this probably is NOT the right place for this.  */
       abfd->flags |= BFD_IS_RELAXABLE;
       break;
 #endif /* H8300HNMAGIC */
@@ -2165,7 +2165,7 @@ coff_set_arch_mach_hook(bfd *abfd, void *filehdr)
     case H8300SNMAGIC:
       arch = bfd_arch_h8300;
       machine = bfd_mach_h8300sn;
-      /* !! FIXME this probably is NOT the right place for this.  */
+      /* !! FIXME: this probably is NOT the right place for this.  */
       abfd->flags |= BFD_IS_RELAXABLE;
       break;
 #endif /* H8300SNMAGIC */

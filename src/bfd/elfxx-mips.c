@@ -116,7 +116,7 @@ struct mips_got_info
 
 /* Map an input bfd to a got in a multi-got link: */
 struct mips_elf_bfd2got_hash {
-  bfd *bfd;
+  bfd *abfd;
   struct mips_got_info *g;
 };
 
@@ -920,14 +920,14 @@ mips_elf_create_procedure_table(void *handle, bfd *abfd,
       if (esym == NULL)
 	goto error_return;
 
-      if (! _bfd_ecoff_get_accumulated_sym(handle, (bfd_byte *)esym))
+      if (!_bfd_ecoff_get_accumulated_sym(handle, (bfd_byte *)esym))
 	goto error_return;
 
       count = (bfd_size_type)hdr->issMax;
       ss = (char *)bfd_malloc(count);
       if (ss == NULL)
 	goto error_return;
-      if (! _bfd_ecoff_get_accumulated_ss(handle, (bfd_byte *)ss))
+      if (!_bfd_ecoff_get_accumulated_ss(handle, (bfd_byte *)ss))
 	goto error_return;
 
       count = (bfd_size_type)hdr->ipdMax;
@@ -964,7 +964,7 @@ mips_elf_create_procedure_table(void *handle, bfd *abfd,
   memset(erp, 0, sizeof(struct rpdr_ext));
   erp++;
   str = ((char *)rtproc + (sizeof(struct rpdr_ext) * (count + 2UL)));
-  strncpy(str, no_name_func, sizeof(&str));
+  strncpy(str, no_name_func, sizeof(&str)); /* FIXME: -Wstringop-truncation */
   str += (strlen(no_name_func) + 1UL);
   for (i = 0; i < count; i++)
     {
@@ -2298,7 +2298,7 @@ mips_elf_global_got_index(bfd *abfd, bfd *ibfd, struct elf_link_hash_entry *h,
       BFD_ASSERT(h->dynindx >= 0);
 
       g = mips_elf_got_for_ibfd(g, ibfd);
-      if ((g->next != gg) || TLS_RELOC_P(r_type))
+      if (((g != NULL) && (g->next != gg)) || TLS_RELOC_P(r_type))
 	{
 	  e.abfd = ibfd;
 	  e.symndx = -1;
@@ -2754,7 +2754,7 @@ mips_elf_bfd2got_entry_hash (const void *entry_)
   const struct mips_elf_bfd2got_hash *entry
     = (struct mips_elf_bfd2got_hash *)entry_;
 
-  return entry->bfd->id;
+  return entry->abfd->id;
 }
 
 /* Check whether two hash entries have the same bfd.  */
@@ -2767,7 +2767,7 @@ mips_elf_bfd2got_entry_eq (const void *entry1, const void *entry2)
   const struct mips_elf_bfd2got_hash *e2
     = (const struct mips_elf_bfd2got_hash *)entry2;
 
-  return e1->bfd == e2->bfd;
+  return e1->abfd == e2->abfd;
 }
 
 /* In a multi-got link, determine the GOT to be used for IBDF.  G must
@@ -2781,7 +2781,7 @@ mips_elf_got_for_ibfd(struct mips_got_info *g, bfd *ibfd)
   if (! g->bfd2got)
     return g;
 
-  e.bfd = ibfd;
+  e.abfd = ibfd;
   p = (struct mips_elf_bfd2got_hash *)htab_find(g->bfd2got, &e);
   return (p ? p->g : NULL);
 }
@@ -2802,8 +2802,8 @@ mips_elf_make_got_per_bfd (void **entryp, void *p)
 
   /* Find the got_info for this GOT entry's input bfd.  Create one if
      none exists.  */
-  bfdgot_entry.bfd = entry->abfd;
-  bfdgotp = htab_find_slot (bfd2got, &bfdgot_entry, INSERT);
+  bfdgot_entry.abfd = entry->abfd;
+  bfdgotp = htab_find_slot(bfd2got, &bfdgot_entry, INSERT);
   bfdgot = (struct mips_elf_bfd2got_hash *)*bfdgotp;
 
   if (bfdgot != NULL)
@@ -2822,7 +2822,7 @@ mips_elf_make_got_per_bfd (void **entryp, void *p)
 
       *bfdgotp = bfdgot;
 
-      bfdgot->bfd = entry->abfd;
+      bfdgot->abfd = entry->abfd;
       bfdgot->g = g = ((struct mips_got_info *)
                        bfd_alloc(arg->obfd, sizeof(struct mips_got_info)));
       if (g == NULL)
@@ -2881,8 +2881,8 @@ mips_elf_make_got_per_bfd (void **entryp, void *p)
 static int
 mips_elf_merge_gots(void **bfd2got_, void *p)
 {
-  struct mips_elf_bfd2got_hash *bfd2got
-    = (struct mips_elf_bfd2got_hash *)*bfd2got_;
+  struct mips_elf_bfd2got_hash *bfd2got =
+    (struct mips_elf_bfd2got_hash *)*bfd2got_;
   struct mips_elf_got_per_bfd_arg *arg = (struct mips_elf_got_per_bfd_arg *)p;
   unsigned int lcount = bfd2got->g->local_gotno;
   unsigned int gcount = bfd2got->g->global_gotno;
@@ -2897,7 +2897,7 @@ mips_elf_merge_gots(void **bfd2got_, void *p)
   if (tcount > 0)
     {
       unsigned int primary_total = (lcount + tcount + arg->global_count);
-      if ((primary_total * (unsigned int)MIPS_ELF_GOT_SIZE(bfd2got->bfd))
+      if ((primary_total * (unsigned int)MIPS_ELF_GOT_SIZE(bfd2got->abfd))
 	   >= MIPS_ELF_GOT_MAX_SIZE(bfd2got->bfd))
 	too_many_for_tls = TRUE;
     }
@@ -3270,17 +3270,18 @@ mips_elf_multi_got (bfd *abfd, struct bfd_link_info *info,
     struct mips_elf_bfd2got_hash *bfdgot;
     void **bfdgotp;
 
-    bfdgot = (struct mips_elf_bfd2got_hash *)bfd_alloc
-      (abfd, sizeof (struct mips_elf_bfd2got_hash));
+    bfdgot =
+      ((struct mips_elf_bfd2got_hash *)
+       bfd_alloc(abfd, sizeof (struct mips_elf_bfd2got_hash)));
 
     if (bfdgot == NULL)
       return FALSE;
 
-    bfdgot->bfd = abfd;
+    bfdgot->abfd = abfd;
     bfdgot->g = g;
-    bfdgotp = htab_find_slot (gg->bfd2got, bfdgot, INSERT);
+    bfdgotp = htab_find_slot(gg->bfd2got, bfdgot, INSERT);
 
-    BFD_ASSERT (*bfdgotp == NULL);
+    BFD_ASSERT(*bfdgotp == NULL);
     *bfdgotp = bfdgot;
   }
 
@@ -8379,21 +8380,20 @@ _bfd_mips_elf_gc_sweep_hook (bfd *abfd ATTRIBUTE_UNUSED,
    hiding the old indirect symbol.  Process additional relocation
    information.  Also called for weakdefs, in which case we just let
    _bfd_elf_link_hash_copy_indirect copy the flags for us.  */
-
 void
-_bfd_mips_elf_copy_indirect_symbol (const struct elf_backend_data *bed,
-				    struct elf_link_hash_entry *dir,
-				    struct elf_link_hash_entry *ind)
+_bfd_mips_elf_copy_indirect_symbol(const struct elf_backend_data *bed,
+				   struct elf_link_hash_entry *dir,
+				   struct elf_link_hash_entry *ind)
 {
   struct mips_elf_link_hash_entry *dirmips, *indmips;
 
-  _bfd_elf_link_hash_copy_indirect (bed, dir, ind);
+  _bfd_elf_link_hash_copy_indirect(bed, dir, ind);
 
   if (ind->root.type != bfd_link_hash_indirect)
     return;
 
-  dirmips = (struct mips_elf_link_hash_entry *) dir;
-  indmips = (struct mips_elf_link_hash_entry *) ind;
+  dirmips = (struct mips_elf_link_hash_entry *)dir;
+  indmips = (struct mips_elf_link_hash_entry *)ind;
   dirmips->possibly_dynamic_relocs += indmips->possibly_dynamic_relocs;
   if (indmips->readonly_reloc)
     dirmips->readonly_reloc = TRUE;
@@ -8403,29 +8403,31 @@ _bfd_mips_elf_copy_indirect_symbol (const struct elf_backend_data *bed,
   if (dirmips->tls_type == 0)
     dirmips->tls_type = indmips->tls_type;
   else
-    BFD_ASSERT (indmips->tls_type == 0);
+    BFD_ASSERT(indmips->tls_type == 0);
 }
 
+/* */
 void
-_bfd_mips_elf_hide_symbol (struct bfd_link_info *info,
-			   struct elf_link_hash_entry *entry,
-			   bfd_boolean force_local)
+_bfd_mips_elf_hide_symbol(struct bfd_link_info *info,
+			  struct elf_link_hash_entry *entry,
+			  bfd_boolean force_local)
 {
   bfd *dynobj;
   asection *got;
   struct mips_got_info *g;
   struct mips_elf_link_hash_entry *h;
 
-  h = (struct mips_elf_link_hash_entry *) entry;
+  h = (struct mips_elf_link_hash_entry *)entry;
   if (h->forced_local)
     return;
   h->forced_local = force_local;
 
-  dynobj = elf_hash_table (info)->dynobj;
-  if (dynobj != NULL && force_local && h->root.type != STT_TLS)
+  dynobj = elf_hash_table(info)->dynobj;
+  if ((dynobj != NULL) && force_local && (h->root.type != STT_TLS))
     {
-      got = mips_elf_got_section (dynobj, FALSE);
-      g = mips_elf_section_data (got)->u.got_info;
+      got = mips_elf_got_section(dynobj, FALSE);
+      BFD_ASSERT(got != NULL);
+      g = mips_elf_section_data(got)->u.got_info;
 
       if (g->next)
 	{
@@ -8812,11 +8814,11 @@ _bfd_elf_mips_get_relocated_section_contents(bfd *abfd,
 	      case bfd_link_hash_indirect:
 	      case bfd_link_hash_warning:
 		lh = lh->u.i.link;
-		/* @@FIXME  ignoring warning for now */
+		/* @@FIXME: ignoring warning for now */
 		goto lookup;
 	      case bfd_link_hash_new:
 	      default:
-		abort ();
+		abort();
 	      }
 	  }
 	else
@@ -9004,9 +9006,12 @@ _bfd_mips_elf_final_link(bfd *abfd, struct bfd_link_info *info)
       /* Make sure we did NOT grow the global .got region: */
       dynobj = elf_hash_table(info)->dynobj;
       got = mips_elf_got_section(dynobj, FALSE);
-      g = mips_elf_section_data(got)->u.got_info;
+      if (got != NULL)
+	g = mips_elf_section_data(got)->u.got_info;
+      else
+	g = NULL;
 
-      if (g->global_gotsym != NULL)
+      if ((g != NULL) && (g->global_gotsym != NULL))
 	BFD_ASSERT((elf_hash_table(info)->dynsymcount
 		    - (bfd_size_type)g->global_gotsym->dynindx)
 		   <= g->global_gotno);

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:31-0500\n"
+"POT-Creation-Date: 2026-12-24 15:06-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,15 +54,15 @@ msgstr ""
 msgid "%s: relocatable link from %s to %s not supported"
 msgstr ""
 
-#: archive.c:1852
+#: archive.c:1854
 msgid "Warning: writing archive was slow: rewriting timestamp\n"
 msgstr ""
 
-#: archive.c:2110
+#: archive.c:2112
 msgid "Reading archive file mod timestamp"
 msgstr ""
 
-#: archive.c:2135
+#: archive.c:2137
 msgid "Writing updated armap timestamp"
 msgstr ""
 
@@ -489,7 +489,7 @@ msgstr ""
 msgid "%B: illegal relocation type %d at address 0x%lx"
 msgstr ""
 
-#: coffgen.c:1511
+#: coffgen.c:1509
 msgid "%B: bad string table size %lu"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgstr ""
 #: elf32-iq2000.c:620 elf32-lm32.c:1160 elf32-m32c.c:473 elf32-m32r.c:3090
 #: elf32-m68hc1x.c:1208 elf32-mep.c:535 elf32-metag.c:1992
 #: elf32-microblaze.c:1560 elf32-moxie.c:282 elf32-ms1.c:371 elf32-msp430.c:507
-#: elf32-mt.c:395 elf32-nds32.c:4927 elf32-openrisc.c:385 elf32-or1k.c:1263
+#: elf32-mt.c:395 elf32-nds32.c:4926 elf32-openrisc.c:385 elf32-or1k.c:1263
 #: elf32-score.c:2739 elf32-score7.c:2589 elf32-spu.c:5045 elf32-tilepro.c:3670
 #: elf32-v850.c:1679 elf32-xstormy16.c:914 elf64-mmix.c:1503
 msgid "internal error: out of range error"
@@ -695,16 +695,16 @@ msgstr ""
 #: elf32-h8300.c:498 elf32-i860.c:1182 elf32-iq2000.c:624 elf32-lm32.c:1164
 #: elf32-m32c.c:477 elf32-m32r.c:3094 elf32-m68hc1x.c:1212 elf32-mep.c:539
 #: elf32-metag.c:1996 elf32-microblaze.c:1564 elf32-moxie.c:286
-#: elf32-msp430.c:511 elf32-nds32.c:4931 elf32-openrisc.c:389 elf32-or1k.c:1267
+#: elf32-msp430.c:511 elf32-nds32.c:4930 elf32-openrisc.c:389 elf32-or1k.c:1267
 #: elf32-score.c:2743 elf32-score7.c:2593 elf32-spu.c:5049 elf32-tilepro.c:3674
-#: elf32-v850.c:1683 elf32-xstormy16.c:918 elf64-mmix.c:1507 elfxx-mips.c:7216
+#: elf32-v850.c:1683 elf32-xstormy16.c:918 elf64-mmix.c:1507 elfxx-mips.c:7217
 msgid "internal error: unsupported relocation error"
 msgstr ""
 
 #: elf-m10200.c:423 elf-m10300.c:1533 elf32-arm.c:4248 elf32-cr16.c:1492
 #: elf32-cr16c.c:788 elf32-crx.c:923 elf32-d10v.c:553 elf32-h8300.c:502
 #: elf32-lm32.c:1168 elf32-m32r.c:3098 elf32-m68hc1x.c:1216
-#: elf32-microblaze.c:1568 elf32-nds32.c:4935 elf32-score.c:2747
+#: elf32-microblaze.c:1568 elf32-nds32.c:4934 elf32-score.c:2747
 #: elf32-score7.c:2597 elf32-spu.c:5053
 msgid "internal error: dangerous error"
 msgstr ""
@@ -716,7 +716,7 @@ msgstr ""
 #: elf32-iq2000.c:632 elf32-lm32.c:1172 elf32-m32c.c:485 elf32-m32r.c:3102
 #: elf32-m68hc1x.c:1220 elf32-mep.c:547 elf32-metag.c:2004
 #: elf32-microblaze.c:1572 elf32-moxie.c:294 elf32-ms1.c:379 elf32-msp430.c:519
-#: elf32-mt.c:403 elf32-nds32.c:4939 elf32-openrisc.c:397 elf32-or1k.c:1275
+#: elf32-mt.c:403 elf32-nds32.c:4938 elf32-openrisc.c:397 elf32-or1k.c:1275
 #: elf32-score.c:2756 elf32-score7.c:2601 elf32-spu.c:5057 elf32-tilepro.c:3682
 #: elf32-v850.c:1703 elf32-xstormy16.c:926 elf64-mmix.c:1515
 msgid "internal error: unknown error"
@@ -918,7 +918,7 @@ msgstr ""
 #. containing valid data.
 #: elf32-arm.c:4596 elf32-bfin.c:4973 elf32-cris.c:3221 elf32-m68hc1x.c:1351
 #: elf32-m68k.c:415 elf32-score.c:4015 elf32-score7.c:3915 elf32-vax.c:530
-#: elf32-xgate.c:674 elfxx-mips.c:9920 elfnn-aarch64.c:4689
+#: elf32-xgate.c:674 elfxx-mips.c:9925 elfnn-aarch64.c:4689
 #, c-format
 msgid "private flags = %lx:"
 msgstr ""
@@ -1385,11 +1385,11 @@ msgstr ""
 msgid "%s: uses diff. e_flags (0x%lx) fields than prev. modules (0x%lx)"
 msgstr ""
 
-#: elf32-lm32.c:698 elf32-nios2.c:1120
+#: elf32-lm32.c:698 elf32-nios2.c:1121
 msgid "global pointer relative relocation when _gp not defined"
 msgstr ""
 
-#: elf32-lm32.c:753 elf32-nios2.c:1561
+#: elf32-lm32.c:753 elf32-nios2.c:1583
 msgid "global pointer relative address out of range"
 msgstr ""
 
@@ -1414,7 +1414,7 @@ msgstr ""
 msgid "%B: Instruction set mismatch with previous modules"
 msgstr ""
 
-#: elf32-m32r.c:3575 elf32-nds32.c:5659
+#: elf32-m32r.c:3575 elf32-nds32.c:5658
 #, c-format
 msgid "private flags = %lx"
 msgstr ""
@@ -1471,7 +1471,7 @@ msgstr ""
 msgid "%B: linking files compiled for HCS12 with others compiled for HC12"
 msgstr ""
 
-#: elf32-m68hc1x.c:1326 elf32-ppc.c:3578 elf64-sparc.c:698 elfxx-mips.c:9882
+#: elf32-m68hc1x.c:1326 elf32-ppc.c:3578 elf64-sparc.c:698 elfxx-mips.c:9887
 msgid "%B: uses different e_flags (0x%lx) fields than previous modules (0x%lx)"
 msgstr ""
 
@@ -1603,145 +1603,145 @@ msgstr ""
 msgid "Linking mips16 objects into %s format is not supported"
 msgstr ""
 
-#: elf32-nds32.c:2928
+#: elf32-nds32.c:2929
 msgid "error: Cannot find symbol: _SDA_BASE_."
 msgstr ""
 
-#: elf32-nds32.c:4150
+#: elf32-nds32.c:4149
 msgid "%B: error: unknown relocation type %d."
 msgstr ""
 
-#: elf32-nds32.c:4599
+#: elf32-nds32.c:4598
 #, c-format
 msgid "%s: warning: cannot deal R_NDS32_25_ABS_RELA in shared mode."
 msgstr ""
 
-#: elf32-nds32.c:4731
+#: elf32-nds32.c:4730
 msgid "%B: warning: unaligned access to GOT entry."
 msgstr ""
 
-#: elf32-nds32.c:4773
+#: elf32-nds32.c:4772
 msgid "%B: warning: relocate SDA_BASE failed."
 msgstr ""
 
-#: elf32-nds32.c:4794
+#: elf32-nds32.c:4793
 msgid "%B(%A): warning: unaligned small data access of type %d."
 msgstr ""
 
-#: elf32-nds32.c:5469
+#: elf32-nds32.c:5468
 msgid ""
 "%B: ISR vector size mismatch with previous modules, previous %u-byte, "
 "current %u-byte"
 msgstr ""
 
-#: elf32-nds32.c:5512
+#: elf32-nds32.c:5511
 msgid "%B: warning: Endian mismatch with previous modules."
 msgstr ""
 
-#: elf32-nds32.c:5522
+#: elf32-nds32.c:5521
 msgid ""
 "%B: warning: Older version of object file encountered, Please recompile with "
 "current tool chain."
 msgstr ""
 
-#: elf32-nds32.c:5600
+#: elf32-nds32.c:5599
 msgid "%B: error: ABI mismatch with previous modules."
 msgstr ""
 
-#: elf32-nds32.c:5611
+#: elf32-nds32.c:5610
 msgid "%B: error: Instruction set mismatch with previous modules."
 msgstr ""
 
-#: elf32-nds32.c:5635
+#: elf32-nds32.c:5634
 msgid "%B: warning: Incompatible elf-versions %s and  %s."
 msgstr ""
 
-#: elf32-nds32.c:5665
+#: elf32-nds32.c:5664
 #, c-format
 msgid ": n1 instructions"
 msgstr ""
 
-#: elf32-nds32.c:5668
+#: elf32-nds32.c:5667
 #, c-format
 msgid ": n1h instructions"
 msgstr ""
 
-#: elf32-nds32.c:8243
+#: elf32-nds32.c:8242
 msgid "%B: %s\n"
 msgstr ""
 
-#: elf32-nds32.c:8546
+#: elf32-nds32.c:8545
 msgid ""
 "%B(%A): warning: relax is suppressed for sections of alignment %d-bytes > 4-"
 "byte."
 msgstr ""
 
-#: elf32-nds32.c:8602
+#: elf32-nds32.c:8601
 msgid "%B: error: Cannot set _ITB_BASE_"
 msgstr ""
 
-#: elf32-nds32.c:11511
+#: elf32-nds32.c:11510
 msgid "%B: Nested OMIT_FP in %A."
 msgstr ""
 
-#: elf32-nds32.c:11528
+#: elf32-nds32.c:11527
 msgid "%B: Unmatched OMIT_FP in %A."
 msgstr ""
 
-#: elf32-nds32.c:13498
+#: elf32-nds32.c:13497
 msgid "Linker: cannot init ex9 hash table error \n"
 msgstr ""
 
-#: elf32-nds32.c:13939 elf32-nds32.c:13956
+#: elf32-nds32.c:13938 elf32-nds32.c:13955
 msgid "Linker: error cannot fixed ex9 relocation \n"
 msgstr ""
 
-#: elf32-nds32.c:14176
+#: elf32-nds32.c:14175
 #, c-format
 msgid ""
 "%s: warning: unaligned small data access. For entry: {%d, %d, %d}, addr = "
 "0x%x, align = 0x%x."
 msgstr ""
 
-#: elf32-nds32.c:14209
+#: elf32-nds32.c:14208
 msgid "%P%F: failed creating ex9.it %s hash table: %E\n"
 msgstr ""
 
-#: elf32-nios2.c:1793
+#: elf32-nios2.c:1813
 #, c-format
 msgid ""
 "global pointer relative relocation at address 0x%08x when _gp not defined\n"
 msgstr ""
 
-#: elf32-nios2.c:1810
+#: elf32-nios2.c:1833
 #, c-format
 msgid ""
 "Unable to reach %s (at 0x%08x) from the global pointer (at 0x%08x) because "
 "the offset (%d) is out of the allowed range, -32678 to 32767.\n"
 msgstr ""
 
-#: elf32-nios2.c:2260
+#: elf32-nios2.c:2284
 msgid ""
 "%B(%A+0x%lx): R_NIOS2_TLS_LE16 relocation not permitted in shared object"
 msgstr ""
 
-#: elf32-nios2.c:2388
+#: elf32-nios2.c:2421
 msgid "relocation out of range"
 msgstr ""
 
-#: elf32-nios2.c:2393 elf32-tic6x.c:2740 elfnn-aarch64.c:4504
+#: elf32-nios2.c:2426 elf32-tic6x.c:2740 elfnn-aarch64.c:4504
 msgid "unsupported relocation"
 msgstr ""
 
-#: elf32-nios2.c:2398 elf32-tic6x.c:2744
+#: elf32-nios2.c:2431 elf32-tic6x.c:2744
 msgid "dangerous relocation"
 msgstr ""
 
-#: elf32-nios2.c:2403 elf32-tic6x.c:2748 elfnn-aarch64.c:4512
+#: elf32-nios2.c:2436 elf32-tic6x.c:2748 elfnn-aarch64.c:4512
 msgid "unknown error"
 msgstr ""
 
-#: elf32-nios2.c:3395
+#: elf32-nios2.c:3444
 #, c-format
 msgid "dynamic variable `%s' is zero size"
 msgstr ""
@@ -1929,7 +1929,7 @@ msgstr ""
 msgid " [fix dep]"
 msgstr ""
 
-#: elf32-score.c:4064 elf32-score7.c:3966 elfxx-mips.c:9795
+#: elf32-score.c:4064 elf32-score7.c:3966 elfxx-mips.c:9800
 msgid "%B: warning: linking PIC files with non-PIC files"
 msgstr ""
 
@@ -2891,153 +2891,153 @@ msgstr ""
 msgid "static procedure (no name)"
 msgstr ""
 
-#: elfxx-mips.c:4375
+#: elfxx-mips.c:4376
 msgid "%B: %A+0x%lx: jump to stub routine which is not jal"
 msgstr ""
 
-#: elfxx-mips.c:4995 elfxx-mips.c:5216
+#: elfxx-mips.c:4996 elfxx-mips.c:5217
 msgid "%B: Warning: bad `%s' option size %u smaller than its header"
 msgstr ""
 
-#: elfxx-mips.c:5968
+#: elfxx-mips.c:5969
 msgid "%B: Malformed reloc detected for section %s"
 msgstr ""
 
-#: elfxx-mips.c:6044
+#: elfxx-mips.c:6045
 msgid "%B: CALL16 reloc at 0x%lx not against global symbol"
 msgstr ""
 
-#: elfxx-mips.c:9379
+#: elfxx-mips.c:9384
 #, c-format
 msgid "%s: illegal section name `%s'"
 msgstr ""
 
-#: elfxx-mips.c:9714
+#: elfxx-mips.c:9719
 msgid "%B: endianness incompatible with that of the selected emulation"
 msgstr ""
 
-#: elfxx-mips.c:9726
+#: elfxx-mips.c:9731
 msgid "%B: ABI is incompatible with that of the selected emulation"
 msgstr ""
 
-#: elfxx-mips.c:9812
+#: elfxx-mips.c:9817
 msgid "%B: linking 32-bit code with 64-bit code"
 msgstr ""
 
-#: elfxx-mips.c:9840
+#: elfxx-mips.c:9845
 msgid "%B: linking %s module with previous %s modules"
 msgstr ""
 
-#: elfxx-mips.c:9861
+#: elfxx-mips.c:9866
 msgid "%B: ABI mismatch: linking %s module with previous %s modules"
 msgstr ""
 
-#: elfxx-mips.c:9923
+#: elfxx-mips.c:9928
 #, c-format
 msgid " [abi=O32]"
 msgstr ""
 
-#: elfxx-mips.c:9925
+#: elfxx-mips.c:9930
 #, c-format
 msgid " [abi=O64]"
 msgstr ""
 
-#: elfxx-mips.c:9927
+#: elfxx-mips.c:9932
 #, c-format
 msgid " [abi=EABI32]"
 msgstr ""
 
-#: elfxx-mips.c:9929
+#: elfxx-mips.c:9934
 #, c-format
 msgid " [abi=EABI64]"
 msgstr ""
 
-#: elfxx-mips.c:9931
+#: elfxx-mips.c:9936
 #, c-format
 msgid " [abi unknown]"
 msgstr ""
 
-#: elfxx-mips.c:9933
+#: elfxx-mips.c:9938
 #, c-format
 msgid " [abi=N32]"
 msgstr ""
 
-#: elfxx-mips.c:9935
+#: elfxx-mips.c:9940
 #, c-format
 msgid " [abi=64]"
 msgstr ""
 
-#: elfxx-mips.c:9937
+#: elfxx-mips.c:9942
 #, c-format
 msgid " [no abi set]"
 msgstr ""
 
-#: elfxx-mips.c:9940
+#: elfxx-mips.c:9945
 #, c-format
 msgid " [mips1]"
 msgstr ""
 
-#: elfxx-mips.c:9942
+#: elfxx-mips.c:9947
 #, c-format
 msgid " [mips2]"
 msgstr ""
 
-#: elfxx-mips.c:9944
+#: elfxx-mips.c:9949
 #, c-format
 msgid " [mips3]"
 msgstr ""
 
-#: elfxx-mips.c:9946
+#: elfxx-mips.c:9951
 #, c-format
 msgid " [mips4]"
 msgstr ""
 
-#: elfxx-mips.c:9948
+#: elfxx-mips.c:9953
 #, c-format
 msgid " [mips5]"
 msgstr ""
 
-#: elfxx-mips.c:9950
+#: elfxx-mips.c:9955
 #, c-format
 msgid " [mips32]"
 msgstr ""
 
-#: elfxx-mips.c:9952
+#: elfxx-mips.c:9957
 #, c-format
 msgid " [mips64]"
 msgstr ""
 
-#: elfxx-mips.c:9954
+#: elfxx-mips.c:9959
 #, c-format
 msgid " [mips32r2]"
 msgstr ""
 
-#: elfxx-mips.c:9956
+#: elfxx-mips.c:9961
 #, c-format
 msgid " [mips64r2]"
 msgstr ""
 
-#: elfxx-mips.c:9958
+#: elfxx-mips.c:9963
 #, c-format
 msgid " [unknown ISA]"
 msgstr ""
 
-#: elfxx-mips.c:9961
+#: elfxx-mips.c:9966
 #, c-format
 msgid " [mdmx]"
 msgstr ""
 
-#: elfxx-mips.c:9964
+#: elfxx-mips.c:9969
 #, c-format
 msgid " [mips16]"
 msgstr ""
 
-#: elfxx-mips.c:9967
+#: elfxx-mips.c:9972
 #, c-format
 msgid " [32bitmode]"
 msgstr ""
 
-#: elfxx-mips.c:9969
+#: elfxx-mips.c:9974
 #, c-format
 msgid " [not 32bitmode]"
 msgstr ""
@@ -3460,7 +3460,7 @@ msgstr ""
 msgid "%B(%A+0x%lx): Stabs entry has invalid string index."
 msgstr ""
 
-#: syms.c:1052
+#: syms.c:1050
 msgid "Unsupported .stab relocation"
 msgstr ""
 

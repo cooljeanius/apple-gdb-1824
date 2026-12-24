@@ -45,29 +45,29 @@
 
 /* Forward declarations.  */
 static bfd_reloc_status_type nios2_elf32_ignore_reloc
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_hi16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_lo16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_hiadj16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_pcrel_lo16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_pcrel_hiadj16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_pcrel16_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_call26_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_gprel_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_ujmp_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_cjmp_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nios2_elf32_callr_relocate
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 
 /* Target vector.  */
 extern const bfd_target bfd_elf32_littlenios2_vec;
@@ -922,9 +922,9 @@ nios2_grok_psinfo(bfd *abfd, Elf_Internal_Note *note)
 
   {
     char *command = elf_tdata(abfd)->core_command;
-    int n = strlen(command);
+    size_t n = strlen(command);
 
-    if (0 < n && command[n - 1] == ' ')
+    if ((n > 0UL) && command[n - 1] == ' ')
       command[n - 1] = '\0';
   }
 
@@ -933,26 +933,27 @@ nios2_grok_psinfo(bfd *abfd, Elf_Internal_Note *note)
 
 /* Create an entry in a Nios II ELF linker hash table.  */
 static struct bfd_hash_entry *
-link_hash_newfunc (struct bfd_hash_entry *entry,
-		   struct bfd_hash_table *table, const char *string)
+link_hash_newfunc(struct bfd_hash_entry *entry,
+		  struct bfd_hash_table *table, const char *string)
 {
   /* Allocate the structure if it has not already been allocated by a
      subclass.  */
   if (entry == NULL)
     {
-      entry = bfd_hash_allocate (table,
-				 sizeof (struct elf32_nios2_link_hash_entry));
+      entry =
+	((struct bfd_hash_entry *)
+	 bfd_hash_allocate(table, sizeof(struct elf32_nios2_link_hash_entry)));
       if (entry == NULL)
 	return entry;
     }
 
   /* Call the allocation method of the superclass.  */
-  entry = _bfd_elf_link_hash_newfunc (entry, table, string);
+  entry = _bfd_elf_link_hash_newfunc(entry, table, string);
   if (entry)
     {
       struct elf32_nios2_link_hash_entry *eh;
 
-      eh = (struct elf32_nios2_link_hash_entry *) entry;
+      eh = (struct elf32_nios2_link_hash_entry *)entry;
       eh->dyn_relocs = NULL;
       eh->tls_type = GOT_UNKNOWN;
       eh->got_types_used = 0;
@@ -964,31 +965,31 @@ link_hash_newfunc (struct bfd_hash_entry *entry,
 /* Implement bfd_elf32_bfd_reloc_type_lookup:
    Given a BFD reloc type, return a howto structure.  */
 static reloc_howto_type *
-nios2_elf32_bfd_reloc_type_lookup (bfd *abfd ATTRIBUTE_UNUSED,
-				   bfd_reloc_code_real_type code)
+nios2_elf32_bfd_reloc_type_lookup(bfd *abfd ATTRIBUTE_UNUSED,
+				  bfd_reloc_code_real_type code)
 {
   int i;
   for (i = 0;
-       i < (int) (sizeof (nios2_reloc_map) / sizeof (struct elf_reloc_map));
+       i < (int)(sizeof(nios2_reloc_map) / sizeof(struct elf_reloc_map));
        ++i)
     if (nios2_reloc_map[i].bfd_val == code)
-      return &elf_nios2_howto_table_rel[(int) nios2_reloc_map[i].elf_val];
+      return &elf_nios2_howto_table_rel[(int)nios2_reloc_map[i].elf_val];
   return NULL;
 }
 
 /* Implement bfd_elf32_bfd_reloc_name_lookup:
    Given a reloc name, return a howto structure.  */
-static reloc_howto_type *
-nios2_elf32_bfd_reloc_name_lookup (bfd *abfd ATTRIBUTE_UNUSED,
-				   const char *r_name)
+static reloc_howto_type * ATTRIBUTE_USED
+nios2_elf32_bfd_reloc_name_lookup(bfd *abfd ATTRIBUTE_UNUSED,
+				  const char *r_name)
 {
   unsigned int i;
   for (i = 0;
-       i < (sizeof (elf_nios2_howto_table_rel)
-	    / sizeof (elf_nios2_howto_table_rel[0]));
+       i < (sizeof(elf_nios2_howto_table_rel)
+	    / sizeof(elf_nios2_howto_table_rel[0]));
        i++)
     if (elf_nios2_howto_table_rel[i].name
-	&& strcasecmp (elf_nios2_howto_table_rel[i].name, r_name) == 0)
+	&& strcasecmp(elf_nios2_howto_table_rel[i].name, r_name) == 0)
       return &elf_nios2_howto_table_rel[i];
 
   return NULL;	
@@ -997,13 +998,13 @@ nios2_elf32_bfd_reloc_name_lookup (bfd *abfd ATTRIBUTE_UNUSED,
 /* Implement elf_info_to_howto:
    Given a ELF32 relocation, fill in a arelent structure.  */
 static void
-nios2_elf32_info_to_howto (bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
-			   Elf_Internal_Rela *dst)
+nios2_elf32_info_to_howto(bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
+			  Elf_Internal_Rela *dst)
 {
   unsigned int r_type;
 
-  r_type = ELF32_R_TYPE (dst->r_info);
-  BFD_ASSERT (r_type < R_NIOS2_ILLEGAL);
+  r_type = ELF32_R_TYPE(dst->r_info);
+  BFD_ASSERT(r_type < R_NIOS2_ILLEGAL);
   cache_ptr->howto = &elf_nios2_howto_table_rel[r_type];
 }
 
@@ -1011,44 +1012,44 @@ nios2_elf32_info_to_howto (bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
    when resolving @dtpoff relocation.
    This is PT_TLS segment p_vaddr.  */
 static bfd_vma
-dtpoff_base (struct bfd_link_info *info)
+dtpoff_base(struct bfd_link_info *info)
 {
   /* If tls_sec is NULL, we should have signalled an error already.  */
-  if (elf_hash_table (info)->tls_sec == NULL)
+  if (elf_hash_table(info)->tls_sec == NULL)
     return 0;
-  return elf_hash_table (info)->tls_sec->vma;
+  return elf_hash_table(info)->tls_sec->vma;
 }
 
 /* Return the relocation value for @tpoff relocation
    if STT_TLS virtual address is ADDRESS.  */
 static bfd_vma
-tpoff (struct bfd_link_info *info, bfd_vma address)
+tpoff(struct bfd_link_info *info, bfd_vma address)
 {
-  struct elf_link_hash_table *htab = elf_hash_table (info);
+  struct elf_link_hash_table *htab = elf_hash_table(info);
 
   /* If tls_sec is NULL, we should have signalled an error already.  */
   if (htab->tls_sec == NULL)
     return 0;
-  return address - htab->tls_sec->vma;
+  return (address - htab->tls_sec->vma);
 }
 
 /* Set the GP value for OUTPUT_BFD.  Returns FALSE if this is a
    dangerous relocation.  */
 static bfd_boolean
-nios2_elf_assign_gp (bfd *output_bfd, bfd_vma *pgp, struct bfd_link_info *info)
+nios2_elf_assign_gp(bfd *output_bfd, bfd_vma *pgp, struct bfd_link_info *info)
 {
 
   bfd_boolean gp_found;
   struct bfd_hash_entry *h;
   struct bfd_link_hash_entry *lh;
 
-  /* If we've already figured out what GP will be, just return it. */
-  *pgp = _bfd_get_gp_value (output_bfd);
+  /* If we have already figured out what GP will be, just return it. */
+  *pgp = _bfd_get_gp_value(output_bfd);
   if (*pgp)
     return TRUE;
 
-  h = bfd_hash_lookup (&info->hash->table, "_gp", FALSE, FALSE);
-  lh = (struct bfd_link_hash_entry *) h;
+  h = bfd_hash_lookup(&info->hash->table, "_gp", FALSE, FALSE);
+  lh = (struct bfd_link_hash_entry *)h;
 lookup:
   if (lh)
     {
@@ -1067,11 +1068,11 @@ lookup:
 	case bfd_link_hash_indirect:
 	case bfd_link_hash_warning:
 	  lh = lh->u.i.link;
-	  /* @@FIXME  ignoring warning for now */
+	  /* @@FIXME: ignoring warning for now */
 	  goto lookup;
 	case bfd_link_hash_new:
 	default:
-	  abort ();
+	  abort();
 	}
     }
   else
@@ -1081,11 +1082,11 @@ lookup:
     {
       /* Only get the error once. */
       *pgp = 4;
-      _bfd_set_gp_value (output_bfd, *pgp);
+      _bfd_set_gp_value(output_bfd, *pgp);
       return FALSE;
     }
 
-  _bfd_set_gp_value (output_bfd, *pgp);
+  _bfd_set_gp_value(output_bfd, *pgp);
 
   return TRUE;
 }
@@ -1096,28 +1097,28 @@ lookup:
    symbol value for an external symbol if we are producing relocatable
    output.  */
 static bfd_reloc_status_type
-nios2_elf_final_gp (bfd *output_bfd, asymbol *symbol, bfd_boolean relocatable, 
-		    char **error_message, bfd_vma *pgp)
+nios2_elf_final_gp(bfd *output_bfd, asymbol *symbol, bfd_boolean relocatable,
+		   const char **error_message, bfd_vma *pgp)
 {
-  if (bfd_is_und_section (symbol->section) && !relocatable)
+  if (bfd_is_und_section(symbol->section) && !relocatable)
     {
       *pgp = 0;
       return bfd_reloc_undefined;
     }
 
-  *pgp = _bfd_get_gp_value (output_bfd);
+  *pgp = _bfd_get_gp_value(output_bfd);
   if (*pgp == 0 && (!relocatable || (symbol->flags & BSF_SECTION_SYM) != 0))
     {
       if (relocatable)
 	{
 	  /* Make up a value.  */
-	  *pgp = symbol->section->output_section->vma + 0x4000;
-	  _bfd_set_gp_value (output_bfd, *pgp);
+	  *pgp = (symbol->section->output_section->vma + 0x4000);
+	  _bfd_set_gp_value(output_bfd, *pgp);
 	}
       else
 	{
-	  *error_message
-	    = (char *) _("global pointer relative relocation when _gp not defined");
+	  *error_message =
+	    (char *)_("global pointer relative relocation when _gp not defined");
 	  return bfd_reloc_dangerous;
 	}
     }
@@ -1130,187 +1131,197 @@ nios2_elf_final_gp (bfd *output_bfd, asymbol *symbol, bfd_boolean relocatable,
    a signed add. This means that the high halfword needs to be adjusted to
    compensate for the sign bit of the low halfword. This function returns the
    adjusted high halfword for a given 32-bit constant.  */
-static
-bfd_vma hiadj (bfd_vma symbol_value)
+static bfd_vma
+hiadj(bfd_vma symbol_value)
 {
-  return ((symbol_value + 0x8000) >> 16) & 0xffff;
+  return (((symbol_value + 0x8000) >> 16) & 0xffff);
 }
 
 /* Do the relocations that require special handling.  */
 static bfd_reloc_status_type
-nios2_elf32_do_hi16_relocate (bfd *abfd, reloc_howto_type *howto, 
-			      asection *input_section,
-			      bfd_byte *data, bfd_vma offset, 
-			      bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_hi16_relocate(bfd *abfd, reloc_howto_type *howto,
+			     asection *input_section,
+			     bfd_byte *data, bfd_vma offset,
+			     bfd_vma symbol_value, bfd_vma addend)
 {
-  symbol_value = symbol_value + addend;
-  addend = 0;
-  symbol_value = (symbol_value >> 16) & 0xffff;
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  symbol_value = (symbol_value + addend);
+  addend = 0UL;
+  symbol_value = ((symbol_value >> 16) & 0xffff);
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_lo16_relocate (bfd *abfd, reloc_howto_type *howto,
-			      asection *input_section,
-			      bfd_byte *data, bfd_vma offset, 
-			      bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_lo16_relocate(bfd *abfd, reloc_howto_type *howto,
+			     asection *input_section,
+			     bfd_byte *data, bfd_vma offset,
+			     bfd_vma symbol_value, bfd_vma addend)
 {
-  symbol_value = symbol_value + addend;
-  addend = 0;
-  symbol_value = symbol_value & 0xffff;
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  symbol_value = (symbol_value + addend);
+  addend = 0UL;
+  symbol_value = (symbol_value & 0xffff);
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_hiadj16_relocate (bfd *abfd, reloc_howto_type *howto,
-				 asection *input_section,
-				 bfd_byte *data, bfd_vma offset,
-				 bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_hiadj16_relocate(bfd *abfd, reloc_howto_type *howto,
+				asection *input_section,
+				bfd_byte *data, bfd_vma offset,
+				bfd_vma symbol_value, bfd_vma addend)
 {
-  symbol_value = symbol_value + addend;
-  addend = 0;
+  symbol_value = (symbol_value + addend);
+  addend = 0UL;
   symbol_value = hiadj(symbol_value);
-  return _bfd_final_link_relocate (howto, abfd, input_section, data, offset,
-				   symbol_value, addend);
+  return _bfd_final_link_relocate(howto, abfd, input_section, data, offset,
+				  symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_pcrel_lo16_relocate (bfd *abfd, reloc_howto_type *howto,
-				    asection *input_section,
-				    bfd_byte *data, bfd_vma offset,
-				    bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_pcrel_lo16_relocate(bfd *abfd, reloc_howto_type *howto,
+				   asection *input_section,
+				   bfd_byte *data, bfd_vma offset,
+				   bfd_vma symbol_value, bfd_vma addend)
 {
-  symbol_value = symbol_value + addend;
-  addend = 0;
-  symbol_value = symbol_value & 0xffff;
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  symbol_value = (symbol_value + addend);
+  addend = 0UL;
+  symbol_value = (symbol_value & 0xffff);
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_pcrel_hiadj16_relocate (bfd *abfd, reloc_howto_type *howto,
-				       asection *input_section,
-				       bfd_byte *data, bfd_vma offset,
-				       bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_pcrel_hiadj16_relocate(bfd *abfd, reloc_howto_type *howto,
+				      asection *input_section,
+				      bfd_byte *data, bfd_vma offset,
+				      bfd_vma symbol_value, bfd_vma addend)
 {
-  symbol_value = symbol_value + addend;
+  symbol_value = (symbol_value + addend);
   symbol_value -= (input_section->output_section->vma
 		   + input_section->output_offset);
   symbol_value -= offset;
-  addend = 0;
+  addend = 0UL;
   symbol_value = hiadj(symbol_value);
-  return _bfd_final_link_relocate (howto, abfd, input_section, data, offset,
-				   symbol_value, addend);
+  return _bfd_final_link_relocate(howto, abfd, input_section, data, offset,
+				  symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_pcrel16_relocate (bfd *abfd, reloc_howto_type *howto,
-				 asection *input_section,
-				 bfd_byte *data, bfd_vma offset, 
-				 bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_pcrel16_relocate(bfd *abfd, reloc_howto_type *howto,
+				asection *input_section,
+				bfd_byte *data, bfd_vma offset,
+				bfd_vma symbol_value, bfd_vma addend)
 {
   /* NIOS2 pc relative relocations are relative to the next 32-bit instruction 
      so we need to subtract 4 before doing a final_link_relocate. */
-  symbol_value = symbol_value + addend - 4;
-  addend = 0;
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  symbol_value = (symbol_value + addend - 4UL);
+  addend = 0UL;
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_call26_relocate (bfd *abfd, reloc_howto_type *howto,
-				asection *input_section,
-				bfd_byte *data, bfd_vma offset, 
-				bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_call26_relocate(bfd *abfd, reloc_howto_type *howto,
+			       asection *input_section,
+			       bfd_byte *data, bfd_vma offset,
+			       bfd_vma symbol_value, bfd_vma addend)
 {
   /* Check that the relocation is in the same page as the current address.  */
   if (((symbol_value + addend) & 0xf0000000)
       != ((input_section->output_section->vma + offset) & 0xf0000000))
     return bfd_reloc_overflow;
 
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_gprel_relocate (bfd *abfd, reloc_howto_type *howto,
-			       asection *input_section,
-			       bfd_byte *data, bfd_vma offset, 
-			       bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_gprel_relocate(bfd *abfd, reloc_howto_type *howto,
+			      asection *input_section,
+			      bfd_byte *data, bfd_vma offset,
+			      bfd_vma symbol_value, bfd_vma addend)
 {
   /* Because we need the output_bfd, the special handling is done
      in nios2_elf32_relocate_section or in nios2_elf32_gprel_relocate.  */
-  return _bfd_final_link_relocate (howto, abfd, input_section,
-				   data, offset, symbol_value, addend);
+  return _bfd_final_link_relocate(howto, abfd, input_section,
+				  data, offset, symbol_value, addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_ujmp_relocate (bfd *abfd, reloc_howto_type *howto,
-			      asection *input_section,
-			      bfd_byte *data, bfd_vma offset, 
-			      bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_ujmp_relocate(bfd *abfd, reloc_howto_type *howto,
+			     asection *input_section,
+			     bfd_byte *data, bfd_vma offset,
+			     bfd_vma symbol_value, bfd_vma addend)
 {
   bfd_vma symbol_lo16, symbol_hi16;
   bfd_reloc_status_type r;
-  symbol_value = symbol_value + addend;
+  symbol_value = (symbol_value + addend);
   addend = 0;
-  symbol_hi16 = (symbol_value >> 16) & 0xffff;
-  symbol_lo16 = symbol_value & 0xffff;
+  symbol_hi16 = ((symbol_value >> 16) & 0xffff);
+  symbol_lo16 = (symbol_value & 0xffff);
 
-  r = _bfd_final_link_relocate (howto, abfd, input_section,
-				data, offset, symbol_hi16, addend);
+  r = _bfd_final_link_relocate(howto, abfd, input_section,
+			       data, offset, symbol_hi16, addend);
 
   if (r == bfd_reloc_ok)
-    return _bfd_final_link_relocate (howto, abfd, input_section,
-				     data, offset + 4, symbol_lo16, addend);
+    return _bfd_final_link_relocate(howto, abfd, input_section,
+				    data, (offset + 4), symbol_lo16, addend);
 
   return r;
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_cjmp_relocate (bfd *abfd, reloc_howto_type *howto,
-			      asection *input_section,
-			      bfd_byte *data, bfd_vma offset, 
-			      bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_cjmp_relocate(bfd *abfd, reloc_howto_type *howto,
+			     asection *input_section,
+			     bfd_byte *data, bfd_vma offset,
+			     bfd_vma symbol_value, bfd_vma addend)
 {
   bfd_vma symbol_lo16, symbol_hi16;
   bfd_reloc_status_type r;
-  symbol_value = symbol_value + addend;
+  symbol_value = (symbol_value + addend);
   addend = 0;
-  symbol_hi16 = (symbol_value >> 16) & 0xffff;
-  symbol_lo16 = symbol_value & 0xffff;
+  symbol_hi16 = ((symbol_value >> 16) & 0xffff);
+  symbol_lo16 = (symbol_value & 0xffff);
 
-  r = _bfd_final_link_relocate (howto, abfd, input_section,
-				data, offset, symbol_hi16, addend);
+  r = _bfd_final_link_relocate(howto, abfd, input_section,
+			       data, offset, symbol_hi16, addend);
 
   if (r == bfd_reloc_ok)
-    return _bfd_final_link_relocate (howto, abfd, input_section,
-				     data, offset + 4, symbol_lo16, addend);
+    return _bfd_final_link_relocate(howto, abfd, input_section,
+				    data, (offset + 4), symbol_lo16, addend);
 
   return r;
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_do_callr_relocate (bfd *abfd, reloc_howto_type *howto,
-			       asection *input_section,
-			       bfd_byte *data, bfd_vma offset, 
-			       bfd_vma symbol_value, bfd_vma addend)
+nios2_elf32_do_callr_relocate(bfd *abfd, reloc_howto_type *howto,
+			      asection *input_section,
+			      bfd_byte *data, bfd_vma offset,
+			      bfd_vma symbol_value, bfd_vma addend)
 {
   bfd_vma symbol_lo16, symbol_hi16;
   bfd_reloc_status_type r;
-  symbol_value = symbol_value + addend;
+  symbol_value = (symbol_value + addend);
   addend = 0;
-  symbol_hi16 = (symbol_value >> 16) & 0xffff;
-  symbol_lo16 = symbol_value & 0xffff;
+  symbol_hi16 = ((symbol_value >> 16) & 0xffff);
+  symbol_lo16 = (symbol_value & 0xffff);
 
-  r = _bfd_final_link_relocate (howto, abfd, input_section,
-				data, offset, symbol_hi16, addend);
+  r = _bfd_final_link_relocate(howto, abfd, input_section,
+			       data, offset, symbol_hi16, addend);
 
   if (r == bfd_reloc_ok)
-    return _bfd_final_link_relocate (howto, abfd, input_section,
-				     data, offset + 4, symbol_lo16, addend);
+    return _bfd_final_link_relocate(howto, abfd, input_section,
+				    data, (offset + 4), symbol_lo16, addend);
 
   return r;
 }
@@ -1320,25 +1331,25 @@ nios2_elf32_do_callr_relocate (bfd *abfd, reloc_howto_type *howto,
 /* This is for relocations used only when relaxing to ensure
    changes in size of section don't screw up .align.  */
 static bfd_reloc_status_type
-nios2_elf32_ignore_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
-			  asymbol *symbol ATTRIBUTE_UNUSED, 
-			  void *data ATTRIBUTE_UNUSED, asection *input_section, 
-			  bfd *output_bfd, 
-			  char **error_message ATTRIBUTE_UNUSED)
+nios2_elf32_ignore_reloc(bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
+			 asymbol *symbol ATTRIBUTE_UNUSED,
+			 void *data ATTRIBUTE_UNUSED, asection *input_section,
+			 bfd *output_bfd, const char **errmsg ATTRIBUTE_UNUSED)
 {
   if (output_bfd != NULL)
     reloc_entry->address += input_section->output_offset;
   return bfd_reloc_ok;
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_hi16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol, 
-			   void *data, asection *input_section, 
-			   bfd *output_bfd, 
-			   char **error_message ATTRIBUTE_UNUSED)
+nios2_elf32_hi16_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			  void *data, asection *input_section,
+			  bfd *output_bfd,
+			  const char **error_message ATTRIBUTE_UNUSED)
 {
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
       && (symbol->flags & BSF_SECTION_SYM) == 0
       && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
     {
@@ -1350,23 +1361,24 @@ nios2_elf32_hi16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
     /* FIXME: See bfd_perform_relocation.  Is this right?  */
     return bfd_reloc_continue;
 
-  return nios2_elf32_do_hi16_relocate (abfd, reloc_entry->howto,
-				       input_section,
-				       data, reloc_entry->address,
-				       (symbol->value
-					+ symbol->section->output_section->vma
-					+ symbol->section->output_offset),
-				       reloc_entry->addend);
+  return nios2_elf32_do_hi16_relocate(abfd, reloc_entry->howto,
+				      input_section, (bfd_byte *)data,
+				      reloc_entry->address,
+				      (symbol->value
+				       + symbol->section->output_section->vma
+				       + symbol->section->output_offset),
+				      reloc_entry->addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_lo16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			   void *data, asection *input_section, 
-			   bfd *output_bfd, 
-			   char **error_message ATTRIBUTE_UNUSED)
+nios2_elf32_lo16_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			  void *data, asection *input_section,
+			  bfd *output_bfd,
+			  const char **error_message ATTRIBUTE_UNUSED)
 {
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
       && (symbol->flags & BSF_SECTION_SYM) == 0
       && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
     {
@@ -1378,23 +1390,24 @@ nios2_elf32_lo16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
     /* FIXME: See bfd_perform_relocation.  Is this right?  */
     return bfd_reloc_continue;
 
-  return nios2_elf32_do_lo16_relocate (abfd, reloc_entry->howto,
-				       input_section,
-				       data, reloc_entry->address,
-				       (symbol->value
-					+ symbol->section->output_section->vma
-					+ symbol->section->output_offset),
-				       reloc_entry->addend);
+  return nios2_elf32_do_lo16_relocate(abfd, reloc_entry->howto,
+				      input_section, (bfd_byte *)data,
+				      reloc_entry->address,
+				      (symbol->value
+				       + symbol->section->output_section->vma
+				       + symbol->section->output_offset),
+				      reloc_entry->addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_hiadj16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			      void *data, asection *input_section, 
-			      bfd *output_bfd, 
-			      char **error_message ATTRIBUTE_UNUSED)
+nios2_elf32_hiadj16_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			     void *data, asection *input_section,
+			     bfd *output_bfd,
+			     const char **error_message ATTRIBUTE_UNUSED)
 {
   /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
+  if ((output_bfd != NULL)
       && (symbol->flags & BSF_SECTION_SYM) == 0
       && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
     {
@@ -1406,135 +1419,144 @@ nios2_elf32_hiadj16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
     /* FIXME: See bfd_perform_relocation.  Is this right?  */
     return bfd_reloc_continue;
 
-  return nios2_elf32_do_hiadj16_relocate (abfd, reloc_entry->howto,
-					  input_section,
-					  data, reloc_entry->address,
-					  (symbol->value
-					   + symbol->section->output_section->vma
-					   + symbol->section->output_offset),
-					  reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_pcrel_lo16_relocate (bfd *abfd, arelent *reloc_entry,
-				 asymbol *symbol, void *data,
-				 asection *input_section, bfd *output_bfd,
-				 char **error_message ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_pcrel_lo16_relocate (
-    abfd, reloc_entry->howto, input_section, data, reloc_entry->address,
-    (symbol->value + symbol->section->output_section->vma
-     + symbol->section->output_offset),
-    reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_pcrel_hiadj16_relocate (bfd *abfd, arelent *reloc_entry,
-				    asymbol *symbol, void *data,
-				    asection *input_section, bfd *output_bfd,
-				    char **error_message ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_pcrel_hiadj16_relocate (
-    abfd, reloc_entry->howto, input_section, data, reloc_entry->address,
-    (symbol->value + symbol->section->output_section->vma
-     + symbol->section->output_offset),
-    reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_pcrel16_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			      void *data, asection *input_section, 
-			      bfd *output_bfd, 
-			      char **error_message ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_pcrel16_relocate (abfd, reloc_entry->howto,
-					  input_section,
-					  data, reloc_entry->address,
-					  (symbol->value
-					   + symbol->section->output_section->vma
-					   + symbol->section->output_offset),
-					  reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_call26_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			     void *data, asection *input_section, 
-			     bfd *output_bfd, 
-			     char **error_message ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_call26_relocate (abfd, reloc_entry->howto,
-					 input_section,
-					 data, reloc_entry->address,
+  return nios2_elf32_do_hiadj16_relocate(abfd, reloc_entry->howto,
+					 input_section, (bfd_byte *)data,
+					 reloc_entry->address,
 					 (symbol->value
 					  + symbol->section->output_section->vma
 					  + symbol->section->output_offset),
 					 reloc_entry->addend);
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_gprel_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			    void *data, asection *input_section, 
-			    bfd *output_bfd, char **msg)
+nios2_elf32_pcrel_lo16_relocate(bfd *abfd, arelent *reloc_entry,
+				asymbol *symbol, void *data,
+				asection *input_section, bfd *output_bfd,
+				const char **error_message ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return
+    nios2_elf32_do_pcrel_lo16_relocate(abfd, reloc_entry->howto, input_section,
+				       (bfd_byte *)data, reloc_entry->address,
+				       (symbol->value
+					+ symbol->section->output_section->vma
+					+ symbol->section->output_offset),
+				       reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_pcrel_hiadj16_relocate(bfd *abfd, arelent *reloc_entry,
+				   asymbol *symbol, void *data,
+				   asection *input_section, bfd *output_bfd,
+				   const char **error_message ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return
+    nios2_elf32_do_pcrel_hiadj16_relocate(abfd, reloc_entry->howto,
+					  input_section, (bfd_byte *)data,
+					  reloc_entry->address,
+					  (symbol->value
+					   + symbol->section->output_section->vma
+					   + symbol->section->output_offset),
+					  reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_pcrel16_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			     void *data, asection *input_section,
+			     bfd *output_bfd,
+			     const char **error_message ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return nios2_elf32_do_pcrel16_relocate(abfd, reloc_entry->howto,
+					 input_section, (bfd_byte *)data,
+					 reloc_entry->address,
+					 (symbol->value
+					  + symbol->section->output_section->vma
+					  + symbol->section->output_offset),
+					 reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_call26_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			    void *data, asection *input_section,
+			    bfd *output_bfd,
+			    const char **error_message ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return nios2_elf32_do_call26_relocate(abfd, reloc_entry->howto,
+					input_section, (bfd_byte *)data,
+					reloc_entry->address,
+					(symbol->value
+					 + symbol->section->output_section->vma
+					 + symbol->section->output_offset),
+					reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_gprel_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			   void *data, asection *input_section,
+			   bfd *output_bfd, const char **msg)
 {
   bfd_vma relocation;
   bfd_vma gp;
   bfd_reloc_status_type r;
 
-
   /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
+  if ((output_bfd != NULL)
       && (symbol->flags & BSF_SECTION_SYM) == 0
       && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
     {
@@ -1550,31 +1572,32 @@ nios2_elf32_gprel_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
 		+ symbol->section->output_section->vma
 		+ symbol->section->output_offset);
 
-  /* This assumes we've already cached the _gp symbol.  */
-  r = nios2_elf_final_gp (abfd, symbol, FALSE, msg, &gp);
+  /* This assumes we have already cached the _gp symbol: */
+  r = nios2_elf_final_gp(abfd, symbol, FALSE, msg, &gp);
   if (r == bfd_reloc_ok)
     {
-      relocation = relocation + reloc_entry->addend - gp;
+      relocation = (relocation + reloc_entry->addend - gp);
       reloc_entry->addend = 0;
-      if ((signed) relocation < -32768 || (signed) relocation > 32767)
+      if (((signed int)relocation < -32768) || ((signed int)relocation > 32767))
 	{
 	  *msg = _("global pointer relative address out of range");
 	  r = bfd_reloc_outofrange;
 	}
       else
-	r = nios2_elf32_do_gprel_relocate (abfd, reloc_entry->howto,
-					   input_section,
-					   data, reloc_entry->address,
-					   relocation, reloc_entry->addend);
+	r = nios2_elf32_do_gprel_relocate(abfd, reloc_entry->howto,
+					  input_section, (bfd_byte *)data,
+					  reloc_entry->address, relocation,
+					  reloc_entry->addend);
     }
 
   return r;
 }
 
+/* */
 static bfd_reloc_status_type
-nios2_elf32_ujmp_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			   void *data, asection *input_section, 
-			   bfd *output_bfd, char **msg ATTRIBUTE_UNUSED)
+nios2_elf32_ujmp_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			  void *data, asection *input_section,
+			  bfd *output_bfd, const char **msg ATTRIBUTE_UNUSED)
 {
   /* This part is from bfd_elf_generic_reloc.  */
   if (output_bfd != NULL
@@ -1589,80 +1612,76 @@ nios2_elf32_ujmp_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
     /* FIXME: See bfd_perform_relocation.  Is this right?  */
     return bfd_reloc_continue;
 
-  return nios2_elf32_do_ujmp_relocate (abfd, reloc_entry->howto,
-				       input_section,
-				       data, reloc_entry->address,
+  return nios2_elf32_do_ujmp_relocate(abfd, reloc_entry->howto, input_section,
+				      (bfd_byte *)data, reloc_entry->address,
+				      (symbol->value
+				       + symbol->section->output_section->vma
+				       + symbol->section->output_offset),
+				      reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_cjmp_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			  void *data, asection *input_section,
+			  bfd *output_bfd, const char **msg ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if (output_bfd != NULL
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return nios2_elf32_do_cjmp_relocate(abfd, reloc_entry->howto, input_section,
+				      (bfd_byte *)data, reloc_entry->address,
+				      (symbol->value
+				       + symbol->section->output_section->vma
+				       + symbol->section->output_offset),
+				      reloc_entry->addend);
+}
+
+/* */
+static bfd_reloc_status_type
+nios2_elf32_callr_relocate(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			   void *data, asection *input_section,
+			   bfd *output_bfd, const char **msg ATTRIBUTE_UNUSED)
+{
+  /* This part is from bfd_elf_generic_reloc: */
+  if ((output_bfd != NULL)
+      && (symbol->flags & BSF_SECTION_SYM) == 0
+      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
+    {
+      reloc_entry->address += input_section->output_offset;
+      return bfd_reloc_ok;
+    }
+
+  if (output_bfd != NULL)
+    /* FIXME: See bfd_perform_relocation.  Is this right?  */
+    return bfd_reloc_continue;
+
+  return nios2_elf32_do_callr_relocate(abfd, reloc_entry->howto, input_section,
+				       (bfd_byte *)data, reloc_entry->address,
 				       (symbol->value
 					+ symbol->section->output_section->vma
 					+ symbol->section->output_offset),
 				       reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_cjmp_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			   void *data, asection *input_section, 
-			   bfd *output_bfd, char **msg ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_cjmp_relocate (abfd, reloc_entry->howto,
-				       input_section,
-				       data, reloc_entry->address,
-				       (symbol->value
-					+ symbol->section->output_section->vma
-					+ symbol->section->output_offset),
-				       reloc_entry->addend);
-}
-
-static bfd_reloc_status_type
-nios2_elf32_callr_relocate (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			    void *data, asection *input_section, 
-			    bfd *output_bfd, char **msg ATTRIBUTE_UNUSED)
-{
-  /* This part is from bfd_elf_generic_reloc.  */
-  if (output_bfd != NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (!reloc_entry->howto->partial_inplace || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      return bfd_reloc_ok;
-    }
-
-  if (output_bfd != NULL)
-    /* FIXME: See bfd_perform_relocation.  Is this right?  */
-    return bfd_reloc_continue;
-
-  return nios2_elf32_do_callr_relocate (abfd, reloc_entry->howto,
-					input_section,
-					data, reloc_entry->address,
-					(symbol->value
-					 + symbol->section->output_section->vma
-					 + symbol->section->output_offset),
-					reloc_entry->addend);
 }
 
  
-/* Implement elf_backend_relocate_section.  */
+/* Implement elf_backend_relocate_section: */
 static bfd_boolean
-nios2_elf32_relocate_section (bfd *output_bfd,
-			      struct bfd_link_info *info,
-			      bfd *input_bfd,
-			      asection *input_section,
-			      bfd_byte *contents,
-			      Elf_Internal_Rela *relocs,
-			      Elf_Internal_Sym *local_syms,
-			      asection **local_sections)
+nios2_elf32_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
+			     bfd *input_bfd, asection *input_section,
+			     bfd_byte *contents, Elf_Internal_Rela *relocs,
+			     Elf_Internal_Sym *local_syms,
+			     asection **local_sections)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes;
@@ -1674,14 +1693,14 @@ nios2_elf32_relocate_section (bfd *output_bfd,
   asection *sreloc = NULL;
   bfd_vma *local_got_offsets;
 
-  symtab_hdr = &elf_tdata (input_bfd)->symtab_hdr;
-  sym_hashes = elf_sym_hashes (input_bfd);
-  relend = relocs + input_section->reloc_count;
+  symtab_hdr = &elf_tdata(input_bfd)->symtab_hdr;
+  sym_hashes = elf_sym_hashes(input_bfd);
+  relend = (relocs + input_section->reloc_count);
 
-  htab = elf32_nios2_hash_table (info);
+  htab = elf32_nios2_hash_table(info);
   sgot = htab->root.sgot;
   splt = htab->root.splt;
-  local_got_offsets = elf_local_got_offsets (input_bfd);
+  local_got_offsets = elf_local_got_offsets(input_bfd);
 
   for (rel = relocs; rel < relend; rel++)
     {
@@ -1697,42 +1716,47 @@ nios2_elf32_relocate_section (bfd *output_bfd,
       bfd_reloc_status_type r = bfd_reloc_ok;
       const char *name = NULL;
       int r_type;
-      const char *format;
       char msgbuf[256];
-      const char* msg = (const char*) NULL;
+      const char *msg = (const char *)NULL;
       bfd_boolean unresolved_reloc;
       bfd_vma off;
       int use_plt;
 
-      r_type = ELF32_R_TYPE (rel->r_info);
-      r_symndx = ELF32_R_SYM (rel->r_info);
+      r_type = ELF32_R_TYPE(rel->r_info);
+      r_symndx = ELF32_R_SYM(rel->r_info);
 
-      howto = lookup_howto ((unsigned) ELF32_R_TYPE (rel->r_info));
+      howto = lookup_howto((unsigned int)ELF32_R_TYPE(rel->r_info));
       h = NULL;
       sym = NULL;
       sec = NULL;
 
       if (r_symndx < symtab_hdr->sh_info)
 	{
-	  sym = local_syms + r_symndx;
+	  sym = (local_syms + r_symndx);
 	  sec = local_sections[r_symndx];
-	  relocation = _bfd_elf_rela_local_sym (output_bfd, sym, &sec, rel);
+	  relocation = _bfd_elf_rela_local_sym(output_bfd, sym, &sec, rel);
 	}
       else
 	{
-	  bfd_boolean warned, ignored;
+	  bfd_boolean warned;
 
-	  RELOC_FOR_GLOBAL_SYMBOL (info, input_bfd, input_section, rel,
-				   r_symndx, symtab_hdr, sym_hashes,
-				   h, sec, relocation,
-				   unresolved_reloc, warned, ignored);
+	  RELOC_FOR_GLOBAL_SYMBOL(info, input_bfd, input_section, rel,
+				  r_symndx, symtab_hdr, sym_hashes,
+				  h, sec, relocation,
+				  unresolved_reloc, warned);
+	  if (warned) {
+	    ; /* ??? */
+	  }
 	}
 
-      if (sec && discarded_section (sec))
-	RELOC_AGAINST_DISCARDED_SECTION (info, input_bfd, input_section,
-					 rel, 1, relend, howto, 0, contents);
+      if (sec && discarded_section(sec))
+	{
+	  int i; /* The macro needs this */
+	  RELOC_AGAINST_DISCARDED_SECTION(info, input_bfd, input_section,
+					  rel, 1, relend, howto, 0, contents);
+	}
 
-      /* Nothing more to do unless this is a final link.  */
+      /* Nothing more to do unless this is a final link: */
       if (info->relocatable)
 	continue;
 
@@ -1747,100 +1771,97 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 	  switch (howto->type)
 	    {
 	    case R_NIOS2_HI16:
-	      r = nios2_elf32_do_hi16_relocate (input_bfd, howto,
-						input_section,
-						contents, rel->r_offset,
-						relocation, rel->r_addend);
+	      r = nios2_elf32_do_hi16_relocate(input_bfd, howto, input_section,
+					       contents, rel->r_offset,
+					       relocation, rel->r_addend);
 	      break;
 	    case R_NIOS2_LO16:
-	      r = nios2_elf32_do_lo16_relocate (input_bfd, howto,
-						input_section,
-						contents, rel->r_offset,
-						relocation, rel->r_addend);
+	      r = nios2_elf32_do_lo16_relocate(input_bfd, howto, input_section,
+					       contents, rel->r_offset,
+					       relocation, rel->r_addend);
 	      break;
 	    case R_NIOS2_PCREL_LO:
-	      r = nios2_elf32_do_pcrel_lo16_relocate (input_bfd, howto,
-						      input_section,
-						      contents,
-						      rel->r_offset,
-						      relocation,
-						      rel->r_addend);
+	      r = nios2_elf32_do_pcrel_lo16_relocate(input_bfd, howto,
+						     input_section, contents,
+						     rel->r_offset, relocation,
+						     rel->r_addend);
 	      break;
 	    case R_NIOS2_HIADJ16:
-	      r = nios2_elf32_do_hiadj16_relocate (input_bfd, howto,
-						   input_section, contents,
-						   rel->r_offset, relocation,
-						   rel->r_addend);
+	      r = nios2_elf32_do_hiadj16_relocate(input_bfd, howto,
+						  input_section, contents,
+						  rel->r_offset, relocation,
+						  rel->r_addend);
 	      break;
 	    case R_NIOS2_PCREL_HA:
-	      r = nios2_elf32_do_pcrel_hiadj16_relocate (input_bfd, howto,
-							 input_section,
-							 contents,
-							 rel->r_offset,
-							 relocation,
-							 rel->r_addend);
+	      r = nios2_elf32_do_pcrel_hiadj16_relocate(input_bfd, howto,
+							input_section, contents,
+							rel->r_offset,
+							relocation,
+							rel->r_addend);
 	      break;
 	    case R_NIOS2_PCREL16:
-	      r = nios2_elf32_do_pcrel16_relocate (input_bfd, howto,
-						   input_section, contents,
-						   rel->r_offset, relocation,
-						   rel->r_addend);
+	      r = nios2_elf32_do_pcrel16_relocate(input_bfd, howto,
+						  input_section, contents,
+						  rel->r_offset, relocation,
+						  rel->r_addend);
 	      break;
 	    case R_NIOS2_GPREL:
-	      /* Turns an absolute address into a gp-relative address.  */
-	      if (!nios2_elf_assign_gp (output_bfd, &gp, info))
+	      /* Turns an absolute address into a gp-relative address: */
+	      if (!nios2_elf_assign_gp(output_bfd, &gp, info))
 		{
-		  format = _("global pointer relative relocation at address "
-			     "0x%08x when _gp not defined\n");
-		  sprintf (msgbuf, format, reloc_address);
+		  snprintf(msgbuf, sizeof(msgbuf),
+			   _("global pointer relative relocation at address "
+			     "0x%08x when _gp not defined\n"),
+			   (unsigned int)reloc_address);
 		  msg = msgbuf;
 		  r = bfd_reloc_dangerous;
 		}
 	      else
 		{
-		  bfd_vma symbol_address = rel->r_addend + relocation;
-		  relocation = relocation + rel->r_addend - gp;
+		  bfd_vma symbol_address = (rel->r_addend + relocation);
+		  relocation = (relocation + rel->r_addend - gp);
 		  rel->r_addend = 0;
-		  if (((signed) relocation < -32768
-		       || (signed) relocation > 32767)
+		  if ((((signed int)relocation < -32768)
+		       || ((signed int)relocation > 32767))
 		      && (!h
 			  || h->root.type == bfd_link_hash_defined
 			  || h->root.type == bfd_link_hash_defweak))
 		    {
-		      format = _("Unable to reach %s (at 0x%08x) from the "
+		      if (msg == NULL)
+			msg = "";
+		      snprintf(msgbuf, sizeof(msgbuf),
+			       _("Unable to reach %s (at 0x%08x) from the "
 				 "global pointer (at 0x%08x) because the "
 				 "offset (%d) is out of the allowed range, "
-				 "-32678 to 32767.\n" );
-		      sprintf (msgbuf, format, name, symbol_address, gp, 
-			       (signed)relocation);
+				 "-32678 to 32767.\n"),
+			       ((name != NULL) ? name : ""),
+			       (unsigned int)symbol_address,
+			       (unsigned int)gp, (signed int)relocation);
 		      msg = msgbuf;
 		      r = bfd_reloc_outofrange;
 		    }
 		  else
-		    r =	_bfd_final_link_relocate (howto, input_bfd,
-						  input_section, contents,
-						  rel->r_offset, relocation,
-						  rel->r_addend);
+		    r =	_bfd_final_link_relocate(howto, input_bfd,
+						 input_section, contents,
+						 rel->r_offset, relocation,
+						 rel->r_addend);
 		}
 
 	      break;
 	    case R_NIOS2_UJMP:
-	      r = nios2_elf32_do_ujmp_relocate (input_bfd, howto,
-						input_section,
-						contents, rel->r_offset,
-						relocation, rel->r_addend);
+	      r = nios2_elf32_do_ujmp_relocate(input_bfd, howto, input_section,
+					       contents, rel->r_offset,
+					       relocation, rel->r_addend);
 	      break;
 	    case R_NIOS2_CJMP:
-	      r = nios2_elf32_do_cjmp_relocate (input_bfd, howto,
-						input_section,
-						contents, rel->r_offset,
-						relocation, rel->r_addend);
+	      r = nios2_elf32_do_cjmp_relocate(input_bfd, howto, input_section,
+					       contents, rel->r_offset,
+					       relocation, rel->r_addend);
 	      break;
 	    case R_NIOS2_CALLR:
-	      r = nios2_elf32_do_callr_relocate (input_bfd, howto,
-						 input_section, contents,
-						 rel->r_offset, relocation,
-						 rel->r_addend);
+	      r = nios2_elf32_do_callr_relocate(input_bfd, howto, input_section,
+						contents, rel->r_offset,
+						relocation, rel->r_addend);
 	      break;
 	    case R_NIOS2_CALL26:
 	      /* If we have a call to an undefined weak symbol, we just want
@@ -1849,13 +1870,13 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		 diagnose an overflow error if address 0 isn't in the same
 		 256MB segment as the call site.  Presumably the call
 		 should be guarded by a null check anyway.  */
-	      if (h != NULL && h->root.type == bfd_link_hash_undefweak)
+	      if ((h != NULL) && h->root.type == bfd_link_hash_undefweak)
 		{
-		  BFD_ASSERT (relocation == 0 && rel->r_addend == 0);
-		  r = _bfd_final_link_relocate (howto, input_bfd,
-						input_section, contents,
-						rel->r_offset, relocation,
-						rel->r_addend);
+		  BFD_ASSERT(relocation == 0 && rel->r_addend == 0);
+		  r = _bfd_final_link_relocate(howto, input_bfd,
+					       input_section, contents,
+					       rel->r_offset, relocation,
+					       rel->r_addend);
 		  break;
 		}
 	      /* Handle relocations which should use the PLT entry.
@@ -1863,12 +1884,13 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		 which may point to a PLT entry, but we don't need to handle
 		 that here.  If we created a PLT entry, all branches in this
 		 object should go to it.  */
-	      if (h != NULL && splt != NULL && h->plt.offset != (bfd_vma) -1)
+	      if ((h != NULL) && (splt != NULL)
+		  && (h->plt.offset != (bfd_vma)-1))
 		{
-		  /* If we've created a .plt section, and assigned a PLT entry
+		  /* If we have created a .plt section, and assigned a PLT entry
 		     to this function, it should not be known to bind locally.
 		     If it were, we would have cleared the PLT entry.  */
-		  BFD_ASSERT (!SYMBOL_CALLS_LOCAL (info, h));
+		  BFD_ASSERT(!SYMBOL_CALLS_LOCAL(info, h));
 
 		  relocation = (splt->output_section->vma
 				+ splt->output_offset
@@ -1876,18 +1898,18 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 
 		  unresolved_reloc = FALSE;
 		}
-	      r = nios2_elf32_do_call26_relocate (input_bfd, howto,
-						  input_section, contents,
-						  rel->r_offset, relocation,
-						  rel->r_addend);
+	      r = nios2_elf32_do_call26_relocate(input_bfd, howto,
+						 input_section, contents,
+						 rel->r_offset, relocation,
+						 rel->r_addend);
 	      break;
 	    case R_NIOS2_ALIGN:
 	      r = bfd_reloc_ok;
 	      /* For symmetry this would be
-		 r = nios2_elf32_do_ignore_reloc (input_bfd, howto,
-						  input_section, contents,
-						  rel->r_offset, relocation,
-						  rel->r_addend);
+		 r = nios2_elf32_do_ignore_reloc(input_bfd, howto,
+						 input_section, contents,
+						 rel->r_offset, relocation,
+						 rel->r_addend);
 		but do_ignore_reloc would do no more than return
 		bfd_reloc_ok. */
 	      break;
@@ -1910,15 +1932,15 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 
 		  eh = (struct elf32_nios2_link_hash_entry *)h;
 		  use_plt = (eh->got_types_used == CALL16_USED
-			     && h->plt.offset != (bfd_vma) -1);
+			     && (h->plt.offset != (bfd_vma)-1));
 
 		  off = h->got.offset;
-		  BFD_ASSERT (off != (bfd_vma) -1);
-		  dyn = elf_hash_table (info)->dynamic_sections_created;
-		  if (! WILL_CALL_FINISH_DYNAMIC_SYMBOL (dyn, info->shared, h)
+		  BFD_ASSERT(off != (bfd_vma)-1);
+		  dyn = elf_hash_table(info)->dynamic_sections_created;
+		  if (! WILL_CALL_FINISH_DYNAMIC_SYMBOL(dyn, info->shared, h)
 		      || (info->shared
-			  && SYMBOL_REFERENCES_LOCAL (info, h))
-		      || (ELF_ST_VISIBILITY (h->other)
+			  && SYMBOL_REFERENCES_LOCAL(info, h))
+		      || (ELF_ST_VISIBILITY(h->other)
 			  && h->root.type == bfd_link_hash_undefweak))
 		    {
 		      /* This is actually a static link, or it is a -Bsymbolic
@@ -2098,39 +2120,39 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 	    case R_NIOS2_TLS_GD16:
 	    case R_NIOS2_TLS_IE16:
 	      {
-		int indx;
+		long indx;
 		char tls_type;
 
 		if (htab->root.sgot == NULL)
-		  abort ();
+		  abort();
 
 		indx = 0;
 		if (h != NULL)
 		  {
 		    bfd_boolean dyn;
 		    dyn = htab->root.dynamic_sections_created;
-		    if (WILL_CALL_FINISH_DYNAMIC_SYMBOL (dyn, info->shared, h)
+		    if (WILL_CALL_FINISH_DYNAMIC_SYMBOL(dyn, info->shared, h)
 			&& (!info->shared
-			    || !SYMBOL_REFERENCES_LOCAL (info, h)))
+			    || !SYMBOL_REFERENCES_LOCAL(info, h)))
 		      {
 			unresolved_reloc = FALSE;
 			indx = h->dynindx;
 		      }
 		    off = h->got.offset;
-		    tls_type = (((struct elf32_nios2_link_hash_entry *) h)
-				->tls_type);
+		    tls_type =
+		      (((struct elf32_nios2_link_hash_entry *)h)->tls_type);
 		  }
 		else
 		  {
 		    if (local_got_offsets == NULL)
-		      abort ();
+		      abort();
 		    off = local_got_offsets[r_symndx];
-		    tls_type = (elf32_nios2_local_got_tls_type (input_bfd)
-				[r_symndx]);
+		    tls_type =
+		      (elf32_nios2_local_got_tls_type(input_bfd)[r_symndx]);
 		  }
 
 		if (tls_type == GOT_UNKNOWN)
-		  abort ();
+		  abort();
 
 		if ((off & 1) != 0)
 		  off &= ~1;
@@ -2139,7 +2161,7 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		    bfd_boolean need_relocs = FALSE;
 		    Elf_Internal_Rela outrel;
 		    bfd_byte *loc = NULL;
-		    int cur_off = off;
+		    off_t cur_off = off;
 
 		    /* The GOT entries have not been initialized yet.  Do it
 		       now, and emit any relocations.  If both an IE GOT and a
@@ -2147,15 +2169,15 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 
 		    if ((info->shared || indx != 0)
 			&& (h == NULL
-			    || ELF_ST_VISIBILITY (h->other) == STV_DEFAULT
+			    || ELF_ST_VISIBILITY(h->other) == STV_DEFAULT
 			    || h->root.type != bfd_link_hash_undefweak))
 		      {
 			need_relocs = TRUE;
 			if (htab->root.srelgot == NULL)
-			  abort ();
+			  abort();
 			loc = htab->root.srelgot->contents;
-			loc += (htab->root.srelgot->reloc_count *
-				sizeof (Elf32_External_Rela));
+			loc += (htab->root.srelgot->reloc_count
+				* sizeof(Elf32_External_Rela));
 		      }
 
 		    if (tls_type & GOT_TLS_GD)
@@ -2163,33 +2185,34 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 			if (need_relocs)
 			  {
 			    outrel.r_addend = 0;
-			    outrel.r_offset = (htab->root.sgot->output_section->vma
-					       + htab->root.sgot->output_offset
-					       + cur_off);
-			    outrel.r_info = ELF32_R_INFO (indx,
-							  R_NIOS2_TLS_DTPMOD);
+			    outrel.r_offset =
+			      (htab->root.sgot->output_section->vma
+			       + htab->root.sgot->output_offset + cur_off);
+			    outrel.r_info = ELF32_R_INFO(indx,
+							 R_NIOS2_TLS_DTPMOD);
 
-			    bfd_elf32_swap_reloca_out (output_bfd, &outrel,
-						       loc);
+			    bfd_elf32_swap_reloca_out(output_bfd, &outrel,
+						      loc);
 			    htab->root.srelgot->reloc_count++;
-			    loc += sizeof (Elf32_External_Rela);
+			    loc += sizeof(Elf32_External_Rela);
 
 			    if (indx == 0)
-			      bfd_put_32 (output_bfd,
-					  (relocation - dtpoff_base (info) -
-					   DTP_OFFSET),
-					  htab->root.sgot->contents + cur_off + 4);
+			      bfd_put_32(output_bfd,
+					 (relocation - dtpoff_base(info)
+					  - DTP_OFFSET),
+					 (htab->root.sgot->contents + cur_off
+					  + 4));
 			    else
 			      {
 				outrel.r_addend = 0;
-				outrel.r_info = ELF32_R_INFO (indx,
-				  R_NIOS2_TLS_DTPREL);
+				outrel.r_info =
+				  ELF32_R_INFO(indx, R_NIOS2_TLS_DTPREL);
 				outrel.r_offset += 4;
 
-				bfd_elf32_swap_reloca_out (output_bfd, &outrel,
-							   loc);
+				bfd_elf32_swap_reloca_out(output_bfd, &outrel,
+							  loc);
 				htab->root.srelgot->reloc_count++;
-				loc += sizeof (Elf32_External_Rela);
+				loc += sizeof(Elf32_External_Rela);
 			      }
 			  }
 			else
@@ -2199,12 +2222,13 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 			       static link or an executable link with the
 			       symbol binding locally.  Mark it as belonging
 			       to module 1, the executable.  */
-			    bfd_put_32 (output_bfd, 1,
+			    bfd_put_32(output_bfd, 1,
 					htab->root.sgot->contents + cur_off);
-			    bfd_put_32 (output_bfd, (relocation -
-						     dtpoff_base (info) -
-						     DTP_OFFSET),
-					htab->root.sgot->contents + cur_off + 4);
+			    bfd_put_32(output_bfd, (relocation
+						    - dtpoff_base(info)
+						    - DTP_OFFSET),
+				       (htab->root.sgot->contents + cur_off
+					+ 4));
 			  }
 
 			cur_off += 8;
@@ -2215,25 +2239,25 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 			if (need_relocs)
 			  {
 			    if (indx == 0)
-			      outrel.r_addend = (relocation -
-						 dtpoff_base (info));
+			      outrel.r_addend = (relocation
+						 - dtpoff_base(info));
 			    else
 			      outrel.r_addend = 0;
-			    outrel.r_offset = (htab->root.sgot->output_section->vma
-					       + htab->root.sgot->output_offset
-					       + cur_off);
-			    outrel.r_info = ELF32_R_INFO (indx,
-							  R_NIOS2_TLS_TPREL);
+			    outrel.r_offset =
+			      (htab->root.sgot->output_section->vma
+			       + htab->root.sgot->output_offset + cur_off);
+			    outrel.r_info = ELF32_R_INFO(indx,
+							 R_NIOS2_TLS_TPREL);
 
-			    bfd_elf32_swap_reloca_out (output_bfd, &outrel,
-						       loc);
+			    bfd_elf32_swap_reloca_out(output_bfd, &outrel,
+						      loc);
 			    htab->root.srelgot->reloc_count++;
-			    loc += sizeof (Elf32_External_Rela);
+			    loc += sizeof(Elf32_External_Rela);
 			  }
 			else
-			  bfd_put_32 (output_bfd, (tpoff (info, relocation)
-						   - TP_OFFSET),
-				      htab->root.sgot->contents + cur_off);
+			  bfd_put_32(output_bfd, (tpoff(info, relocation)
+						  - TP_OFFSET),
+				     (htab->root.sgot->contents + cur_off));
 			cur_off += 4;
 		      }
 
@@ -2247,9 +2271,9 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		  off += 8;
 		relocation = (htab->root.sgot->output_offset + off);
 
-		r = _bfd_final_link_relocate (howto, input_bfd, input_section,
-					      contents, rel->r_offset,
-					      relocation, rel->r_addend);
+		r = _bfd_final_link_relocate(howto, input_bfd, input_section,
+					     contents, rel->r_offset,
+					     relocation, rel->r_addend);
 	      }
 
 	      break;
@@ -2260,22 +2284,22 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		    (_("%B(%A+0x%lx): R_NIOS2_TLS_LE16 relocation not "
 		       "permitted in shared object"),
 		     input_bfd, input_section,
-		     (long) rel->r_offset, howto->name);
+		     (long)rel->r_offset, howto->name);
 		  return FALSE;
 		}
 	      else
-		relocation = tpoff (info, relocation) - TP_OFFSET;
+		relocation = (tpoff(info, relocation) - TP_OFFSET);
 
-	      r = _bfd_final_link_relocate (howto, input_bfd, input_section,
-					    contents, rel->r_offset,
-					    relocation, rel->r_addend);
+	      r = _bfd_final_link_relocate(howto, input_bfd, input_section,
+					   contents, rel->r_offset,
+					   relocation, rel->r_addend);
 	      break;
 
 	    case R_NIOS2_BFD_RELOC_32:
 	      if (info->shared
-		  && (input_section->flags & SEC_ALLOC) != 0
+		  && ((input_section->flags & SEC_ALLOC) != 0)
 		  && (h == NULL
-		      || ELF_ST_VISIBILITY (h->other) == STV_DEFAULT
+		      || ELF_ST_VISIBILITY(h->other) == STV_DEFAULT
 		      || h->root.type != bfd_link_hash_undefweak))
 		{
 		  Elf_Internal_Rela outrel;
@@ -2289,42 +2313,45 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		  skip = FALSE;
 		  relocate = FALSE;
 
-		  outrel.r_offset
-		    = _bfd_elf_section_offset (output_bfd, info,
-					       input_section, rel->r_offset);
-		  if (outrel.r_offset == (bfd_vma) -1)
+		  outrel.r_offset =
+		    _bfd_elf_section_offset(output_bfd, info,
+					    input_section, rel->r_offset);
+		  if (outrel.r_offset == (bfd_vma)-1)
 		    skip = TRUE;
-		  else if (outrel.r_offset == (bfd_vma) -2)
-		    skip = TRUE, relocate = TRUE;
+		  else if (outrel.r_offset == (bfd_vma)-2)
+		    {
+		      skip = TRUE;
+		      relocate = TRUE;
+		    }
 		  outrel.r_offset += (input_section->output_section->vma
 				      + input_section->output_offset);
 
 		  if (skip)
-		    memset (&outrel, 0, sizeof outrel);
-		  else if (h != NULL
-			   && h->dynindx != -1
+		    memset(&outrel, 0, sizeof(outrel));
+		  else if ((h != NULL)
+			   && (h->dynindx != -1)
 			   && (!info->shared
 			       || !info->symbolic
 			       || !h->def_regular))
 		    {
-		      outrel.r_info = ELF32_R_INFO (h->dynindx, r_type);
+		      outrel.r_info = ELF32_R_INFO(h->dynindx, r_type);
 		      outrel.r_addend = rel->r_addend;
 		    }
 		  else
 		    {
-		      /* This symbol is local, or marked to become local.  */
-		      outrel.r_addend = relocation + rel->r_addend;
+		      /* This symbol is local, or marked to become local: */
+		      outrel.r_addend = (relocation + rel->r_addend);
 		      relocate = TRUE;
-		      outrel.r_info = ELF32_R_INFO (0, R_NIOS2_RELATIVE);
+		      outrel.r_info = ELF32_R_INFO(0, R_NIOS2_RELATIVE);
 		    }
 
-		  sreloc = elf_section_data (input_section)->sreloc;
+		  sreloc = elf_section_data(input_section)->sreloc;
 		  if (sreloc == NULL)
-		    abort ();
+		    abort();
 
 		  loc = sreloc->contents;
-		  loc += sreloc->reloc_count++ * sizeof (Elf32_External_Rela);
-		  bfd_elf32_swap_reloca_out (output_bfd, &outrel, loc);
+		  loc += (sreloc->reloc_count++ * sizeof(Elf32_External_Rela));
+		  bfd_elf32_swap_reloca_out(output_bfd, &outrel, loc);
 
 		  /* This reloc will be computed at runtime, so there's no
 		     need to do anything now, except for R_NIOS2_BFD_RELOC_32
@@ -2334,21 +2361,22 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 		    break;
 		}
 
-	      r = _bfd_final_link_relocate (howto, input_bfd,
-					    input_section, contents,
-					    rel->r_offset, relocation,
-					    rel->r_addend);
+	      r = _bfd_final_link_relocate(howto, input_bfd,
+					   input_section, contents,
+					   rel->r_offset, relocation,
+					   rel->r_addend);
 	      break;
 
 	    case R_NIOS2_TLS_DTPREL:
-	      relocation -= dtpoff_base (info);
+	      relocation -= dtpoff_base(info);
 	      /* Fall through.  */
+	      ATTRIBUTE_FALLTHROUGH;
 
 	    default:
-	      r = _bfd_final_link_relocate (howto, input_bfd,
-					    input_section, contents,
-					    rel->r_offset, relocation,
-					    rel->r_addend);
+	      r = _bfd_final_link_relocate(howto, input_bfd,
+					   input_section, contents,
+					   rel->r_offset, relocation,
+					   rel->r_addend);
 	      break;
 	    }
 	}
@@ -2361,26 +2389,31 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 	    name = h->root.root.string;
 	  else
 	    {
-	      name = bfd_elf_string_from_elf_section (input_bfd,
-						      symtab_hdr->sh_link,
-						      sym->st_name);
+	      name =
+		bfd_elf_string_from_elf_section(input_bfd,
+						(unsigned int)symtab_hdr->sh_link,
+						(unsigned int)sym->st_name);
 	      if (name == NULL || *name == '\0')
-		name = bfd_section_name (input_bfd, sec);
+		name = bfd_section_name(input_bfd, sec);
 	    }
 
 	  switch (r)
 	    {
 	    case bfd_reloc_overflow:
-	      r = info->callbacks->reloc_overflow (info, NULL, name,
-						   howto->name, (bfd_vma) 0,
-						   input_bfd, input_section,
-						   rel->r_offset);
+	      r =
+		((bfd_reloc_status_type)
+		 info->callbacks->reloc_overflow(info, NULL, name,
+						 howto->name, (bfd_vma)0UL,
+						 input_bfd, input_section,
+						 rel->r_offset));
 	      break;
 
 	    case bfd_reloc_undefined:
-	      r = info->callbacks->undefined_symbol (info, name, input_bfd,
-						     input_section,
-						     rel->r_offset, TRUE);
+	      r =
+		((bfd_reloc_status_type)
+		 info->callbacks->undefined_symbol(info, name, input_bfd,
+						   input_section,
+						   rel->r_offset, TRUE));
 	      break;
 
 	    case bfd_reloc_outofrange:
@@ -2406,19 +2439,24 @@ nios2_elf32_relocate_section (bfd *output_bfd,
 
 	  if (msg)
 	    {
-	      r = info->callbacks->warning
-		(info, msg, name, input_bfd, input_section, rel->r_offset);
+	      r =
+		((bfd_reloc_status_type)
+		 info->callbacks->warning(info, msg, name, input_bfd,
+					  input_section, rel->r_offset));
 	      return FALSE;
 	    }
 	}
-    }
+      if (unresolved_reloc) {
+	; /* ??? */
+      }
+    } /* end "for" */
   return TRUE;
 }
 
 /* Implement elf-backend_section_flags:
    Convert NIOS2 specific section flags to bfd internal section flags.  */
 static bfd_boolean
-nios2_elf32_section_flags (flagword *flags, const Elf_Internal_Shdr *hdr)
+nios2_elf32_section_flags(flagword *flags, const Elf_Internal_Shdr *hdr)
 {
   if (hdr->sh_flags & SHF_NIOS2_GPREL)
     *flags |= SEC_SMALL_DATA;
@@ -2430,15 +2468,15 @@ nios2_elf32_section_flags (flagword *flags, const Elf_Internal_Shdr *hdr)
    Set the correct type for an NIOS2 ELF section.  We do this by the
    section name, which is a hack, but ought to work.  */
 static bfd_boolean
-nios2_elf32_fake_sections (bfd *abfd ATTRIBUTE_UNUSED,
-			   Elf_Internal_Shdr *hdr, asection *sec)
+nios2_elf32_fake_sections(bfd *abfd ATTRIBUTE_UNUSED,
+			  Elf_Internal_Shdr *hdr, asection *sec)
 {
-  register const char *name = bfd_get_section_name (abfd, sec);
+  register const char *name = bfd_get_section_name(abfd, sec);
 
   if ((sec->flags & SEC_SMALL_DATA)
-      || strcmp (name, ".sdata") == 0
-      || strcmp (name, ".sbss") == 0
-      || strcmp (name, ".lit4") == 0 || strcmp (name, ".lit8") == 0)
+      || strcmp(name, ".sdata") == 0
+      || strcmp(name, ".sbss") == 0
+      || strcmp(name, ".lit4") == 0 || strcmp(name, ".lit8") == 0)
     hdr->sh_flags |= SHF_NIOS2_GPREL;
 
   return TRUE;
@@ -2447,13 +2485,13 @@ nios2_elf32_fake_sections (bfd *abfd ATTRIBUTE_UNUSED,
 /* Create .got, .gotplt, and .rela.got sections in DYNOBJ, and set up
    shortcuts to them in our hash table.  */
 static bfd_boolean
-create_got_section (bfd *dynobj, struct bfd_link_info *info)
+create_got_section(bfd *dynobj, struct bfd_link_info *info)
 {
   struct elf32_nios2_link_hash_table *htab;
 
-  htab = elf32_nios2_hash_table (info);
+  htab = elf32_nios2_hash_table(info);
 
-  if (! _bfd_elf_create_got_section (dynobj, info))
+  if (!_bfd_elf_create_got_section(dynobj, info))
     return FALSE;
 
   /* In order for the two loads in .PLTresolve to share the same %hiadj,
@@ -2551,7 +2589,8 @@ nios2_elf32_copy_indirect_symbol (struct bfd_link_info *info,
 
   edir->got_types_used |= eind->got_types_used;
 
-  _bfd_elf_link_hash_copy_indirect (info, dir, ind);
+  _bfd_elf_link_hash_copy_indirect((const struct elf_backend_data *)info, dir,
+				   ind);
 }
 
 /* Implement elf_backend_check_relocs:
@@ -2604,12 +2643,14 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		 || h->root.type == bfd_link_hash_warning)
 	    h = (struct elf_link_hash_entry *) h->root.u.i.link;
 
+#ifdef PR15323
 	  /* PR15323, ref flags aren't set for references in the same
 	     object.  */
 	  h->root.non_ir_ref = 1;
+#endif /* PR15323 */
 	}
 
-      r_type = ELF32_R_TYPE (rel->r_info);
+      r_type = ELF32_R_TYPE(rel->r_info);
 
       switch (r_type)
 	{
@@ -2639,27 +2680,27 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	    if (dynobj == NULL)
 	      {
 		/* Create the .got section.  */
-		elf_hash_table (info)->dynobj = dynobj = abfd;
-		nios2_elf32_create_dynamic_sections (dynobj, info);
+		elf_hash_table(info)->dynobj = dynobj = abfd;
+		nios2_elf32_create_dynamic_sections(dynobj, info);
 	      }
 
 	    if (sgot == NULL)
 	      {
 		sgot = htab->root.sgot;
-		BFD_ASSERT (sgot != NULL);
+		BFD_ASSERT(sgot != NULL);
 	      }
 
 	    if (srelgot == NULL
 		&& (h != NULL || info->shared))
 	      {
 		srelgot = htab->root.srelgot;
-		BFD_ASSERT (srelgot != NULL);
+		BFD_ASSERT(srelgot != NULL);
 	      }
 
 	    if (h != NULL)
 	      {
-		struct elf32_nios2_link_hash_entry *eh
-		  = (struct elf32_nios2_link_hash_entry *)h;
+		struct elf32_nios2_link_hash_entry *eh =
+		  (struct elf32_nios2_link_hash_entry *)h;
 		h->got.refcount++;
 		old_tls_type = elf32_nios2_hash_entry(h)->tls_type;
 		if (r_type == R_NIOS2_CALL16)
@@ -2683,36 +2724,37 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		    bfd_size_type size;
 
 		    size = symtab_hdr->sh_info;
-		    size *= (sizeof (bfd_signed_vma) + sizeof (char));
-		    local_got_refcounts
-		      = ((bfd_signed_vma *) bfd_zalloc (abfd, size));
+		    size *= (sizeof(bfd_signed_vma) + sizeof(char));
+		    local_got_refcounts =
+		      ((bfd_signed_vma *)bfd_zalloc(abfd, size));
 		    if (local_got_refcounts == NULL)
 		      return FALSE;
-		    elf_local_got_refcounts (abfd) = local_got_refcounts;
-		    elf32_nios2_local_got_tls_type (abfd)
-		      = (char *) (local_got_refcounts + symtab_hdr->sh_info);
+		    elf_local_got_refcounts(abfd) = local_got_refcounts;
+		    elf32_nios2_local_got_tls_type(abfd) =
+		      (char *)(local_got_refcounts + symtab_hdr->sh_info);
 		  }
 		local_got_refcounts[r_symndx]++;
-		old_tls_type = elf32_nios2_local_got_tls_type (abfd) [r_symndx];
+		old_tls_type = elf32_nios2_local_got_tls_type(abfd)[r_symndx];
 	      }
 
 	    /* We will already have issued an error message if there is a
 	       TLS / non-TLS mismatch, based on the symbol type.  We don't
 	       support any linker relaxations.  So just combine any TLS
 	       types needed.  */
-	    if (old_tls_type != GOT_UNKNOWN && old_tls_type != GOT_NORMAL
-		&& tls_type != GOT_NORMAL)
+	    if ((old_tls_type != GOT_UNKNOWN) && (old_tls_type != GOT_NORMAL)
+		&& (tls_type != GOT_NORMAL))
 	      tls_type |= old_tls_type;
 
 	    if (old_tls_type != tls_type)
 	      {
 		if (h != NULL)
-		  elf32_nios2_hash_entry (h)->tls_type = tls_type;
+		  elf32_nios2_hash_entry(h)->tls_type = tls_type;
 		else
-		  elf32_nios2_local_got_tls_type (abfd) [r_symndx] = tls_type;
+		  elf32_nios2_local_got_tls_type(abfd)[r_symndx] = tls_type;
 	      }
 	  }
 	  /* Fall through */
+	  ATTRIBUTE_FALLTHROUGH;
 	case R_NIOS2_TLS_LDM16:
 	  if (r_type == R_NIOS2_TLS_LDM16)
 	    htab->tls_ldm_got.refcount++;
@@ -2721,7 +2763,7 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	    {
 	      if (htab->root.dynobj == NULL)
 		htab->root.dynobj = abfd;
-	      if (!create_got_section (htab->root.dynobj, info))
+	      if (!create_got_section(htab->root.dynobj, info))
 		return FALSE;
 	    }
 	  break;
@@ -2729,14 +2771,14 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  /* This relocation describes the C++ object vtable hierarchy.
 	     Reconstruct it for later use during GC.  */
 	case R_NIOS2_GNU_VTINHERIT:
-	  if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
+	  if (!bfd_elf_gc_record_vtinherit(abfd, sec, h, rel->r_offset))
 	    return FALSE;
 	  break;
 
 	  /* This relocation describes which C++ vtable entries are actually
 	     used.  Record for later use during GC.  */
 	case R_NIOS2_GNU_VTENTRY:
-	  if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
+	  if (!bfd_elf_gc_record_vtentry(abfd, sec, h, rel->r_addend))
 	    return FALSE;
 	  break;
 
@@ -2748,7 +2790,7 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  if (h != NULL)
 	    {
 	      /* If this reloc is in a read-only section, we might
-		   need a copy reloc.  We can't check reliably at this
+		   need a copy reloc.  We cannot check reliably at this
 		   stage whether the section is read-only, as input
 		   sections have not yet been mapped to output sections.
 		   Tentatively set the flag for now, and correct in
@@ -2767,10 +2809,10 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  /* If we are creating a shared library, we need to copy the
 	     reloc into the shared library.  */
 	  if (info->shared
-	      && (sec->flags & SEC_ALLOC) != 0
+	      && ((sec->flags & SEC_ALLOC) != 0)
 	      && (r_type == R_NIOS2_BFD_RELOC_32
-		  || (h != NULL && ! h->needs_plt
-		      && (! info->symbolic || ! h->def_regular))))
+		  || ((h != NULL) && !h->needs_plt
+		      && (!info->symbolic || !h->def_regular))))
 	    {
 	      struct elf32_nios2_dyn_relocs *p;
 	      struct elf32_nios2_dyn_relocs **head;
@@ -2780,8 +2822,9 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		 section in dynobj and make room for this reloc.  */
 	      if (sreloc == NULL)
 		{
-		  sreloc = _bfd_elf_make_dynamic_reloc_section
-		    (sec, dynobj, 2, abfd, TRUE);
+		  sreloc =
+		    _bfd_elf_make_dynamic_reloc_section(sec, dynobj, 2, abfd,
+							TRUE);
 		  if (sreloc == NULL)
 		    return FALSE;
 		}
@@ -2789,7 +2832,7 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	      /* If this is a global symbol, we count the number of
 		 relocations we need for this symbol.  */
 	      if (h != NULL)
-		head = &((struct elf32_nios2_link_hash_entry *) h)->dyn_relocs;
+		head = &((struct elf32_nios2_link_hash_entry *)h)->dyn_relocs;
 	      else
 		{
 		  /* Track dynamic relocs needed for local syms too.
@@ -2800,25 +2843,25 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		  void *vpp;
 		  Elf_Internal_Sym *isym;
 
-		  isym = bfd_sym_from_r_symndx (&htab->sym_cache,
-						abfd, r_symndx);
+		  isym = bfd_sym_from_r_symndx(&htab->sym_cache,
+					       abfd, r_symndx);
 		  if (isym == NULL)
 		    return FALSE;
 
-		  s = bfd_section_from_elf_index (abfd, isym->st_shndx);
+		  s = bfd_section_from_elf_index(abfd, isym->st_shndx);
 		  if (s == NULL)
 		    s = sec;
 
-		  vpp = &elf_section_data (s)->local_dynrel;
-		  head = (struct elf32_nios2_dyn_relocs **) vpp;
+		  vpp = &elf_section_data(s)->local_dynrel;
+		  head = (struct elf32_nios2_dyn_relocs **)vpp;
 		}
 
 	      p = *head;
 	      if (p == NULL || p->sec != sec)
 		{
-		  bfd_size_type amt = sizeof *p;
+		  bfd_size_type amt = sizeof(*p);
 		  p = ((struct elf32_nios2_dyn_relocs *)
-		       bfd_alloc (htab->root.dynobj, amt));
+		       bfd_alloc(htab->root.dynobj, amt));
 		  if (p == NULL)
 		    return FALSE;
 		  p->next = *head;
@@ -2832,40 +2875,46 @@ nios2_elf32_check_relocs (bfd *abfd, struct bfd_link_info *info,
 
 	    }
 	  break;
-	}
+
+	default:
+	  break;
+	} /* end "switch (r_type)" */
     }
 
   return TRUE;
 }
 
+/* Unsure where this prototype is actually supposed to be from: */
+extern asection *_bfd_elf_gc_mark_hook(asection *, struct bfd_link_info *,
+				       Elf_Internal_Rela *,
+				       struct elf_link_hash_entry *,
+				       Elf_Internal_Sym *);
 
 /* Implement elf_backend_gc_mark_hook:
    Return the section that should be marked against GC for a given
    relocation.  */
 static asection *
-nios2_elf32_gc_mark_hook (asection *sec,
-			  struct bfd_link_info *info,
-			  Elf_Internal_Rela *rel,
-			  struct elf_link_hash_entry *h,
-			  Elf_Internal_Sym *sym)
+nios2_elf32_gc_mark_hook(asection *sec, struct bfd_link_info *info,
+			 Elf_Internal_Rela *rel, struct elf_link_hash_entry *h,
+			 Elf_Internal_Sym *sym)
 {
   if (h != NULL)
-    switch (ELF32_R_TYPE (rel->r_info))
+    switch (ELF32_R_TYPE(rel->r_info))
       {
       case R_NIOS2_GNU_VTINHERIT:
       case R_NIOS2_GNU_VTENTRY:
 	return NULL;
+      default:
+	break;
       }
-  return _bfd_elf_gc_mark_hook (sec, info, rel, h, sym);
+  return _bfd_elf_gc_mark_hook(sec, info, rel, h, sym);
 }
 
 /* Implement elf_backend_gc_sweep_hook:
    Update the got entry reference counts for the section being removed.  */
 static bfd_boolean
-nios2_elf32_gc_sweep_hook (bfd *abfd,
-			   struct bfd_link_info *info,
-			   asection *sec,
-			   const Elf_Internal_Rela *relocs)
+nios2_elf32_gc_sweep_hook(bfd *abfd, struct bfd_link_info *info,
+			  asection *sec, const Elf_Internal_Rela *relocs)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes;
@@ -2876,17 +2925,17 @@ nios2_elf32_gc_sweep_hook (bfd *abfd,
   if (info->relocatable)
     return TRUE;
 
-  elf_section_data (sec)->local_dynrel = NULL;
+  elf_section_data(sec)->local_dynrel = NULL;
 
-  dynobj = elf_hash_table (info)->dynobj;
+  dynobj = elf_hash_table(info)->dynobj;
   if (dynobj == NULL)
     return TRUE;
 
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
-  sym_hashes = elf_sym_hashes (abfd);
-  local_got_refcounts = elf_local_got_refcounts (abfd);
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
+  sym_hashes = elf_sym_hashes(abfd);
+  local_got_refcounts = elf_local_got_refcounts(abfd);
 
-  relend = relocs + sec->reloc_count;
+  relend = (relocs + sec->reloc_count);
   for (rel = relocs; rel < relend; rel++)
     {
       unsigned long r_symndx;
@@ -3325,7 +3374,7 @@ nios2_elf32_adjust_dynamic_symbol (struct bfd_link_info *info,
   struct elf32_nios2_link_hash_table *htab;
   bfd *dynobj;
   asection *s;
-  unsigned align2;
+  unsigned int align2;
 
   htab = elf32_nios2_hash_table (info);
   dynobj = elf_hash_table (info)->dynobj;
@@ -3764,10 +3813,11 @@ nios2_elf32_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 	{
 	  struct elf32_nios2_dyn_relocs *p;
 
-	  for (p = elf_section_data (s)->local_dynrel; p != NULL; p = p->next)
+	  for (p = (struct elf32_nios2_dyn_relocs *)elf_section_data(s)->local_dynrel;
+	       p != NULL; p = p->next)
 	    {
-	      if (!bfd_is_abs_section (p->sec)
-		  && bfd_is_abs_section (p->sec->output_section))
+	      if (!bfd_is_abs_section(p->sec)
+		  && bfd_is_abs_section(p->sec->output_section))
 		{
 		  /* Input section has been discarded, either because
 		     it is a copy of a linkonce section or due to
@@ -3776,22 +3826,22 @@ nios2_elf32_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 		}
 	      else if (p->count != 0)
 		{
-		  srel = elf_section_data (p->sec)->sreloc;
-		  srel->size += p->count * sizeof (Elf32_External_Rela);
+		  srel = elf_section_data(p->sec)->sreloc;
+		  srel->size += (p->count * sizeof(Elf32_External_Rela));
 		  if ((p->sec->output_section->flags & SEC_READONLY) != 0)
 		    info->flags |= DF_TEXTREL;
 		}
 	    }
 	}
 
-      local_got = elf_local_got_refcounts (ibfd);
+      local_got = elf_local_got_refcounts(ibfd);
       if (!local_got)
 	continue;
 
-      symtab_hdr = &elf_tdata (ibfd)->symtab_hdr;
+      symtab_hdr = &elf_tdata(ibfd)->symtab_hdr;
       locsymcount = symtab_hdr->sh_info;
-      end_local_got = local_got + locsymcount;
-      local_tls_type = elf32_nios2_local_got_tls_type (ibfd);
+      end_local_got = (local_got + locsymcount);
+      local_tls_type = elf32_nios2_local_got_tls_type(ibfd);
       s = htab->root.sgot;
       srel = htab->root.srelgot;
       for (; local_got < end_local_got; ++local_got, ++local_tls_type)
@@ -3953,22 +4003,19 @@ nios2_elf32_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 
 /* Implement bfd_elf32_bfd_link_hash_table_create.  */
 static struct bfd_link_hash_table *
-nios2_elf32_link_hash_table_create (bfd *abfd)
+nios2_elf32_link_hash_table_create(bfd *abfd)
 {
   struct elf32_nios2_link_hash_table *ret;
-  bfd_size_type amt = sizeof (struct elf32_nios2_link_hash_table);
+  bfd_size_type amt = sizeof(struct elf32_nios2_link_hash_table);
 
-  ret = bfd_zmalloc (amt);
+  ret = (struct elf32_nios2_link_hash_table *)bfd_zmalloc(amt);
   if (ret == NULL)
     return NULL;
 
-  if (!_bfd_elf_link_hash_table_init (&ret->root, abfd,
-				      link_hash_newfunc,
-				      sizeof (struct
-					      elf32_nios2_link_hash_entry),
-				      NIOS2_ELF_DATA))
+  if (!_bfd_elf_link_hash_table_init(&ret->root, abfd,
+				     link_hash_newfunc))
     {
-      free (ret);
+      free(ret);
       return NULL;
     }
 
@@ -3977,11 +4024,11 @@ nios2_elf32_link_hash_table_create (bfd *abfd)
 
 /* Implement elf_backend_reloc_type_class.  */
 static enum elf_reloc_type_class
-nios2_elf32_reloc_type_class (const struct bfd_link_info *info ATTRIBUTE_UNUSED,
-			      const asection *rel_sec ATTRIBUTE_UNUSED,
-			      const Elf_Internal_Rela *rela)
+nios2_elf32_reloc_type_class(const struct bfd_link_info *info ATTRIBUTE_UNUSED,
+			     const asection *rel_sec ATTRIBUTE_UNUSED,
+			     const Elf_Internal_Rela *rela)
 {
-  switch ((int) ELF32_R_TYPE (rela->r_info))
+  switch ((int)ELF32_R_TYPE(rela->r_info))
     {
     case R_NIOS2_RELATIVE:
       return reloc_class_relative;
@@ -4051,22 +4098,20 @@ nios2_elf_add_symbol_hook (bfd *abfd,
    Decide whether to attempt to turn absptr or lsda encodings in
    shared libraries into pcrel within the given input section.  */
 static bfd_boolean
-nios2_elf32_can_make_relative_eh_frame (bfd *input_bfd ATTRIBUTE_UNUSED,
-					struct bfd_link_info *info
-					ATTRIBUTE_UNUSED,
-					asection *eh_frame_section
-					ATTRIBUTE_UNUSED)
+nios2_elf32_can_make_relative_eh_frame(bfd *input_bfd ATTRIBUTE_UNUSED,
+				       struct bfd_link_info *info ATTRIBUTE_UNUSED,
+				       asection *eh_frame_section ATTRIBUTE_UNUSED)
 {
-  /* We can't use PC-relative encodings in the .eh_frame section.  */
+  /* We cannot use PC-relative encodings in the .eh_frame section.  */
   return FALSE;
 }
 
 /* Implement elf_backend_special_sections.  */
 const struct bfd_elf_special_section elf32_nios2_special_sections[] =
 {
-  { STRING_COMMA_LEN (".sbss"),	 -2, SHT_NOBITS,
+  { STRING_COMMA_LEN(".sbss"),	 -2, SHT_NOBITS,
     SHF_ALLOC + SHF_WRITE + SHF_NIOS2_GPREL },
-  { STRING_COMMA_LEN (".sdata"), -2, SHT_PROGBITS,
+  { STRING_COMMA_LEN(".sdata"), -2, SHT_PROGBITS,
     SHF_ALLOC + SHF_WRITE + SHF_NIOS2_GPREL },
   { NULL,		      0,  0, 0,		     0 }
 };
@@ -4136,3 +4181,5 @@ const struct bfd_elf_special_section elf32_nios2_special_sections[] =
 #define elf_backend_got_header_size	12
 
 #include "elf32-target.h"
+
+/* End of elf32-nios2.c */

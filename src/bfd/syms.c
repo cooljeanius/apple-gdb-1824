@@ -580,14 +580,13 @@ static const struct section_to_type stt[] =
 
    Check for any leading string which matches, so .text5 returns
    't' as well as .text */
-
 static char
-coff_section_type (const char *s)
+coff_section_type(const char *s)
 {
   const struct section_to_type *t;
 
   for (t = &stt[0]; t->section; t++)
-    if (!strncmp (s, t->section, strlen (t->section)))
+    if (!strncmp(s, t->section, strlen(t->section)))
       return t->type;
 
   return '?';
@@ -597,11 +596,10 @@ coff_section_type (const char *s)
    SECTION, or '?' for an unknown section.  This uses section flags to
    identify sections.
 
-   FIXME These types are unhandled: c, i, e, p.  If we handled these also,
+   FIXME: These types are unhandled: c, i, e, p.  If we handled these also,
    we could perhaps obsolete coff_section_type.  */
-
 static char
-decode_section_type (const struct bfd_section *section)
+decode_section_type(const struct bfd_section *section)
 {
   if (section->flags & SEC_CODE)
     return 't';

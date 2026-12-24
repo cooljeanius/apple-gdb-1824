@@ -949,7 +949,7 @@ _bfd_generic_get_section_contents_in_window_with_mode(bfd *abfd,
       /* We do NOT know what changes the bfd's get_section_contents
        * method may have to make. So punt trying to map the file
        * window, and let get_section_contents do its thing.  */
-      /* @@ FIXME : If the internal window has a refcount of 1 and was
+      /* @@ FIXME: If the internal window has a refcount of 1 and was
        * allocated with malloc instead of mmap, just reuse it.  */
       bfd_free_window(w);
       w->i = ((struct _bfd_window_internal *)
