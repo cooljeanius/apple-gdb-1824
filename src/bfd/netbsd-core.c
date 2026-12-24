@@ -327,7 +327,7 @@ static bfd_boolean
 netbsd_core_file_matches_executable_p(bfd *core_bfd ATTRIBUTE_UNUSED,
                                       bfd *exec_bfd ATTRIBUTE_UNUSED)
 {
-  /* FIXME, We have no way of telling at this point.  */
+  /* FIXME: We have no way of telling at this point.  */
   return TRUE;
 }
 

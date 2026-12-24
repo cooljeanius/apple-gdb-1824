@@ -332,7 +332,6 @@
 		61D22181192D61C300FA979E /* oasys.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFB80E82C408008125DE /* oasys.c */; settings = {COMPILER_FLAGS = "-fno-tree-vectorize -fno-strict-aliasing"; }; };
 		61D22182192D61C300FA979E /* opncls.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFB90E82C408008125DE /* opncls.c */; settings = {COMPILER_FLAGS = "-Wno-shadow -Wcast-qual"; }; };
 		61D22184192D61C300FA979E /* pc532-mach.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFBB0E82C408008125DE /* pc532-mach.c */; settings = {COMPILER_FLAGS = "-Wconversion"; }; };
-		61D22185192D61C300FA979E /* pdp11.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFBC0E82C408008125DE /* pdp11.c */; settings = {COMPILER_FLAGS = "-Wconversion -Wshorten-64-to-32"; }; };
 		61D22186192D61C300FA979E /* pe-arm.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFBD0E82C408008125DE /* pe-arm.c */; settings = {COMPILER_FLAGS = "-Wconversion -Wno-cast-align"; }; };
 		61D22187192D61C300FA979E /* pe-i386.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFBE0E82C408008125DE /* pe-i386.c */; settings = {COMPILER_FLAGS = "-Wno-cast-align"; }; };
 		61D22188192D61C300FA979E /* pe-mcore.c in Sources */ = {isa = PBXBuildFile; fileRef = 2609CFBF0E82C408008125DE /* pe-mcore.c */; settings = {COMPILER_FLAGS = "-Wno-cast-align"; }; };
@@ -403,8 +402,6 @@
 		A52B840B2B6762FA00F3C9EA /* elfxx-tilegx.h in Headers */ = {isa = PBXBuildFile; fileRef = A52B83F92B6762F900F3C9EA /* elfxx-tilegx.h */; };
 		A52B84102B67634700F3C9EA /* elf64-tilegx.h in Headers */ = {isa = PBXBuildFile; fileRef = A52B840D2B67634600F3C9EA /* elf64-tilegx.h */; };
 		A52B84112B67634700F3C9EA /* elf64-target.h in Headers */ = {isa = PBXBuildFile; fileRef = A52B840E2B67634600F3C9EA /* elf64-target.h */; };
-		A52B84122B67634700F3C9EA /* elf64-tilegx.c in Sources */ = {isa = PBXBuildFile; fileRef = A52B840F2B67634600F3C9EA /* elf64-tilegx.c */; };
-		A52B84152B6765BA00F3C9EA /* elf32-tilegx.c in Sources */ = {isa = PBXBuildFile; fileRef = A52B84132B6765B900F3C9EA /* elf32-tilegx.c */; };
 		A52B84162B6765BA00F3C9EA /* elf32-tilegx.h in Headers */ = {isa = PBXBuildFile; fileRef = A52B84142B6765B900F3C9EA /* elf32-tilegx.h */; };
 		A53ABD8D1A38C88F002F20B2 /* link.h in Headers */ = {isa = PBXBuildFile; fileRef = A53ABD8C1A38C88F002F20B2 /* link.h */; };
 		A53B842B1AE2F2100067328B /* acconfig_obsolete.h in Headers */ = {isa = PBXBuildFile; fileRef = A5558E9E1992B76300A45587 /* acconfig_obsolete.h */; };
@@ -650,6 +647,8 @@
 		A5D6C4C31ADB412A00E04E36 /* efence.c in Sources */ = {isa = PBXBuildFile; fileRef = A53AC1A11A3F7EFE002F20B2 /* efence.c */; };
 		A5D6C4C41ADB412A00E04E36 /* nspage.c in Sources */ = {isa = PBXBuildFile; fileRef = A53AC1A71A3F7EFE002F20B2 /* nspage.c */; };
 		A5D6C4C51ADB412A00E04E36 /* print.c in Sources */ = {isa = PBXBuildFile; fileRef = A53AC1AA1A3F7EFE002F20B2 /* print.c */; };
+		A5FC80B230DC83B60070866A /* elf32-nds32.h in Headers */ = {isa = PBXBuildFile; fileRef = A5FC80B030DC83B60070866A /* elf32-nds32.h */; };
+		A5FC80B330DC83B60070866A /* elf32-nds32.c in Sources */ = {isa = PBXBuildFile; fileRef = A5FC80B130DC83B60070866A /* elf32-nds32.c */; };
 		A5FE69901A9E935D005583F9 /* macosx-nat-info.h in Headers */ = {isa = PBXBuildFile; fileRef = A5FE698F1A9E935D005583F9 /* macosx-nat-info.h */; };
 /* End PBXBuildFile section */
 
@@ -9930,6 +9929,7 @@
 		A589D79E1A313AA000E717B9 /* template.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = template.h; path = ../../../template.h; sourceTree = "<group>"; };
 		A589D79F1A313AAF00E717B9 /* Special_Versions */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; name = Special_Versions; path = ../../../Special_Versions; sourceTree = "<group>"; };
 		A589D7A01A313AB900E717B9 /* texi2html */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.script.perl; name = texi2html; path = ../../../texi2html; sourceTree = "<group>"; };
+		A58CC9E830DCFFD9008551EF /* vms-alpha.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "vms-alpha.c"; sourceTree = "<group>"; };
 		A590CA052CCB45D3000FEB87 /* .yamllint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; name = .yamllint.yml; path = ../../../.yamllint.yml; sourceTree = "<group>"; };
 		A59249D41AAFEF1A00050903 /* AUTHORS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
 		A59249D51AAFEF1A00050903 /* ChangeLog */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ChangeLog; sourceTree = "<group>"; };
@@ -12409,6 +12409,8 @@
 		A5FC809930C5DEA20070866A /* check-include-guards.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = "check-include-guards.py"; sourceTree = "<group>"; };
 		A5FC809E30D5AD420070866A /* gnu-regex.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "gnu-regex.h"; sourceTree = "<group>"; };
 		A5FC809F30D5AD420070866A /* gnu-regex.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "gnu-regex.c"; sourceTree = "<group>"; };
+		A5FC80B030DC83B60070866A /* elf32-nds32.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "elf32-nds32.h"; sourceTree = "<group>"; };
+		A5FC80B130DC83B60070866A /* elf32-nds32.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "elf32-nds32.c"; sourceTree = "<group>"; };
 		A5FE698F1A9E935D005583F9 /* macosx-nat-info.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "macosx-nat-info.h"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -12734,6 +12736,8 @@
 				2609CF270E82C407008125DE /* elf32-mips.c */,
 				2609CF280E82C407008125DE /* elf32-ms1.c */,
 				2609CF290E82C407008125DE /* elf32-msp430.c */,
+				A5FC80B030DC83B60070866A /* elf32-nds32.h */,
+				A5FC80B130DC83B60070866A /* elf32-nds32.c */,
 				2609CF2A0E82C407008125DE /* elf32-openrisc.c */,
 				2609CF2B0E82C407008125DE /* elf32-or32.c */,
 				2609CF2C0E82C407008125DE /* elf32-pj.c */,
@@ -12925,6 +12929,7 @@
 				2609CFFD0E82C408008125DE /* vaxnetbsd.c */,
 				2609CFFE0E82C408008125DE /* versados.c */,
 				2609CFFF0E82C408008125DE /* version.h */,
+				A58CC9E830DCFFD9008551EF /* vms-alpha.c */,
 				2609D0000E82C408008125DE /* vms-gsd.c */,
 				2609D0010E82C408008125DE /* vms-hdr.c */,
 				2609D0020E82C408008125DE /* vms-misc.c */,
@@ -27270,6 +27275,7 @@
 				61D221BD192D61C300FA979E /* xsym.h in Headers */,
 				A53ABD8D1A38C88F002F20B2 /* link.h in Headers */,
 				A51B3F1A1A493694002170CE /* plugin.h in Headers */,
+				A5FC80B230DC83B60070866A /* elf32-nds32.h in Headers */,
 				A5A66DD41A54CA6000EDD221 /* trad-user.h in Headers */,
 				A5FE69901A9E935D005583F9 /* macosx-nat-info.h in Headers */,
 				611906D11CA5D4B900AD73D8 /* x86_64.h in Headers */,
@@ -27838,7 +27844,6 @@
 				61D22072192D613F00FA979E /* binary.c in Sources */,
 				611909251CAAF33F00AD73D8 /* bout.c in Sources */,
 				61D22074192D613F00FA979E /* cache.c in Sources */,
-				A5262E842B57028A002EC445 /* elf32-score7.c in Sources */,
 				61D22075192D613F00FA979E /* cf-i386lynx.c in Sources */,
 				A51DEE731AA273B300DA3F76 /* cf-m68klynx.c in Sources */,
 				61D22076192D613F00FA979E /* cf-sparclynx.c in Sources */,
@@ -27876,7 +27881,6 @@
 				61D22096192D613F00FA979E /* coff-w65.c in Sources */,
 				61D22097192D613F00FA979E /* coff-we32k.c in Sources */,
 				611906B01CA5D0B800AD73D8 /* coff-x86_64.c in Sources */,
-				A52B84122B67634700F3C9EA /* elf64-tilegx.c in Sources */,
 				61D22098192D613F00FA979E /* coff-z8k.c in Sources */,
 				61190A2C1CAB275E00AD73D8 /* coff-z80.c in Sources */,
 				61D22099192D613F00FA979E /* coff64-rs6000.c in Sources */,
@@ -27900,7 +27904,6 @@
 				61D220AC192D613F00FA979E /* cpu-h8300.c in Sources */,
 				61D220AD192D613F00FA979E /* cpu-h8500.c in Sources */,
 				61D220AE192D613F00FA979E /* cpu-hppa.c in Sources */,
-				A52B84152B6765BA00F3C9EA /* elf32-tilegx.c in Sources */,
 				61D220AF192D613F00FA979E /* cpu-i370.c in Sources */,
 				61D220B0192D613F00FA979E /* cpu-i386.c in Sources */,
 				61D220B1192D613F00FA979E /* cpu-i860.c in Sources */,
@@ -27937,7 +27940,6 @@
 				61D220D0192D613F00FA979E /* cpu-tic4x.c in Sources */,
 				61D220D1192D613F00FA979E /* cpu-tic54x.c in Sources */,
 				61D220D2192D613F00FA979E /* cpu-tic80.c in Sources */,
-				A5560D192B6F262D003AFA76 /* elf32-epiphany.c in Sources */,
 				61D220D3192D613F00FA979E /* cpu-v850.c in Sources */,
 				61D220D4192D613F00FA979E /* cpu-vax.c in Sources */,
 				61D220D5192D613F00FA979E /* cpu-w65.c in Sources */,
@@ -27955,8 +27957,10 @@
 				61D220E4192D617D00FA979E /* efi-app-ia64.c in Sources */,
 				61A8DEB11F23E243007493C8 /* elf-attrs.c in Sources */,
 				61D220E6192D617D00FA979E /* elf-eh-frame.c in Sources */,
+				A5A18642247DA5DD00B30E00 /* elf-ifunc.c in Sources */,
 				61D220E8192D617D00FA979E /* elf-m10200.c in Sources */,
 				61D220E9192D617D00FA979E /* elf-m10300.c in Sources */,
+				A5A18647247DA6F800B30E00 /* elf-nacl.c in Sources */,
 				61D220EA192D617D00FA979E /* elf-strtab.c in Sources */,
 				61D220EB192D617D00FA979E /* elf-vxworks.c in Sources */,
 				61D220ED192D617D00FA979E /* elf.c in Sources */,
@@ -27970,13 +27974,13 @@
 				61D220F6192D617D00FA979E /* elf32-d10v.c in Sources */,
 				61D220F7192D617D00FA979E /* elf32-d30v.c in Sources */,
 				61D220F8192D617D00FA979E /* elf32-dlx.c in Sources */,
+				A5560D192B6F262D003AFA76 /* elf32-epiphany.c in Sources */,
 				61D220F9192D617D00FA979E /* elf32-fr30.c in Sources */,
 				61D220FA192D617D00FA979E /* elf32-frv.c in Sources */,
 				61D220FB192D617D00FA979E /* elf32-gen.c in Sources */,
 				61D220FC192D617D00FA979E /* elf32-h8300.c in Sources */,
 				61D220FD192D617D00FA979E /* elf32-hppa.c in Sources */,
 				61D220FF192D617D00FA979E /* elf32-i370.c in Sources */,
-				A5ABE10D2F4934EE00CA8D7D /* mach-o-aarch64.c in Sources */,
 				61D22100192D617D00FA979E /* elf32-i386.c in Sources */,
 				61D22101192D617D00FA979E /* elf32-i860.c in Sources */,
 				61D22102192D617D00FA979E /* elf32-i960.c in Sources */,
@@ -27993,11 +27997,13 @@
 				61D2210E192D617D00FA979E /* elf32-mips.c in Sources */,
 				61D2210F192D617D00FA979E /* elf32-ms1.c in Sources */,
 				61D22110192D617D00FA979E /* elf32-msp430.c in Sources */,
+				A5FC80B330DC83B60070866A /* elf32-nds32.c in Sources */,
 				61D22111192D617D00FA979E /* elf32-openrisc.c in Sources */,
 				61D22112192D617D00FA979E /* elf32-or32.c in Sources */,
 				61D22113192D617D00FA979E /* elf32-pj.c in Sources */,
 				61D22114192D617D00FA979E /* elf32-ppc.c in Sources */,
 				61D22116192D617D00FA979E /* elf32-s390.c in Sources */,
+				A5262E842B57028A002EC445 /* elf32-score7.c in Sources */,
 				61D22117192D617D00FA979E /* elf32-sh-symbian.c in Sources */,
 				61D22118192D617D00FA979E /* elf32-sh.c in Sources */,
 				61D22119192D617D00FA979E /* elf32-sh64-com.c in Sources */,
@@ -28054,6 +28060,7 @@
 				61D2216A192D61C300FA979E /* m88kmach3.c in Sources */,
 				61D2216B192D61C300FA979E /* m88kopenbsd.c in Sources */,
 				61D2216D192D61C300FA979E /* mach-o.c in Sources */,
+				A5ABE10D2F4934EE00CA8D7D /* mach-o-aarch64.c in Sources */,
 				61D2216F192D61C300FA979E /* merge.c in Sources */,
 				61D22170192D61C300FA979E /* mipsbsd.c in Sources */,
 				61D22171192D61C300FA979E /* mmo.c in Sources */,
@@ -28070,7 +28077,6 @@
 				61D22182192D61C300FA979E /* opncls.c in Sources */,
 				61D22184192D61C300FA979E /* pc532-mach.c in Sources */,
 				A50C0F8E29701B0600E82F7F /* m68klynx.c in Sources */,
-				61D22185192D61C300FA979E /* pdp11.c in Sources */,
 				61D22186192D61C300FA979E /* pe-arm.c in Sources */,
 				61D22187192D61C300FA979E /* pe-i386.c in Sources */,
 				61D22188192D61C300FA979E /* pe-mcore.c in Sources */,
@@ -28120,8 +28126,6 @@
 				61D221BC192D61C300FA979E /* xsym.c in Sources */,
 				61D221BE192D61C300FA979E /* xtensa-isa.c in Sources */,
 				61D221BF192D61C300FA979E /* xtensa-modules.c in Sources */,
-				A5A18642247DA5DD00B30E00 /* elf-ifunc.c in Sources */,
-				A5A18647247DA6F800B30E00 /* elf-nacl.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -28703,6 +28707,7 @@
 				CLANG_TIDY_MISC_REDUNDANT_EXPRESSION = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				EXECUTABLE_PREFIX = lib;
 				"GCC_ALTIVEC_EXTENSIONS[arch=ppc64]" = YES;
 				GCC_AUTO_VECTORIZATION = YES;
@@ -28840,6 +28845,7 @@
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				EXECUTABLE_PREFIX = lib;
 				"GCC_ALTIVEC_EXTENSIONS[arch=ppc64]" = YES;
 				GCC_AUTO_VECTORIZATION = YES;

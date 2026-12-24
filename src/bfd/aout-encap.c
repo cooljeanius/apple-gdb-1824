@@ -302,7 +302,7 @@ struct relocation_info
 #ifdef COFF_MAGIC
 short __header_offset_temp;
 
-/* FIXME, this is dumb. The same tools cannot handle a.outs for different archs,
+/* FIXME: this is dumb. The same tools cannot handle a.outs for different archs,
  * just because COFF_MAGIC is different; so you need a separate GNU nm for each
  * different arch!!? Also note that for expediency, this macros accepts
  * COFF_MAGIC in either byte order. The right thing to do is to call

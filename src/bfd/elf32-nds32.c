@@ -38,21 +38,21 @@
 
 /* Relocation HOWTO functions.  */
 static bfd_reloc_status_type nds32_elf_ignore_reloc
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nds32_elf_9_pcrel_reloc
-  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, char **);
+  (bfd *, arelent *, asymbol *, void *, asection *, bfd *, const char **);
 static bfd_reloc_status_type nds32_elf_hi20_reloc
   (bfd *, arelent *, asymbol *, void *,
-   asection *, bfd *, char **);
+   asection *, bfd *, const char **);
 static bfd_reloc_status_type nds32_elf_lo12_reloc
   (bfd *, arelent *, asymbol *, void *,
-   asection *, bfd *, char **);
+   asection *, bfd *, const char **);
 static bfd_reloc_status_type nds32_elf_generic_reloc
   (bfd *, arelent *, asymbol *, void *,
-   asection *, bfd *, char **);
+   asection *, bfd *, const char **);
 static bfd_reloc_status_type nds32_elf_sda15_reloc
   (bfd *, arelent *, asymbol *, void *,
-   asection *, bfd *, char **);
+   asection *, bfd *, const char **);
 
 /* Helper functions for HOWTO.  */
 static bfd_reloc_status_type nds32_elf_do_9_pcrel_reloc
@@ -1963,14 +1963,13 @@ static reloc_howto_type nds32_elf_relax_howto_table[] =
 
 /* nds32_insertion_sort sorts an array with nmemb elements of size size.
    This prototype is the same as qsort ().  */
-
 void
-nds32_insertion_sort (void *base, size_t nmemb, size_t size,
-		      int (*compar) (const void *lhs, const void *rhs))
+nds32_insertion_sort(void *base, size_t nmemb, size_t size,
+		     int (*compar)(const void *lhs, const void *rhs))
 {
-  char *ptr = (char *) base;
+  char *ptr = (char *)base;
   unsigned int i, j;
-  char *tmp = alloca (size);
+  char *tmp = (char *)alloca(MIN(size, 4032UL));
 
   /* If i is less than j, i is inserted before j.
 
@@ -1982,28 +1981,28 @@ nds32_insertion_sort (void *base, size_t nmemb, size_t size,
   for (i = 1; i < nmemb; i++)
     {
       for (j = 0; j < i; j++)
-	if (compar (ptr + i * size, ptr + j * size) < 0)
+	if (compar((ptr + (i * size)), (ptr + (j * size))) < 0)
 	  break;
 
       if (i == j)
 	continue; /* j is in order.  */
 
-      memcpy (tmp, ptr + i * size, size);
-      memmove (ptr + (j + 1) * size, ptr + j * size, (i - j) * size);
-      memcpy (ptr + j * size, tmp, size);
+      memcpy(tmp, (ptr + (i * size)), size);
+      memmove((ptr + ((j + 1) * size)), (ptr + (j * size)), ((i - j) * size));
+      memcpy((ptr + (j * size)), tmp, size);
     }
 }
 
 /* Sort relocation by r_offset.
 
-   We didn't use qsort () in stdlib, because quick-sort is not a stable sorting
+   We did NOT use qsort() in stdlib, because quick-sort is not a stable sorting
    algorithm.  Relocations at the same r_offset must keep their order.
    For example, RELAX_ENTRY must be the very first relocation entry.
 
    Currently, this function implements insertion-sort.
 
-   FIXME: If we already sort them in assembler, why bother sort them
-	  here again?  */
+   FIXME: If we already sort them in assembler, why bother sorting them here
+   again?  */
 
 static int
 compar_reloc (const void *lhs, const void *rhs)
@@ -2029,12 +2028,11 @@ compar_reloc (const void *lhs, const void *rhs)
    * nds32_elf_generic_reloc
    */
 
-/* Handle the R_NDS32_9_PCREL & R_NDS32_9_PCREL_RELA reloc.  */
-
+/* Handle the R_NDS32_9_PCREL & R_NDS32_9_PCREL_RELA reloc: */
 static bfd_reloc_status_type
-nds32_elf_9_pcrel_reloc (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
-			 void *data, asection *input_section, bfd *output_bfd,
-			 char **error_message ATTRIBUTE_UNUSED)
+nds32_elf_9_pcrel_reloc(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+			void *data, asection *input_section, bfd *output_bfd,
+			const char **error_message ATTRIBUTE_UNUSED)
 {
   /* This part is from bfd_elf_generic_reloc.  */
   if (output_bfd != (bfd *) NULL
@@ -2051,14 +2049,14 @@ nds32_elf_9_pcrel_reloc (bfd *abfd, arelent *reloc_entry, asymbol *symbol,
       return bfd_reloc_continue;
     }
 
-  return nds32_elf_do_9_pcrel_reloc (abfd, reloc_entry->howto,
-				     input_section,
-				     data, reloc_entry->address,
-				     symbol->section,
-				     (symbol->value
-				      + symbol->section->output_section->vma
-				      + symbol->section->output_offset),
-				     reloc_entry->addend);
+  return nds32_elf_do_9_pcrel_reloc(abfd, reloc_entry->howto,
+				    input_section,
+				    (bfd_byte *)data, reloc_entry->address,
+				    symbol->section,
+				    (symbol->value
+				     + symbol->section->output_section->vma
+				     + symbol->section->output_offset),
+				    reloc_entry->addend);
 }
 
 /* Utility to actually perform an R_NDS32_9_PCREL reloc.  */
@@ -2128,10 +2126,11 @@ struct nds32_hi20
 
 static struct nds32_hi20 *nds32_hi20_list;
 
+/* */
 static bfd_reloc_status_type
-nds32_elf_hi20_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
-		      asymbol *symbol, void *data, asection *input_section,
-		      bfd *output_bfd, char **error_message ATTRIBUTE_UNUSED)
+nds32_elf_hi20_reloc(bfd *abfd, arelent *reloc_entry, asymbol *symbol,
+		     void *data, asection *input_section, bfd *output_bfd,
+		     const char **err_msg ATTRIBUTE_UNUSED)
 {
   bfd_reloc_status_type ret;
   bfd_vma relocation;
@@ -2148,7 +2147,7 @@ nds32_elf_hi20_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
     }
 
   /* Sanity check the address (offset in section).  */
-  if (reloc_entry->address > bfd_get_section_limit (abfd, input_section))
+  if (reloc_entry->address > bfd_get_section_limit(abfd, input_section))
     return bfd_reloc_outofrange;
 
   ret = bfd_reloc_ok;
@@ -2205,11 +2204,10 @@ nds32_elf_relocate_hi20 (bfd *input_bfd ATTRIBUTE_UNUSED,
 /* Do an R_NDS32_LO12 relocation.  This is a straightforward 12 bit
    inplace relocation; this function exists in order to do the
    R_NDS32_HI20_[SU]LO relocation described above.  */
-
 static bfd_reloc_status_type
-nds32_elf_lo12_reloc (bfd *input_bfd, arelent *reloc_entry, asymbol *symbol,
-		      void *data, asection *input_section, bfd *output_bfd,
-		      char **error_message)
+nds32_elf_lo12_reloc(bfd *input_bfd, arelent *reloc_entry, asymbol *symbol,
+		     void *data, asection *input_section, bfd *output_bfd,
+		     const char **error_message)
 {
   /* This part is from bfd_elf_generic_reloc.
      If we're relocating, and this an external symbol, we don't want
@@ -2256,6 +2254,9 @@ nds32_elf_lo12_reloc (bfd *input_bfd, arelent *reloc_entry, asymbol *symbol,
 	    case R_NDS32_LO12S0:
 	      vallo <<= 0;
 	      break;
+
+	    default:
+	      break;
 	    }
 
 	  val = ((insn & 0xfffff) << 12) + vallo;
@@ -2283,11 +2284,10 @@ nds32_elf_lo12_reloc (bfd *input_bfd, arelent *reloc_entry, asymbol *symbol,
 
 /* Do generic partial_inplace relocation.
    This is a local replacement for bfd_elf_generic_reloc.  */
-
 static bfd_reloc_status_type
-nds32_elf_generic_reloc (bfd *input_bfd, arelent *reloc_entry,
-			 asymbol *symbol, void *data, asection *input_section,
-			 bfd *output_bfd, char **error_message ATTRIBUTE_UNUSED)
+nds32_elf_generic_reloc(bfd *input_bfd, arelent *reloc_entry,
+			asymbol *symbol, void *data, asection *input_section,
+			bfd *output_bfd, const char **err_msg ATTRIBUTE_UNUSED)
 {
   bfd_reloc_status_type ret;
   bfd_vma relocation;
@@ -2393,12 +2393,11 @@ nds32_elf_generic_reloc (bfd *input_bfd, arelent *reloc_entry,
 
    Since the lower 15 bits offset is left-shifted 0, 1 or 2 bits depending on
    the access size, this must be taken care of.  */
-
 static bfd_reloc_status_type
-nds32_elf_sda15_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
-		       asymbol *symbol, void *data ATTRIBUTE_UNUSED,
-		       asection *input_section, bfd *output_bfd,
-		       char **error_message ATTRIBUTE_UNUSED)
+nds32_elf_sda15_reloc(bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
+		      asymbol *symbol, void *data ATTRIBUTE_UNUSED,
+		      asection *input_section, bfd *output_bfd,
+		      const char **error_message ATTRIBUTE_UNUSED)
 {
   /* This part is from bfd_elf_generic_reloc.  */
   if (output_bfd != (bfd *) NULL
@@ -2417,20 +2416,17 @@ nds32_elf_sda15_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
 
   /* FIXME: not sure what to do here yet.  But then again, the linker
      may never call us.  */
-  abort ();
+  abort();
 }
 
-/* nds32_elf_ignore_reloc is the special function for
-   relocation types which don't need to be relocated
-   like relaxation relocation types.
-   This function simply return bfd_reloc_ok when it is
-   invoked.  */
-
+/* nds32_elf_ignore_reloc is the special function for relocation types which
+ * we can skip relocating like relaxation relocation types.
+ * This function simply return bfd_reloc_ok when it is invoked.  */
 static bfd_reloc_status_type
-nds32_elf_ignore_reloc (bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
+nds32_elf_ignore_reloc(bfd *abfd ATTRIBUTE_UNUSED, arelent *reloc_entry,
 			asymbol *symbol ATTRIBUTE_UNUSED,
 			void *data ATTRIBUTE_UNUSED, asection *input_section,
-			bfd *output_bfd, char **error_message ATTRIBUTE_UNUSED)
+			bfd *output_bfd, const char **err_msg ATTRIBUTE_UNUSED)
 {
   if (output_bfd != NULL)
     reloc_entry->address += input_section->output_offset;
@@ -2554,78 +2550,81 @@ static const struct nds32_reloc_map_entry nds32_reloc_map[] =
 
 /* Patch tag.  */
 
-static reloc_howto_type *
-bfd_elf32_bfd_reloc_name_lookup (bfd *abfd ATTRIBUTE_UNUSED,
-				 const char *r_name)
+static reloc_howto_type * ATTRIBUTE_USED
+bfd_elf32_bfd_reloc_name_lookup(bfd *abfd ATTRIBUTE_UNUSED,
+				const char *r_name)
 {
   unsigned int i;
 
-  for (i = 0; i < ARRAY_SIZE (nds32_elf_howto_table); i++)
-    if (nds32_elf_howto_table[i].name != NULL
-	&& strcasecmp (nds32_elf_howto_table[i].name, r_name) == 0)
+  for (i = 0; i < ARRAY_SIZE(nds32_elf_howto_table); i++)
+    if ((nds32_elf_howto_table[i].name != NULL)
+	&& strcasecmp(nds32_elf_howto_table[i].name, r_name) == 0)
       return &nds32_elf_howto_table[i];
 
-  for (i = 0; i < ARRAY_SIZE (nds32_elf_relax_howto_table); i++)
-    if (nds32_elf_relax_howto_table[i].name != NULL
-	&& strcasecmp (nds32_elf_relax_howto_table[i].name, r_name) == 0)
+  for (i = 0; i < ARRAY_SIZE(nds32_elf_relax_howto_table); i++)
+    if ((nds32_elf_relax_howto_table[i].name != NULL)
+	&& strcasecmp(nds32_elf_relax_howto_table[i].name, r_name) == 0)
       return &nds32_elf_relax_howto_table[i];
 
   return NULL;
 }
 
+/* */
 static reloc_howto_type *
-bfd_elf32_bfd_reloc_type_table_lookup (enum elf_nds32_reloc_type code)
+bfd_elf32_bfd_reloc_type_table_lookup(enum elf_nds32_reloc_type code)
 {
   if (code < R_NDS32_RELAX_ENTRY)
     {
-      BFD_ASSERT (code < ARRAY_SIZE (nds32_elf_howto_table));
+      BFD_ASSERT(code < ARRAY_SIZE(nds32_elf_howto_table));
       return &nds32_elf_howto_table[code];
     }
   else
     {
-      BFD_ASSERT ((size_t) (code - R_NDS32_RELAX_ENTRY)
-		  < ARRAY_SIZE (nds32_elf_relax_howto_table));
+      BFD_ASSERT((size_t)(code - R_NDS32_RELAX_ENTRY)
+		 < ARRAY_SIZE(nds32_elf_relax_howto_table));
       return &nds32_elf_relax_howto_table[code - R_NDS32_RELAX_ENTRY];
     }
 }
 
+/* */
 static reloc_howto_type *
-bfd_elf32_bfd_reloc_type_lookup (bfd *abfd ATTRIBUTE_UNUSED,
-				 bfd_reloc_code_real_type code)
+bfd_elf32_bfd_reloc_type_lookup(bfd *abfd ATTRIBUTE_UNUSED,
+				bfd_reloc_code_real_type code)
 {
   unsigned int i;
 
-  for (i = 0; i < ARRAY_SIZE (nds32_reloc_map); i++)
+  for (i = 0; i < ARRAY_SIZE(nds32_reloc_map); i++)
     {
       if (nds32_reloc_map[i].bfd_reloc_val == code)
 	return bfd_elf32_bfd_reloc_type_table_lookup
-		 (nds32_reloc_map[i].elf_reloc_val);
+		 ((enum elf_nds32_reloc_type)nds32_reloc_map[i].elf_reloc_val);
     }
 
   return NULL;
 }
 
 /* Set the howto pointer for an NDS32 ELF reloc.  */
-
 static void
-nds32_info_to_howto_rel (bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
-			 Elf_Internal_Rela *dst)
+nds32_info_to_howto_rel(bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
+			Elf_Internal_Rela *dst)
 {
   enum elf_nds32_reloc_type r_type;
 
-  r_type = ELF32_R_TYPE (dst->r_info);
-  BFD_ASSERT (ELF32_R_TYPE (dst->r_info) <= R_NDS32_GNU_VTENTRY);
-  cache_ptr->howto = bfd_elf32_bfd_reloc_type_table_lookup (r_type);
+  r_type = (enum elf_nds32_reloc_type)ELF32_R_TYPE(dst->r_info);
+  BFD_ASSERT(ELF32_R_TYPE(dst->r_info) <= R_NDS32_GNU_VTENTRY);
+  cache_ptr->howto = bfd_elf32_bfd_reloc_type_table_lookup(r_type);
 }
 
+/* */
 static void
-nds32_info_to_howto (bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
-		     Elf_Internal_Rela *dst)
+nds32_info_to_howto(bfd *abfd ATTRIBUTE_UNUSED, arelent *cache_ptr,
+		    Elf_Internal_Rela *dst)
 {
-  BFD_ASSERT ((ELF32_R_TYPE (dst->r_info) == R_NDS32_NONE)
-	      || ((ELF32_R_TYPE (dst->r_info) > R_NDS32_GNU_VTENTRY)
-		  && (ELF32_R_TYPE (dst->r_info) < R_NDS32_max)));
-  cache_ptr->howto = bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE (dst->r_info));
+  BFD_ASSERT((ELF32_R_TYPE(dst->r_info) == R_NDS32_NONE)
+	     || ((ELF32_R_TYPE(dst->r_info) > R_NDS32_GNU_VTENTRY)
+		 && (ELF32_R_TYPE(dst->r_info) < R_NDS32_max)));
+  cache_ptr->howto =
+    bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(dst->r_info));
 }
 
 /* Support for core dump NOTE sections.
@@ -2642,10 +2641,10 @@ nds32_elf_grok_prstatus(bfd *abfd, Elf_Internal_Note *note)
       /* Linux/NDS32 32-bit, ABI1 */
 
       /* pr_cursig */
-      elf_tdata(abfd)->core_signal = bfd_get_16(abfd, (note->descdata + 12));
+      elf_tdata(abfd)->core_signal = (int)bfd_get_16(abfd, (note->descdata + 12));
 
       /* pr_pid */
-      elf_tdata(abfd)->core_pid = bfd_get_32(abfd, (note->descdata + 24));
+      elf_tdata(abfd)->core_pid = (int)bfd_get_32(abfd, (note->descdata + 24));
 
       /* pr_reg */
       offset = 72;
@@ -2656,10 +2655,10 @@ nds32_elf_grok_prstatus(bfd *abfd, Elf_Internal_Note *note)
       /* Linux/NDS32 32-bit */
 
       /* pr_cursig */
-      elf_tdata(abfd)->core_signal = bfd_get_16(abfd, (note->descdata + 12));
+      elf_tdata(abfd)->core_signal = (int)bfd_get_16(abfd, (note->descdata + 12));
 
       /* pr_pid */
-      elf_tdata(abfd)->core_pid = bfd_get_32(abfd, (note->descdata + 24));
+      elf_tdata(abfd)->core_pid = (int)bfd_get_32(abfd, (note->descdata + 24));
 
       /* pr_reg */
       offset = 72;
@@ -2689,6 +2688,7 @@ nds32_elf_grok_psinfo(bfd *abfd, Elf_Internal_Note *note)
 	_bfd_elfcore_strndup(abfd, (note->descdata + 28), 16);
       elf_tdata(abfd)->core_command =
 	_bfd_elfcore_strndup(abfd, (note->descdata + 44), 80);
+      break;
 
     default:
       return FALSE;
@@ -2699,9 +2699,9 @@ nds32_elf_grok_psinfo(bfd *abfd, Elf_Internal_Note *note)
      implementations, so strip it off if it exists.  */
   {
     char *command = elf_tdata(abfd)->core_command;
-    int n = strlen(command);
+    size_t n = strlen(command);
 
-    if (0 < n && command[n - 1] == ' ')
+    if ((0 < n) && command[n - 1] == ' ')
       command[n - 1] = '\0';
   }
 
@@ -2712,22 +2712,21 @@ nds32_elf_grok_psinfo(bfd *abfd, Elf_Internal_Note *note)
    file.  We must handle the special NDS32 section numbers here.
    We also keep watching for whether we need to create the sdata special
    linker sections.  */
-
 static bfd_boolean
-nds32_elf_add_symbol_hook (bfd *abfd,
-			   struct bfd_link_info *info ATTRIBUTE_UNUSED,
-			   Elf_Internal_Sym *sym,
-			   const char **namep ATTRIBUTE_UNUSED,
-			   flagword *flagsp ATTRIBUTE_UNUSED,
-			   asection **secp, bfd_vma *valp)
+nds32_elf_add_symbol_hook(bfd *abfd,
+			  struct bfd_link_info *info ATTRIBUTE_UNUSED,
+			  Elf_Internal_Sym *sym,
+			  const char **namep ATTRIBUTE_UNUSED,
+			  flagword *flagsp ATTRIBUTE_UNUSED,
+			  asection **secp, bfd_vma *valp)
 {
   switch (sym->st_shndx)
     {
     case SHN_COMMON:
       /* Common symbols less than the GP size are automatically
 	 treated as SHN_MIPS_SCOMMON symbols.  */
-      if (sym->st_size > elf_gp_size (abfd)
-	  || ELF_ST_TYPE (sym->st_info) == STT_TLS)
+      if ((sym->st_size > elf_gp_size(abfd))
+	  || ELF_ST_TYPE(sym->st_info) == STT_TLS)
 	break;
 
       /* st_value is the alignemnt constraint.
@@ -2735,16 +2734,16 @@ nds32_elf_add_symbol_hook (bfd *abfd,
       switch (sym->st_value)
 	{
 	case 1:
-	  *secp = bfd_make_section_old_way (abfd, ".scommon_b");
+	  *secp = bfd_make_section_old_way(abfd, ".scommon_b");
 	  break;
 	case 2:
-	  *secp = bfd_make_section_old_way (abfd, ".scommon_h");
+	  *secp = bfd_make_section_old_way(abfd, ".scommon_h");
 	  break;
 	case 4:
-	  *secp = bfd_make_section_old_way (abfd, ".scommon_w");
+	  *secp = bfd_make_section_old_way(abfd, ".scommon_w");
 	  break;
 	case 8:
-	  *secp = bfd_make_section_old_way (abfd, ".scommon_d");
+	  *secp = bfd_make_section_old_way(abfd, ".scommon_d");
 	  break;
 	default:
 	  return TRUE;
@@ -2752,6 +2751,9 @@ nds32_elf_add_symbol_hook (bfd *abfd,
 
       (*secp)->flags |= SEC_IS_COMMON;
       *valp = sym->st_size;
+      break;
+
+    default:
       break;
     }
 
@@ -2798,7 +2800,7 @@ nds32_elf_add_symbol_hook (bfd *abfd,
 
 /* We have to figure out the SDA_BASE value, so that we can adjust the
    symbol value correctly.  We look up the symbol _SDA_BASE_ in the output
-   BFD.  If we can't find it, we're stuck.  We cache it in the ELF
+   BFD.  If we cannot find it, we're stuck.  We cache it in the ELF
    target data.  We don't need to adjust the symbol value for an
    external symbol if we are producing relocatable output.  */
 
@@ -2807,41 +2809,42 @@ static asection *sda_rela_sec = NULL;
 #define SDA_SECTION_NUM 11
 
 static bfd_reloc_status_type
-nds32_elf_final_sda_base (bfd *output_bfd, struct bfd_link_info *info,
-			  bfd_vma *psb, bfd_boolean add_symbol)
+nds32_elf_final_sda_base(bfd *output_bfd, struct bfd_link_info *info,
+			 bfd_vma *psb, bfd_boolean add_symbol)
 {
   int relax_fp_as_gp;
   struct elf_nds32_link_hash_table *table;
   struct bfd_link_hash_entry *h, *h2;
 
-  h = bfd_link_hash_lookup (info->hash, "_SDA_BASE_", FALSE, FALSE, TRUE);
-  if (!h || (h->type != bfd_link_hash_defined && h->type != bfd_link_hash_defweak))
+  h = bfd_link_hash_lookup(info->hash, "_SDA_BASE_", FALSE, FALSE, TRUE);
+  if (!h || ((h->type != bfd_link_hash_defined)
+	     && (h->type != bfd_link_hash_defweak)))
     {
       asection *first = NULL, *final = NULL, *temp;
       bfd_vma sda_base;
       /* The first section must be 4-byte aligned to promise _SDA_BASE_ being
-	 4 byte-aligned.  Therefore, it has to set the first section ".data"
-	 4 byte-aligned.  */
+       * 4 byte-aligned.  Therefore, it has to set the first section ".data"
+       * 4 byte-aligned.  */
       static const char sec_name[SDA_SECTION_NUM][10] =
 	{
 	  ".data", ".got", ".sdata_d", ".sdata_w", ".sdata_h", ".sdata_b",
 	  ".sbss_b", ".sbss_h", ".sbss_w", ".sbss_d", ".bss"
 	};
-      size_t i = 0;
+      size_t i = 0UL;
 
       if (output_bfd->sections == NULL)
 	{
-	  *psb = elf_gp (output_bfd);
+	  *psb = elf_gp(output_bfd);
 	  return bfd_reloc_ok;
 	}
 
       /* Get the first and final section.  */
-      while (i < sizeof (sec_name) / 10)
+      while (i < (sizeof(sec_name) / 10))
 	{
-	  temp = bfd_get_section_by_name (output_bfd, sec_name[i]);
-	  if (temp && !first && (temp->size != 0 || temp->rawsize != 0))
+	  temp = bfd_get_section_by_name(output_bfd, sec_name[i]);
+	  if (temp && !first && ((temp->size != 0) || (temp->rawsize != 0)))
 	    first = temp;
-	  if (temp && (temp->size != 0 || temp->rawsize != 0))
+	  if (temp && ((temp->size != 0) || (temp->rawsize != 0)))
 	    final = temp;
 	  i++;
 	}
@@ -2849,15 +2852,15 @@ nds32_elf_final_sda_base (bfd *output_bfd, struct bfd_link_info *info,
       if (first && final)
 	{
 	  /* The middle of data region.  */
-	  sda_base = (final->vma + final->rawsize + first->vma) / 2;
+	  sda_base = ((final->vma + final->rawsize + first->vma) / 2);
 
 	  /* Find the section sda_base located.  */
 	  i = 0;
-	  while (i < sizeof (sec_name) / 10)
+	  while (i < (sizeof(sec_name) / 10))
 	    {
-	      final = bfd_get_section_by_name (output_bfd, sec_name[i]);
-	      if (final && (final->size != 0 || final->rawsize != 0)
-		  && sda_base >= final->vma)
+	      final = bfd_get_section_by_name(output_bfd, sec_name[i]);
+	      if (final && ((final->size != 0) || (final->rawsize != 0))
+		  && (sda_base >= final->vma))
 		{
 		  first = final;
 		  i++;
@@ -2875,37 +2878,40 @@ nds32_elf_final_sda_base (bfd *output_bfd, struct bfd_link_info *info,
 	    first = first->next;
 	  if (!first)
 	    {
-	      *psb = elf_gp (output_bfd);
+	      *psb = elf_gp(output_bfd);
 	      return bfd_reloc_ok;
 	    }
 	  sda_base = first->vma;
 	}
 
       sda_base -= first->vma;
-      sda_base = sda_base & (~7);
+      sda_base = (sda_base & (~7));
 
       if (!_bfd_generic_link_add_one_symbol
-	     (info, output_bfd, "_SDA_BASE_", BSF_GLOBAL | BSF_WEAK, first,
-	      (bfd_vma) sda_base, (const char *) NULL, FALSE,
-	      get_elf_backend_data (output_bfd)->collect, &h))
-	return FALSE;
+	     (info, output_bfd, "_SDA_BASE_", (BSF_GLOBAL | BSF_WEAK), first,
+	      (bfd_vma)sda_base, (const char *)NULL, FALSE,
+	      get_elf_backend_data(output_bfd)->collect, &h))
+	return (bfd_reloc_status_type)FALSE;
 
       sda_rela_sec = first;
 
-      table = nds32_elf_hash_table (info);
-      relax_fp_as_gp = table->relax_fp_as_gp;
+      table = nds32_elf_hash_table(info);
+      if (table != NULL)
+	relax_fp_as_gp = table->relax_fp_as_gp;
+      else
+	relax_fp_as_gp = 0;
       if (relax_fp_as_gp)
 	{
-	  h2 = bfd_link_hash_lookup (info->hash, FP_BASE_NAME,
-				     FALSE, FALSE, FALSE);
+	  h2 = bfd_link_hash_lookup(info->hash, FP_BASE_NAME,
+				    FALSE, FALSE, FALSE);
 	  /* Define a weak FP_BASE_NAME here to prevent the undefined symbol.
 	     And set FP equal to SDA_BASE to do relaxation for
 	     la $fp, _FP_BASE_.  */
 	  if (!_bfd_generic_link_add_one_symbol
-		 (info, output_bfd, FP_BASE_NAME, BSF_GLOBAL | BSF_WEAK,
-		  first, (bfd_vma) sda_base, (const char *) NULL,
-		  FALSE, get_elf_backend_data (output_bfd)->collect, &h2))
-	    return FALSE;
+		 (info, output_bfd, FP_BASE_NAME, (BSF_GLOBAL | BSF_WEAK),
+		  first, (bfd_vma)sda_base, (const char *)NULL,
+		  FALSE, get_elf_backend_data(output_bfd)->collect, &h2))
+	    return (bfd_reloc_status_type)FALSE;
 	}
     }
 
@@ -2914,19 +2920,19 @@ nds32_elf_final_sda_base (bfd *output_bfd, struct bfd_link_info *info,
       if (h)
 	{
 	  /* Now set gp.  */
-	  elf_gp (output_bfd) = (h->u.def.value
-				 + h->u.def.section->output_section->vma
-				 + h->u.def.section->output_offset);
+	  elf_gp(output_bfd) = (h->u.def.value
+				+ h->u.def.section->output_section->vma
+				+ h->u.def.section->output_offset);
 	}
       else
 	{
-	  (*_bfd_error_handler) (_("error: Can't find symbol: _SDA_BASE_."));
+	  (*_bfd_error_handler)(_("error: Cannot find symbol: _SDA_BASE_."));
 	  return bfd_reloc_dangerous;
 	}
     }
 
-  *psb = h->u.def.value + h->u.def.section->output_section->vma
-	 + h->u.def.section->output_offset;
+  *psb = (h->u.def.value + h->u.def.section->output_section->vma
+	  + h->u.def.section->output_offset);
   return bfd_reloc_ok;
 }
 
@@ -2935,61 +2941,57 @@ nds32_elf_final_sda_base (bfd *output_bfd, struct bfd_link_info *info,
 #define elf_nds32_sizeof_plt(info) PLT_ENTRY_SIZE
 
 
-/* Create an entry in an nds32 ELF linker hash table.  */
-
+/* Create an entry in an nds32 ELF linker hash table: */
 static struct bfd_hash_entry *
-nds32_elf_link_hash_newfunc (struct bfd_hash_entry *entry,
-			     struct bfd_hash_table *table,
-			     const char *string)
+nds32_elf_link_hash_newfunc(struct bfd_hash_entry *entry,
+			    struct bfd_hash_table *table,
+			    const char *string)
 {
   struct elf_nds32_link_hash_entry *ret;
 
-  ret = (struct elf_nds32_link_hash_entry *) entry;
+  ret = (struct elf_nds32_link_hash_entry *)entry;
 
   /* Allocate the structure if it has not already been allocated by a
      subclass.  */
   if (ret == NULL)
     ret = (struct elf_nds32_link_hash_entry *)
-       bfd_hash_allocate (table, sizeof (struct elf_nds32_link_hash_entry));
+       bfd_hash_allocate(table, sizeof(struct elf_nds32_link_hash_entry));
 
   if (ret == NULL)
     return (struct bfd_hash_entry *) ret;
 
   /* Call the allocation method of the superclass.  */
   ret = (struct elf_nds32_link_hash_entry *)
-    _bfd_elf_link_hash_newfunc ((struct bfd_hash_entry *) ret, table, string);
+    _bfd_elf_link_hash_newfunc((struct bfd_hash_entry *)ret, table, string);
 
   if (ret != NULL)
     {
       struct elf_nds32_link_hash_entry *eh;
 
-      eh = (struct elf_nds32_link_hash_entry *) ret;
+      eh = (struct elf_nds32_link_hash_entry *)ret;
       eh->dyn_relocs = NULL;
     }
 
-  return (struct bfd_hash_entry *) ret;
+  return (struct bfd_hash_entry *)ret;
 }
 
-/* Create an nds32 ELF linker hash table.  */
-
+/* Create an nds32 ELF linker hash table: */
 static struct bfd_link_hash_table *
-nds32_elf_link_hash_table_create (bfd *abfd)
+nds32_elf_link_hash_table_create(bfd *abfd)
 {
   struct elf_nds32_link_hash_table *ret;
 
-  bfd_size_type amt = sizeof (struct elf_nds32_link_hash_table);
+  bfd_size_type amt = sizeof(struct elf_nds32_link_hash_table);
 
-  ret = (struct elf_nds32_link_hash_table *) bfd_zmalloc (amt);
+  ret = (struct elf_nds32_link_hash_table *)bfd_zmalloc(amt);
   if (ret == NULL)
     return NULL;
 
   /* patch tag.  */
-  if (!_bfd_elf_link_hash_table_init (&ret->root, abfd,
-				      nds32_elf_link_hash_newfunc,
-				      sizeof (struct elf_nds32_link_hash_entry),
-				      NDS32_ELF_DATA))
+  if (!_bfd_elf_link_hash_table_init(&ret->root, abfd,
+				     nds32_elf_link_hash_newfunc))
     {
-      free (ret);
+      free(ret);
       return NULL;
     }
 
@@ -3009,38 +3011,37 @@ nds32_elf_link_hash_table_create (bfd *abfd)
 
 /* Create .got, .gotplt, and .rela.got sections in DYNOBJ, and set up
    shortcuts to them in our hash table.  */
-
 static bfd_boolean
-create_got_section (bfd *dynobj, struct bfd_link_info *info)
+create_got_section(bfd *dynobj, struct bfd_link_info *info)
 {
   struct elf_nds32_link_hash_table *htab;
 
-  if (!_bfd_elf_create_got_section (dynobj, info))
+  if (!_bfd_elf_create_got_section(dynobj, info))
     return FALSE;
 
-  htab = nds32_elf_hash_table (info);
-  htab->sgot = bfd_get_section_by_name (dynobj, ".got");
-  htab->sgotplt = bfd_get_section_by_name (dynobj, ".got.plt");
+  htab = nds32_elf_hash_table(info);
+  BFD_ASSERT(htab != NULL);
+  htab->sgot = bfd_get_section_by_name(dynobj, ".got");
+  htab->sgotplt = bfd_get_section_by_name(dynobj, ".got.plt");
   if (!htab->sgot || !htab->sgotplt)
-    abort ();
+    abort();
 
   /* _bfd_elf_create_got_section will create it for us.  */
-  htab->srelgot = bfd_get_section_by_name (dynobj, ".rela.got");
+  htab->srelgot = bfd_get_section_by_name(dynobj, ".rela.got");
   if (htab->srelgot == NULL
-      || !bfd_set_section_flags (dynobj, htab->srelgot,
-				 (SEC_ALLOC | SEC_LOAD | SEC_HAS_CONTENTS
-				  | SEC_IN_MEMORY | SEC_LINKER_CREATED
-				  | SEC_READONLY))
-      || !bfd_set_section_alignment (dynobj, htab->srelgot, 2))
+      || !bfd_set_section_flags(dynobj, htab->srelgot,
+				(SEC_ALLOC | SEC_LOAD | SEC_HAS_CONTENTS
+				 | SEC_IN_MEMORY | SEC_LINKER_CREATED
+				 | SEC_READONLY))
+      || !bfd_set_section_alignment(dynobj, htab->srelgot, 2))
     return FALSE;
 
   return TRUE;
 }
 
-/* Create dynamic sections when linking against a dynamic object.  */
-
+/* Create dynamic sections when linking against a dynamic object: */
 static bfd_boolean
-nds32_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
+nds32_elf_create_dynamic_sections(bfd *abfd, struct bfd_link_info *info)
 {
   struct elf_nds32_link_hash_table *htab;
   flagword flags, pltflags;
@@ -3145,7 +3146,7 @@ nds32_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
 	return FALSE;
       /* The .rel[a].bss section holds copy relocs.  This section is not
 	 normally needed.  We need to create it here, though, so that the
-	 linker will map it to an output section.  We can't just create it
+	 linker will map it to an output section.  We cannot just create it
 	 only if we need it, because we will not know whether we need it
 	 until we have seen all the input files, and the first time the
 	 main linker code calls BFD after examining all the input files
@@ -3169,16 +3170,16 @@ nds32_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
   return TRUE;
 }
 
-/* Copy the extra info we tack onto an elf_link_hash_entry.  */
+/* Copy the extra info we tack onto an elf_link_hash_entry: */
 static void
-nds32_elf_copy_indirect_symbol (struct bfd_link_info *info,
-				struct elf_link_hash_entry *dir,
-				struct elf_link_hash_entry *ind)
+nds32_elf_copy_indirect_symbol(struct bfd_link_info *info,
+			       struct elf_link_hash_entry *dir,
+			       struct elf_link_hash_entry *ind)
 {
   struct elf_nds32_link_hash_entry *edir, *eind;
 
-  edir = (struct elf_nds32_link_hash_entry *) dir;
-  eind = (struct elf_nds32_link_hash_entry *) ind;
+  edir = (struct elf_nds32_link_hash_entry *)dir;
+  eind = (struct elf_nds32_link_hash_entry *)ind;
 
   if (eind->dyn_relocs != NULL)
     {
@@ -3188,7 +3189,7 @@ nds32_elf_copy_indirect_symbol (struct bfd_link_info *info,
 	  struct elf_nds32_dyn_relocs *p;
 
 	  if (ind->root.type == bfd_link_hash_indirect)
-	    abort ();
+	    abort();
 
 	  /* Add reloc counts against the weak sym to the strong sym
 	     list.  Merge any entries against the same section.  */
@@ -3214,7 +3215,8 @@ nds32_elf_copy_indirect_symbol (struct bfd_link_info *info,
       eind->dyn_relocs = NULL;
     }
 
-  _bfd_elf_link_hash_copy_indirect (info, dir, ind);
+  _bfd_elf_link_hash_copy_indirect((const struct elf_backend_data *)info, dir,
+				   ind);
 }
 
 
@@ -3223,10 +3225,9 @@ nds32_elf_copy_indirect_symbol (struct bfd_link_info *info,
    dynamic object, but we're not including those sections.  We have to
    change the definition to something the rest of the link can
    understand.  */
-
 static bfd_boolean
-nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
-				 struct elf_link_hash_entry *h)
+nds32_elf_adjust_dynamic_symbol(struct bfd_link_info *info,
+				struct elf_link_hash_entry *h)
 {
   struct elf_nds32_link_hash_table *htab;
   struct elf_nds32_link_hash_entry *eh;
@@ -3238,10 +3239,10 @@ nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
   dynobj = elf_hash_table (info)->dynobj;
 
   /* Make sure we know what is going on here.  */
-  BFD_ASSERT (dynobj != NULL
-	      && (h->needs_plt
-		  || h->u.weakdef != NULL
-		  || (h->def_dynamic && h->ref_regular && !h->def_regular)));
+  BFD_ASSERT((dynobj != NULL)
+	     && (h->needs_plt
+		 || (h->u.weakdef != NULL)
+		 || (h->def_dynamic && h->ref_regular && !h->def_regular)));
 
 
   /* If this is a function, put it in the procedure linkage table.  We
@@ -3260,14 +3261,14 @@ nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
 	     object.  In such a case, we don't actually need to build
 	     a procedure linkage table, and we can just do a PCREL
 	     reloc instead.  */
-	  h->plt.offset = (bfd_vma) - 1;
+	  h->plt.offset = (bfd_vma)-1;
 	  h->needs_plt = 0;
 	}
 
       return TRUE;
     }
   else
-    h->plt.offset = (bfd_vma) - 1;
+    h->plt.offset = (bfd_vma)-1;
 
   /* If this is a weak symbol, and there is a real definition, the
      processor independent code will have arranged for us to see the
@@ -3330,9 +3331,10 @@ nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
      both the dynamic object and the regular object will refer to the
      same memory location for the variable.  */
 
-  htab = nds32_elf_hash_table (info);
+  htab = nds32_elf_hash_table(info);
+  BFD_ASSERT(htab != NULL);
   s = htab->sdynbss;
-  BFD_ASSERT (s != NULL);
+  BFD_ASSERT(s != NULL);
 
   /* We must generate a R_NDS32_COPY reloc to tell the dynamic linker
      to copy the initial value out of the dynamic object and into the
@@ -3343,22 +3345,22 @@ nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
       asection *srel;
 
       srel = htab->srelbss;
-      BFD_ASSERT (srel != NULL);
-      srel->size += sizeof (Elf32_External_Rela);
+      BFD_ASSERT(srel != NULL);
+      srel->size += sizeof(Elf32_External_Rela);
       h->needs_copy = 1;
     }
 
-  /* We need to figure out the alignment required for this symbol.  I
-     have no idea how ELF linkers handle this.  */
-  power_of_two = bfd_log2 (h->size);
+  /* We need to figure out the alignment required for this symbol.
+   * I have no idea how ELF linkers handle this.  */
+  power_of_two = bfd_log2(h->size);
   if (power_of_two > 3)
     power_of_two = 3;
 
-  /* Apply the required alignment.  */
-  s->size = BFD_ALIGN (s->size, (bfd_size_type) (1 << power_of_two));
-  if (power_of_two > bfd_get_section_alignment (dynobj, s))
+  /* Apply the required alignment: */
+  s->size = BFD_ALIGN(s->size, (bfd_size_type)(1UL << power_of_two));
+  if (power_of_two > bfd_get_section_alignment(dynobj, s))
     {
-      if (!bfd_set_section_alignment (dynobj, s, power_of_two))
+      if (!bfd_set_section_alignment(dynobj, s, power_of_two))
 	return FALSE;
     }
 
@@ -3374,9 +3376,8 @@ nds32_elf_adjust_dynamic_symbol (struct bfd_link_info *info,
 
 /* Allocate space in .plt, .got and associated reloc sections for
    dynamic relocs.  */
-
 static bfd_boolean
-allocate_dynrelocs (struct elf_link_hash_entry *h, void *inf)
+allocate_dynrelocs(struct elf_link_hash_entry *h, void *inf)
 {
   struct bfd_link_info *info;
   struct elf_nds32_link_hash_table *htab;
@@ -3390,14 +3391,15 @@ allocate_dynrelocs (struct elf_link_hash_entry *h, void *inf)
     /* When warning symbols are created, they **replace** the "real"
        entry in the hash table, thus we never get to see the real
        symbol in a hash traversal.  So look at it now.  */
-    h = (struct elf_link_hash_entry *) h->root.u.i.link;
+    h = (struct elf_link_hash_entry *)h->root.u.i.link;
 
-  info = (struct bfd_link_info *) inf;
-  htab = nds32_elf_hash_table (info);
+  info = (struct bfd_link_info *)inf;
+  htab = nds32_elf_hash_table(info);
 
-  eh = (struct elf_nds32_link_hash_entry *) h;
+  eh = (struct elf_nds32_link_hash_entry *)h;
 
-  if (htab->root.dynamic_sections_created && h->plt.refcount > 0)
+  if ((htab != NULL) && htab->root.dynamic_sections_created
+      && (h->plt.refcount > 0))
     {
       /* Make sure this symbol is output as a dynamic symbol.
 	 Undefined weak syms won't yet be marked as dynamic.  */
@@ -3571,11 +3573,10 @@ readonly_dynrelocs (struct elf_link_hash_entry *h, void *inf)
   return TRUE;
 }
 
-/* Set the sizes of the dynamic sections.  */
-
+/* Set the sizes of the dynamic sections: */
 static bfd_boolean
-nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
-				 struct bfd_link_info *info)
+nds32_elf_size_dynamic_sections(bfd *output_bfd ATTRIBUTE_UNUSED,
+				struct bfd_link_info *info)
 {
   struct elf_nds32_link_hash_table *htab;
   bfd *dynobj;
@@ -3583,19 +3584,20 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
   bfd_boolean relocs;
   bfd *ibfd;
 
-  htab = nds32_elf_hash_table (info);
+  htab = nds32_elf_hash_table(info);
+  BFD_ASSERT(htab != NULL);
   dynobj = htab->root.dynobj;
-  BFD_ASSERT (dynobj != NULL);
+  BFD_ASSERT(dynobj != NULL);
 
   if (htab->root.dynamic_sections_created)
     {
       /* Set the contents of the .interp section to the interpreter.  */
       if (!info->shared)
 	{
-	  s = bfd_get_section_by_name (dynobj, ".interp");
-	  BFD_ASSERT (s != NULL);
-	  s->size = sizeof ELF_DYNAMIC_INTERPRETER;
-	  s->contents = (unsigned char *) ELF_DYNAMIC_INTERPRETER;
+	  s = bfd_get_section_by_name(dynobj, ".interp");
+	  BFD_ASSERT(s != NULL);
+	  s->size = sizeof(ELF_DYNAMIC_INTERPRETER);
+	  s->contents = (unsigned char *)ELF_DYNAMIC_INTERPRETER;
 	}
     }
 
@@ -3609,7 +3611,7 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
       Elf_Internal_Shdr *symtab_hdr;
       asection *srel;
 
-      if (bfd_get_flavour (ibfd) != bfd_target_elf_flavour)
+      if (bfd_get_flavour(ibfd) != bfd_target_elf_flavour)
 	continue;
 
       for (s = ibfd->sections; s != NULL; s = s->next)
@@ -3620,31 +3622,31 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 		    elf_section_data (s)->local_dynrel);
 	       p != NULL; p = p->next)
 	    {
-	      if (!bfd_is_abs_section (p->sec)
-		  && bfd_is_abs_section (p->sec->output_section))
+	      if (!bfd_is_abs_section(p->sec)
+		  && bfd_is_abs_section(p->sec->output_section))
 		{
-		  /* Input section has been discarded, either because
-		     it is a copy of a linkonce section or due to
-		     linker script /DISCARD/, so we'll be discarding
-		     the relocs too.  */
+		  ; /* Input section has been discarded, either because
+		     * it is a copy of a linkonce section or due to
+		     * linker script /DISCARD/, so we'll be discarding
+		     * the relocs too.  */
 		}
 	      else if (p->count != 0)
 		{
-		  srel = elf_section_data (p->sec)->sreloc;
-		  srel->size += p->count * sizeof (Elf32_External_Rela);
+		  srel = elf_section_data(p->sec)->sreloc;
+		  srel->size += (p->count * sizeof(Elf32_External_Rela));
 		  if ((p->sec->output_section->flags & SEC_READONLY) != 0)
 		    info->flags |= DF_TEXTREL;
 		}
 	    }
 	}
 
-      local_got = elf_local_got_refcounts (ibfd);
+      local_got = elf_local_got_refcounts(ibfd);
       if (!local_got)
 	continue;
 
-      symtab_hdr = &elf_tdata (ibfd)->symtab_hdr;
+      symtab_hdr = &elf_tdata(ibfd)->symtab_hdr;
       locsymcount = symtab_hdr->sh_info;
-      end_local_got = local_got + locsymcount;
+      end_local_got = (local_got + locsymcount);
       s = htab->sgot;
       srel = htab->srelgot;
       for (; local_got < end_local_got; ++local_got)
@@ -3654,16 +3656,16 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 	      *local_got = s->size;
 	      s->size += 4;
 	      if (info->shared)
-		srel->size += sizeof (Elf32_External_Rela);
+		srel->size += sizeof(Elf32_External_Rela);
 	    }
 	  else
-	    *local_got = (bfd_vma) - 1;
+	    *local_got = (bfd_vma)-1;
 	}
     }
 
   /* Allocate global sym .plt and .got entries, and space for global
      sym dynamic relocs.  */
-  elf_link_hash_traverse (&htab->root, allocate_dynrelocs, (void *) info);
+  elf_link_hash_traverse(&htab->root, allocate_dynrelocs, (void *)info);
 
   /* We now have determined the sizes of the various dynamic sections.
      Allocate memory for them.  */
@@ -3675,8 +3677,8 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 
       if (s == htab->splt)
 	{
-	  /* Strip this section if we don't need it; see the
-	     comment below.  */
+	  ; /* Strip this section if we don't need it; see the
+	     * comment below.  */
 	}
       else if (s == htab->sgot)
 	{
@@ -3686,9 +3688,9 @@ nds32_elf_size_dynamic_sections (bfd *output_bfd ATTRIBUTE_UNUSED,
 	{
 	  got_size += s->size;
 	}
-      else if (strncmp (bfd_get_section_name (dynobj, s), ".rela", 5) == 0)
+      else if (strncmp(bfd_get_section_name(dynobj, s), ".rela", 5UL) == 0)
 	{
-	  if (s->size != 0 && s != htab->srelplt)
+	  if ((s->size != 0) && (s != htab->srelplt))
 	    relocs = TRUE;
 
 	  /* We use the reloc_count field as a counter if we need
@@ -3800,7 +3802,7 @@ nds32_relocate_contents (reloc_howto_type *howto, bfd *input_bfd,
     case 0:
     case 1:
     case 8:
-      abort ();
+      abort();
       break;
     case 2:
       x = bfd_getb16 (location);
@@ -3838,13 +3840,14 @@ nds32_relocate_contents (reloc_howto_type *howto, bfd *input_bfd,
 	     shifting.  */
 	  signmask = ~(fieldmask >> 1);
 	  /* Fall through.  */
+	  ATTRIBUTE_FALLTHROUGH;
 
 	case complain_overflow_bitfield:
 	  /* Much like the signed check, but for a field one bit
 	     wider.  We allow a bitfield to represent numbers in the
 	     range -2**n to 2**n-1, where n is the number of bits in the
 	     field.  Note that when bfd_vma is 32 bits, a 32-bit reloc
-	     can't overflow, which is exactly what we want.  */
+	     cannot overflow, which is exactly what we want.  */
 	  ss = a & signmask;
 	  if (ss != 0 && ss != ((addrmask >> rightshift) & signmask))
 	    flag = bfd_reloc_overflow;
@@ -3900,7 +3903,7 @@ nds32_relocate_contents (reloc_howto_type *howto, bfd *input_bfd,
 	  break;
 
 	default:
-	  abort ();
+	  abort();
 	}
     }
 
@@ -3909,7 +3912,7 @@ nds32_relocate_contents (reloc_howto_type *howto, bfd *input_bfd,
   relocation <<= (bfd_vma) bitpos;
 
   /* Add RELOCATION to the right bits of X.  */
-  /* FIXME : 090616
+  /* FIXME: 090616
      Because the relaxation may generate duplicate relocation at one address,
      an addition to immediate in the instruction may cause the relocation added
      several times.
@@ -3928,19 +3931,20 @@ nds32_relocate_contents (reloc_howto_type *howto, bfd *input_bfd,
     case 0:
     case 1:
     case 8:
-      abort ();
+      abort();
       break;
     case 2:
-      bfd_putb16 (x, location);
+      bfd_putb16(x, location);
       break;
     case 4:
-      bfd_putb32 (x, location);
+      bfd_putb32(x, location);
       break;
     }
 
   return flag;
 }
 
+/* */
 static bfd_reloc_status_type
 nds32_elf_final_link_relocate (reloc_howto_type *howto, bfd *input_bfd,
 			       asection *input_section, bfd_byte *contents,
@@ -3976,23 +3980,25 @@ nds32_elf_final_link_relocate (reloc_howto_type *howto, bfd *input_bfd,
 	relocation -= address;
     }
 
-  return nds32_relocate_contents (howto, input_bfd, relocation,
-				  contents + address);
+  return nds32_relocate_contents(howto, input_bfd, relocation,
+				 (contents + address));
 }
 
+/* */
 static bfd_boolean
-nds32_elf_output_symbol_hook (struct bfd_link_info *info,
-			      const char *name,
-			      Elf_Internal_Sym *elfsym ATTRIBUTE_UNUSED,
-			      asection *input_sec,
-			      struct elf_link_hash_entry *h ATTRIBUTE_UNUSED)
+nds32_elf_output_symbol_hook(struct bfd_link_info *info, const char *name,
+			     Elf_Internal_Sym *elfsym ATTRIBUTE_UNUSED,
+			     asection *input_sec, struct elf_link_hash_entry *h)
 {
   const char *source;
   FILE *sym_ld_script = NULL;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  sym_ld_script = table->sym_ld_script;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    sym_ld_script = table->sym_ld_script;
+  else
+    sym_ld_script = NULL;
   if (!sym_ld_script)
     return TRUE;
 
@@ -4004,7 +4010,7 @@ nds32_elf_output_symbol_hook (struct bfd_link_info *info,
 
   if (!check_start_export_sym)
     {
-      fprintf (sym_ld_script, "SECTIONS\n{\n");
+      fprintf(sym_ld_script, "SECTIONS\n{\n");
       check_start_export_sym = 1;
     }
 
@@ -4014,16 +4020,16 @@ nds32_elf_output_symbol_hook (struct bfd_link_info *info,
       if (!h->root.u.def.section->output_section)
 	return TRUE;
 
-      if (bfd_is_const_section (input_sec))
+      if (bfd_is_const_section(input_sec))
 	source = input_sec->name;
       else
 	source = input_sec->owner->filename;
 
-      fprintf (sym_ld_script, "\t%s = 0x%08lx;\t /* %s */\n",
-	       h->root.root.string,
-	       (long) (h->root.u.def.value
-		+ h->root.u.def.section->output_section->vma
-		+ h->root.u.def.section->output_offset), source);
+      fprintf(sym_ld_script, "\t%s = 0x%08lx;\t /* %s */\n",
+	      h->root.root.string,
+	      (long)(h->root.u.def.value
+		     + h->root.u.def.section->output_section->vma
+		     + h->root.u.def.section->output_offset), source);
     }
 
   return TRUE;
@@ -4061,16 +4067,12 @@ nds32_elf_output_symbol_hook (struct bfd_link_info *info,
    going to be the section symbol corresponding to the output
    section, which means that the addend must be adjusted
    accordingly.  */
-
 static bfd_boolean
-nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
-			    struct bfd_link_info * info,
-			    bfd *                  input_bfd,
-			    asection *             input_section,
-			    bfd_byte *             contents,
-			    Elf_Internal_Rela *    relocs,
-			    Elf_Internal_Sym *     local_syms,
-			    asection **            local_sections)
+nds32_elf_relocate_section(bfd *output_bfd, struct bfd_link_info *info,
+			   bfd *input_bfd, asection *input_section,
+			   bfd_byte *contents, Elf_Internal_Rela *relocs,
+			   Elf_Internal_Sym *local_syms,
+			   asection **local_sections)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes;
@@ -4089,28 +4091,31 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
   int eliminate_gc_relocs;
   bfd_vma fpbase_addr;
 
-  symtab_hdr = &elf_tdata (input_bfd)->symtab_hdr;
-  sym_hashes = elf_sym_hashes (input_bfd);
-  htab = nds32_elf_hash_table (info);
-  high_address = bfd_get_section_limit (input_bfd, input_section);
+  symtab_hdr = &elf_tdata(input_bfd)->symtab_hdr;
+  sym_hashes = elf_sym_hashes(input_bfd);
+  htab = nds32_elf_hash_table(info);
+  high_address = bfd_get_section_limit(input_bfd, input_section);
 
   dynobj = htab->root.dynobj;
-  local_got_offsets = elf_local_got_offsets (input_bfd);
+  local_got_offsets = elf_local_got_offsets(input_bfd);
 
   sgot = htab->sgot;
   splt = htab->splt;
   sreloc = NULL;
 
   rel = relocs;
-  relend = relocs + input_section->reloc_count;
+  relend = (relocs + input_section->reloc_count);
 
-  table = nds32_elf_hash_table (info);
-  eliminate_gc_relocs = table->eliminate_gc_relocs;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    eliminate_gc_relocs = table->eliminate_gc_relocs;
+  else
+    eliminate_gc_relocs = 0;
   /* By this time, we can adjust the value of _SDA_BASE_.  */
   if ((!info->relocatable))
     {
       is_SDA_BASE_set = 1;
-      r = nds32_elf_final_sda_base (output_bfd, info, &gp, TRUE);
+      r = nds32_elf_final_sda_base(output_bfd, info, &gp, TRUE);
       if (r != bfd_reloc_ok)
 	return FALSE;
     }
@@ -4118,7 +4123,7 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
   /* Use gp as fp to prevent truncated fit.  Because in relaxation time
      the fp value is set as gp, and it has be reverted for instruction
      setting fp.  */
-  fpbase_addr = elf_gp (output_bfd);
+  fpbase_addr = elf_gp(output_bfd);
 
   for (rel = relocs; rel < relend; rel++)
     {
@@ -4130,15 +4135,15 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
       asection *sec;
       bfd_vma relocation;
 
-      /* We can't modify r_addend here as elf_link_input_bfd has an assert to
-	 ensure it's zero (we use REL relocs, not RELA).  Therefore this
+      /* We cannot modify r_addend here as elf_link_input_bfd has an assert to
+	 ensure it is/was zero (we use REL relocs, not RELA).  Therefore this
 	 should be assigning zero to `addend', but for clarity we use
 	 `r_addend'.  */
 
       bfd_vma addend = rel->r_addend;
       bfd_vma offset = rel->r_offset;
 
-      r_type = ELF32_R_TYPE (rel->r_info);
+      r_type = (enum elf_nds32_reloc_type)ELF32_R_TYPE(rel->r_info);
       if (r_type >= R_NDS32_max)
 	{
 	  (*_bfd_error_handler) (_("%B: error: unknown relocation type %d."),
@@ -4162,10 +4167,10 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
       if (ELF32_R_TYPE (rel->r_info) == R_NDS32_RELAX_REGION_BEGIN
 	  && (rel->r_addend & R_NDS32_RELAX_REGION_OMIT_FP_FLAG))
 	{
-	  int dist;
+	  bfd_vma dist;
 
 	  /* Distance to relocation of best fp-base is encoded in R_SYM.  */
-	  dist =  rel->r_addend >> 16;
+	  dist = (rel->r_addend >> 16);
 	  fpbase_addr = calculate_memory_address (input_bfd, rel + dist,
 						  local_syms, symtab_hdr);
 	}
@@ -4191,36 +4196,42 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
       if (r_symndx < symtab_hdr->sh_info)
 	{
 	  /* Local symbol.  */
-	  sym = local_syms + r_symndx;
+	  sym = (local_syms + r_symndx);
 	  sec = local_sections[r_symndx];
 
-	  relocation = _bfd_elf_rela_local_sym (output_bfd, sym, &sec, rel);
+	  relocation = _bfd_elf_rela_local_sym(output_bfd, sym, &sec, rel);
 	  addend = rel->r_addend;
 	}
       else
 	{
 	  /* External symbol.  */
-	  bfd_boolean warned, ignored, unresolved_reloc;
-	  int symndx = r_symndx - symtab_hdr->sh_info;
+	  bfd_boolean warned, unresolved_reloc;
+	  unsigned long symndx = (r_symndx - symtab_hdr->sh_info);
 
-	  RELOC_FOR_GLOBAL_SYMBOL (info, input_bfd, input_section, rel,
-				   r_symndx, symtab_hdr, sym_hashes, h, sec,
-				   relocation, unresolved_reloc, warned,
-				   ignored);
+	  RELOC_FOR_GLOBAL_SYMBOL(info, input_bfd, input_section, rel,
+				  r_symndx, symtab_hdr, sym_hashes, h, sec,
+				  relocation, unresolved_reloc, warned);
+
+	  if (warned == unresolved_reloc) {
+	    ; /* ??? */
+	  }
 
 	  /* la $fp, _FP_BASE_ is per-function (region).
 	     Handle it specially.  */
-	  switch ((int) r_type)
+	  switch ((int)r_type)
 	    {
 	    case R_NDS32_SDA19S0_RELA:
 	    case R_NDS32_SDA15S0_RELA:
 	    case R_NDS32_20_RELA:
-	      if (strcmp (elf_sym_hashes (input_bfd)[symndx]->root.root.string,
-			  FP_BASE_NAME) == 0)
+	      if (strcmp(elf_sym_hashes(input_bfd)[symndx]->root.root.string,
+			 FP_BASE_NAME) == 0)
 		{
 		  relocation = fpbase_addr;
 		  break;
 		}
+	      ATTRIBUTE_FALLTHROUGH;
+	    default:
+	      break;
 	    }
 
 	}
@@ -4231,8 +4242,8 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
 	     anything, unless the reloc is against a section symbol,
 	     in which case we have to adjust according to where the
 	     section symbol winds up in the output section.  */
-	  if (sym != NULL && ELF_ST_TYPE (sym->st_info) == STT_SECTION)
-	    rel->r_addend += sec->output_offset + sym->st_value;
+	  if ((sym != NULL) && ELF_ST_TYPE(sym->st_info) == STT_SECTION)
+	    rel->r_addend += (sec->output_offset + sym->st_value);
 
 	  continue;
 	}
@@ -4498,51 +4509,52 @@ nds32_elf_relocate_section (bfd *                  output_bfd ATTRIBUTE_UNUSED,
 	      bfd_boolean skip, relocate;
 	      bfd_byte *loc;
 
-	      /* When generating a shared object, these relocations
-		 are copied into the output file to be resolved at run
-		 time.  */
-
+	      /* When generating a shared object, these relocations are copied
+	       * into the output file to be resolved at runtime: */
 	      if (sreloc == NULL)
 		{
 		  const char *name;
 
-		  name = bfd_elf_string_from_elf_section
-		    (input_bfd, elf_elfheader (input_bfd)->e_shstrndx,
-		     elf_section_data (input_section)->rela.hdr->sh_name);
+		  name =
+		    bfd_elf_string_from_elf_section(input_bfd,
+						    elf_elfheader(input_bfd)->e_shstrndx,
+						    0U);
 		  if (name == NULL)
 		    return FALSE;
 
-		  BFD_ASSERT (strncmp (name, ".rela", 5) == 0
-			      && strcmp (bfd_get_section_name (input_bfd,
-							       input_section),
-					 name + 5) == 0);
+		  BFD_ASSERT(strncmp(name, ".rela", 5) == 0
+			     && strcmp(bfd_get_section_name(input_bfd,
+							    input_section),
+				       (name + 5)) == 0);
 
-		  sreloc = bfd_get_section_by_name (dynobj, name);
-		  BFD_ASSERT (sreloc != NULL);
+		  sreloc = bfd_get_section_by_name(dynobj, name);
+		  BFD_ASSERT(sreloc != NULL);
 		}
 
 	      skip = FALSE;
 	      relocate = FALSE;
 
-	      outrel.r_offset = _bfd_elf_section_offset (output_bfd,
-							 info,
-							 input_section,
-							 rel->r_offset);
-	      if (outrel.r_offset == (bfd_vma) - 1)
+	      outrel.r_offset = _bfd_elf_section_offset(output_bfd, info,
+							input_section,
+							rel->r_offset);
+	      if (outrel.r_offset == (bfd_vma)-1)
 		skip = TRUE;
-	      else if (outrel.r_offset == (bfd_vma) - 2)
-		skip = TRUE, relocate = TRUE;
+	      else if (outrel.r_offset == (bfd_vma)-2)
+		{
+		  skip = TRUE;
+		  relocate = TRUE;
+		}
 	      outrel.r_offset += (input_section->output_section->vma
 				  + input_section->output_offset);
 
 	      if (skip)
-		memset (&outrel, 0, sizeof outrel);
+		memset(&outrel, 0, sizeof(outrel));
 	      else if (r_type == R_NDS32_17_PCREL_RELA
 		       || r_type == R_NDS32_15_PCREL_RELA
 		       || r_type == R_NDS32_25_PCREL_RELA)
 		{
-		  BFD_ASSERT (h != NULL && h->dynindx != -1);
-		  outrel.r_info = ELF32_R_INFO (h->dynindx, r_type);
+		  BFD_ASSERT((h != NULL) && (h->dynindx != -1));
+		  outrel.r_info = ELF32_R_INFO(h->dynindx, r_type);
 		  outrel.r_addend = rel->r_addend;
 		}
 	      else
@@ -4884,10 +4896,12 @@ check_reloc:
 	    name = h->root.root.string;
 	  else
 	    {
-	      name = bfd_elf_string_from_elf_section
-		      (input_bfd, symtab_hdr->sh_link, sym->st_name);
+	      name =
+		bfd_elf_string_from_elf_section(input_bfd,
+						(unsigned int)symtab_hdr->sh_link,
+						(unsigned int)sym->st_name);
 	      if (name == NULL || *name == '\0')
-		name = bfd_section_name (input_bfd, sec);
+		name = bfd_section_name(input_bfd, sec);
 	    }
 
 	  if (errmsg != NULL)
@@ -4962,12 +4976,12 @@ nds32_elf_finish_dynamic_symbol (bfd *output_bfd, struct bfd_link_info *info,
       /* This symbol has an entry in the procedure linkage table.  Set
 	 it up.  */
 
-      BFD_ASSERT (h->dynindx != -1);
+      BFD_ASSERT(h->dynindx != -1);
 
       splt = htab->splt;
       sgot = htab->sgotplt;
       srela = htab->srelplt;
-      BFD_ASSERT (splt != NULL && sgot != NULL && srela != NULL);
+      BFD_ASSERT((splt != NULL) && (sgot != NULL) && (srela != NULL));
 
       /* Get the index in the procedure linkage table which
 	 corresponds to this symbol.  This is the index of this symbol
@@ -5012,8 +5026,10 @@ nds32_elf_finish_dynamic_symbol (bfd *output_bfd, struct bfd_link_info *info,
 	  unsigned long insn;
 	  long offset;
 
-	  /* FIXME, sda_base is 65536, it will damage opcode.  */
-	  /* insn = PLT_PIC_ENTRY_WORD0 + (((got_offset - sda_base) >> 2) & 0x7fff); */
+	  /* FIXME: sda_base is 65536, it will damage opcode: */
+#ifdef OK_TO_DAMAGE_OPCODE
+	  insn = PLT_PIC_ENTRY_WORD0 + (((got_offset - sda_base) >> 2) & 0x7fff);
+#endif /* OK_TO_DAMAGE_OPCODE */
 	  offset = sgot->output_section->vma + sgot->output_offset + got_offset
 		   - elf_gp (output_bfd);
 	  insn = PLT_PIC_ENTRY_WORD0 + ((offset >> 12) & 0xfffff);
@@ -5143,38 +5159,38 @@ nds32_elf_finish_dynamic_symbol (bfd *output_bfd, struct bfd_link_info *info,
 }
 
 
-/* Finish up the dynamic sections.  */
-
+/* Finish up the dynamic sections: */
 static bfd_boolean
-nds32_elf_finish_dynamic_sections (bfd *output_bfd, struct bfd_link_info *info)
+nds32_elf_finish_dynamic_sections(bfd *output_bfd, struct bfd_link_info *info)
 {
   struct elf_nds32_link_hash_table *htab;
   bfd *dynobj;
   asection *sdyn;
   asection *sgot;
 
-  htab = nds32_elf_hash_table (info);
+  htab = nds32_elf_hash_table(info);
+  BFD_ASSERT(htab != NULL);
   dynobj = htab->root.dynobj;
 
   sgot = htab->sgotplt;
-  sdyn = bfd_get_section_by_name (dynobj, ".dynamic");
+  sdyn = bfd_get_section_by_name(dynobj, ".dynamic");
 
   if (htab->root.dynamic_sections_created)
     {
       asection *splt;
       Elf32_External_Dyn *dyncon, *dynconend;
 
-      BFD_ASSERT (sgot != NULL && sdyn != NULL);
+      BFD_ASSERT((sgot != NULL) && (sdyn != NULL));
 
-      dyncon = (Elf32_External_Dyn *) sdyn->contents;
-      dynconend = (Elf32_External_Dyn *) (sdyn->contents + sdyn->size);
+      dyncon = (Elf32_External_Dyn *)sdyn->contents;
+      dynconend = (Elf32_External_Dyn *)(sdyn->contents + sdyn->size);
 
       for (; dyncon < dynconend; dyncon++)
 	{
 	  Elf_Internal_Dyn dyn;
 	  asection *s;
 
-	  bfd_elf32_swap_dyn_in (dynobj, dyncon, &dyn);
+	  bfd_elf32_swap_dyn_in(dynobj, dyncon, &dyn);
 
 	  switch (dyn.d_tag)
 	    {
@@ -5188,9 +5204,9 @@ nds32_elf_finish_dynamic_sections (bfd *output_bfd, struct bfd_link_info *info)
 	    case DT_JMPREL:
 	      s = htab->srelplt->output_section;
 	    get_vma:
-	      BFD_ASSERT (s != NULL);
+	      BFD_ASSERT(s != NULL);
 	      dyn.d_un.d_ptr = s->vma;
-	      bfd_elf32_swap_dyn_out (output_bfd, &dyn, dyncon);
+	      bfd_elf32_swap_dyn_out(output_bfd, &dyn, dyncon);
 	      break;
 
 	    case DT_PLTRELSZ:
@@ -5229,14 +5245,18 @@ nds32_elf_finish_dynamic_sections (bfd *output_bfd, struct bfd_link_info *info)
 	      unsigned long insn;
 	      long offset;
 
-	      /* FIXME, sda_base is 65536, it will damage opcode.  */
-	      /* insn = PLT_PIC_ENTRY_WORD0 + (((got_offset - sda_base) >> 2) & 0x7fff); */
+	      /* FIXME: sda_base is 65536, it will damage opcode:  */
+#ifdef OK_TO_DAMAGE_OPCODE
+	      insn = PLT_PIC_ENTRY_WORD0 + (((got_offset - sda_base) >> 2) & 0x7fff);
+#endif /* OK_TO_DAMAGE_OPCODE */
 	      offset = sgot->output_section->vma + sgot->output_offset + 4
 		       - elf_gp (output_bfd);
 	      insn = PLT0_PIC_ENTRY_WORD0 | ((offset >> 12) & 0xfffff);
 	      bfd_putb32 (insn, splt->contents);
 
-	      /* insn = PLT0_PIC_ENTRY_WORD0 | (((8 - sda_base) >> 2) & 0x7fff) ; */
+#if 0
+	      insn = PLT0_PIC_ENTRY_WORD0 | (((8 - sda_base) >> 2) & 0x7fff);
+#endif /* 0 */
 	      /* here has a typo?  */
 	      insn = PLT0_PIC_ENTRY_WORD1 | (offset & 0xfff);
 	      bfd_putb32 (insn, splt->contents + 4);
@@ -5336,18 +5356,16 @@ nds32_elf_object_p (bfd *abfd)
   return TRUE;
 }
 
-/* Store the machine number in the flags field.  */
-
+/* Store the machine number in the flags field: */
 static void
-nds32_elf_final_write_processing (bfd *abfd,
-				  bfd_boolean linker ATTRIBUTE_UNUSED)
+nds32_elf_final_write_processing(bfd *abfd, bfd_boolean linker ATTRIBUTE_UNUSED)
 {
   unsigned long val;
-  static unsigned int cur_mach = 0;
+  static unsigned long cur_mach = 0UL;
 
-  if (bfd_mach_n1 != bfd_get_mach (abfd))
+  if (bfd_mach_n1 != bfd_get_mach(abfd))
     {
-      cur_mach = bfd_get_mach (abfd);
+      cur_mach = bfd_get_mach(abfd);
     }
 
   switch (cur_mach)
@@ -5375,8 +5393,8 @@ nds32_elf_final_write_processing (bfd *abfd,
       break;
     }
 
-  elf_elfheader (abfd)->e_flags &= ~EF_NDS_ARCH;
-  elf_elfheader (abfd)->e_flags |= val;
+  elf_elfheader(abfd)->e_flags &= ~EF_NDS_ARCH;
+  elf_elfheader(abfd)->e_flags |= val;
 }
 
 /* Function to keep NDS32 specific file flags.  */
@@ -5392,8 +5410,9 @@ nds32_elf_set_private_flags (bfd *abfd, flagword flags)
   return TRUE;
 }
 
+/* */
 static unsigned int
-convert_e_flags (unsigned int e_flags, unsigned int arch)
+convert_e_flags(unsigned int e_flags, unsigned int arch)
 {
   if ((e_flags & EF_NDS_ARCH) == E_NDS_ARCH_STAR_V0_9)
     {
@@ -5420,10 +5439,11 @@ convert_e_flags (unsigned int e_flags, unsigned int arch)
   return e_flags;
 }
 
+/* */
 static bfd_boolean
-nds32_check_vec_size (bfd *ibfd)
+nds32_check_vec_size(bfd *ibfd)
 {
-  static unsigned int nds32_vec_size = 0;
+  static unsigned int nds32_vec_size = 0U;
 
   asection *sec_t = NULL;
   bfd_byte *contents = NULL;
@@ -5433,10 +5453,10 @@ nds32_check_vec_size (bfd *ibfd)
   if (sec_t && sec_t->size >= 4)
     {
       /* Get vec_size in file.  */
-      unsigned int flag_t;
+      bfd_vma flag_t;
 
-      nds32_get_section_contents (ibfd, sec_t, &contents);
-      flag_t = bfd_get_32 (ibfd, contents);
+      nds32_get_section_contents(ibfd, sec_t, &contents);
+      flag_t = bfd_get_32(ibfd, contents);
 
       /* The value could only be 4 or 16.  */
 
@@ -5445,11 +5465,11 @@ nds32_check_vec_size (bfd *ibfd)
 	nds32_vec_size = (flag_t & 0x3);
       else if (nds32_vec_size != (flag_t & 0x3))
 	{
-	  (*_bfd_error_handler) (_("%B: ISR vector size mismatch"
-				   " with previous modules, previous %u-byte, current %u-byte"),
-				 ibfd,
-				 nds32_vec_size == 1 ? 4 : nds32_vec_size == 2 ? 16 : 0xffffffff,
-				 (flag_t & 0x3) == 1 ? 4 : (flag_t & 0x3) == 2 ? 16 : 0xffffffff);
+	  (*_bfd_error_handler)(_("%B: ISR vector size mismatch"
+				  " with previous modules, previous %u-byte, current %u-byte"),
+				ibfd,
+				nds32_vec_size == 1 ? 4 : nds32_vec_size == 2 ? 16 : 0xffffffff,
+				(flag_t & 0x3) == 1 ? 4 : (flag_t & 0x3) == 2 ? 16 : 0xffffffff);
 	  return FALSE;
 	}
       else
@@ -5516,39 +5536,39 @@ nds32_elf_merge_private_bfd_data (bfd *ibfd, bfd *obfd)
 	       || (elf_elfheader (ibfd)->e_flags & EF_NDS_ARCH)
 		  > (elf_elfheader (obfd)->e_flags & EF_NDS_ARCH))
 	{
-	  elf_elfheader (obfd)->e_flags =
-	    convert_e_flags (elf_elfheader (obfd)->e_flags,
-			     (elf_elfheader (ibfd)->e_flags & EF_NDS_ARCH));
+	  elf_elfheader(obfd)->e_flags =
+	    convert_e_flags((unsigned int)elf_elfheader(obfd)->e_flags,
+			    (elf_elfheader(ibfd)->e_flags & EF_NDS_ARCH));
 	}
       else
 	{
-	  elf_elfheader (ibfd)->e_flags =
-	    convert_e_flags (elf_elfheader (ibfd)->e_flags,
-			     (elf_elfheader (obfd)->e_flags & EF_NDS_ARCH));
+	  elf_elfheader(ibfd)->e_flags =
+	    convert_e_flags((unsigned int)elf_elfheader(ibfd)->e_flags,
+			    (elf_elfheader(obfd)->e_flags & EF_NDS_ARCH));
 	}
     }
 
-  /* Extract some flags.  */
-  in_flags = elf_elfheader (ibfd)->e_flags
-	     & (~(E_NDS32_HAS_REDUCED_REGS | EF_NDS32_ELF_VERSION
-		  | E_NDS32_HAS_NO_MAC_INST | E_NDS32_FPU_REG_CONF));
-
-  /* The following flags need special treatment.  */
-  in_16regs = elf_elfheader (ibfd)->e_flags & E_NDS32_HAS_REDUCED_REGS;
-  in_no_mac = elf_elfheader (ibfd)->e_flags & E_NDS32_HAS_NO_MAC_INST;
-  in_fpu_config = elf_elfheader (ibfd)->e_flags & E_NDS32_FPU_REG_CONF;
-
-  /* Extract some flags.  */
-  out_flags = elf_elfheader (obfd)->e_flags
+  /* Extract some flags: */
+  in_flags = ((flagword)elf_elfheader(ibfd)->e_flags
 	      & (~(E_NDS32_HAS_REDUCED_REGS | EF_NDS32_ELF_VERSION
-		   | E_NDS32_HAS_NO_MAC_INST | E_NDS32_FPU_REG_CONF));
+		   | E_NDS32_HAS_NO_MAC_INST | E_NDS32_FPU_REG_CONF)));
+
+  /* The following flags need special treatment: */
+  in_16regs = (elf_elfheader(ibfd)->e_flags & E_NDS32_HAS_REDUCED_REGS);
+  in_no_mac = (elf_elfheader(ibfd)->e_flags & E_NDS32_HAS_NO_MAC_INST);
+  in_fpu_config = (elf_elfheader(ibfd)->e_flags & E_NDS32_FPU_REG_CONF);
+
+  /* Extract some flags.  */
+  out_flags = ((flagword)elf_elfheader(obfd)->e_flags
+	       & (~(E_NDS32_HAS_REDUCED_REGS | EF_NDS32_ELF_VERSION
+		    | E_NDS32_HAS_NO_MAC_INST | E_NDS32_FPU_REG_CONF)));
 
   /* The following flags need special treatment.  */
-  out_16regs = elf_elfheader (obfd)->e_flags & E_NDS32_HAS_REDUCED_REGS;
-  out_no_mac = elf_elfheader (obfd)->e_flags & E_NDS32_HAS_NO_MAC_INST;
-  out_fpu_config = elf_elfheader (obfd)->e_flags & E_NDS32_FPU_REG_CONF;
-  out_version = elf_elfheader (obfd)->e_flags & EF_NDS32_ELF_VERSION;
-  if (!elf_flags_init (obfd))
+  out_16regs = (elf_elfheader(obfd)->e_flags & E_NDS32_HAS_REDUCED_REGS);
+  out_no_mac = (elf_elfheader(obfd)->e_flags & E_NDS32_HAS_NO_MAC_INST);
+  out_fpu_config = (elf_elfheader(obfd)->e_flags & E_NDS32_FPU_REG_CONF);
+  out_version = (elf_elfheader(obfd)->e_flags & EF_NDS32_ELF_VERSION);
+  if (!elf_flags_init(obfd))
     {
       /* If the input is the default architecture then do not
 	 bother setting the flags for the output architecture,
@@ -5556,14 +5576,14 @@ nds32_elf_merge_private_bfd_data (bfd *ibfd, bfd *obfd)
 	 merges ever set these flags then they will retain their
 	 unitialised values, which surprise surprise, correspond
 	 to the default values.  */
-      if (bfd_get_arch_info (ibfd)->the_default)
+      if (bfd_get_arch_info(ibfd)->the_default)
 	return TRUE;
 
-      elf_flags_init (obfd) = TRUE;
-      elf_elfheader (obfd)->e_flags = elf_elfheader (ibfd)->e_flags;
+      elf_flags_init(obfd) = TRUE;
+      elf_elfheader(obfd)->e_flags = elf_elfheader(ibfd)->e_flags;
 
-      if (bfd_get_arch (obfd) == bfd_get_arch (ibfd)
-	  && bfd_get_arch_info (obfd)->the_default)
+      if (bfd_get_arch(obfd) == bfd_get_arch(ibfd)
+	  && bfd_get_arch_info(obfd)->the_default)
 	{
 	  return bfd_set_arch_mach (obfd, bfd_get_arch (ibfd),
 				    bfd_get_mach (ibfd));
@@ -5648,43 +5668,53 @@ nds32_elf_print_private_bfd_data (bfd *abfd, void *ptr)
       break;
     }
 
-  fputc ('\n', file);
+  fputc('\n', file);
 
   return TRUE;
 }
 
+/* */
 static unsigned int
-nds32_elf_action_discarded (asection *sec)
+nds32_elf_action_discarded(asection *sec)
 {
-
-  if (strncmp
-      (".gcc_except_table", sec->name, sizeof (".gcc_except_table") - 1) == 0)
+  if (strncmp(".gcc_except_table", sec->name,
+	      (sizeof(".gcc_except_table") - 1UL)) == 0)
     return 0;
 
-  return _bfd_elf_default_action_discarded (sec);
+  return _bfd_elf_default_action_discarded(sec);
 }
 
+/* Unsure where this prototype is actually supposed to be from: */
+extern asection *_bfd_elf_gc_mark_hook(asection *, struct bfd_link_info *,
+				       Elf_Internal_Rela *,
+				       struct elf_link_hash_entry *,
+				       Elf_Internal_Sym *);
+
+/* */
 static asection *
-nds32_elf_gc_mark_hook (asection *sec, struct bfd_link_info *info,
-			Elf_Internal_Rela *rel, struct elf_link_hash_entry *h,
-			Elf_Internal_Sym *sym)
+nds32_elf_gc_mark_hook(asection *sec, struct bfd_link_info *info,
+		       Elf_Internal_Rela *rel, struct elf_link_hash_entry *h,
+		       Elf_Internal_Sym *sym)
 {
   if (h != NULL)
-    switch (ELF32_R_TYPE (rel->r_info))
+    switch (ELF32_R_TYPE(rel->r_info))
       {
       case R_NDS32_GNU_VTINHERIT:
       case R_NDS32_GNU_VTENTRY:
       case R_NDS32_RELA_GNU_VTINHERIT:
       case R_NDS32_RELA_GNU_VTENTRY:
 	return NULL;
+      default:
+	break;
       }
 
-  return _bfd_elf_gc_mark_hook (sec, info, rel, h, sym);
+  return _bfd_elf_gc_mark_hook(sec, info, rel, h, sym);
 }
 
+/* */
 static bfd_boolean
-nds32_elf_gc_sweep_hook (bfd *abfd, struct bfd_link_info *info, asection *sec,
-			 const Elf_Internal_Rela *relocs)
+nds32_elf_gc_sweep_hook(bfd *abfd, struct bfd_link_info *info, asection *sec,
+			const Elf_Internal_Rela *relocs)
 {
   /* Update the got entry reference counts for the section being removed.  */
   Elf_Internal_Shdr *symtab_hdr;
@@ -5815,10 +5845,9 @@ nds32_elf_gc_sweep_hook (bfd *abfd, struct bfd_link_info *info, asection *sec,
 /* Look through the relocs for a section during the first phase.
    Since we don't do .gots or .plts, we just need to consider the
    virtual table relocs for gc.  */
-
 static bfd_boolean
-nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
-			asection *sec, const Elf_Internal_Rela *relocs)
+nds32_elf_check_relocs(bfd *abfd, struct bfd_link_info *info,
+		       asection *sec, const Elf_Internal_Rela *relocs)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes, **sym_hashes_end;
@@ -5831,25 +5860,32 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
   if (info->relocatable)
     return TRUE;
 
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
-  sym_hashes = elf_sym_hashes (abfd);
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
+  sym_hashes = elf_sym_hashes(abfd);
   sym_hashes_end =
-    sym_hashes + symtab_hdr->sh_size / sizeof (Elf32_External_Sym);
-  if (!elf_bad_symtab (abfd))
+    (sym_hashes + (symtab_hdr->sh_size / sizeof(Elf32_External_Sym)));
+  if (!elf_bad_symtab(abfd))
     sym_hashes_end -= symtab_hdr->sh_info;
 
-  htab = nds32_elf_hash_table (info);
-  dynobj = htab->root.dynobj;
+  if (sym_hashes_end == NULL) {
+    ; /* ??? */
+  }
 
-  rel_end = relocs + sec->reloc_count;
+  htab = nds32_elf_hash_table(info);
+  if (htab != NULL)
+    dynobj = htab->root.dynobj;
+  else
+    dynobj = NULL;
+
+  rel_end = (relocs + sec->reloc_count);
   for (rel = relocs; rel < rel_end; rel++)
     {
       enum elf_nds32_reloc_type r_type;
       struct elf_link_hash_entry *h;
       unsigned long r_symndx;
 
-      r_symndx = ELF32_R_SYM (rel->r_info);
-      r_type = ELF32_R_TYPE (rel->r_info);
+      r_symndx = ELF32_R_SYM(rel->r_info);
+      r_type = (enum elf_nds32_reloc_type)ELF32_R_TYPE(rel->r_info);
       if (r_symndx < symtab_hdr->sh_info)
 	h = NULL;
       else
@@ -5857,7 +5893,7 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  h = sym_hashes[r_symndx - symtab_hdr->sh_info];
 	  while (h->root.type == bfd_link_hash_indirect
 		 || h->root.type == bfd_link_hash_warning)
-	    h = (struct elf_link_hash_entry *) h->root.u.i.link;
+	    h = (struct elf_link_hash_entry *)h->root.u.i.link;
 	}
 
       /* Some relocs require a global offset table.  */
@@ -5891,7 +5927,7 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	    }
 	}
 
-      switch ((int) r_type)
+      switch ((int)r_type)
 	{
 	case R_NDS32_GOT_HI20:
 	case R_NDS32_GOT_LO12:
@@ -6029,9 +6065,10 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		{
 		  const char *name;
 
-		  name = bfd_elf_string_from_elf_section
-		    (abfd, elf_elfheader (abfd)->e_shstrndx,
-		     elf_section_data (sec)->rela.hdr->sh_name);
+		  name =
+		    bfd_elf_string_from_elf_section(abfd,
+						    elf_elfheader(abfd)->e_shstrndx,
+						    0U);
 		  if (name == NULL)
 		    return FALSE;
 
@@ -6121,6 +6158,9 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
 	    return FALSE;
 	  break;
+
+	default:
+	  break;
 	}
     }
 
@@ -6130,34 +6170,32 @@ nds32_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 /* Write VAL in uleb128 format to P, returning a pointer to the
    following byte.
    This code is copied from elf-attr.c.  */
-
 static bfd_byte *
-write_uleb128 (bfd_byte *p, unsigned int val)
+write_uleb128(bfd_byte *p, unsigned int val)
 {
   bfd_byte c;
-  do
-    {
-      c = val & 0x7f;
-      val >>= 7;
-      if (val)
-	c |= 0x80;
-      *(p++) = c;
-    }
-  while (val);
+  do {
+    c = (val & 0x7f);
+    val >>= 7;
+    if (val)
+      c |= 0x80;
+    *(p++) = c;
+  } while (val);
   return p;
 }
 
+/* */
 static bfd_signed_vma
-calculate_offset (bfd *abfd, asection *sec, Elf_Internal_Rela *irel,
-		  Elf_Internal_Sym *isymbuf, Elf_Internal_Shdr *symtab_hdr,
-		  int *pic_ext_target)
+calculate_offset(bfd *abfd, asection *sec, Elf_Internal_Rela *irel,
+		 Elf_Internal_Sym *isymbuf, Elf_Internal_Shdr *symtab_hdr,
+		 int *pic_ext_target)
 {
   bfd_signed_vma foff;
   bfd_vma symval, addend;
   asection *sym_sec;
 
   /* Get the value of the symbol referred to by the reloc.  */
-  if (ELF32_R_SYM (irel->r_info) < symtab_hdr->sh_info)
+  if (ELF32_R_SYM(irel->r_info) < symtab_hdr->sh_info)
     {
       Elf_Internal_Sym *isym;
 
@@ -6218,11 +6256,12 @@ calculate_offset (bfd *abfd, asection *sec, Elf_Internal_Rela *irel,
   return foff;
 }
 
+/* */
 static bfd_vma
-calculate_plt_memory_address (bfd *abfd, struct bfd_link_info *link_info,
-			      Elf_Internal_Sym *isymbuf,
-			      Elf_Internal_Rela *irel,
-			      Elf_Internal_Shdr *symtab_hdr)
+calculate_plt_memory_address(bfd *abfd, struct bfd_link_info *link_info,
+			     Elf_Internal_Sym *isymbuf,
+			     Elf_Internal_Rela *irel,
+			     Elf_Internal_Shdr *symtab_hdr)
 {
   bfd_vma symval;
 
@@ -6251,97 +6290,102 @@ calculate_plt_memory_address (bfd *abfd, struct bfd_link_info *link_info,
       struct elf_nds32_link_hash_table *htab;
       asection *splt;
 
-      /* An external symbol.  */
-      indx = ELF32_R_SYM (irel->r_info) - symtab_hdr->sh_info;
-      h = elf_sym_hashes (abfd)[indx];
-      BFD_ASSERT (h != NULL);
-      htab = nds32_elf_hash_table (link_info);
-      splt = htab->splt;
+      /* An external symbol: */
+      indx = (ELF32_R_SYM(irel->r_info) - symtab_hdr->sh_info);
+      h = elf_sym_hashes(abfd)[indx];
+      BFD_ASSERT(h != NULL);
+      htab = nds32_elf_hash_table(link_info);
+      if (htab != NULL)
+	splt = htab->splt;
+      else
+	splt = NULL;
 
       while (h->root.type == bfd_link_hash_indirect
 	     || h->root.type == bfd_link_hash_warning)
-	h = (struct elf_link_hash_entry *) h->root.u.i.link;
+	h = (struct elf_link_hash_entry *)h->root.u.i.link;
 
-      if (h->plt.offset == (bfd_vma) - 1)
+      if (h->plt.offset == (bfd_vma)-1)
 	{
-	  if (h->root.type != bfd_link_hash_defined
-	      && h->root.type != bfd_link_hash_defweak)
-	    /* This appears to be a reference to an undefined
-	     * symbol.  Just ignore it--it will be caught by the
-	     * regular reloc processing.  */
+	  if ((h->root.type != bfd_link_hash_defined)
+	      && (h->root.type != bfd_link_hash_defweak))
+	    /* This appears to be a reference to an undefined symbol.
+	     * Just ignore it--it will be caught by the regular reloc
+	     * processing.  */
 	    return 0;
 	  symval = (h->root.u.def.value
 		    + h->root.u.def.section->output_section->vma
 		    + h->root.u.def.section->output_offset);
 	}
       else
-	symval = splt->output_section->vma + h->plt.offset;
+	symval = (splt->output_section->vma + h->plt.offset);
     }
 
   return symval;
 }
 
+/* */
 static bfd_signed_vma
-calculate_plt_offset (bfd *abfd, asection *sec, struct bfd_link_info *link_info,
-		      Elf_Internal_Sym *isymbuf, Elf_Internal_Rela *irel,
-		      Elf_Internal_Shdr *symtab_hdr)
+calculate_plt_offset(bfd *abfd, asection *sec, struct bfd_link_info *link_info,
+		     Elf_Internal_Sym *isymbuf, Elf_Internal_Rela *irel,
+		     Elf_Internal_Shdr *symtab_hdr)
 {
   bfd_vma foff;
-  if ((foff = calculate_plt_memory_address (abfd, link_info, isymbuf, irel,
-					    symtab_hdr)) == 0)
+  if ((foff = calculate_plt_memory_address(abfd, link_info, isymbuf, irel,
+					   symtab_hdr)) == 0)
     return 0;
+  else if (irel != NULL)
+    return (foff - (irel->r_offset
+		    + sec->output_section->vma + sec->output_offset));
   else
-    return foff - (irel->r_offset
-		   + sec->output_section->vma + sec->output_offset);
+    return (foff - (sec->output_section->vma + sec->output_offset));
 }
 
 /* Convert a 32-bit instruction to 16-bit one.
    INSN is the input 32-bit instruction, INSN16 is the output 16-bit
    instruction.  If INSN_TYPE is not NULL, it the CGEN instruction
    type of INSN16.  Return 1 if successful.  */
-
 static int
-nds32_convert_32_to_16_alu1 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
-			     int *pinsn_type)
+nds32_convert_32_to_16_alu1(bfd *abfd, uint32_t insn, uint16_t *pinsn16,
+			    int *pinsn_type)
 {
-  uint16_t insn16 = 0;
+  uint16_t insn16 = 0U;
   int insn_type;
-  unsigned long mach = bfd_get_mach (abfd);
+  unsigned long mach = bfd_get_mach(abfd);
 
-  if (N32_SH5 (insn) != 0)
+  if (N32_SH5(insn) != 0)
     return 0;
 
-  switch (N32_SUB5 (insn))
+  switch (N32_SUB5(insn))
     {
     case N32_ALU1_ADD_SLLI:
     case N32_ALU1_ADD_SRLI:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn) && N32_IS_RB3 (insn))
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn) && N32_IS_RB3(insn))
 	{
-	  insn16 = N16_TYPE333 (ADD333, N32_RT5 (insn), N32_RA5 (insn),
-				N32_RB5 (insn));
+	  insn16 = N16_TYPE333(ADD333, N32_RT5(insn), N32_RA5(insn),
+			       N32_RB5(insn));
 	  insn_type = NDS32_INSN_ADD333;
 	}
-      else if (N32_IS_RT4 (insn))
+      else if (N32_IS_RT4(insn))
 	{
-	  if (N32_RT5 (insn) == N32_RA5 (insn))
-	    insn16 = N16_TYPE45 (ADD45, N32_RT54 (insn), N32_RB5 (insn));
+	  if (N32_RT5(insn) == N32_RA5(insn))
+	    insn16 = N16_TYPE45(ADD45, N32_RT54(insn), N32_RB5(insn));
 	  else if (N32_RT5 (insn) == N32_RB5 (insn))
-	    insn16 = N16_TYPE45 (ADD45, N32_RT54 (insn), N32_RA5 (insn));
+	    insn16 = N16_TYPE45(ADD45, N32_RT54(insn), N32_RA5(insn));
 	  insn_type = NDS32_INSN_ADD45;
 	}
       break;
 
     case N32_ALU1_SUB_SLLI:
     case N32_ALU1_SUB_SRLI:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn) && N32_IS_RB3 (insn))
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn) && N32_IS_RB3(insn))
 	{
-	  insn16 = N16_TYPE333 (SUB333, N32_RT5 (insn), N32_RA5 (insn),
-				N32_RB5 (insn));
+	  insn16 = N16_TYPE333(SUB333, N32_RT5(insn), N32_RA5(insn),
+			       N32_RB5(insn));
 	  insn_type = NDS32_INSN_SUB333;
 	}
-      else if (N32_IS_RT4 (insn) && N32_RT5 (insn) == N32_RA5 (insn))
+      else if (N32_IS_RT4(insn) && N32_RT5(insn) == N32_RA5(insn))
 	{
-	  insn16 = N16_TYPE45 (SUB45, N32_RT54 (insn), N32_RB5 (insn));
+	  insn16 = N16_TYPE45(SUB45, N32_RT54(insn), N32_RB5(insn));
 	  insn_type = NDS32_INSN_SUB45;
 	}
       break;
@@ -6349,13 +6393,13 @@ nds32_convert_32_to_16_alu1 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
     case N32_ALU1_AND_SLLI:
     case N32_ALU1_AND_SRLI:
       /* and $rt, $rt, $rb -> and33 for v3, v3m.  */
-      if (mach >= MACH_V3 && N32_IS_RT3 (insn) && N32_IS_RA3 (insn)
-	  && N32_IS_RB3 (insn))
+      if ((mach >= MACH_V3) && N32_IS_RT3(insn) && N32_IS_RA3(insn)
+	  && N32_IS_RB3(insn))
 	{
-	  if (N32_RT5 (insn) == N32_RA5 (insn))
-	    insn16 = N16_MISC33 (AND33, N32_RT5 (insn), N32_RB5 (insn));
-	  else if (N32_RT5 (insn) == N32_RB5 (insn))
-	    insn16 = N16_MISC33 (AND33, N32_RT5 (insn), N32_RA5 (insn));
+	  if (N32_RT5(insn) == N32_RA5(insn))
+	    insn16 = N16_MISC33(AND33, N32_RT5(insn), N32_RB5(insn));
+	  else if (N32_RT5(insn) == N32_RB5(insn))
+	    insn16 = N16_MISC33(AND33, N32_RT5(insn), N32_RA5(insn));
 	  if (insn16)
 	    insn_type = NDS32_INSN_AND33;
 	}
@@ -6364,13 +6408,13 @@ nds32_convert_32_to_16_alu1 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
     case N32_ALU1_XOR_SLLI:
     case N32_ALU1_XOR_SRLI:
       /* xor $rt, $rt, $rb -> xor33 for v3, v3m.  */
-      if (mach >= MACH_V3 && N32_IS_RT3 (insn) && N32_IS_RA3 (insn)
-	  && N32_IS_RB3 (insn))
+      if ((mach >= MACH_V3) && N32_IS_RT3(insn) && N32_IS_RA3(insn)
+	  && N32_IS_RB3(insn))
 	{
-	  if (N32_RT5 (insn) == N32_RA5 (insn))
-	    insn16 = N16_MISC33 (XOR33, N32_RT5 (insn), N32_RB5 (insn));
-	  else if (N32_RT5 (insn) == N32_RB5 (insn))
-	    insn16 = N16_MISC33 (XOR33, N32_RT5 (insn), N32_RA5 (insn));
+	  if (N32_RT5(insn) == N32_RA5(insn))
+	    insn16 = N16_MISC33(XOR33, N32_RT5(insn), N32_RB5(insn));
+	  else if (N32_RT5(insn) == N32_RB5(insn))
+	    insn16 = N16_MISC33(XOR33, N32_RT5(insn), N32_RA5(insn));
 	  if (insn16)
 	    insn_type = NDS32_INSN_XOR33;
 	}
@@ -6379,91 +6423,94 @@ nds32_convert_32_to_16_alu1 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
     case N32_ALU1_OR_SLLI:
     case N32_ALU1_OR_SRLI:
       /* or $rt, $rt, $rb -> or33 for v3, v3m.  */
-      if (mach >= MACH_V3 && N32_IS_RT3 (insn) && N32_IS_RA3 (insn)
-	  && N32_IS_RB3 (insn))
+      if ((mach >= MACH_V3) && N32_IS_RT3(insn) && N32_IS_RA3(insn)
+	  && N32_IS_RB3(insn))
 	{
-	  if (N32_RT5 (insn) == N32_RA5 (insn))
-	    insn16 = N16_MISC33 (OR33, N32_RT5 (insn), N32_RB5 (insn));
-	  else if (N32_RT5 (insn) == N32_RB5 (insn))
-	    insn16 = N16_MISC33 (OR33, N32_RT5 (insn), N32_RA5 (insn));
+	  if (N32_RT5(insn) == N32_RA5(insn))
+	    insn16 = N16_MISC33(OR33, N32_RT5(insn), N32_RB5(insn));
+	  else if (N32_RT5(insn) == N32_RB5(insn))
+	    insn16 = N16_MISC33(OR33, N32_RT5(insn), N32_RA5(insn));
 	  if (insn16)
 	    insn_type = NDS32_INSN_OR33;
 	}
       break;
     case N32_ALU1_NOR:
       /* nor $rt, $ra, $ra -> not33 for v3, v3m.  */
-      if (mach >= MACH_V3 && N32_IS_RT3 (insn) && N32_IS_RB3 (insn)
-	  && N32_RA5 (insn) == N32_RB5 (insn))
+      if ((mach >= MACH_V3) && N32_IS_RT3(insn) && N32_IS_RB3(insn)
+	  && N32_RA5(insn) == N32_RB5(insn))
 	{
-	  insn16 = N16_MISC33 (NOT33, N32_RT5 (insn), N32_RA5 (insn));
+	  insn16 = N16_MISC33(NOT33, N32_RT5(insn), N32_RA5(insn));
 	  insn_type = NDS32_INSN_NOT33;
 	}
       break;
     case N32_ALU1_SRAI:
-      if (N32_IS_RT4 (insn) && N32_RT5 (insn) == N32_RA5 (insn))
+      if (N32_IS_RT4(insn) && N32_RT5(insn) == N32_RA5(insn))
 	{
-	  insn16 = N16_TYPE45 (SRAI45, N32_RT54 (insn), N32_UB5 (insn));
+	  insn16 = N16_TYPE45(SRAI45, N32_RT54(insn), N32_UB5(insn));
 	  insn_type = NDS32_INSN_SRAI45;
 	}
       break;
 
     case N32_ALU1_SRLI:
-      if (N32_IS_RT4 (insn) && N32_RT5 (insn) == N32_RA5 (insn))
+      if (N32_IS_RT4(insn) && N32_RT5(insn) == N32_RA5(insn))
 	{
-	  insn16 = N16_TYPE45 (SRLI45, N32_RT54 (insn), N32_UB5 (insn));
+	  insn16 = N16_TYPE45(SRLI45, N32_RT54(insn), N32_UB5(insn));
 	  insn_type = NDS32_INSN_SRLI45;
 	}
       break;
 
     case N32_ALU1_SLLI:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn) && N32_UB5 (insn) < 8)
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn) && (N32_UB5(insn) < 8))
 	{
-	  insn16 = N16_TYPE333 (SLLI333, N32_RT5 (insn), N32_RA5 (insn),
-				N32_UB5 (insn));
+	  insn16 = N16_TYPE333(SLLI333, N32_RT5(insn), N32_RA5(insn),
+			       N32_UB5(insn));
 	  insn_type = NDS32_INSN_SLLI333;
 	}
       break;
 
     case N32_ALU1_ZEH:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn))
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn))
 	{
-	  insn16 = N16_BFMI333 (ZEH33, N32_RT5 (insn), N32_RA5 (insn));
+	  insn16 = N16_BFMI333(ZEH33, N32_RT5(insn), N32_RA5(insn));
 	  insn_type = NDS32_INSN_ZEH33;
 	}
       break;
 
     case N32_ALU1_SEB:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn))
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn))
 	{
-	  insn16 = N16_BFMI333 (SEB33, N32_RT5 (insn), N32_RA5 (insn));
+	  insn16 = N16_BFMI333(SEB33, N32_RT5(insn), N32_RA5(insn));
 	  insn_type = NDS32_INSN_SEB33;
 	}
       break;
 
     case N32_ALU1_SEH:
-      if (N32_IS_RT3 (insn) && N32_IS_RA3 (insn))
+      if (N32_IS_RT3(insn) && N32_IS_RA3(insn))
 	{
-	  insn16 = N16_BFMI333 (SEH33, N32_RT5 (insn), N32_RA5 (insn));
+	  insn16 = N16_BFMI333(SEH33, N32_RT5(insn), N32_RA5(insn));
 	  insn_type = NDS32_INSN_SEH33;
 	}
       break;
 
     case N32_ALU1_SLT:
-      if (N32_RT5 (insn) == REG_R15 && N32_IS_RA4 (insn))
+      if (N32_RT5(insn) == REG_R15 && N32_IS_RA4(insn))
 	{
 	  /* Implicit r15.  */
-	  insn16 = N16_TYPE45 (SLT45, N32_RA54 (insn), N32_RB5 (insn));
+	  insn16 = N16_TYPE45(SLT45, N32_RA54(insn), N32_RB5(insn));
 	  insn_type = NDS32_INSN_SLT45;
 	}
       break;
 
     case N32_ALU1_SLTS:
-      if (N32_RT5 (insn) == REG_R15 && N32_IS_RA4 (insn))
+      if (N32_RT5(insn) == REG_R15 && N32_IS_RA4(insn))
 	{
 	  /* Implicit r15.  */
-	  insn16 = N16_TYPE45 (SLTS45, N32_RA54 (insn), N32_RB5 (insn));
+	  insn16 = N16_TYPE45(SLTS45, N32_RA54(insn), N32_RB5(insn));
 	  insn_type = NDS32_INSN_SLTS45;
 	}
+      break;
+
+    default:
       break;
     }
 
@@ -6477,31 +6524,35 @@ nds32_convert_32_to_16_alu1 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
   return 1;
 }
 
+/* */
 static int
-nds32_convert_32_to_16_alu2 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
-			     int *pinsn_type)
+nds32_convert_32_to_16_alu2(bfd *abfd, uint32_t insn, uint16_t *pinsn16,
+			    int *pinsn_type)
 {
   uint16_t insn16 = 0;
   int insn_type;
-  unsigned long mach = bfd_get_mach (abfd);
+  unsigned long mach = bfd_get_mach(abfd);
 
   /* TODO: bset, bclr, btgl, btst.  */
   if (__GF (insn, 6, 4) != 0)
     return 0;
 
-  switch (N32_IMMU (insn, 6))
+  switch (N32_IMMU(insn, 6))
     {
     case N32_ALU2_MUL:
-      if (mach >= MACH_V3 && N32_IS_RT3 (insn) && N32_IS_RA3 (insn)
-	  && N32_IS_RB3 (insn))
+      if ((mach >= MACH_V3) && N32_IS_RT3(insn) && N32_IS_RA3(insn)
+	  && N32_IS_RB3(insn))
 	{
-	  if (N32_RT5 (insn) == N32_RA5 (insn))
-	    insn16 = N16_MISC33 (MUL33, N32_RT5 (insn), N32_RB5 (insn));
-	  else if (N32_RT5 (insn) == N32_RB5 (insn))
-	    insn16 = N16_MISC33 (MUL33, N32_RT5 (insn), N32_RA5 (insn));
+	  if (N32_RT5(insn) == N32_RA5(insn))
+	    insn16 = N16_MISC33(MUL33, N32_RT5(insn), N32_RB5(insn));
+	  else if (N32_RT5(insn) == N32_RB5(insn))
+	    insn16 = N16_MISC33(MUL33, N32_RT5(insn), N32_RA5(insn));
 	  if (insn16)
 	    insn_type = NDS32_INSN_MUL33;
 	}
+      break;
+    default:
+      break;
     }
 
   if ((insn16 & 0x8000) == 0)
@@ -6514,14 +6565,15 @@ nds32_convert_32_to_16_alu2 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
   return 1;
 }
 
+/* */
 int
-nds32_convert_32_to_16 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
-			int *pinsn_type)
+nds32_convert_32_to_16(bfd *abfd, uint32_t insn, uint16_t *pinsn16,
+		       int *pinsn_type)
 {
   int op6;
   uint16_t insn16 = 0;
   int insn_type;
-  unsigned long mach = bfd_get_mach (abfd);
+  unsigned long mach = bfd_get_mach(abfd);
 
   /* Decode 32-bit instruction.  */
   if (insn & 0x80000000)
@@ -6857,79 +6909,82 @@ nds32_convert_32_to_16 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
       break;
 
     case N32_OP6_BR2:
-      switch (N32_BR2_SUB (insn))
+      switch (N32_BR2_SUB(insn))
 	{
 	case N32_BR2_BEQZ:
-	  if (N32_IS_RT3 (insn) && IS_WITHIN_S (N32_IMM16S (insn), 8))
+	  if (N32_IS_RT3(insn) && IS_WITHIN_S(N32_IMM16S(insn), 8))
 	    {
-	      insn16 = N16_TYPE38 (BEQZ38, N32_RT5 (insn), N32_IMM16S (insn));
+	      insn16 = N16_TYPE38(BEQZ38, N32_RT5(insn), N32_IMM16S(insn));
 	      insn_type = NDS32_INSN_BEQZ38;
 	    }
-	  else if (N32_RT5 (insn) == REG_R15 && IS_WITHIN_S (N32_IMM16S (insn), 8))
+	  else if (N32_RT5(insn) == REG_R15 && IS_WITHIN_S(N32_IMM16S(insn), 8))
 	    {
-	      insn16 = N16_TYPE8 (BEQZS8, N32_IMM16S (insn));
+	      insn16 = N16_TYPE8(BEQZS8, N32_IMM16S(insn));
 	      insn_type = NDS32_INSN_BEQZS8;
 	    }
 	  break;
 
 	case N32_BR2_BNEZ:
-	  if (N32_IS_RT3 (insn) && IS_WITHIN_S (N32_IMM16S (insn), 8))
+	  if (N32_IS_RT3(insn) && IS_WITHIN_S(N32_IMM16S(insn), 8))
 	    {
-	      insn16 = N16_TYPE38 (BNEZ38, N32_RT5 (insn), N32_IMM16S (insn));
+	      insn16 = N16_TYPE38(BNEZ38, N32_RT5(insn), N32_IMM16S(insn));
 	      insn_type = NDS32_INSN_BNEZ38;
 	    }
-	  else if (N32_RT5 (insn) == REG_R15 && IS_WITHIN_S (N32_IMM16S (insn), 8))
+	  else if (N32_RT5(insn) == REG_R15 && IS_WITHIN_S(N32_IMM16S(insn), 8))
 	    {
-	      insn16 = N16_TYPE8 (BNEZS8, N32_IMM16S (insn));
+	      insn16 = N16_TYPE8(BNEZS8, N32_IMM16S(insn));
 	      insn_type = NDS32_INSN_BNEZS8;
 	    }
 	  break;
 
 	case N32_BR2_IFCALL:
-	  if (IS_WITHIN_U (N32_IMM16S (insn), 9))
+	  if (IS_WITHIN_U(N32_IMM16S(insn), 9))
 	    {
-	      insn16 = N16_TYPE9 (IFCALL9, N32_IMM16S (insn));
+	      insn16 = N16_TYPE9(IFCALL9, N32_IMM16S(insn));
 	      insn_type = NDS32_INSN_IFCALL9;
 	    }
+	  break;
+
+	default:
 	  break;
 	}
       break;
 
     case N32_OP6_JI:
-      if ((insn & __BIT (24)) == 0)
+      if ((insn & __BIT(24)) == 0)
 	{
 	  /* N32_JI_J */
-	  if (IS_WITHIN_S (N32_IMM24S (insn), 8))
+	  if (IS_WITHIN_S(N32_IMM24S(insn), 8))
 	    {
-	      insn16 = N16_TYPE8 (J8, N32_IMM24S (insn));
+	      insn16 = N16_TYPE8(J8, N32_IMM24S(insn));
 	      insn_type = NDS32_INSN_J8;
 	    }
 	}
       break;
 
     case N32_OP6_JREG:
-      if (__GF (insn, 8, 2) != 0)
+      if (__GF(insn, 8, 2) != 0)
 	goto done;
 
-      switch (N32_IMMU (insn, 5))
+      switch (N32_IMMU(insn, 5))
 	{
 	case N32_JREG_JR:
-	  if (N32_JREG_HINT (insn) == 0)
+	  if (N32_JREG_HINT(insn) == 0)
 	    {
 	      /* jr */
-	      insn16 = N16_TYPE5 (JR5, N32_RB5 (insn));
+	      insn16 = N16_TYPE5(JR5, N32_RB5(insn));
 	      insn_type = NDS32_INSN_JR5;
 	    }
-	  else if (N32_JREG_HINT (insn) == 1)
+	  else if (N32_JREG_HINT(insn) == 1)
 	    {
 	      /* ret */
-	      insn16 = N16_TYPE5 (RET5, N32_RB5 (insn));
+	      insn16 = N16_TYPE5(RET5, N32_RB5(insn));
 	      insn_type = NDS32_INSN_RET5;
 	    }
-	  else if (N32_JREG_HINT (insn) == 3)
+	  else if (N32_JREG_HINT(insn) == 3)
 	    {
 	      /* ifret = mov55 $sp, $sp */
-	      insn16 = N16_TYPE55 (MOV55, REG_SP, REG_SP);
+	      insn16 = N16_TYPE55(MOV55, REG_SP, REG_SP);
 	      insn_type = NDS32_INSN_IFRET;
 	    }
 	  break;
@@ -6937,20 +6992,23 @@ nds32_convert_32_to_16 (bfd *abfd, uint32_t insn, uint16_t *pinsn16,
 	case N32_JREG_JRAL:
 	  /* It's convertible when return rt5 is $lp and address
 	     translation is kept.  */
-	  if (N32_RT5 (insn) == REG_LP && N32_JREG_HINT (insn) == 0)
+	  if (N32_RT5(insn) == REG_LP && N32_JREG_HINT(insn) == 0)
 	    {
-	      insn16 = N16_TYPE5 (JRAL5, N32_RB5 (insn));
+	      insn16 = N16_TYPE5(JRAL5, N32_RB5(insn));
 	      insn_type = NDS32_INSN_JRAL5;
 	    }
+	  break;
+
+	default:
 	  break;
 	}
       break;
 
     case N32_OP6_MISC:
-      if (N32_SUB5 (insn) == N32_MISC_BREAK && N32_SWID (insn) < 32)
+      if (N32_SUB5(insn) == N32_MISC_BREAK && N32_SWID(insn) < 32)
 	{
 	  /* For v3, swid above 31 are used for ex9.it.  */
-	  insn16 = N16_TYPE5 (BREAK16, N32_SWID (insn));
+	  insn16 = N16_TYPE5(BREAK16, N32_SWID(insn));
 	  insn_type = NDS32_INSN_BREAK16;
 	}
       break;
@@ -6972,37 +7030,40 @@ done:
   return 1;
 }
 
+/* */
 static int
-special_convert_32_to_16 (unsigned long insn, uint16_t *pinsn16,
-			  Elf_Internal_Rela *reloc)
+special_convert_32_to_16(unsigned long insn, uint16_t *pinsn16,
+			 Elf_Internal_Rela *reloc)
 {
   uint16_t insn16 = 0;
 
   if ((reloc->r_addend & R_NDS32_INSN16_FP7U2_FLAG) == 0
-      || (ELF32_R_TYPE (reloc->r_info) != R_NDS32_INSN16))
+      || (ELF32_R_TYPE(reloc->r_info) != R_NDS32_INSN16))
     return 0;
 
-  if (!N32_IS_RT3 (insn))
+  if (!N32_IS_RT3(insn))
     return 0;
 
-  switch (N32_OP6 (insn))
+  switch (N32_OP6(insn))
     {
     case N32_OP6_LWI:
-      if (N32_RA5 (insn) == REG_GP && IS_WITHIN_U (N32_IMM15S (insn), 7))
-	insn16 = N16_TYPE37 (XWI37, N32_RT5 (insn), 0, N32_IMM15S (insn));
+      if (N32_RA5(insn) == REG_GP && IS_WITHIN_U(N32_IMM15S(insn), 7))
+	insn16 = N16_TYPE37(XWI37, N32_RT5(insn), 0, N32_IMM15S(insn));
       break;
     case N32_OP6_SWI:
-      if (N32_RA5 (insn) == REG_GP && IS_WITHIN_U (N32_IMM15S (insn), 7))
-	insn16 = N16_TYPE37 (XWI37, N32_RT5 (insn), 1, N32_IMM15S (insn));
+      if (N32_RA5(insn) == REG_GP && IS_WITHIN_U(N32_IMM15S(insn), 7))
+	insn16 = N16_TYPE37(XWI37, N32_RT5(insn), 1, N32_IMM15S(insn));
       break;
     case N32_OP6_HWGP:
-      if (!IS_WITHIN_U (N32_IMM17S (insn), 7))
+      if (!IS_WITHIN_U(N32_IMM17S(insn), 7))
 	break;
 
-      if (__GF (insn, 17, 3) == 6)
-	insn16 = N16_TYPE37 (XWI37, N32_RT5 (insn), 0, N32_IMM17S (insn));
+      if (__GF(insn, 17, 3) == 6)
+	insn16 = N16_TYPE37(XWI37, N32_RT5(insn), 0, N32_IMM17S(insn));
       else if (__GF (insn, 17, 3) == 7)
-	insn16 = N16_TYPE37 (XWI37, N32_RT5 (insn), 1, N32_IMM17S (insn));
+	insn16 = N16_TYPE37(XWI37, N32_RT5(insn), 1, N32_IMM17S(insn));
+      break;
+    default:
       break;
     }
 
@@ -7016,143 +7077,144 @@ special_convert_32_to_16 (unsigned long insn, uint16_t *pinsn16,
 /* Convert a 16-bit instruction to 32-bit one.
    INSN16 it the input and PINSN it the point to output.
    Return non-zero on successful.  Otherwise 0 is returned.  */
-
 int
-nds32_convert_16_to_32 (bfd *abfd, uint16_t insn16, uint32_t *pinsn)
+nds32_convert_16_to_32(bfd *abfd, uint16_t insn16, uint32_t *pinsn)
 {
   uint32_t insn = 0xffffffff;
-  unsigned long mach = bfd_get_mach (abfd);
+  unsigned long mach = bfd_get_mach(abfd);
 
   /* NOTE: push25, pop25 and movd44 do not have 32-bit variants.  */
 
-  switch (__GF (insn16, 9, 6))
+  switch (__GF(insn16, 9, 6))
     {
     case 0x4:			/* add45 */
-      insn = N32_ALU1 (ADD, N16_RT4 (insn16), N16_RT4 (insn16), N16_RA5 (insn16));
+      insn = N32_ALU1(ADD, N16_RT4(insn16), N16_RT4(insn16), N16_RA5(insn16));
       goto done;
     case 0x5:			/* sub45 */
-      insn = N32_ALU1 (SUB, N16_RT4 (insn16), N16_RT4 (insn16), N16_RA5 (insn16));
+      insn = N32_ALU1(SUB, N16_RT4(insn16), N16_RT4(insn16), N16_RA5(insn16));
       goto done;
     case 0x6:			/* addi45 */
-      insn = N32_TYPE2 (ADDI, N16_RT4 (insn16), N16_RT4 (insn16), N16_IMM5U (insn16));
+      insn = N32_TYPE2(ADDI, N16_RT4(insn16), N16_RT4(insn16), N16_IMM5U(insn16));
       goto done;
     case 0x7:			/* subi45 */
-      insn = N32_TYPE2 (ADDI, N16_RT4 (insn16), N16_RT4 (insn16), -N16_IMM5U (insn16));
+      insn = N32_TYPE2(ADDI, N16_RT4(insn16), N16_RT4(insn16), -N16_IMM5U(insn16));
       goto done;
     case 0x8:			/* srai45 */
-      insn = N32_ALU1 (SRAI, N16_RT4 (insn16), N16_RT4 (insn16), N16_IMM5U (insn16));
+      insn = N32_ALU1(SRAI, N16_RT4(insn16), N16_RT4(insn16), N16_IMM5U(insn16));
       goto done;
     case 0x9:			/* srli45 */
-      insn = N32_ALU1 (SRLI, N16_RT4 (insn16), N16_RT4 (insn16), N16_IMM5U (insn16));
+      insn = N32_ALU1(SRLI, N16_RT4(insn16), N16_RT4(insn16), N16_IMM5U(insn16));
       goto done;
 
     case 0xa:			/* slli333 */
-      insn = N32_ALU1 (SLLI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_ALU1(SLLI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0xc:			/* add333 */
-      insn = N32_ALU1 (ADD, N16_RT3 (insn16), N16_RA3 (insn16), N16_RB3 (insn16));
+      insn = N32_ALU1(ADD, N16_RT3(insn16), N16_RA3(insn16), N16_RB3(insn16));
       goto done;
     case 0xd:			/* sub333 */
-      insn = N32_ALU1 (SUB, N16_RT3 (insn16), N16_RA3 (insn16), N16_RB3 (insn16));
+      insn = N32_ALU1(SUB, N16_RT3(insn16), N16_RA3(insn16), N16_RB3(insn16));
       goto done;
     case 0xe:			/* addi333 */
-      insn = N32_TYPE2 (ADDI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(ADDI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0xf:			/* subi333 */
-      insn = N32_TYPE2 (ADDI, N16_RT3 (insn16), N16_RA3 (insn16), -N16_IMM3U (insn16));
+      insn = N32_TYPE2(ADDI, N16_RT3(insn16), N16_RA3(insn16), -N16_IMM3U(insn16));
       goto done;
 
     case 0x10:			/* lwi333 */
-      insn = N32_TYPE2 (LWI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(LWI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x12:			/* lhi333 */
-      insn = N32_TYPE2 (LHI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(LHI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x13:			/* lbi333 */
-      insn = N32_TYPE2 (LBI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(LBI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x11:			/* lwi333.bi */
-      insn = N32_TYPE2 (LWI_BI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(LWI_BI, N16_RT3 (insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x14:			/* swi333 */
-      insn = N32_TYPE2 (SWI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(SWI, N16_RT3 (insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x16:			/* shi333 */
-      insn = N32_TYPE2 (SHI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(SHI, N16_RT3 (insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x17:			/* sbi333 */
-      insn = N32_TYPE2 (SBI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(SBI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
     case 0x15:			/* swi333.bi */
-      insn = N32_TYPE2 (SWI_BI, N16_RT3 (insn16), N16_RA3 (insn16), N16_IMM3U (insn16));
+      insn = N32_TYPE2(SWI_BI, N16_RT3(insn16), N16_RA3(insn16), N16_IMM3U(insn16));
       goto done;
 
     case 0x18:			/* addri36.sp */
-      insn = N32_TYPE2 (ADDI, REG_SP, N16_RT3 (insn16), N16_IMM6U (insn16) << 2);
+      insn = N32_TYPE2(ADDI, REG_SP, N16_RT3(insn16), N16_IMM6U(insn16) << 2);
       goto done;
 
     case 0x19:			/* lwi45.fe */
-      insn = N32_TYPE2 (LWI, N16_RT4 (insn16), REG_R8, (32 - N16_IMM5U (insn16)) << 2);
+      insn = N32_TYPE2(LWI, N16_RT4(insn16), REG_R8, (32 - N16_IMM5U(insn16)) << 2);
       goto done;
     case 0x1a:			/* lwi450 */
-      insn = N32_TYPE2 (LWI, N16_RT4 (insn16), N16_RA5 (insn16), 0);
+      insn = N32_TYPE2(LWI, N16_RT4(insn16), N16_RA5(insn16), 0);
       goto done;
     case 0x1b:			/* swi450 */
-      insn = N32_TYPE2 (SWI, N16_RT4 (insn16), N16_RA5 (insn16), 0);
+      insn = N32_TYPE2(SWI, N16_RT4(insn16), N16_RA5(insn16), 0);
       goto done;
 
     /* These are r15 implied instructions.  */
     case 0x30:			/* slts45 */
-      insn = N32_ALU1 (SLTS, REG_TA, N16_RT4 (insn16), N16_RA5 (insn16));
+      insn = N32_ALU1(SLTS, REG_TA, N16_RT4(insn16), N16_RA5(insn16));
       goto done;
     case 0x31:			/* slt45 */
-      insn = N32_ALU1 (SLT, REG_TA, N16_RT4 (insn16), N16_RA5 (insn16));
+      insn = N32_ALU1(SLT, REG_TA, N16_RT4(insn16), N16_RA5(insn16));
       goto done;
     case 0x32:			/* sltsi45 */
-      insn = N32_TYPE2 (SLTSI, REG_TA, N16_RT4 (insn16), N16_IMM5U (insn16));
+      insn = N32_TYPE2(SLTSI, REG_TA, N16_RT4(insn16), N16_IMM5U(insn16));
       goto done;
     case 0x33:			/* slti45 */
-      insn = N32_TYPE2 (SLTI, REG_TA, N16_RT4 (insn16), N16_IMM5U (insn16));
+      insn = N32_TYPE2(SLTI, REG_TA, N16_RT4(insn16), N16_IMM5U(insn16));
       goto done;
     case 0x34:			/* beqzs8, bnezs8 */
       if (insn16 & __BIT (8))
-	insn = N32_BR2 (BNEZ, REG_TA, N16_IMM8S (insn16));
+	insn = N32_BR2(BNEZ, REG_TA, N16_IMM8S(insn16));
       else
-	insn = N32_BR2 (BEQZ, REG_TA, N16_IMM8S (insn16));
+	insn = N32_BR2(BEQZ, REG_TA, N16_IMM8S(insn16));
       goto done;
 
     case 0x35:			/* break16, ex9.it */
       /* Only consider range of v3 break16.  */
-      insn = N32_TYPE0 (MISC, (N16_IMM5U (insn16) << 5) | N32_MISC_BREAK);
+      insn = N32_TYPE0(MISC, (N16_IMM5U(insn16) << 5) | N32_MISC_BREAK);
       goto done;
 
     case 0x3c:			/* ifcall9 */
-      insn = N32_BR2 (IFCALL, 0, N16_IMM9U (insn16));
+      insn = N32_BR2(IFCALL, 0, N16_IMM9U(insn16));
       goto done;
     case 0x3d:			/* movpi45 */
-      insn = N32_TYPE1 (MOVI, N16_RT4 (insn16), N16_IMM5U (insn16) + 16);
+      insn = N32_TYPE1(MOVI, N16_RT4(insn16), N16_IMM5U(insn16) + 16);
       goto done;
 
     case 0x3f:			/* MISC33 */
       switch (insn & 0x7)
 	{
 	case 2:			/* neg33 */
-	  insn = N32_TYPE2 (SUBRI, N16_RT3 (insn16), N16_RA3 (insn16), 0);
+	  insn = N32_TYPE2(SUBRI, N16_RT3(insn16), N16_RA3(insn16), 0);
 	  break;
 	case 3:			/* not33 */
-	  insn = N32_ALU1 (NOR, N16_RT3 (insn16), N16_RA3 (insn16), N16_RA3 (insn16));
+	  insn = N32_ALU1(NOR, N16_RT3(insn16), N16_RA3(insn16), N16_RA3(insn16));
 	  break;
 	case 4:			/* mul33 */
-	  insn = N32_ALU2 (MUL, N16_RT3 (insn16), N16_RT3 (insn16), N16_RA3 (insn16));
+	  insn = N32_ALU2(MUL, N16_RT3(insn16), N16_RT3(insn16), N16_RA3(insn16));
 	  break;
 	case 5:			/* xor33 */
-	  insn = N32_ALU1 (XOR, N16_RT3 (insn16), N16_RT3 (insn16), N16_RA3 (insn16));
+	  insn = N32_ALU1(XOR, N16_RT3(insn16), N16_RT3(insn16), N16_RA3(insn16));
 	  break;
 	case 6:			/* and33 */
-	  insn = N32_ALU1 (AND, N16_RT3 (insn16), N16_RT3 (insn16), N16_RA3 (insn16));
+	  insn = N32_ALU1(AND, N16_RT3(insn16), N16_RT3(insn16), N16_RA3(insn16));
 	  break;
 	case 7:			/* or33 */
-	  insn = N32_ALU1 (OR, N16_RT3 (insn16), N16_RT3 (insn16), N16_RA3 (insn16));
+	  insn = N32_ALU1(OR, N16_RT3(insn16), N16_RT3(insn16), N16_RA3(insn16));
+	  break;
+	default:
 	  break;
 	}
       goto done;
@@ -7161,85 +7223,92 @@ nds32_convert_16_to_32 (bfd *abfd, uint16_t insn16, uint32_t *pinsn)
       switch (insn16 & 0x7)
 	{
 	case 0:			/* zeb33 */
-	  insn = N32_TYPE2 (ANDI, N16_RT3 (insn16), N16_RA3 (insn16), 0xff);
+	  insn = N32_TYPE2(ANDI, N16_RT3(insn16), N16_RA3(insn16), 0xff);
 	  break;
 	case 1:			/* zeh33 */
-	  insn = N32_ALU1 (ZEH, N16_RT3 (insn16), N16_RA3 (insn16), 0);
+	  insn = N32_ALU1(ZEH, N16_RT3(insn16), N16_RA3(insn16), 0);
 	  break;
 	case 2:			/* seb33 */
-	  insn = N32_ALU1 (SEB, N16_RT3 (insn16), N16_RA3 (insn16), 0);
+	  insn = N32_ALU1(SEB, N16_RT3(insn16), N16_RA3(insn16), 0);
 	  break;
 	case 3:			/* seh33 */
-	  insn = N32_ALU1 (SEH, N16_RT3 (insn16), N16_RA3 (insn16), 0);
+	  insn = N32_ALU1(SEH, N16_RT3(insn16), N16_RA3(insn16), 0);
 	  break;
 	case 4:			/* xlsb33 */
-	  insn = N32_TYPE2 (ANDI, N16_RT3 (insn16), N16_RA3 (insn16), 1);
+	  insn = N32_TYPE2(ANDI, N16_RT3(insn16), N16_RA3(insn16), 1);
 	  break;
 	case 5:			/* x11b33 */
-	  insn = N32_TYPE2 (ANDI, N16_RT3 (insn16), N16_RA3 (insn16), 0x7ff);
+	  insn = N32_TYPE2(ANDI, N16_RT3(insn16), N16_RA3(insn16), 0x7ff);
 	  break;
 	case 6:			/* bmski33 */
-	  insn = N32_TYPE2 (ANDI, N16_RT3 (insn16), N16_RT3 (insn16),
-			    1 << N16_IMM3U (insn16));
+	  insn = N32_TYPE2(ANDI, N16_RT3(insn16), N16_RT3(insn16),
+			   1 << N16_IMM3U(insn16));
 	  break;
 	case 7:			/* fexti33 */
-	  insn = N32_TYPE2 (ANDI, N16_RT3 (insn16), N16_RT3 (insn16),
-			    (1 << (N16_IMM3U (insn16) + 1)) - 1);
+	  insn = N32_TYPE2(ANDI, N16_RT3(insn16), N16_RT3(insn16),
+			   (1 << (N16_IMM3U(insn16) + 1)) - 1);
+	  break;
+	default:
 	  break;
 	}
       goto done;
+
+    default:
+      break;
     }
 
-  switch (__GF (insn16, 10, 5))
+  switch (__GF(insn16, 10, 5))
     {
     case 0x0:			/* mov55 or ifret16 */
-      if (mach >= MACH_V3 && N16_RT5 (insn16) == REG_SP
-	  && N16_RT5 (insn16) == N16_RA5 (insn16))
-	  insn = N32_JREG (JR, 0, 0, 0, 3);
+      if (mach >= MACH_V3 && N16_RT5(insn16) == REG_SP
+	  && N16_RT5(insn16) == N16_RA5(insn16))
+	  insn = N32_JREG(JR, 0, 0, 0, 3);
       else
-	  insn = N32_TYPE2 (ADDI, N16_RT5 (insn16), N16_RA5 (insn16), 0);
+	  insn = N32_TYPE2(ADDI, N16_RT5(insn16), N16_RA5(insn16), 0);
       goto done;
     case 0x1:			/* movi55 */
-      insn = N32_TYPE1 (MOVI, N16_RT5 (insn16), N16_IMM5S (insn16));
+      insn = N32_TYPE1(MOVI, N16_RT5(insn16), N16_IMM5S(insn16));
       goto done;
     case 0x1b:			/* addi10s (V2) */
-      insn = N32_TYPE2 (ADDI, REG_SP, REG_SP, N16_IMM10S (insn16));
+      insn = N32_TYPE2(ADDI, REG_SP, REG_SP, N16_IMM10S(insn16));
       goto done;
+    default:
+      break;
     }
 
-  switch (__GF (insn16, 11, 4))
+  switch (__GF(insn16, 11, 4))
     {
     case 0x7:			/* lwi37.fp/swi37.fp */
-      if (insn16 & __BIT (7))	/* swi37.fp */
-	insn = N32_TYPE2 (SWI, N16_RT38 (insn16), REG_FP, N16_IMM7U (insn16));
+      if (insn16 & __BIT(7))	/* swi37.fp */
+	insn = N32_TYPE2(SWI, N16_RT38(insn16), REG_FP, N16_IMM7U(insn16));
       else			/* lwi37.fp */
-	insn = N32_TYPE2 (LWI, N16_RT38 (insn16), REG_FP, N16_IMM7U (insn16));
+	insn = N32_TYPE2(LWI, N16_RT38(insn16), REG_FP, N16_IMM7U(insn16));
       goto done;
     case 0x8:			/* beqz38 */
-      insn = N32_BR2 (BEQZ, N16_RT38 (insn16), N16_IMM8S (insn16));
+      insn = N32_BR2(BEQZ, N16_RT38(insn16), N16_IMM8S(insn16));
       goto done;
     case 0x9:			/* bnez38 */
-      insn = N32_BR2 (BNEZ, N16_RT38 (insn16), N16_IMM8S (insn16));
+      insn = N32_BR2(BNEZ, N16_RT38(insn16), N16_IMM8S(insn16));
       goto done;
     case 0xa:			/* beqs38/j8, implied r5 */
-      if (N16_RT38 (insn16) == 5)
-	insn = N32_JI (J, N16_IMM8S (insn16));
+      if (N16_RT38(insn16) == 5)
+	insn = N32_JI(J, N16_IMM8S(insn16));
       else
-	insn = N32_BR1 (BEQ, N16_RT38 (insn16), REG_R5, N16_IMM8S (insn16));
+	insn = N32_BR1(BEQ, N16_RT38(insn16), REG_R5, N16_IMM8S(insn16));
       goto done;
     case 0xb:			/* bnes38 and others */
-      if (N16_RT38 (insn16) == 5)
+      if (N16_RT38(insn16) == 5)
 	{
-	  switch (__GF (insn16, 5, 3))
+	  switch (__GF(insn16, 5, 3))
 	    {
 	    case 0:		/* jr5 */
-	      insn = N32_JREG (JR, 0, N16_RA5 (insn16), 0, 0);
+	      insn = N32_JREG(JR, 0, N16_RA5(insn16), 0, 0);
 	      break;
 	    case 4:		/* ret5 */
-	      insn = N32_JREG (JR, 0, N16_RA5 (insn16), 0, 1);
+	      insn = N32_JREG(JR, 0, N16_RA5(insn16), 0, 1);
 	      break;
 	    case 1:		/* jral5 */
-	      insn = N32_JREG (JRAL, REG_LP, N16_RA5 (insn16), 0, 0);
+	      insn = N32_JREG(JRAL, REG_LP, N16_RA5(insn16), 0, 0);
 	      break;
 	    case 2:		/* ex9.it imm5 */
 	      /* ex9.it had no 32-bit variantl.  */
@@ -7247,17 +7316,21 @@ nds32_convert_16_to_32 (bfd *abfd, uint16_t insn16, uint32_t *pinsn)
 	    case 5:		/* add5.pc */
 	      /* add5.pc had no 32-bit variantl.  */
 	      break;
+	    default:
+	      break;
 	    }
 	}
       else			/* bnes38 */
-	insn = N32_BR1 (BNE, N16_RT38 (insn16), REG_R5, N16_IMM8S (insn16));
+	insn = N32_BR1(BNE, N16_RT38(insn16), REG_R5, N16_IMM8S(insn16));
       goto done;
     case 0xe:			/* lwi37/swi37 */
       if (insn16 & (1 << 7))	/* swi37.sp */
-	insn = N32_TYPE2 (SWI, N16_RT38 (insn16), REG_SP, N16_IMM7U (insn16));
+	insn = N32_TYPE2(SWI, N16_RT38(insn16), REG_SP, N16_IMM7U(insn16));
       else			/* lwi37.sp */
-	insn = N32_TYPE2 (LWI, N16_RT38 (insn16), REG_SP, N16_IMM7U (insn16));
+	insn = N32_TYPE2(LWI, N16_RT38(insn16), REG_SP, N16_IMM7U(insn16));
       goto done;
+    default:
+      break;
     }
 
 done:
@@ -7293,8 +7366,9 @@ is_sda_access_insn (unsigned long insn)
   return FALSE;
 }
 
+/* */
 static unsigned long
-turn_insn_to_sda_access (uint32_t insn, bfd_signed_vma type, uint32_t *pinsn)
+turn_insn_to_sda_access(uint32_t insn, bfd_signed_vma type, uint32_t *pinsn)
 {
   uint32_t oinsn = 0;
 
@@ -7305,55 +7379,61 @@ turn_insn_to_sda_access (uint32_t insn, bfd_signed_vma type, uint32_t *pinsn)
     case R_NDS32_PLTREL_LO12:
     case R_NDS32_PLT_GOTREL_LO12:
     case R_NDS32_LO12S0_RELA:
-      switch (N32_OP6 (insn))
+      switch (N32_OP6(insn))
 	{
 	case N32_OP6_LBI:
 	  /* lbi.gp */
-	  oinsn = N32_TYPE1 (LBGP, N32_RT5 (insn), 0);
+	  oinsn = N32_TYPE1(LBGP, N32_RT5(insn), 0);
 	  break;
 	case N32_OP6_LBSI:
 	  /* lbsi.gp */
-	  oinsn = N32_TYPE1 (LBGP, N32_RT5 (insn), __BIT (19));
+	  oinsn = N32_TYPE1(LBGP, N32_RT5(insn), __BIT (19));
 	  break;
 	case N32_OP6_SBI:
 	  /* sbi.gp */
-	  oinsn = N32_TYPE1 (SBGP, N32_RT5 (insn), 0);
+	  oinsn = N32_TYPE1(SBGP, N32_RT5(insn), 0);
 	  break;
 	case N32_OP6_ORI:
 	  /* addi.gp */
-	  oinsn = N32_TYPE1 (SBGP, N32_RT5 (insn), __BIT (19));
+	  oinsn = N32_TYPE1(SBGP, N32_RT5(insn), __BIT (19));
+	  break;
+	default:
 	  break;
 	}
       break;
 
     case R_NDS32_LO12S1_RELA:
-      switch (N32_OP6 (insn))
+      switch (N32_OP6(insn))
 	{
 	case N32_OP6_LHI:
 	  /* lhi.gp */
-	  oinsn = N32_TYPE1 (HWGP, N32_RT5 (insn), 0);
+	  oinsn = N32_TYPE1(HWGP, N32_RT5(insn), 0);
 	  break;
 	case N32_OP6_LHSI:
 	  /* lhsi.gp */
-	  oinsn = N32_TYPE1 (HWGP, N32_RT5 (insn), __BIT (18));
+	  oinsn = N32_TYPE1(HWGP, N32_RT5(insn), __BIT(18));
 	  break;
 	case N32_OP6_SHI:
 	  /* shi.gp */
-	  oinsn = N32_TYPE1 (HWGP, N32_RT5 (insn), __BIT (19));
+	  oinsn = N32_TYPE1(HWGP, N32_RT5(insn), __BIT(19));
+	  break;
+	default:
 	  break;
 	}
       break;
 
     case R_NDS32_LO12S2_RELA:
-      switch (N32_OP6 (insn))
+      switch (N32_OP6(insn))
 	{
 	case N32_OP6_LWI:
 	  /* lwi.gp */
-	  oinsn = N32_TYPE1 (HWGP, N32_RT5 (insn), __MF (6, 17, 3));
+	  oinsn = N32_TYPE1(HWGP, N32_RT5(insn), __MF(6, 17, 3));
 	  break;
 	case N32_OP6_SWI:
 	  /* swi.gp */
-	  oinsn = N32_TYPE1 (HWGP, N32_RT5 (insn), __MF (7, 17, 3));
+	  oinsn = N32_TYPE1(HWGP, N32_RT5(insn), __MF(7, 17, 3));
+	  break;
+	default:
 	  break;
 	}
       break;
@@ -7361,6 +7441,8 @@ turn_insn_to_sda_access (uint32_t insn, bfd_signed_vma type, uint32_t *pinsn)
     case R_NDS32_LO12S2_DP_RELA:
     case R_NDS32_LO12S2_SP_RELA:
       oinsn = (insn & 0x7ff07000) | (REG_GP << 15);
+      break;
+    default:
       break;
     }
 
@@ -7489,31 +7571,31 @@ calculate_got_memory_address (bfd *abfd, struct bfd_link_info *link_info,
 			      Elf_Internal_Rela *irel,
 			      Elf_Internal_Shdr *symtab_hdr)
 {
-  int symndx;
+  long symndx;
   bfd_vma *local_got_offsets;
   /* Get the value of the symbol referred to by the reloc.  */
   struct elf_link_hash_entry *h;
-  struct elf_nds32_link_hash_table *htab = nds32_elf_hash_table (link_info);
+  struct elf_nds32_link_hash_table *htab = nds32_elf_hash_table(link_info);
 
   /* An external symbol.  */
-  symndx = ELF32_R_SYM (irel->r_info) - symtab_hdr->sh_info;
-  h = elf_sym_hashes (abfd)[symndx];
+  symndx = (ELF32_R_SYM(irel->r_info) - symtab_hdr->sh_info);
+  h = elf_sym_hashes(abfd)[symndx];
   while (h->root.type == bfd_link_hash_indirect
 	 || h->root.type == bfd_link_hash_warning)
-    h = (struct elf_link_hash_entry *) h->root.u.i.link;
+    h = (struct elf_link_hash_entry *)h->root.u.i.link;
 
   if (symndx >= 0)
     {
-      BFD_ASSERT (h != NULL);
-      return htab->sgot->output_section->vma + htab->sgot->output_offset
-	     + h->got.offset;
+      BFD_ASSERT(h != NULL);
+      return (htab->sgot->output_section->vma + htab->sgot->output_offset
+	      + h->got.offset);
     }
   else
     {
-      local_got_offsets = elf_local_got_offsets (abfd);
-      BFD_ASSERT (local_got_offsets != NULL);
-      return htab->sgot->output_section->vma + htab->sgot->output_offset
-	     + local_got_offsets[ELF32_R_SYM (irel->r_info)];
+      local_got_offsets = elf_local_got_offsets(abfd);
+      BFD_ASSERT(local_got_offsets != NULL);
+      return (htab->sgot->output_section->vma + htab->sgot->output_offset
+	      + local_got_offsets[ELF32_R_SYM(irel->r_info)]);
     }
 
   /* The _GLOBAL_OFFSET_TABLE_ may be undefweak(or should be?).  */
@@ -7553,7 +7635,7 @@ is_convert_32_to_16 (bfd *abfd, asection *sec,
   bfd_byte *contents = NULL;
   bfd_signed_vma off;
   bfd_vma mem_addr;
-  uint32_t insn = 0;
+  uint32_t insn = 0U;
   Elf_Internal_Rela *pc_rel;
   int pic_ext_target = 0;
   Elf_Internal_Shdr *symtab_hdr;
@@ -7561,14 +7643,14 @@ is_convert_32_to_16 (bfd *abfd, asection *sec,
   int convert_type;
   bfd_vma offset;
 
-  if (reloc->r_offset + 4 > sec->size)
+  if ((reloc->r_offset + 4) > sec->size)
     return FALSE;
 
   offset = reloc->r_offset;
 
-  if (!nds32_get_section_contents (abfd, sec, &contents))
+  if (!nds32_get_section_contents(abfd, sec, &contents))
     return FALSE;
-  insn = bfd_getb32 (contents + offset);
+  insn = (uint32_t)bfd_getb32(contents + offset);
 
   if (nds32_convert_32_to_16 (abfd, insn, insn16, NULL))
     convert_type = NORMAL_32_TO_16;
@@ -7748,23 +7830,25 @@ find_relocs_at_address_addr (Elf_Internal_Rela *reloc,
   if (rel_t < relocs || rel_t == irelend || rel_t->r_offset != offset_p)
     return irelend;
 
-  return find_relocs_at_address (rel_t, relocs, irelend, reloc_type);
+  return find_relocs_at_address(rel_t, relocs, irelend,
+				(enum elf_nds32_reloc_type)reloc_type);
 }
 
+/* */
 static bfd_boolean
-nds32_elf_check_dup_relocs (Elf_Internal_Rela *reloc,
-			    Elf_Internal_Rela *internal_relocs,
-			    Elf_Internal_Rela *irelend,
-			    unsigned char reloc_type)
+nds32_elf_check_dup_relocs(Elf_Internal_Rela *reloc,
+			   Elf_Internal_Rela *internal_relocs,
+			   Elf_Internal_Rela *irelend,
+			   unsigned char reloc_type)
 {
   Elf_Internal_Rela *rel_t;
 
   for (rel_t = reloc;
        rel_t >= internal_relocs && rel_t->r_offset == reloc->r_offset;
        rel_t--)
-    if (ELF32_R_TYPE (rel_t->r_info) == reloc_type)
+    if (ELF32_R_TYPE(rel_t->r_info) == reloc_type)
       {
-	if (ELF32_R_SYM (rel_t->r_info) == ELF32_R_SYM (reloc->r_info)
+	if (ELF32_R_SYM(rel_t->r_info) == ELF32_R_SYM(reloc->r_info)
 	    && rel_t->r_addend == reloc->r_addend)
 	  continue;
 	return TRUE;
@@ -7772,9 +7856,9 @@ nds32_elf_check_dup_relocs (Elf_Internal_Rela *reloc,
 
   for (rel_t = reloc; rel_t < irelend && rel_t->r_offset == reloc->r_offset;
        rel_t++)
-    if (ELF32_R_TYPE (rel_t->r_info) == reloc_type)
+    if (ELF32_R_TYPE(rel_t->r_info) == reloc_type)
       {
-	if (ELF32_R_SYM (rel_t->r_info) == ELF32_R_SYM (reloc->r_info)
+	if (ELF32_R_SYM(rel_t->r_info) == ELF32_R_SYM(reloc->r_info)
 	    && rel_t->r_addend == reloc->r_addend)
 	  continue;
 	return TRUE;
@@ -7798,8 +7882,9 @@ struct nds32_elf_blank
 
 static nds32_elf_blank_t *blank_free_list = NULL;
 
+/* */
 static nds32_elf_blank_t *
-create_nds32_elf_blank (bfd_vma offset_p, bfd_vma size_p)
+create_nds32_elf_blank(bfd_vma offset_p, bfd_vma size_p)
 {
   nds32_elf_blank_t *blank_t;
 
@@ -7809,7 +7894,7 @@ create_nds32_elf_blank (bfd_vma offset_p, bfd_vma size_p)
       blank_free_list = blank_free_list->next;
     }
   else
-    blank_t = bfd_malloc (sizeof (nds32_elf_blank_t));
+    blank_t = (nds32_elf_blank_t *)bfd_malloc(sizeof(nds32_elf_blank_t));
 
   if (blank_t == NULL)
     return NULL;
@@ -7823,8 +7908,9 @@ create_nds32_elf_blank (bfd_vma offset_p, bfd_vma size_p)
   return blank_t;
 }
 
+/* */
 static void
-remove_nds32_elf_blank (nds32_elf_blank_t *blank_p)
+remove_nds32_elf_blank(nds32_elf_blank_t *blank_p)
 {
   if (blank_free_list)
     {
@@ -7982,21 +8068,22 @@ calc_nds32_blank_total (nds32_elf_blank_t *blank_p)
     }
 }
 
+/* */
 static bfd_boolean
-nds32_elf_relax_delete_blanks (bfd *abfd, asection *sec,
-			       nds32_elf_blank_t *blank_p)
+nds32_elf_relax_delete_blanks(bfd *abfd, asection *sec,
+			      nds32_elf_blank_t *blank_p)
 {
-  Elf_Internal_Shdr *symtab_hdr;	/* Symbol table header of this bfd.  */
-  Elf_Internal_Sym *isym = NULL;		/* Symbol table of this bfd.  */
-  Elf_Internal_Sym *isymend;		/* Symbol entry iterator.  */
-  unsigned int sec_shndx;		/* The section the be relaxed.  */
-  bfd_byte *contents;			/* Contents data of iterating section.  */
+  Elf_Internal_Shdr *symtab_hdr; /* Symbol table header of this bfd.  */
+  Elf_Internal_Sym *isym = NULL; /* Symbol table of this bfd.  */
+  Elf_Internal_Sym *isymend;	 /* Symbol entry iterator.  */
+  unsigned int sec_shndx;	 /* The section the be relaxed.  */
+  bfd_byte *contents;		 /* Contents data of iterating section.  */
   Elf_Internal_Rela *internal_relocs;
   Elf_Internal_Rela *irel;
   Elf_Internal_Rela *irelend;
   struct elf_link_hash_entry **sym_hashes;
   struct elf_link_hash_entry **end_hashes;
-  unsigned int symcount;
+  unsigned long symcount;
   asection *sect;
   nds32_elf_blank_t *blank_t;
   nds32_elf_blank_t *blank_t2;
@@ -8008,39 +8095,40 @@ nds32_elf_relax_delete_blanks (bfd *abfd, asection *sec,
   while (blank_t->next != NULL)
     blank_t = blank_t->next;
 
-  if (blank_t->offset + blank_t->size <= sec->size)
+  if ((blank_t->offset + blank_t->size) <= sec->size)
     {
-      blank_t->next = create_nds32_elf_blank (sec->size + 4, 0);
+      blank_t->next = create_nds32_elf_blank((sec->size + 4), 0);
       blank_t->next->prev = blank_t;
     }
   if (blank_head->offset > 0)
     {
-      blank_head->prev = create_nds32_elf_blank (0, 0);
-      blank_head->prev->next = blank_head;
+      blank_head->prev = create_nds32_elf_blank(0, 0);
+      if (blank_head->prev != NULL)
+	blank_head->prev->next = blank_head;
       blank_head = blank_head->prev;
     }
 
-  sec_shndx = _bfd_elf_section_from_bfd_section (abfd, sec);
+  sec_shndx = _bfd_elf_section_from_bfd_section(abfd, sec);
 
   /* The deletion must stop at the next ALIGN reloc for an alignment
      power larger than the number of bytes we are deleting.  */
 
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
-  if (!nds32_get_local_syms (abfd, sec, &isym))
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
+  if (!nds32_get_local_syms(abfd, sec, &isym))
     return FALSE;
 
   if (isym == NULL)
     {
-      isym = bfd_elf_get_elf_syms (abfd, symtab_hdr,
-				   symtab_hdr->sh_info, 0, NULL, NULL, NULL);
-      symtab_hdr->contents = (bfd_byte *) isym;
+      isym = bfd_elf_get_elf_syms(abfd, symtab_hdr,
+				  symtab_hdr->sh_info, 0, NULL, NULL, NULL);
+      symtab_hdr->contents = (bfd_byte *)isym;
     }
 
   if (isym == NULL || symtab_hdr->sh_info == 0)
     return FALSE;
 
   blank_t = blank_head;
-  calc_nds32_blank_total (blank_head);
+  calc_nds32_blank_total(blank_head);
 
   for (sect = abfd->sections; sect != NULL; sect = sect->next)
     {
@@ -8082,7 +8170,7 @@ nds32_elf_relax_delete_blanks (bfd *abfd, asection *sec,
 		  val = bfd_get_32 (abfd, contents + irel->r_offset);
 		  break;
 		default:
-		  BFD_ASSERT (0);
+		  BFD_ASSERT(0);
 		}
 
 	      /*		  DIFF value
@@ -8099,39 +8187,44 @@ nds32_elf_relax_delete_blanks (bfd *abfd, asection *sec,
 	      if (between == before)
 		goto done_adjust_diff;
 
-	      switch (ELF32_R_TYPE (irel->r_info))
+	      switch (ELF32_R_TYPE(irel->r_info))
 		{
 		case R_NDS32_DIFF8:
-		  bfd_put_8 (abfd, val - (between - before), contents + irel->r_offset);
+		  bfd_put_8(abfd, val - (between - before), contents + irel->r_offset);
 		  break;
 		case R_NDS32_DIFF16:
-		  bfd_put_16 (abfd, val - (between - before), contents + irel->r_offset);
+		  bfd_put_16(abfd, val - (between - before), contents + irel->r_offset);
 		  break;
 		case R_NDS32_DIFF32:
-		  bfd_put_32 (abfd, val - (between - before), contents + irel->r_offset);
+		  bfd_put_32(abfd, val - (between - before), contents + irel->r_offset);
+		  break;
+		default:
 		  break;
 		}
 	    }
 	  else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_DIFF_ULEB128
 	      && isym[ELF32_R_SYM (irel->r_info)].st_shndx == sec_shndx)
 	    {
-	      bfd_vma val = 0;
-	      unsigned int len = 0;
+	      bfd_vma val = 0UL;
+	      unsigned int len = 0U;
 	      unsigned long before, between;
 	      bfd_byte *endp, *p;
 
-	      val = read_unsigned_leb128 (abfd, contents + irel->r_offset, &len);
+	      val = read_unsigned_leb128(abfd, (contents + irel->r_offset),
+					 &len);
 
-	      before = get_nds32_elf_blank_total (&blank_t, irel->r_addend, 0);
-	      between = get_nds32_elf_blank_total (&blank_t, irel->r_addend + val, 0);
+	      before = get_nds32_elf_blank_total(&blank_t, irel->r_addend, 0);
+	      between = get_nds32_elf_blank_total(&blank_t,
+						  (irel->r_addend + val), 0);
 	      if (between == before)
 		goto done_adjust_diff;
 
-	      p = contents + irel->r_offset;
-	      endp = p + len -1;
-	      memset (p, 0x80, len);
+	      p = (contents + irel->r_offset);
+	      endp = p + len - 1;
+	      memset(p, 0x80, len);
 	      *(endp) = 0;
-	      p = write_uleb128 (p, val - (between - before)) - 1;
+	      p = (write_uleb128(p, (unsigned int)(val - (between - before)))
+		   - 1);
 	      if (p < endp)
 		*p |= 0x80;
 	    }
@@ -8140,14 +8233,14 @@ done_adjust_diff:
 	  if (sec == sect)
 	    {
 	      raddr = irel->r_offset;
-	      irel->r_offset -= get_nds32_elf_blank_total (&blank_t2, irel->r_offset, 1);
+	      irel->r_offset -= get_nds32_elf_blank_total(&blank_t2, irel->r_offset, 1);
 
-	      if (ELF32_R_TYPE (irel->r_info) == R_NDS32_NONE)
+	      if (ELF32_R_TYPE(irel->r_info) == R_NDS32_NONE)
 		continue;
 	      if (blank_t2 && blank_t2->next
 		  && (blank_t2->offset > raddr || blank_t2->next->offset <= raddr))
-		(*_bfd_error_handler) (_("%B: %s\n"), abfd,
-				       "Error: search_nds32_elf_blank reports wrong node");
+		(*_bfd_error_handler)(_("%B: %s\n"), abfd,
+				      "Error: search_nds32_elf_blank reports wrong node");
 
 	      /* Mark reloc in deleted portion as NONE.
 		 For some relocs like R_NDS32_LABEL that doesn't modify the
@@ -8207,10 +8300,10 @@ done_adjust_diff:
     }
 
   /* Now adjust the global symbols defined in this section.  */
-  symcount = (symtab_hdr->sh_size / sizeof (Elf32_External_Sym)
+  symcount = ((symtab_hdr->sh_size / sizeof(Elf32_External_Sym))
 	      - symtab_hdr->sh_info);
-  sym_hashes = elf_sym_hashes (abfd);
-  end_hashes = sym_hashes + symcount;
+  sym_hashes = elf_sym_hashes(abfd);
+  end_hashes = (sym_hashes + symcount);
   blank_t = blank_head;
   for (; sym_hashes < end_hashes; sym_hashes++)
     {
@@ -8342,13 +8435,12 @@ nds32_elf_insn_size (bfd *abfd ATTRIBUTE_UNUSED,
 
 /* Set the gp relax range.  We have to measure the safe range
    to do gp relaxation.  */
-
 static void
-relax_range_measurement (bfd *abfd)
+relax_range_measurement(bfd *abfd)
 {
   asection *sec_f, *sec_b;
-  /* For upper bound.   */
-  bfd_vma maxpgsz = get_elf_backend_data (abfd)->maxpagesize;
+  /* For upper bound: */
+  bfd_vma maxpgsz = get_elf_backend_data(abfd)->maxpagesize;
   bfd_vma align;
   bfd_vma init_range;
   static int decide_relax_range = 0;
@@ -8360,11 +8452,11 @@ relax_range_measurement (bfd *abfd)
 
   if (sda_rela_sec == NULL)
     {
-      /* Since there is no data sections, we assume the range is page size.  */
+      /* Since there is no data sections, we assume the range is page size: */
       for (i = 0; i < 5; i++)
 	{
-	  sdata_range[i][0] = sdata_init_range[i] - 0x1000;
-	  sdata_range[i][1] = sdata_init_range[i] - 0x1000;
+	  sdata_range[i][0] = (sdata_init_range[i] - 0x1000);
+	  sdata_range[i][1] = (sdata_init_range[i] - 0x1000);
 	}
       return;
     }
@@ -8375,33 +8467,35 @@ relax_range_measurement (bfd *abfd)
   align = 0;
   while (sec_b != NULL)
     {
-      if ((unsigned)(1 << sec_b->alignment_power) > align)
+      if ((unsigned int)(1U << sec_b->alignment_power) > align)
 	align = (1 << sec_b->alignment_power);
       sec_b = sec_b->next;
     }
 
-  /* I guess we can not determine the section before
-     gp located section, so we assume the align is max page size.  */
+  /* I guess we cannot determine the section before gp located section,
+   * so we assume the align is max page size.  */
   for (i = 0; i < 5; i++)
     {
       init_range = sdata_init_range[i];
-      sdata_range[i][1] = init_range - align;
-      BFD_ASSERT (sdata_range[i][1] <= sdata_init_range[i]);
-      sdata_range[i][0] = init_range - maxpgsz;
-      BFD_ASSERT (sdata_range[i][0] <= sdata_init_range[i]);
+      sdata_range[i][1] = (init_range - align);
+      BFD_ASSERT(sdata_range[i][1] <= sdata_init_range[i]);
+      sdata_range[i][0] = (init_range - maxpgsz);
+      BFD_ASSERT(sdata_range[i][0] <= sdata_init_range[i]);
     }
 }
 
 /* These are macros used to check flags encoded in r_addend.
-   They are only used by nds32_elf_relax_section ().  */
+   They are only used by nds32_elf_relax_section().  */
 #define GET_SEQ_LEN(addend)     ((addend) & 0x000000ff)
 #define IS_1ST_CONVERT(addend)  ((addend) & 0x80000000)
 #define IS_OPTIMIZE(addend)     ((addend) & 0x40000000)
 #define IS_16BIT_ON(addend)     ((addend) & 0x20000000)
 
-static bfd_boolean
-nds32_elf_relax_section (bfd *abfd, asection *sec,
-			 struct bfd_link_info *link_info, bfd_boolean *again)
+/* FIXME: there are some instances of -Wnull-dereference in here that GCC
+ * fails to print line numbers or carets for; figure out where they occur: */
+static bfd_boolean ATTRIBUTE_NONNULL(2) ATTRIBUTE_NONNULL(3)
+nds32_elf_relax_section(bfd *abfd, asection *sec,
+			struct bfd_link_info *link_info, bfd_boolean *again)
 {
   nds32_elf_blank_t *relax_blank_list = NULL;
   Elf_Internal_Shdr *symtab_hdr;
@@ -8412,7 +8506,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
   bfd_byte *contents = NULL;
   bfd_boolean result = TRUE;
   int optimize = 0;
-  int optimize_for_space ATTRIBUTE_UNUSED = 0;
+  int optimize_for_space = 0;
   int optimize_for_space_no_align ATTRIBUTE_UNUSED = 0;
   int insn_opt = 0;
   int i;
@@ -8436,10 +8530,10 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
    * empty content or
    * no reloc entry.  */
   if (link_info->relocatable
-      || (sec->flags & SEC_RELOC) == 0
-      || (sec->flags & SEC_EXCLUDE) == 1
-      || (sec->flags & SEC_CODE) == 0
-      || sec->size == 0)
+      || ((sec->flags & SEC_RELOC) == 0)
+      || ((sec->flags & SEC_EXCLUDE) == 1) /* FIXME: -Wtautological-compare */
+      || ((sec->flags & SEC_CODE) == 0)
+      || (sec->size == 0))
     return TRUE;
 
   /* 09.12.11 Workaround.  */
@@ -8456,13 +8550,16 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 
   /* The optimization type to do.  */
 
-  table = nds32_elf_hash_table (link_info);
-  relax_round = table->relax_round;
+  table = nds32_elf_hash_table(link_info);
+  if (table != NULL)
+    relax_round = table->relax_round;
+  else
+    relax_round = 0;
   switch (relax_round)
     {
     case NDS32_RELAX_JUMP_IFC_ROUND:
-      /* Here is the entrance of ifc jump relaxation.  */
-      if (!nds32_elf_ifc_calc (link_info, abfd, sec))
+      /* Here is the entrance of ifc jump relaxation: */
+      if (!nds32_elf_ifc_calc(link_info, abfd, sec))
 	return FALSE;
       return TRUE;
 
@@ -8471,12 +8568,12 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	 ex9 relaxation.  The one is to traverse all instructions and build
 	 the hash table.  The other one is to compare instructions and replace
 	 it by ex9.it.  */
-      if (!nds32_elf_ex9_build_hash_table (abfd, sec, link_info))
+      if (!nds32_elf_ex9_build_hash_table(abfd, sec, link_info))
 	return FALSE;
       return TRUE;
 
     case NDS32_RELAX_EX9_REPLACE_ROUND:
-      if (!nds32_elf_ex9_replace_instruction (link_info, abfd, sec))
+      if (!nds32_elf_ex9_replace_instruction(link_info, abfd, sec))
 	return FALSE;
       return TRUE;
 
@@ -8492,31 +8589,31 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
     {
       bfd_vma gp;
       is_SDA_BASE_set = 1;
-      nds32_elf_final_sda_base (sec->output_section->owner, link_info, &gp, FALSE);
-      relax_range_measurement (abfd);
+      nds32_elf_final_sda_base(sec->output_section->owner, link_info, &gp, FALSE);
+      relax_range_measurement(abfd);
     }
 
   if (is_ITB_BASE_set == 0)
     {
       /* Set the _ITB_BASE_.  */
-      if (!nds32_elf_ex9_itb_base (link_info))
+      if (!nds32_elf_ex9_itb_base(link_info))
 	{
-	  (*_bfd_error_handler) (_("%B: error: Cannot set _ITB_BASE_"), abfd);
-	  bfd_set_error (bfd_error_bad_value);
+	  (*_bfd_error_handler)(_("%B: error: Cannot set _ITB_BASE_"), abfd);
+	  bfd_set_error(bfd_error_bad_value);
 	}
     }
 
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
   /* Relocations MUST be kept in memory, because relaxation adjust them.  */
-  internal_relocs = _bfd_elf_link_read_relocs (abfd, sec, NULL, NULL,
-					       TRUE /* keep_memory */);
+  internal_relocs = _bfd_elf_link_read_relocs(abfd, sec, NULL, NULL,
+					      TRUE /* keep_memory */);
   if (internal_relocs == NULL)
     goto error_return;
 
   irelend = internal_relocs + sec->reloc_count;
   irel =
-    find_relocs_at_address (internal_relocs, internal_relocs, irelend,
-			    R_NDS32_RELAX_ENTRY);
+    find_relocs_at_address(internal_relocs, internal_relocs, irelend,
+			   R_NDS32_RELAX_ENTRY);
   /* If 31th bit of addend of R_NDS32_RELAX_ENTRY is set,
      this section is already relaxed.  */
   if (irel == irelend)
@@ -8631,23 +8728,25 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 
       insn_len = seq_len;
 
-      if (laddr + seq_len > (bfd_vma) sec->size)
+      if ((laddr + seq_len) > (bfd_vma)sec->size)
 	{
-	  char *s = NULL;
+	  const char *s = NULL;
 	  int pass_check = 0;
 
-	  if (ELF32_R_TYPE (irel->r_info) >= R_NDS32_LONGCALL1
-	      && ELF32_R_TYPE (irel->r_info) <= R_NDS32_LONGJUMP3)
+	  if ((ELF32_R_TYPE(irel->r_info) >= R_NDS32_LONGCALL1)
+	      && (ELF32_R_TYPE(irel->r_info) <= R_NDS32_LONGJUMP3))
 	    {
 	      for (i1_irelfn = irel;
-		   i1_irelfn < irelend && i1_irelfn->r_offset < (laddr + seq_len - 4);
+		   (i1_irelfn < irelend)
+		   && (i1_irelfn->r_offset < (laddr + seq_len - 4));
 		   i1_irelfn++)
 		;
 
 	      for (;
-		   i1_irelfn < irelend && i1_irelfn->r_offset == (laddr + seq_len - 4);
+		   (i1_irelfn < irelend)
+		   && i1_irelfn->r_offset == (laddr + seq_len - 4);
 		   i1_irelfn++)
-		if (ELF32_R_TYPE (i1_irelfn->r_info) == R_NDS32_INSN16)
+		if (ELF32_R_TYPE(i1_irelfn->r_info) == R_NDS32_INSN16)
 		  {
 		    pass_check = 1;
 		    break;
@@ -8658,13 +8757,12 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  if (pass_check == 0)
 	    {
 	      reloc_howto_type *howto =
-		bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE
-						       (irel->r_info));
+		bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(irel->r_info));
 	      s = howto->name;
 
 	      (*_bfd_error_handler)
 	       ("%B: warning: %s points to unrecognized insns at 0x%lx.",
-		abfd, s, (long) irel->r_offset);
+		abfd, s, (long)irel->r_offset);
 
 	      continue;
 	    }
@@ -8793,12 +8891,12 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	    {
 	      (*_bfd_error_handler)
 	       ("%B: warning: R_NDS32_LONGCALL2 points to unrecognized reloc at 0x%lx.",
-		abfd, (long) irel->r_offset);
+		abfd, (long)irel->r_offset);
 
 	      continue;
 	    }
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 
 	  /* Get the value of the symbol referred to by the reloc.  */
 	  foff =
@@ -8807,7 +8905,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  if (foff == 0)
 	    continue;
 	  if (foff < -0x10000 - 4 || foff >= 0x10000 - 4)
-	    /* After all that work, we can't shorten this function call.  */
+	    /* After all that work, we cannot shorten this function call.  */
 	    continue;
 
 	  /* Relax to	bgezal   rt, label ; 17_PCREL
@@ -8910,7 +9008,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  if (foff < -0x1000000 || foff >= 0x1000000)
 	    continue;
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 	  if (foff >= -0x10000 - 4 && foff < 0x10000 - 4)
 	    {
 	      /* Relax to  bgezal   rt, label ; 17_PCREL
@@ -9202,10 +9300,10 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		 2. optimize is on with INSN16
 		 3. optimize is off  */
 	      insn_off = 4;
-	      insn = bfd_getb32 (contents + laddr);
+	      insn = (uint32_t)bfd_getb32(contents + laddr);
 	      if (!insn16_on)
 		{
-		  /* 16-bit is off, can't convert to 16-bit.  */
+		  /* 16-bit is off, cannot convert to 16-bit.  */
 		  comp_insn16 = 0;
 		}
 	      else if (N32_OP6 (insn) == N32_OP6_BR1)
@@ -9320,7 +9418,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		     ``label reloc; INSN16''.  */
 
 		  /* Save comp_insn32 to buffer.  */
-		  insn = comp_insn;
+		  insn = (uint32_t)comp_insn;
 		  bfd_putb32 (insn, contents + irel->r_offset);
 		  insn_len = 4;
 		  reloc = (N32_OP6 (comp_insn) == N32_OP6_BR1) ?
@@ -9356,7 +9454,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		   && (foff >= -0x4000 - insn_off && foff < 0x4000 - insn_off))
 	    {
 	      /* beqs     label    ; 15_PCREL */
-	      insn = comp_insn;
+	      insn = (uint32_t)comp_insn;
 	      bfd_putb32 (insn, contents + irel->r_offset);
 	      insn_len = 4;
 
@@ -9382,7 +9480,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  else if (N32_OP6 (insn) == N32_OP6_BR2 && foff >= -0x10000 && foff < 0x10000)
 	    {
 	      /* beqz     label ; 17_PCREL */
-	      insn = comp_insn;
+	      insn = (uint32_t)comp_insn;
 	      bfd_putb32 (insn, contents + irel->r_offset);
 	      insn_len = 4;
 
@@ -9522,7 +9620,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	    {
 	      /* First instruction is 16-bit.  */
 	      insn_off = 2;
-	      insn16 = bfd_getb16 (contents + laddr);
+	      insn16 = bfd_getb16(contents + laddr);
 	      switch ((insn16 & 0xf000) >> 12)
 		{
 		case 0xc:
@@ -9555,13 +9653,16 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		  insn |= REG_R15 << 20;
 		  i_mask = 0xffff0000;
 		  break;
+
+		default:
+		  break;
 		}
 	    }
 	  else
 	    {
 	      /* First instruction is 32-bit.  */
 	      insn_off = 4;
-	      insn = bfd_getb32 (contents + laddr);
+	      insn = (uint32_t)bfd_getb32(contents + laddr);
 	      if (!insn16_on)
 		{
 		  /* 16-bit is off */
@@ -9620,8 +9721,10 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		}
 	    }
 
-	  if (foff < -0x1000000 && foff >= 0x1000000)
+#ifndef __clang__
+	  if ((foff < -0x1000000) && (foff >= 0x1000000))
 	    continue;
+#endif /* !__clang__ */
 
 	  if (i2_irelfn != irelend)
 	    {
@@ -9652,7 +9755,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		  /* Don't convert it to 16-bit now, keep this as relaxable
 		     for ``label reloc; INSN1a''6.  */
 		  /* Save comp_insn32 to buffer.  */
-		  insn = comp_insn;
+		  insn = (uint32_t)comp_insn;
 		  bfd_putb32 (insn, contents + irel->r_offset);
 		  insn_len = 4;
 		  reloc = (N32_OP6 (comp_insn) == N32_OP6_BR1) ?
@@ -9702,7 +9805,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	      /* Relax to `beq  label ; 15_PCREL'.  */
 
 	      /* Save comp_insn to buffer.  */
-	      insn = comp_insn;
+	      insn = (uint32_t)comp_insn;
 	      bfd_putb32 (insn, contents + irel->r_offset);
 	      insn_len = 4;
 	      reloc = R_NDS32_15_PCREL_RELA;
@@ -9735,7 +9838,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	      /* Relax to `beqz  label ; 17_PCREL'.  */
 
 	      /* Save comp_insn to buffer.  */
-	      insn = comp_insn;
+	      insn = (uint32_t)comp_insn;
 	      bfd_putb32 (insn, contents + irel->r_offset);
 	      insn_len = 4;
 	      reloc = R_NDS32_17_PCREL_RELA;
@@ -9888,7 +9991,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  switch (ELF32_R_TYPE (hi_irelfn->r_info))
 	    {
 	    case R_NDS32_HI20_RELA:
-	      insn = bfd_getb32 (contents + laddr);
+	      insn = (uint32_t)bfd_getb32(contents + laddr);
 	      access_addr =
 		calculate_memory_address (abfd, hi_irelfn, isymbuf,
 					  symtab_hdr);
@@ -9905,12 +10008,12 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		      /* This is avoid to relax symbol address which is fixed
 			 relocations.  Ex: _stack.  */
 		      struct elf_link_hash_entry *h;
-		      int indx;
-		      indx = ELF32_R_SYM (hi_irelfn->r_info) - symtab_hdr->sh_info;
-		      if (indx >= 0)
+		      long indx;
+		      indx = (ELF32_R_SYM(hi_irelfn->r_info) - symtab_hdr->sh_info);
+		      if (indx >= 0L)
 			{
-			  h = elf_sym_hashes (abfd)[indx];
-			  if (h && bfd_is_abs_section (h->root.u.def.section))
+			  h = elf_sym_hashes(abfd)[indx];
+			  if (h && bfd_is_abs_section(h->root.u.def.section))
 			    break;
 			}
 		    }
@@ -9983,7 +10086,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		  && (bfd_signed_vma) (local_sda - access_addr) >= -0x7f000)
 		{
 		  /* Turn into MOVI.  */
-		  insn = bfd_getb32 (contents + laddr + 4);
+		  insn = (uint32_t)bfd_getb32(contents + laddr + 4);
 		  if (((insn & 0x1f00000) >> 20) != REG_GP)
 		    continue;
 
@@ -10059,7 +10162,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  nds32_elf_final_sda_base (sec->output_section->owner, link_info,
 				    &local_sda, FALSE);
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 
 	  if (!is_sda_access_insn (insn)
 	      && N32_OP6 (insn) != N32_OP6_ORI)
@@ -10074,8 +10177,8 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  if (N32_OP6 (insn) == N32_OP6_ORI && access_addr >= 0x7f000)
 	    {
 	      struct elf_link_hash_entry *h;
-	      int indx;
-	      indx = ELF32_R_SYM (irel->r_info) - symtab_hdr->sh_info;
+	      long indx;
+	      indx = (ELF32_R_SYM(irel->r_info) - symtab_hdr->sh_info);
 	      if (indx >= 0)
 		{
 		  h = elf_sym_hashes (abfd)[indx];
@@ -10128,7 +10231,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		  if (N32_OP6 (insn) == N32_OP6_ORI && N32_RT5 (insn) == REG_GP)
 		    {
 		      /* Maybe we should add R_NDS32_INSN16 reloc type here
-			 or manually do some optimization.  sethi can't be
+			 or manually do some optimization.  sethi cannot be
 			 eliminated when updating $gp so the relative ori
 			 needs to be preserved.  */
 		      continue;
@@ -10150,7 +10253,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	  nds32_elf_final_sda_base (sec->output_section->owner, link_info,
 				    &local_sda, FALSE);
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 
 	  if (N32_OP6 (insn) != N32_OP6_ORI)
 	    continue;
@@ -10229,12 +10332,12 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	}
       else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_PLT_GOT_SUFF)
 	{
-	  /* FIXME: It's a little trouble to turn JRAL5 to JAL since
+	  /* FIXME: It is a little trouble to turn JRAL5 to JAL since
 	     we need additional space.  It might be help if we could
 	     borrow some space from instructions to be eliminated
 	     such as sethi, ori, add.  */
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 	  if (insn & 0x80000000)
 	    continue;
 
@@ -10303,7 +10406,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
       else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_GOT_SUFF)
 	{
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 	  if (insn & 0x80000000)
 	    continue;
 
@@ -10339,7 +10442,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	{
 	  int opc_insn_gotoff;
 
-	  insn = bfd_getb32 (contents + laddr);
+	  insn = (uint32_t)bfd_getb32(contents + laddr);
 	  if (insn & 0x80000000)
 	    continue;
 
@@ -10487,59 +10590,65 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	    {
 	      (*_bfd_error_handler)
 	       ("%B: warning: R_NDS32_PLTBLOCK points to unrecognized reloc at 0x%lx.",
-		abfd, (long) irel->r_offset);
+		abfd, (long)irel->r_offset);
 	      continue;
 	    }
 
-	  nds32_elf_final_sda_base (sec->output_section->owner, link_info,
-				    &local_sda, FALSE);
+	  nds32_elf_final_sda_base(sec->output_section->owner, link_info,
+				   &local_sda, FALSE);
 	  foff =
-	    calculate_plt_offset (abfd, sec, link_info, isymbuf, hi_irelfn,
-				  symtab_hdr);
+	    calculate_plt_offset(abfd, sec, link_info, isymbuf, hi_irelfn,
+				 symtab_hdr);
 
 	  if (foff < -0x1000000 || foff >= 0x1000000)
 	    {
-	      foff = (bfd_signed_vma) (calculate_plt_memory_address
-				       (abfd, link_info, isymbuf, hi_irelfn,
-					symtab_hdr) - local_sda);
-	      if (foff >= -0x4000 && foff < 0x4000)
+	      foff = (bfd_signed_vma)(calculate_plt_memory_address
+				      (abfd, link_info, isymbuf, hi_irelfn,
+				       symtab_hdr) - local_sda);
+	      if ((foff >= -0x4000) && (foff < 0x4000))
 		{
 		  /* addi  $rt, $gp, lo15(Sym - SDA_BASE)
 		     jral  $rt */
 
-		  /* TODO: We can use add.gp here, once ISA V1 is obsolete.  */
-		  insn = N32_TYPE2 (ADDI, N32_RT5 (insn), REG_GP, 0);
-		  bfd_putb32 (insn, contents + irel->r_offset + 8);
+		  /* TODO: We can use add.gp here, once ISA V1 is obsolete: */
+		  insn = N32_TYPE2(ADDI, N32_RT5(insn), REG_GP, 0);
+		  bfd_putb32(insn, (contents + irel->r_offset + 8));
 
-		  i1_irelfn->r_info = ELF32_R_INFO (ELF32_R_SYM (hi_irelfn->r_info),
-						    R_NDS32_PLT_GOTREL_LO15);
-		  i1_irelfn->r_addend = hi_irelfn->r_addend;
+		  if (hi_irelfn != NULL) {
+		    i1_irelfn->r_info = ELF32_R_INFO(ELF32_R_SYM(hi_irelfn->r_info),
+						     R_NDS32_PLT_GOTREL_LO15);
+		    i1_irelfn->r_addend = hi_irelfn->r_addend;
+		  } else {
+		    i1_irelfn->r_info = 0;
+		    i1_irelfn->r_addend = 0;
+		  }
 
 		  seq_len = 8;
 		}
-	      else if (foff >= -0x80000 && foff < 0x80000)
+	      else if ((foff >= -0x80000) && (foff < 0x80000))
 		{
 		  /* movi $rt, lo20(Sym - SDA_BASE)	PLT_GOTREL_LO20
 		     add  $rt, $gp, $rt			INSN16
 		     jral $rt				INSN16 */
 
 		  for (i1_irelfn = irel;
-		       i1_irelfn->r_offset < irel->r_offset + 4; i1_irelfn++)
+		       i1_irelfn->r_offset < (irel->r_offset + 4); i1_irelfn++)
 		    ;
-		  for (; i1_irelfn->r_offset < irel->r_offset + 8; i1_irelfn++)
-		    if (ELF32_R_TYPE (i1_irelfn->r_info) != R_NDS32_PLT_GOTREL_LO12)
+		  for (; i1_irelfn->r_offset < (irel->r_offset + 8);
+		       i1_irelfn++)
+		    if (ELF32_R_TYPE(i1_irelfn->r_info) != R_NDS32_PLT_GOTREL_LO12)
 		      i2_irelfn = i1_irelfn;
-		    else if (ELF32_R_TYPE (i1_irelfn->r_info) != R_NDS32_LABEL)
+		    else if (ELF32_R_TYPE(i1_irelfn->r_info) != R_NDS32_LABEL)
 		      i1_irelfn->r_info =
-			ELF32_R_INFO (ELF32_R_SYM (i1_irelfn->r_info),
-				      R_NDS32_NONE);
+			ELF32_R_INFO(ELF32_R_SYM(i1_irelfn->r_info),
+				     R_NDS32_NONE);
 		  if (i2_irelfn)
 		    {
-		      insn = N32_TYPE1 (MOVI, N32_RT5 (insn), 0);
-		      bfd_putb32 (insn, contents + irel->r_offset + 4);
+		      insn = N32_TYPE1(MOVI, N32_RT5 (insn), 0);
+		      bfd_putb32(insn, (contents + irel->r_offset + 4));
 		      i2_irelfn->r_info =
-			ELF32_R_INFO (ELF32_R_SYM (i2_irelfn->r_info),
-				      R_NDS32_PLT_GOTREL_LO20);
+			ELF32_R_INFO(ELF32_R_SYM(i2_irelfn->r_info),
+				     R_NDS32_PLT_GOTREL_LO20);
 		    }
 		  seq_len = 4;
 		}
@@ -10551,16 +10660,21 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 	    {
 	      /* jal Sym INSN16/25_PLTREL */
 	      for (i1_irelfn = irel;
-		   i1_irelfn->r_offset < irel->r_offset + 12; i1_irelfn++)
+		   i1_irelfn->r_offset < (irel->r_offset + 12); i1_irelfn++)
 		;
 
 	      i2_irelfn = i1_irelfn - 1;
 	      i2_irelfn->r_offset = i1_irelfn->r_offset;
-	      i2_irelfn->r_info = ELF32_R_INFO (ELF32_R_SYM (hi_irelfn->r_info),
-						R_NDS32_25_PLTREL);
-	      i2_irelfn->r_addend = hi_irelfn->r_addend;
+	      if (hi_irelfn != NULL) {
+		i2_irelfn->r_info = ELF32_R_INFO(ELF32_R_SYM(hi_irelfn->r_info),
+						 R_NDS32_25_PLTREL);
+		i2_irelfn->r_addend = hi_irelfn->r_addend;
+	      } else {
+		i2_irelfn->r_info = 0;
+		i2_irelfn->r_addend = 0;
+	      }
 	      insn = INSN_JAL;
-	      bfd_putb32 (insn, contents + irel->r_offset + 12);
+	      bfd_putb32(insn, (contents + irel->r_offset + 12));
 	      seq_len = 12;
 	    }
 
@@ -10622,14 +10736,14 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 
       /* Force R_NDS32_LABEL before R_NDS32_INSN16.  */
       /* FIXME: Can we generate the right order in assembler?
-		So we don't have to swapping them here.  */
+		So we can avoid having to swap them here.: */
       for (label_rel = internal_relocs, insn_rel = internal_relocs;
 	   label_rel < irelend; label_rel++)
 	{
 	  if (ELF32_R_TYPE (label_rel->r_info) != R_NDS32_LABEL)
 	    continue;
 
-	  /* Find the first reloc has the same offset with label_rel.  */
+	  /* Find the first reloc has the same offset with label_rel: */
 	  while (insn_rel < irelend && insn_rel->r_offset < label_rel->r_offset)
 	    insn_rel++;
 
@@ -10756,13 +10870,16 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 			}
 		      else
 			{
-			  /* Already aligned, reset LABEL and keep INSN16.  */
+			  ; /* Already aligned, reset LABEL and keep INSN16. */
 			}
 		    }
 		  else
 		    {
 		      /* No INSN16 to relax, we don't want to insert 16-bit.  */
 		      /* Nop here, just signal the algorithm is wrong.  */
+#ifdef __GNUC__
+		      __asm__("nop");
+#endif /* __GNUC__ */
 		    }
 		  label_rel = NULL;
 		}
@@ -10834,7 +10951,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		{
 		  int force_relax = 0;
 
-		  /* If current location is .align 2, we can't relax previous 32-bit inst.  */
+		  /* If current location is .align 2, we cannot relax previous 32-bit inst.  */
 		  /* Or the alignment constraint is broke.  */
 		  if ((irel->r_addend & 0x1f) < 2)
 		    {
@@ -10868,7 +10985,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 		       - get_nds32_elf_blank_total (&relax_blank_list,
 						    irel->r_offset, 1)) & 0x01)
 		    {
-		      /* Can't align on byte, BIG ERROR.  */
+		      ; /* Cannot align on byte, BIG ERROR.  */
 		    }
 		  else
 		    {
@@ -10959,7 +11076,7 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
 
   if (relax_blank_list)
     {
-      nds32_elf_relax_delete_blanks (abfd, sec, relax_blank_list);
+      nds32_elf_relax_delete_blanks(abfd, sec, relax_blank_list);
       relax_blank_list = NULL;
     }
 
@@ -10969,42 +11086,43 @@ nds32_elf_relax_section (bfd *abfd, asection *sec,
       bfd_vma sec_size_align;
       Elf_Internal_Rela *tmp_rel;
 
-      /* Pad to alignment boundary.  Only handle current section alignment.  */
-      sec_size_align = (sec->size + (~((-1) << sec->alignment_power)))
-		       & ((-1) << sec->alignment_power);
+      /* Pad to alignment boundary.  Only handle current section alignment.
+       * FIXME: -Wshift-negative-value, twice here: */
+      sec_size_align = ((sec->size + (~((-1) << sec->alignment_power)))
+			& ((-1) << sec->alignment_power));
       if ((sec_size_align - sec->size) & 0x2)
 	{
 	  insn16 = NDS32_NOP16;
-	  bfd_putb16 (insn16, contents + sec->size);
+	  bfd_putb16(insn16, (contents + sec->size));
 	  sec->size += 2;
 	}
 
       while (sec_size_align != sec->size)
 	{
 	  insn = NDS32_NOP32;
-	  bfd_putb32 (insn, contents + sec->size);
+	  bfd_putb32(insn, (contents + sec->size));
 	  sec->size += 4;
 	}
 
-      tmp_rel = find_relocs_at_address (internal_relocs, internal_relocs, irelend,
-					R_NDS32_RELAX_ENTRY);
+      tmp_rel = find_relocs_at_address(internal_relocs, internal_relocs,
+				       irelend, R_NDS32_RELAX_ENTRY);
       if (tmp_rel != irelend)
 	tmp_rel->r_addend |= R_NDS32_RELAX_ENTRY_DISABLE_RELAX_FLAG;
 
-      clean_nds32_elf_blank ();
+      clean_nds32_elf_blank();
     }
 
 finish:
-  if (internal_relocs != NULL
-      && elf_section_data (sec)->relocs != internal_relocs)
-    free (internal_relocs);
+  if ((internal_relocs != NULL)
+      && (elf_section_data(sec)->relocs != internal_relocs))
+    free(internal_relocs);
 
-  if (contents != NULL
-      && elf_section_data (sec)->this_hdr.contents != contents)
-    free (contents);
+  if ((contents != NULL)
+      && (elf_section_data(sec)->this_hdr.contents != contents))
+    free(contents);
 
-  if (isymbuf != NULL && symtab_hdr->contents != (bfd_byte *) isymbuf)
-    free (isymbuf);
+  if ((isymbuf != NULL) && (symtab_hdr->contents != (bfd_byte *)isymbuf))
+    free(isymbuf);
 
   return result;
 
@@ -11013,6 +11131,7 @@ error_return:
   goto finish;
 }
 
+/* */
 static struct bfd_elf_special_section const nds32_elf_special_sections[] =
 {
   {".sdata", 6, -2, SHT_PROGBITS, SHF_ALLOC + SHF_WRITE},
@@ -11020,34 +11139,38 @@ static struct bfd_elf_special_section const nds32_elf_special_sections[] =
   {NULL, 0, 0, 0, 0}
 };
 
+/* */
 static bfd_boolean
-nds32_elf_output_arch_syms (bfd *output_bfd ATTRIBUTE_UNUSED,
-			    struct bfd_link_info *info,
-			    void *finfo ATTRIBUTE_UNUSED,
-			    bfd_boolean (*func) (void *, const char *,
-						 Elf_Internal_Sym *,
-						 asection *,
-						 struct elf_link_hash_entry *)
-			    ATTRIBUTE_UNUSED)
+nds32_elf_output_arch_syms(bfd *output_bfd ATTRIBUTE_UNUSED,
+			   struct bfd_link_info *info,
+			   void *finfo ATTRIBUTE_UNUSED,
+			   bfd_boolean (*func)(void *, const char *,
+					       Elf_Internal_Sym *, asection *,
+					       struct elf_link_hash_entry *)
+			   ATTRIBUTE_UNUSED)
 {
   FILE *sym_ld_script = NULL;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  sym_ld_script = table->sym_ld_script;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    sym_ld_script = table->sym_ld_script;
+  else
+    sym_ld_script = NULL;
 
   if (check_start_export_sym)
-    fprintf (sym_ld_script, "}\n");
+    fprintf(sym_ld_script, "}\n");
 
   return TRUE;
 }
 
+/* */
 static enum elf_reloc_type_class
-nds32_elf_reloc_type_class (const struct bfd_link_info *info ATTRIBUTE_UNUSED,
-			    const asection *rel_sec ATTRIBUTE_UNUSED,
-			    const Elf_Internal_Rela *rela)
+nds32_elf_reloc_type_class(const struct bfd_link_info *info ATTRIBUTE_UNUSED,
+			   const asection *rel_sec ATTRIBUTE_UNUSED,
+			   const Elf_Internal_Rela *rela)
 {
-  switch ((int) ELF32_R_TYPE (rela->r_info))
+  switch ((int)ELF32_R_TYPE(rela->r_info))
     {
     case R_NDS32_RELATIVE:
       return reloc_class_relative;
@@ -11060,22 +11183,22 @@ nds32_elf_reloc_type_class (const struct bfd_link_info *info ATTRIBUTE_UNUSED,
     }
 }
 
-/* Put target dependent option into info hash table.  */
+/* Put target dependent option into info hash table: */
 void
-bfd_elf32_nds32_set_target_option (struct bfd_link_info *link_info,
-				   int relax_fp_as_gp,
-				   int eliminate_gc_relocs,
-				   FILE * sym_ld_script, int load_store_relax,
-				   int target_optimize, int relax_status,
-				   int relax_round, FILE * ex9_export_file,
-				   FILE * ex9_import_file,
-				   int update_ex9_table, int ex9_limit,
-				   bfd_boolean ex9_loop_aware,
-				   bfd_boolean ifc_loop_aware)
+bfd_elf32_nds32_set_target_option(struct bfd_link_info *link_info,
+				  int relax_fp_as_gp,
+				  int eliminate_gc_relocs,
+				  FILE *sym_ld_script, int load_store_relax,
+				  int target_optimize, int relax_status,
+				  int relax_round, FILE *ex9_export_file,
+				  FILE *ex9_import_file,
+				  int update_ex9_table, int ex9_limit,
+				  bfd_boolean ex9_loop_aware,
+				  bfd_boolean ifc_loop_aware)
 {
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (link_info);
+  table = nds32_elf_hash_table(link_info);
   if (table == NULL)
     return;
 
@@ -11144,10 +11267,9 @@ nds32_fag_verify (struct nds32_fag *head)
 /* Insert a fag in ascending order.
    If a fag of the same address already exists,
    they are chained by relas array.  */
-
 static void
-nds32_fag_insert (struct nds32_fag *head, bfd_vma addr,
-		  Elf_Internal_Rela * rel)
+nds32_fag_insert(struct nds32_fag *head, bfd_vma addr,
+		 Elf_Internal_Rela *rel)
 {
   struct nds32_fag *iter;
   struct nds32_fag *new_fag;
@@ -11164,34 +11286,35 @@ nds32_fag_insert (struct nds32_fag *head, bfd_vma addr,
       /* The address exists in the list.
 	 Insert `rel' into relocation list, relas.  */
 
-      /* Check whether relas is big enough.  */
+      /* Check whether relas is big enough: */
       if (iter->count >= iter->relas_capcity)
 	{
 	  iter->relas_capcity *= 2;
-	  iter->relas = bfd_realloc
-	    (iter->relas, iter->relas_capcity * sizeof (void *));
+	  iter->relas =
+	    (Elf_Internal_Rela **)bfd_realloc(iter->relas, iter->relas_capcity * sizeof(void *));
 	}
       iter->relas[iter->count++] = rel;
       return;
     }
 
-  /* This is a new address.  Create a fag node for it.  */
-  new_fag = bfd_malloc (sizeof (struct nds32_fag));
-  memset (new_fag, 0, sizeof (*new_fag));
+  /* This is a new address.  Create a fag node for it: */
+  new_fag = (struct nds32_fag *)bfd_malloc(sizeof(struct nds32_fag));
+  memset(new_fag, 0, sizeof(*new_fag));
   new_fag->addr = addr;
   new_fag->count = 1;
   new_fag->next = iter->next;
   new_fag->relas_capcity = INIT_RELAS_CAP;
-  new_fag->relas = (Elf_Internal_Rela **)
-    bfd_malloc (new_fag->relas_capcity * sizeof (void *));
+  new_fag->relas =
+    (Elf_Internal_Rela **)bfd_malloc(new_fag->relas_capcity * sizeof(void *));
   new_fag->relas[0] = rel;
   iter->next = new_fag;
 
-  nds32_fag_verify (head);
+  nds32_fag_verify(head);
 }
 
+/* */
 static void
-nds32_fag_free_list (struct nds32_fag *head)
+nds32_fag_free_list(struct nds32_fag *head)
 {
   struct nds32_fag *iter;
 
@@ -11200,16 +11323,17 @@ nds32_fag_free_list (struct nds32_fag *head)
     {
       struct nds32_fag *tmp = iter;
       iter = iter->next;
-      free (tmp->relas);
+      free(tmp->relas);
       tmp->relas = NULL;
-      free (tmp);
+      free(tmp);
     }
 }
 
+/* */
 static bfd_boolean
-nds32_fag_isempty (struct nds32_fag *head)
+nds32_fag_isempty(struct nds32_fag *head)
 {
-  return head->next == NULL;
+  return (head->next == NULL);
 }
 
 /* Find the best fp-base address.
@@ -11393,7 +11517,7 @@ nds32_relax_fp_as_gp (struct bfd_link_info *link_info,
 	{
 	  int accu;
 	  struct nds32_fag *best_fag;
-	  int dist;
+	  ptrdiff_t dist;
 
 	  /* End of the region.
 	     Check whether it is worth to do fp-as-gp.  */
@@ -11425,7 +11549,7 @@ nds32_relax_fp_as_gp (struct bfd_link_info *link_info,
 	     so we use it to record the distance to the reloction of best
 	     fp-base.  */
 	  dist = best_fag->relas[0] - begin_rel;
-	  BFD_ASSERT (dist > 0 && dist < 0xffffff);
+	  BFD_ASSERT(dist > 0 && dist < 0xffffff);
 	  /* Use high 16 bits of addend to record the _FP_BASE_ matched
 	     relocation.  And get the base value when relocating.  */
 	  begin_rel->r_addend |= dist << 16;
@@ -11447,8 +11571,8 @@ nds32_relax_fp_as_gp (struct bfd_link_info *link_info,
 	  /* A gp-relative access is found.  Insert it to the fag-list.  */
 
 	  /* Rt is necessary an RT3, so it can be converted to lwi37.fp.  */
-	  insn = bfd_getb32 (contents + irel->r_offset);
-	  if (!N32_IS_RT3 (insn))
+	  insn = (uint32_t)bfd_getb32(contents + irel->r_offset);
+	  if (!N32_IS_RT3(insn))
 	    continue;
 
 	  addr = calculate_memory_address (abfd, irel, isymbuf, symtab_hdr);
@@ -11495,7 +11619,7 @@ nds32_fag_remove_unused_fpbase (bfd *abfd, asection *sec,
 	 DO NOT scan relocations again, since we've alreadly decided it
 	 and set the flag.  */
       const char *syname;
-      int syndx;
+      long syndx;
       uint32_t insn;
 
       if (ELF32_R_TYPE (irel->r_info) == R_NDS32_RELAX_REGION_BEGIN
@@ -11510,33 +11634,33 @@ nds32_fag_remove_unused_fpbase (bfd *abfd, asection *sec,
 	continue;
 
       /* _FP_BASE_ must be a GLOBAL symbol.  */
-      syndx = ELF32_R_SYM (irel->r_info) - symtab_hdr->sh_info;
-      if (ELF32_R_SYM (irel->r_info) < symtab_hdr->sh_info)
+      syndx = (ELF32_R_SYM(irel->r_info) - symtab_hdr->sh_info);
+      if (ELF32_R_SYM(irel->r_info) < symtab_hdr->sh_info)
 	continue;
 
       /* The symbol name must be _FP_BASE_.  */
-      syname = elf_sym_hashes (abfd)[syndx]->root.root.string;
-      if (strcmp (syname, FP_BASE_NAME) != 0)
+      syname = elf_sym_hashes(abfd)[syndx]->root.root.string;
+      if (strcmp(syname, FP_BASE_NAME) != 0)
 	continue;
 
-      if (ELF32_R_TYPE (irel->r_info) == R_NDS32_SDA19S0_RELA)
+      if (ELF32_R_TYPE(irel->r_info) == R_NDS32_SDA19S0_RELA)
 	{
 	  /* addi.gp  $fp, -256  */
-	  insn = bfd_getb32 (contents + irel->r_offset);
+	  insn = (uint32_t)bfd_getb32(contents + irel->r_offset);
 	  if (insn != INSN_ADDIGP_TO_FP)
 	    continue;
 	}
-      else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_SDA15S0_RELA)
+      else if (ELF32_R_TYPE(irel->r_info) == R_NDS32_SDA15S0_RELA)
 	{
 	  /* addi  $fp, $gp, -256  */
-	  insn = bfd_getb32 (contents + irel->r_offset);
+	  insn = (uint32_t)bfd_getb32(contents + irel->r_offset);
 	  if (insn != INSN_ADDI_GP_TO_FP)
 	    continue;
 	}
       else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_20_RELA)
 	{
 	  /* movi  $fp, FP_BASE  */
-	  insn = bfd_getb32 (contents + irel->r_offset);
+	  insn = (uint32_t)bfd_getb32(contents + irel->r_offset);
 	  if (insn != INSN_MOVI_TO_FP)
 	    continue;
 	}
@@ -11618,7 +11742,8 @@ nds32_elf_ifc_insert_symbol (asection *sec,
 
 	  while (irel_list->next != NULL)
 	    irel_list = irel_list->next;
-	  irel_list->next = bfd_malloc (sizeof (struct elf_nds32_ifc_irel_list));
+	  irel_list->next =
+	    (struct elf_nds32_ifc_irel_list *)bfd_malloc(sizeof(struct elf_nds32_ifc_irel_list));
 	  irel_list = irel_list->next;
 	  irel_list->irel = irel;
 	  irel_list->keep = 1;
@@ -11638,30 +11763,33 @@ nds32_elf_ifc_insert_symbol (asection *sec,
   /* There is no same target entry, so build a new one.  */
   if (ifc_symbol_head == NULL)
     {
-      ifc_symbol_head = bfd_malloc (sizeof (struct elf_nds32_ifc_symbol_entry));
+      ifc_symbol_head =
+	(struct elf_nds32_ifc_symbol_entry *)bfd_malloc(sizeof(struct elf_nds32_ifc_symbol_entry));
       ptr = ifc_symbol_head;
     }
   else
     {
-      ptr->next = bfd_malloc (sizeof (struct elf_nds32_ifc_symbol_entry));
+      ptr->next =
+	(struct elf_nds32_ifc_symbol_entry *)bfd_malloc(sizeof(struct elf_nds32_ifc_symbol_entry));
       ptr = ptr->next;
     }
 
   ptr->h = h;
-  ptr->irel_head = bfd_malloc (sizeof (struct elf_nds32_ifc_irel_list));
+  ptr->irel_head =
+    (struct elf_nds32_ifc_irel_list *)bfd_malloc(sizeof(struct elf_nds32_ifc_irel_list));
   ptr->irel_head->irel = irel;
   ptr->insn = insn;
   ptr->irel_head->keep = 1;
 
   if (h == NULL)
     {
-      /* Local symbols.  */
+      /* Local symbols: */
       ptr->sec = sec;
       ptr->irel_head->sec = NULL;
     }
   else
     {
-      /* Global symbol.  */
+      /* Global symbol: */
       ptr->sec = NULL;
       ptr->irel_head->sec = sec;
     }
@@ -11673,11 +11801,10 @@ nds32_elf_ifc_insert_symbol (asection *sec,
   ptr->next = NULL;
 }
 
-/* Gather all jal and j instructions.  */
-
+/* Gather all jal and j instructions: */
 static bfd_boolean
-nds32_elf_ifc_calc (struct bfd_link_info *info,
-		    bfd *abfd, asection *sec)
+nds32_elf_ifc_calc(struct bfd_link_info *info,
+		   bfd *abfd, asection *sec)
 {
   Elf_Internal_Rela *internal_relocs;
   Elf_Internal_Rela *irelend;
@@ -11687,65 +11814,68 @@ nds32_elf_ifc_calc (struct bfd_link_info *info,
   unsigned long insn, insn_with_reg;
   unsigned long r_symndx;
   struct elf_link_hash_entry *h;
-  struct elf_link_hash_entry **sym_hashes = elf_sym_hashes (abfd);
+  struct elf_link_hash_entry **sym_hashes = elf_sym_hashes(abfd);
   struct elf_nds32_link_hash_table *table;
   bfd_boolean ifc_loop_aware;
 
-  internal_relocs = _bfd_elf_link_read_relocs (abfd, sec, NULL, NULL,
-					       TRUE /* keep_memory */);
-  irelend = internal_relocs + sec->reloc_count;
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
+  internal_relocs = _bfd_elf_link_read_relocs(abfd, sec, NULL, NULL,
+					      TRUE /* keep_memory */);
+  irelend = (internal_relocs + sec->reloc_count);
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
 
-  /* Check if the object enable ifc.  */
-  irel = find_relocs_at_address (internal_relocs, internal_relocs, irelend,
-				 R_NDS32_RELAX_ENTRY);
+  /* Check if the object enable ifc: */
+  irel = find_relocs_at_address(internal_relocs, internal_relocs, irelend,
+				R_NDS32_RELAX_ENTRY);
 
-  if (irel == NULL
-      || irel >= irelend
-      || ELF32_R_TYPE (irel->r_info) != R_NDS32_RELAX_ENTRY
-      || (ELF32_R_TYPE (irel->r_info) == R_NDS32_RELAX_ENTRY
+  if ((irel == NULL)
+      || (irel >= irelend)
+      || (ELF32_R_TYPE(irel->r_info) != R_NDS32_RELAX_ENTRY)
+      || ((ELF32_R_TYPE(irel->r_info) == R_NDS32_RELAX_ENTRY)
 	  && !(irel->r_addend & R_NDS32_RELAX_ENTRY_IFC_FLAG)))
     return TRUE;
 
-  if (!nds32_get_section_contents (abfd, sec, &contents))
+  if (!nds32_get_section_contents(abfd, sec, &contents))
     return FALSE;
 
-  table = nds32_elf_hash_table (info);
-  ifc_loop_aware = table->ifc_loop_aware;
-  while (irel != NULL && irel < irelend)
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    ifc_loop_aware = table->ifc_loop_aware;
+  else
+    ifc_loop_aware = FALSE;
+  while ((irel != NULL) && (irel < irelend))
     {
       /* Traverse all relocation and gather all of them to build the list.  */
 
-      if (ELF32_R_TYPE (irel->r_info) == R_NDS32_RELAX_REGION_BEGIN)
+      if (ELF32_R_TYPE(irel->r_info) == R_NDS32_RELAX_REGION_BEGIN)
 	{
 	  if (ifc_loop_aware == 1
 	      && (irel->r_addend & R_NDS32_RELAX_REGION_INNERMOST_LOOP_FLAG) != 0)
 	    {
 	      /* Check the region if loop or not.  If it is true and
 		 ifc-loop-aware is true, ignore the region till region end.  */
-	      while (irel != NULL
-		     && irel < irelend
-		     && (ELF32_R_TYPE (irel->r_info) != R_NDS32_RELAX_REGION_END
+	      while ((irel != NULL)
+		     && (irel < irelend)
+		     && ((ELF32_R_TYPE(irel->r_info) != R_NDS32_RELAX_REGION_END)
 			 || (irel->r_addend & R_NDS32_RELAX_REGION_INNERMOST_LOOP_FLAG) != 0))
 		irel++;
 	    }
 	}
 
-      if (ELF32_R_TYPE (irel->r_info) == R_NDS32_25_PCREL_RELA)
+      if (ELF32_R_TYPE(irel->r_info) == R_NDS32_25_PCREL_RELA)
 	{
-	  insn = bfd_getb32 (contents + irel->r_offset);
-	  nds32_elf_get_insn_with_reg (irel, insn, &insn_with_reg);
-	  r_symndx = ELF32_R_SYM (irel->r_info);
+	  insn = bfd_getb32(contents + irel->r_offset);
+	  nds32_elf_get_insn_with_reg(irel, insn, &insn_with_reg);
+	  r_symndx = ELF32_R_SYM(irel->r_info);
 	  if (r_symndx < symtab_hdr->sh_info)
 	    {
 	      /* Local symbol.  */
-	      nds32_elf_ifc_insert_symbol (sec, NULL, irel, insn_with_reg);
+	      nds32_elf_ifc_insert_symbol(sec, NULL, irel, insn_with_reg);
 	    }
 	  else
 	    {
 	      /* External symbol.  */
 	      h = sym_hashes[r_symndx - symtab_hdr->sh_info];
-	      nds32_elf_ifc_insert_symbol (sec, h, irel, insn_with_reg);
+	      nds32_elf_ifc_insert_symbol(sec, h, irel, insn_with_reg);
 	    }
 	}
       irel++;
@@ -11753,10 +11883,9 @@ nds32_elf_ifc_calc (struct bfd_link_info *info,
   return TRUE;
 }
 
-/* Determine whether j and jal should be substituted.  */
-
+/* Determine whether j and jal should be substituted: */
 static void
-nds32_elf_ifc_filter (struct bfd_link_info *info)
+nds32_elf_ifc_filter(struct bfd_link_info *info)
 {
   struct elf_nds32_ifc_symbol_entry *ptr = ifc_symbol_head;
   struct elf_nds32_ifc_irel_list *irel_ptr = NULL;
@@ -11765,8 +11894,11 @@ nds32_elf_ifc_filter (struct bfd_link_info *info)
   int target_optimize;
   bfd_vma address;
 
-  table = nds32_elf_hash_table (info);
-  target_optimize = table->target_optimize;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    target_optimize = table->target_optimize;
+  else
+    target_optimize = 0;
   while (ptr)
     {
       irel_ptr = ptr->irel_head;
@@ -11856,10 +11988,9 @@ nds32_elf_ifc_filter (struct bfd_link_info *info)
     }
 }
 
-/* Determine whether j and jal should be substituted after ex9 done.  */
-
+/* Determine whether j and jal should be substituted after ex9 done: */
 static void
-nds32_elf_ifc_filter_after_ex9 (void)
+nds32_elf_ifc_filter_after_ex9(void)
 {
   struct elf_nds32_ifc_symbol_entry *ptr = ifc_symbol_head;
   struct elf_nds32_ifc_irel_list *irel_ptr = NULL;
@@ -11873,7 +12004,7 @@ nds32_elf_ifc_filter_after_ex9 (void)
 	  ptr->ex9_enable = 1;
 	  while (irel_ptr)
 	    {
-	      if (ELF32_R_TYPE (irel_ptr->irel->r_info) == R_NDS32_TRAN)
+	      if (ELF32_R_TYPE(irel_ptr->irel->r_info) == R_NDS32_TRAN)
 		{
 		  /* Ex9 already.  */
 		  ptr->ex9_enable = 0;
@@ -11886,23 +12017,25 @@ nds32_elf_ifc_filter_after_ex9 (void)
     }
 }
 
-/* Wrapper to do ifc relaxation.  */
-
+/* Wrapper to do ifc relaxation: */
 bfd_boolean
-nds32_elf_ifc_finish (struct bfd_link_info *info)
+nds32_elf_ifc_finish(struct bfd_link_info *info)
 {
   int relax_status;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  relax_status = table->relax_status;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    relax_status = table->relax_status;
+  else
+    relax_status = 0;
 
   if (!(relax_status & NDS32_RELAX_JUMP_IFC_DONE))
-    nds32_elf_ifc_filter (info);
+    nds32_elf_ifc_filter(info);
   else
-    nds32_elf_ifc_filter_after_ex9 ();
+    nds32_elf_ifc_filter_after_ex9();
 
-  if (!nds32_elf_ifc_replace (info))
+  if (!nds32_elf_ifc_replace(info))
     return FALSE;
 
   if (table)
@@ -11910,10 +12043,9 @@ nds32_elf_ifc_finish (struct bfd_link_info *info)
   return TRUE;
 }
 
-/* Traverse the result of ifc filter and replace it with ifcall9.  */
-
+/* Traverse the result of ifc filter and replace it with ifcall9: */
 static bfd_boolean
-nds32_elf_ifc_replace (struct bfd_link_info *info)
+nds32_elf_ifc_replace(struct bfd_link_info *info)
 {
   struct elf_nds32_ifc_symbol_entry *ptr = ifc_symbol_head;
   struct elf_nds32_ifc_irel_list *irel_ptr = NULL;
@@ -11926,8 +12058,11 @@ nds32_elf_ifc_replace (struct bfd_link_info *info)
   struct elf_nds32_link_hash_table *table;
   int relax_status;
 
-  table = nds32_elf_hash_table (info);
-  relax_status = table->relax_status;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    relax_status = table->relax_status;
+  else
+    relax_status = 0;
 
   while (ptr)
     {
@@ -12422,11 +12557,11 @@ nds32_elf_examine_insn_times (struct elf_nds32_code_hash_entry *h)
 
 /* Count each insn times in hash table.
    Handle multi-link hash entry.  */
-
 static int
-nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
+nds32_elf_count_insn_times(struct elf_nds32_code_hash_entry *h)
 {
-  int reservation, times;
+  long reservation;
+  int times;
   unsigned long relocation, min_relocation;
   struct elf_nds32_insn_times_entry *ptr;
 
@@ -12435,15 +12570,15 @@ nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
       /* Local symbol insn or insn without relocation.  */
       if (h->times < 3)
 	return TRUE;
-      ptr = (struct elf_nds32_insn_times_entry *)
-	bfd_malloc (sizeof (struct elf_nds32_insn_times_entry));
+      ptr = ((struct elf_nds32_insn_times_entry *)
+	     bfd_malloc(sizeof(struct elf_nds32_insn_times_entry)));
       ptr->times = h->times;
       ptr->string = h->root.string;
       ptr->m_list = NULL;
       ptr->sec = h->sec;
       ptr->irel = h->irel;
       ptr->rel_backup = h->rel_backup;
-      nds32_elf_ex9_insert_entry (ptr);
+      nds32_elf_ex9_insert_entry(ptr);
     }
   else
     {
@@ -12451,8 +12586,8 @@ nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
       /* Only sethi insn has multiple m_list.  */
       struct elf_link_hash_entry_mul_list *m_list = h->m_list;
 
-      if (ELF32_R_TYPE (m_list->rel_backup.r_info) == R_NDS32_HI20_RELA
-	  && m_list->next != NULL)
+      if (ELF32_R_TYPE(m_list->rel_backup.r_info) == R_NDS32_HI20_RELA
+	  && (m_list->next != NULL))
 	{
 	  /* Sethi insn has different symbol or addend but has same hi20.  */
 	  times = 0;
@@ -12481,27 +12616,27 @@ nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
 	      m_list = m_list->next;
 	    }
 	  if (min_relocation < ex9_relax_size)
-	    reservation = (min_relocation >> 12) + 1;
+	    reservation = ((min_relocation >> 12) + 1);
 	  else
-	    reservation = (min_relocation >> 12)
-			  - ((min_relocation - ex9_relax_size) >> 12) + 1;
+	    reservation = ((min_relocation >> 12)
+			   - ((min_relocation - ex9_relax_size) >> 12) + 1);
 	  if (reservation < (times / 3))
 	    {
 	      /* Efficient enough to use ex9.  */
-	      int i;
+	      long i;
 
-	      for (i = reservation ; i > 0; i--)
+	      for (i = reservation; i > 0; i--)
 		{
 		  /* Allocate number of reservation ex9 entry.  */
-		  ptr = (struct elf_nds32_insn_times_entry *)
-		    bfd_malloc (sizeof (struct elf_nds32_insn_times_entry));
-		  ptr->times = h->m_list->times / reservation;
+		  ptr = ((struct elf_nds32_insn_times_entry *)
+			 bfd_malloc(sizeof(struct elf_nds32_insn_times_entry)));
+		  ptr->times = (h->m_list->times / reservation);
 		  ptr->string = h->root.string;
 		  ptr->m_list = h->m_list;
 		  ptr->sec = h->sec;
 		  ptr->irel = h->m_list->irel;
 		  ptr->rel_backup = h->m_list->rel_backup;
-		  nds32_elf_ex9_insert_entry (ptr);
+		  nds32_elf_ex9_insert_entry(ptr);
 		}
 	    }
 	}
@@ -12511,8 +12646,8 @@ nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
 	     using same ex9 entry.  */
 	  if (m_list->times >= 3)
 	    {
-	      ptr = (struct elf_nds32_insn_times_entry *)
-		bfd_malloc (sizeof (struct elf_nds32_insn_times_entry));
+	      ptr = ((struct elf_nds32_insn_times_entry *)
+		     bfd_malloc(sizeof(struct elf_nds32_insn_times_entry)));
 	      ptr->times = m_list->times;
 	      ptr->string = h->root.string;
 	      ptr->m_list = h->m_list;
@@ -12544,31 +12679,28 @@ nds32_elf_count_insn_times (struct elf_nds32_code_hash_entry *h)
   return TRUE;
 }
 
-/* Hash table traverse function.  */
-
+/* Hash table traverse function: */
 static void
-nds32_elf_code_hash_traverse (int (*func) (struct elf_nds32_code_hash_entry*))
+nds32_elf_code_hash_traverse(int (*func)(struct elf_nds32_code_hash_entry*))
 {
   unsigned int i;
 
-  ex9_code_table.frozen = 1;
   for (i = 0; i < ex9_code_table.size; i++)
     {
       struct bfd_hash_entry *p;
 
       for (p = ex9_code_table.table[i]; p != NULL; p = p->next)
-	if (!func ((struct elf_nds32_code_hash_entry *) p))
+	if (!func((struct elf_nds32_code_hash_entry *)p))
 	  goto out;
     }
 out:
-  ex9_code_table.frozen = 0;
+  (void)ex9_code_table;
 }
 
 
-/* Give order number to insn list.  */
-
+/* Give order number to insn list: */
 static void
-nds32_elf_order_insn_times (struct bfd_link_info *info)
+nds32_elf_order_insn_times(struct bfd_link_info *info)
 {
   struct elf_nds32_insn_times_entry *ex9_insn;
   struct elf_nds32_insn_times_entry *temp;
@@ -12578,21 +12710,24 @@ nds32_elf_order_insn_times (struct bfd_link_info *info)
   int number = 0, total = 0;
   struct bfd_link_hash_entry *bh;
 
-/* The max number of entries is 512.  */
+  /* The max number of entries is 512: */
   ex9_insn = ex9_insn_head;
-  table = nds32_elf_hash_table (info);
-  ex9_limit = table->ex9_limit;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    ex9_limit = table->ex9_limit;
+  else
+    ex9_limit = 0;
 
-  /* Get the minimun one of ex9 list and limitation.  */
+  /* Get the minimum one of ex9 list and limitation: */
   while (ex9_insn)
     {
       total++;
       ex9_insn = ex9_insn->next;
     }
-  total = MIN (total, ex9_limit);
+  total = MIN(total, ex9_limit);
 
-  temp = bfd_malloc (sizeof (struct elf_nds32_insn_times_entry));
-  temp->string = bfd_malloc (sizeof (char) * 10);
+  temp = (struct elf_nds32_insn_times_entry *)bfd_malloc(sizeof(struct elf_nds32_insn_times_entry));
+  temp->string = (char *)bfd_malloc(sizeof(char) * 10);
   temp->times = 0;
   temp->sec = NULL;
   temp->m_list = NULL;
@@ -12600,9 +12735,9 @@ nds32_elf_order_insn_times (struct bfd_link_info *info)
   temp->next = NULL;
   /* Since the struct elf_nds32_insn_times_entry string is const char,
      it has to allocate another space to write break 0xea.  */
-  insn = bfd_malloc (sizeof (char) * 10);
-  snprintf (insn, sizeof (char) * 10, "%08x", INSN_BREAK_EA);
-  temp->string = (const char *) insn;
+  insn = (char *)bfd_malloc(sizeof(char) * 10UL);
+  snprintf(insn, (sizeof(char) * 10UL), "%08x", INSN_BREAK_EA);
+  temp->string = (const char *)insn;
 
   ex9_insn = ex9_insn_head;
 
@@ -12717,47 +12852,48 @@ nds32_elf_ex9_build_itable (struct bfd_link_info *link_info)
     }
 }
 
-/* Get insn with regs according to relocation type.  */
-
+/* Get insn with regs according to relocation type: */
 static void
-nds32_elf_get_insn_with_reg (Elf_Internal_Rela *irel,
-			     unsigned long insn, unsigned long *insn_with_reg)
+nds32_elf_get_insn_with_reg(Elf_Internal_Rela *irel,
+			    unsigned long insn, unsigned long *insn_with_reg)
 {
   reloc_howto_type *howto = NULL;
 
   if (irel == NULL
-      || (ELF32_R_TYPE (irel->r_info) >= (int) ARRAY_SIZE (nds32_elf_howto_table)
-	  && (ELF32_R_TYPE (irel->r_info) - R_NDS32_RELAX_ENTRY)
-	     >= (int) ARRAY_SIZE (nds32_elf_relax_howto_table)))
+      || (ELF32_R_TYPE(irel->r_info) >= (int)ARRAY_SIZE(nds32_elf_howto_table)
+	  && ((ELF32_R_TYPE(irel->r_info) - R_NDS32_RELAX_ENTRY)
+	      >= (int)ARRAY_SIZE(nds32_elf_relax_howto_table))))
     {
       *insn_with_reg = insn;
       return;
     }
 
-  howto = bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE (irel->r_info));
+  howto =
+    bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(irel->r_info));
   *insn_with_reg = insn & (0xffffffff ^ howto->dst_mask);
 }
 
-/* Mask number of address bits according to relocation.  */
-
+/* Mask number of address bits according to relocation: */
 static unsigned long
-nds32_elf_irel_mask (Elf_Internal_Rela *irel)
+nds32_elf_irel_mask(Elf_Internal_Rela *irel)
 {
   reloc_howto_type *howto = NULL;
 
   if (irel == NULL
-      || (ELF32_R_TYPE (irel->r_info) >= (int) ARRAY_SIZE (nds32_elf_howto_table)
-	  && (ELF32_R_TYPE (irel->r_info) - R_NDS32_RELAX_ENTRY)
-	     >= (int) ARRAY_SIZE (nds32_elf_relax_howto_table)))
+      || (ELF32_R_TYPE(irel->r_info) >= (int)ARRAY_SIZE(nds32_elf_howto_table)
+	  && ((ELF32_R_TYPE(irel->r_info) - R_NDS32_RELAX_ENTRY)
+	      >= (int)ARRAY_SIZE(nds32_elf_relax_howto_table))))
     return 0;
 
-  howto = bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE (irel->r_info));
+  howto =
+    bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(irel->r_info));
   return howto->dst_mask;
 }
 
+/* */
 static void
-nds32_elf_insert_irel_entry (struct elf_nds32_irel_entry **irel_list,
-			     struct elf_nds32_irel_entry *irel_ptr)
+nds32_elf_insert_irel_entry(struct elf_nds32_irel_entry **irel_list,
+			    struct elf_nds32_irel_entry *irel_ptr)
 {
   if (*irel_list == NULL)
     {
@@ -12771,13 +12907,14 @@ nds32_elf_insert_irel_entry (struct elf_nds32_irel_entry **irel_list,
     }
 }
 
+/* */
 static void
-nds32_elf_ex9_insert_fix (asection * sec, Elf_Internal_Rela * irel,
-			  struct elf_link_hash_entry *h, int order)
+nds32_elf_ex9_insert_fix(asection *sec, Elf_Internal_Rela *irel,
+			 struct elf_link_hash_entry *h, int order)
 {
   struct elf_nds32_ex9_refix *ptr;
 
-  ptr = bfd_malloc (sizeof (struct elf_nds32_ex9_refix));
+  ptr = (struct elf_nds32_ex9_refix *)bfd_malloc(sizeof(struct elf_nds32_ex9_refix));
   ptr->sec = sec;
   ptr->irel = irel;
   ptr->h = h;
@@ -12803,16 +12940,14 @@ enum
   PUSH_PRE = 1 << 2
 };
 
-/* Check relocation type if supporting for ex9.  */
-
+/* Check relocation type if supporting for ex9: */
 static int
-nds32_elf_ex9_relocation_check (struct bfd_link_info *info,
-				Elf_Internal_Rela **irel,
-				Elf_Internal_Rela *irelend,
-				nds32_elf_blank_t *relax_blank_list,
-				asection *sec,
-				long unsigned int *off,
-				bfd_byte *contents)
+nds32_elf_ex9_relocation_check(struct bfd_link_info *info,
+			       Elf_Internal_Rela **irel,
+			       Elf_Internal_Rela *irelend,
+			       nds32_elf_blank_t *relax_blank_list,
+			       asection *sec, unsigned long *off,
+			       bfd_byte *contents)
 {
   /* Suppress ex9 if `.no_relax ex9' or inner loop.  */
   bfd_boolean nested_ex9, nested_loop;
@@ -12823,8 +12958,11 @@ nds32_elf_ex9_relocation_check (struct bfd_link_info *info,
   Elf_Internal_Rela *irel_save = NULL;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  ex9_loop_aware = table->ex9_loop_aware;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    ex9_loop_aware = table->ex9_loop_aware;
+  else
+    ex9_loop_aware = FALSE;
 
   while ((*irel) != NULL && (*irel) < irelend && *off == (*irel)->r_offset)
     {
@@ -12880,8 +13018,10 @@ nds32_elf_ex9_relocation_check (struct bfd_link_info *info,
 		}
 	      if ((*irel) >= irelend)
 		*off = sec->size;
-	      else
+	      else if ((*irel) != NULL)
 		*off = (*irel)->r_offset;
+	      else
+		*off = 0UL;
 
 	      /* The final instruction in the region, regard this one as data to ignore it.  */
 	      result |= DATA_EXIST;
@@ -12985,14 +13125,14 @@ nds32_elf_ex9_relocation_check (struct bfd_link_info *info,
   return result;
 }
 
-/* Replace input file instruction which is in ex9 itable.  */
-
+/* Replace input file instruction which is in ex9 itable: */
 static bfd_boolean
-nds32_elf_ex9_replace_instruction (struct bfd_link_info *info, bfd *abfd, asection *sec)
+nds32_elf_ex9_replace_instruction(struct bfd_link_info *info, bfd *abfd,
+				  asection *sec)
 {
   struct elf_nds32_insn_times_entry *ex9_insn = ex9_insn_head;
   bfd_byte *contents = NULL;
-  long unsigned int off;
+  unsigned long off;
   unsigned short insn16, insn_ex9;
   /* `pre_*' are used to track previous instruction that can use ex9.it.  */
   unsigned int pre_off = -1;
@@ -13227,7 +13367,7 @@ nds32_elf_ex9_replace_instruction (struct bfd_link_info *info, bfd *abfd, asecti
 		  nds32_elf_get_insn_with_reg (irel, it_insn, &it_insn_with_reg);
 		  if (insn_with_reg == it_insn_with_reg)
 		    {
-		      char code[10];
+		      char code[17];
 		      bfd_vma relocation;
 
 		      r_symndx = ELF32_R_SYM (irel->r_info);
@@ -13248,8 +13388,8 @@ nds32_elf_ex9_replace_instruction (struct bfd_link_info *info, bfd *abfd, asecti
 					    h->root.u.def.section->output_offset);
 			      relocation += irel->r_addend;
 			      insn = insn_with_reg | ((relocation >> 1) & 0xffffff);
-			      snprintf (code, sizeof (code), "%08lx", insn);
-			      if (strcmp (code, ex9_insn->string) == 0)
+			      snprintf(code, sizeof(code), "%08lx", insn);
+			      if (strcmp(code, ex9_insn->string) == 0)
 				{
 				  do_replace = 1;
 				  save_irel = 1;
@@ -13294,7 +13434,7 @@ nds32_elf_ex9_replace_instruction (struct bfd_link_info *info, bfd *abfd, asecti
 		  if (pre_irel_ptr != NULL)
 		    nds32_elf_insert_irel_entry (&irel_list, pre_irel_ptr);
 		}
-	      pre_off = off;
+	      pre_off = (unsigned int)off;
 	      pre_insn16 = insn16;
 
 	      if (save_irel)
@@ -13347,25 +13487,22 @@ nds32_elf_ex9_replace_instruction (struct bfd_link_info *info, bfd *abfd, asecti
   return TRUE;
 }
 
-/* Initialize ex9 hash table.  */
-
+/* Initialize ex9 hash table: */
 int
-nds32_elf_ex9_init (void)
+nds32_elf_ex9_init(void)
 {
-  if (!bfd_hash_table_init_n (&ex9_code_table, nds32_elf_code_hash_newfunc,
-			      sizeof (struct elf_nds32_code_hash_entry),
-			      1023))
+  if (!bfd_hash_table_init_n(&ex9_code_table, nds32_elf_code_hash_newfunc,
+			     sizeof(struct elf_nds32_code_hash_entry)))
     {
-      (*_bfd_error_handler) (_("Linker: cannot init ex9 hash table error \n"));
+      (*_bfd_error_handler)(_("Linker: cannot init ex9 hash table error \n"));
       return FALSE;
     }
   return TRUE;
 }
 
-/* Predict how many bytes will be relaxed with ex9 and ifc.  */
-
+/* Predict how many bytes will be relaxed with ex9 and ifc: */
 static void
-nds32_elf_ex9_total_relax (struct bfd_link_info *info)
+nds32_elf_ex9_total_relax(struct bfd_link_info *info)
 {
   struct elf_nds32_insn_times_entry *ex9_insn;
   struct elf_nds32_insn_times_entry *temp;
@@ -13375,21 +13512,24 @@ nds32_elf_ex9_total_relax (struct bfd_link_info *info)
   if (ex9_insn_head == NULL)
     return;
 
-  table = nds32_elf_hash_table (info);
-  target_optimize  = table->target_optimize;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    target_optimize = table->target_optimize;
+  else
+    target_optimize = 0;
   ex9_insn = ex9_insn_head;
   while (ex9_insn)
     {
-      ex9_relax_size = ex9_insn->times * 2 + ex9_relax_size;
+      ex9_relax_size = ((ex9_insn->times * 2) + ex9_relax_size);
       temp = ex9_insn;
       ex9_insn = ex9_insn->next;
-      free (temp);
+      free(temp);
     }
   ex9_insn_head = NULL;
 
   if ((target_optimize & NDS32_RELAX_JUMP_IFC_ON))
     {
-      /* Examine ifc reduce size.  */
+      /* Examine ifc reduce size: */
       struct elf_nds32_ifc_symbol_entry *ifc_ent = ifc_symbol_head;
       struct elf_nds32_ifc_irel_list *irel_ptr = NULL;
       int size = 0;
@@ -13413,30 +13553,28 @@ nds32_elf_ex9_total_relax (struct bfd_link_info *info)
     }
 }
 
-/* Finish ex9 table.  */
-
+/* Finish ex9 table: */
 void
-nds32_elf_ex9_finish (struct bfd_link_info *link_info)
+nds32_elf_ex9_finish(struct bfd_link_info *link_info)
 {
   struct elf_nds32_link_hash_table *table;
 
-  nds32_elf_code_hash_traverse (nds32_elf_examine_insn_times);
-  nds32_elf_order_insn_times (link_info);
-  nds32_elf_ex9_total_relax (link_info);
-  /* Traverse the hash table and count its times.  */
-  nds32_elf_code_hash_traverse (nds32_elf_count_insn_times);
-  nds32_elf_order_insn_times (link_info);
-  nds32_elf_ex9_build_itable (link_info);
-  table = nds32_elf_hash_table (link_info);
+  nds32_elf_code_hash_traverse(nds32_elf_examine_insn_times);
+  nds32_elf_order_insn_times(link_info);
+  nds32_elf_ex9_total_relax(link_info);
+  /* Traverse the hash table and count its times: */
+  nds32_elf_code_hash_traverse(nds32_elf_count_insn_times);
+  nds32_elf_order_insn_times(link_info);
+  nds32_elf_ex9_build_itable(link_info);
+  table = nds32_elf_hash_table(link_info);
   if (table)
     table->relax_round = NDS32_RELAX_EX9_REPLACE_ROUND;
 }
 
-/* Relocate the entries in ex9 table.  */
-
+/* Relocate the entries in ex9 table: */
 static bfd_vma
-nds32_elf_ex9_reloc_insn (struct elf_nds32_insn_times_entry *ptr,
-			  struct bfd_link_info *link_info)
+nds32_elf_ex9_reloc_insn(struct elf_nds32_insn_times_entry *ptr,
+			 struct bfd_link_info *link_info)
 {
   Elf_Internal_Sym *isym = NULL;
   bfd_vma relocation = -1;
@@ -13502,10 +13640,9 @@ nds32_elf_ex9_reloc_insn (struct elf_nds32_insn_times_entry *ptr,
   return relocation;
 }
 
-/* Import ex9 table and build list.  */
-
+/* Import ex9 table and build list: */
 void
-nds32_elf_ex9_import_table (struct bfd_link_info *info)
+nds32_elf_ex9_import_table(struct bfd_link_info *info)
 {
   int count = 0, num = 1;
   bfd_byte *contents;
@@ -13514,36 +13651,40 @@ nds32_elf_ex9_import_table (struct bfd_link_info *info)
   int update_ex9_table;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  ex9_import_file = table->ex9_import_file;
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    ex9_import_file = table->ex9_import_file;
+  else
+    ex9_import_file = NULL;
 
-  contents = bfd_malloc (sizeof (bfd_byte) * 4);
+  contents = (bfd_byte *)bfd_malloc(sizeof(bfd_byte) * 4UL);
 
-  /* Count the number of input file instructions.  */
-  while (!feof (ex9_import_file))
+  /* Count the number of input file instructions: */
+  while (!feof(ex9_import_file))
     {
-      fgetc (ex9_import_file);
+      fgetc(ex9_import_file);
       count++;
     }
-  count = count / 4;
-  rewind (ex9_import_file);
-  /* Read instructions from the input file and build the list.  */
+  count = (count / 4);
+  rewind(ex9_import_file);
+  /* Read instructions from the input file and build the list: */
   while (count != 0)
     {
       char *code;
       struct elf_nds32_insn_times_entry *ptr;
       size_t nread;
+      const size_t codesize = 17UL;
 
-      nread = fread (contents, sizeof (bfd_byte) * 4, 1, ex9_import_file);
-      if (nread < sizeof (bfd_byte) * 4)
+      nread = fread(contents, (sizeof(bfd_byte) * 4UL), 1, ex9_import_file);
+      if (nread < (sizeof(bfd_byte) * 4UL))
 	{
-	  (*_bfd_error_handler) ("Unexpected size of imported ex9 table.");
+	  (*_bfd_error_handler)("Unexpected size of imported ex9 table.");
 	  break;
 	}
-      insn = bfd_getb32 (contents);
-      code = bfd_malloc (sizeof (char) * 9);
-      snprintf (code, 9, "%08lx", insn);
-      ptr = bfd_malloc (sizeof (struct elf_nds32_insn_times_entry));
+      insn = bfd_getb32(contents);
+      code = (char *)bfd_malloc(sizeof(char) * codesize);
+      snprintf(code, codesize, "%08lx", insn);
+      ptr = (struct elf_nds32_insn_times_entry *)bfd_malloc(sizeof(struct elf_nds32_insn_times_entry));
       ptr->string = code;
       ptr->order = num;
       ptr->times = -1;
@@ -13569,26 +13710,27 @@ nds32_elf_ex9_import_table (struct bfd_link_info *info)
     }
 }
 
-/* Export ex9 table.  */
-
+/* Export ex9 table: */
 static void
-nds32_elf_ex9_export (struct bfd_link_info *info,
-		      bfd_byte *contents, int size)
+nds32_elf_ex9_export(struct bfd_link_info *info,
+		     bfd_byte *contents, size_t size)
 {
   FILE *ex9_export_file;
   struct elf_nds32_link_hash_table *table;
 
-  table = nds32_elf_hash_table (info);
-  ex9_export_file = table->ex9_export_file;
-  fwrite (contents, sizeof (bfd_byte), size, ex9_export_file);
-  fclose (ex9_export_file);
+  table = nds32_elf_hash_table(info);
+  if (table != NULL)
+    ex9_export_file = table->ex9_export_file;
+  else
+    ex9_export_file = NULL;
+  fwrite(contents, sizeof(bfd_byte), size, ex9_export_file);
+  fclose(ex9_export_file);
 }
 
 /* Adjust relocations of J and JAL in ex9.itable.
    Export ex9 table.  */
-
 void
-nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
+nds32_elf_ex9_reloc_jmp(struct bfd_link_info *link_info)
 {
   asection *table_sec = NULL;
   struct elf_nds32_insn_times_entry *ex9_insn = ex9_insn_head;
@@ -13598,7 +13740,8 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
   bfd_byte *contents = NULL, *source_contents = NULL;
   int size = 0;
   bfd_vma gp;
-  int shift, update_ex9_table, offset = 0;
+  int shift, update_ex9_table;
+  off_t offset = 0;
   reloc_howto_type *howto = NULL;
   Elf_Internal_Rela rel_backup;
   unsigned short insn_ex9;
@@ -13606,11 +13749,13 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
   FILE *ex9_export_file, *ex9_import_file;
 
   table = nds32_elf_hash_table (link_info);
-  if (table)
+  if (table) {
     table->relax_status |= NDS32_RELAX_EX9_DONE;
+    update_ex9_table = table->update_ex9_table;
+  } else {
+    update_ex9_table = 0;
+  }
 
-
-  update_ex9_table = table->update_ex9_table;
   /* Generated ex9.itable exactly.  */
   if (update_ex9_table == 0)
     {
@@ -13647,7 +13792,7 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 
       output_bfd = link_info->input_bfds->sections->output_section->owner;
       nds32_elf_final_sda_base (output_bfd, link_info, &gp, FALSE);
-      contents = bfd_malloc (sizeof (bfd_byte) * 2048);
+      contents = (bfd_byte *)bfd_malloc(sizeof(bfd_byte) * 2048UL);
     }
 
   /* Relocate instruction.  */
@@ -13666,8 +13811,7 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 
 	  nds32_elf_get_insn_with_reg (&rel_backup, insn, &insn_with_reg);
 	  howto =
-	    bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE
-						   (rel_backup.r_info));
+	    bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(rel_backup.r_info));
 	  shift = howto->rightshift;
 	  if (ELF32_R_TYPE (rel_backup.r_info) == R_NDS32_25_PCREL_RELA
 	      || ELF32_R_TYPE (rel_backup.r_info) == R_NDS32_LO12S0_ORI_RELA
@@ -13745,8 +13889,8 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 		      insn =
 			insn_with_reg | ((relocation >> shift) &
 					 nds32_elf_irel_mask (&rel_backup));
-		      bfd_putb32 (insn, contents + (ex9_insn->order) * 4 + offset);
-		      relocation = relocation + 0x1000;	/* hi20 */
+		      bfd_putb32(insn, contents + (ex9_insn->order) * 4 + offset);
+		      relocation = (relocation + 0x1000);	/* hi20 */
 		    }
 
 		  fix_ptr = ex9_refix_head;
@@ -13755,7 +13899,7 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 		      /* Fix ex9 insn.  */
 		      /* temp_ptr2 points to the head of multiple sethi.  */
 		      temp_ptr = temp_ptr2;
-		      while (fix_ptr->order != temp_ptr->order && fix_ptr->next)
+		      while ((fix_ptr->order != temp_ptr->order) && fix_ptr->next)
 			{
 			  fix_ptr = fix_ptr->next;
 			}
@@ -13763,12 +13907,13 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 			break;
 
 		      /* Set source insn.  */
-		      relocation = (fix_ptr->h->root.u.def.value +
-				    fix_ptr->h->root.u.def.section->output_section->vma +
-				    fix_ptr->h->root.u.def.section->output_offset);
+		      relocation = (fix_ptr->h->root.u.def.value
+				    + fix_ptr->h->root.u.def.section->output_section->vma
+				    + fix_ptr->h->root.u.def.section->output_offset);
 		      relocation += fix_ptr->irel->r_addend;
 		      /* sethi imm is imm20s.  */
-		      source_insn = insn_with_reg | ((relocation >> shift) & 0xfffff);
+		      source_insn = (insn_with_reg
+				     | ((relocation >> shift) & 0xfffff));
 
 		      while (temp_ptr)
 			{
@@ -13779,7 +13924,8 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 			    }
 
 			  /* Match entry and source code.  */
-			  insn = bfd_getb32 (contents + (temp_ptr->order) * 4 + offset);
+			  insn = bfd_getb32(contents + ((temp_ptr->order) * 4)
+					    + offset);
 			  if (insn == source_insn)
 			    {
 			      /* Fix the ex9 insn.  */
@@ -13794,14 +13940,17 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 				    insn_ex9 = INSN_EX9_IT_2;
 				  else
 				    insn_ex9 = INSN_EX9_IT_1;
-				  insn_ex9 = insn_ex9 | temp_ptr->order;
-				  bfd_putb16 (insn_ex9, source_contents + fix_ptr->irel->r_offset);
+				  insn_ex9 = (insn_ex9 | temp_ptr->order);
+				  bfd_putb16(insn_ex9,
+					     (source_contents
+					      + fix_ptr->irel->r_offset));
 				}
 				break;
 			    }
 			  else
 			    {
-			      if (!temp_ptr->next || temp_ptr->m_list != temp_ptr->next->m_list)
+			      if (!temp_ptr->next
+				  || (temp_ptr->m_list != temp_ptr->next->m_list))
 				(*_bfd_error_handler)
 				  (_("Linker: error cannot fixed ex9 relocation \n"));
 			      else
@@ -13813,10 +13962,12 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 		}
 	      else
 		{
-		  relocation = nds32_elf_ex9_reloc_insn (ex9_insn, link_info);
-		  insn = insn_with_reg
-			 | ((relocation >> shift) & nds32_elf_irel_mask (&rel_backup));
-		  bfd_putb32 (insn, contents + (ex9_insn->order) * 4 + offset);
+		  relocation = nds32_elf_ex9_reloc_insn(ex9_insn, link_info);
+		  insn = (insn_with_reg
+			  | ((relocation >> shift)
+			     & nds32_elf_irel_mask(&rel_backup)));
+		  bfd_putb32(insn, (contents + ((ex9_insn->order) * 4)
+				    + offset));
 		}
 	    }
 	}
@@ -13825,7 +13976,7 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 	  /* Insn without relocation does not have to be fixed
 	     if need to update export table.  */
 	  if (update_ex9_table == 1)
-	    bfd_putb32 (insn, contents + (ex9_insn->order) * 4);
+	    bfd_putb32(insn, (contents + ((ex9_insn->order) * 4)));
 	}
       ex9_insn = ex9_insn->next;
       size += 4;
@@ -13833,21 +13984,21 @@ nds32_elf_ex9_reloc_jmp (struct bfd_link_info *link_info)
 
   ex9_export_file = table->ex9_export_file;
   if (ex9_export_file != NULL)
-    nds32_elf_ex9_export (link_info, contents + 4, table_sec->size - 4);
+    nds32_elf_ex9_export(link_info, (contents + 4),
+			 ((table_sec != NULL) ? table_sec->size : 0) - 4);
   else if (update_ex9_table == 1)
     {
       ex9_import_file = table->ex9_import_file;
       ex9_export_file = ex9_import_file;
-      rewind (ex9_export_file);
-      nds32_elf_ex9_export (link_info, contents + 4, size);
+      rewind(ex9_export_file);
+      nds32_elf_ex9_export(link_info, (contents + 4), size);
     }
 }
 
-/* Generate ex9 hash table.  */
-
+/* Generate ex9 hash table: */
 static bfd_boolean
-nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
-				struct bfd_link_info *link_info)
+nds32_elf_ex9_build_hash_table(bfd *abfd, asection *sec,
+			       struct bfd_link_info *link_info)
 {
   Elf_Internal_Rela *internal_relocs;
   Elf_Internal_Rela *irelend;
@@ -13869,21 +14020,21 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
   /* Suppress ex9 if `.no_relax ex9' or inner loop.  */
   reloc_howto_type *howto = NULL;
 
-  sym_hashes = elf_sym_hashes (abfd);
+  sym_hashes = elf_sym_hashes(abfd);
   /* Load section instructions, relocations, and symbol table.  */
-  if (!nds32_get_section_contents (abfd, sec, &contents))
+  if (!nds32_get_section_contents(abfd, sec, &contents))
     return FALSE;
 
-  internal_relocs = _bfd_elf_link_read_relocs (abfd, sec, NULL, NULL,
-					       TRUE /* keep_memory */);
-  irelend = internal_relocs + sec->reloc_count;
-  symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
-  if (!nds32_get_local_syms (abfd, sec, &isym))
+  internal_relocs = _bfd_elf_link_read_relocs(abfd, sec, NULL, NULL,
+					      TRUE /* keep_memory */);
+  irelend = (internal_relocs + sec->reloc_count);
+  symtab_hdr = &elf_tdata(abfd)->symtab_hdr;
+  if (!nds32_get_local_syms(abfd, sec, &isym))
     return FALSE;
 
-  /* Check the object if enable ex9.  */
-  irel = find_relocs_at_address (internal_relocs, internal_relocs, irelend,
-				 R_NDS32_RELAX_ENTRY);
+  /* Check the object if enable ex9: */
+  irel = find_relocs_at_address(internal_relocs, internal_relocs, irelend,
+				R_NDS32_RELAX_ENTRY);
 
   /* Check this section trigger ex9 relaxation.  */
   if (irel == NULL
@@ -13895,17 +14046,17 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 
   irel = internal_relocs;
 
-  /* Push each insn into hash table.  */
+  /* Push each insn into hash table: */
   while (off < sec->size)
     {
-      char code[10];
+      char code[17];
       struct elf_nds32_code_hash_entry *entry;
 
-      while (irel != NULL && irel < irelend && irel->r_offset < off)
+      while ((irel != NULL) && (irel < irelend) && (irel->r_offset < off))
 	irel++;
 
-      data_flag = nds32_elf_ex9_relocation_check (link_info, &irel, irelend, NULL,
-						  sec, &off, contents);
+      data_flag = nds32_elf_ex9_relocation_check(link_info, &irel, irelend,
+						 NULL, sec, &off, contents);
       if (data_flag & DATA_EXIST)
 	{
 	  /* We save the move offset in the highest byte.  */
@@ -13925,13 +14076,14 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 	  rel_backup.r_info = 0;
 	  rel_backup.r_offset = 0;
 	  rel_backup.r_addend = 0;
-	  /* Load the instruction and its opcode with register for comparing.  */
-	  insn = bfd_getb32 (contents + off);
+	  /* Load the instruction and its opcode with register for comparing: */
+	  insn = bfd_getb32(contents + off);
 	  insn_with_reg = 0;
-	  if (irel != NULL && irel < irelend && irel->r_offset == off)
+	  if ((irel != NULL) && (irel < irelend) && irel->r_offset == off)
 	    {
-	      nds32_elf_get_insn_with_reg (irel, insn, &insn_with_reg);
-	      howto = bfd_elf32_bfd_reloc_type_table_lookup (ELF32_R_TYPE (irel->r_info));
+	      nds32_elf_get_insn_with_reg(irel, insn, &insn_with_reg);
+	      howto =
+		bfd_elf32_bfd_reloc_type_table_lookup((enum elf_nds32_reloc_type)ELF32_R_TYPE(irel->r_info));
 	      shift = howto->rightshift;
 	      align = (1 << shift) - 1;
 	      if (ELF32_R_TYPE (irel->r_info) == R_NDS32_25_PCREL_RELA
@@ -13958,30 +14110,35 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 		      int shndx = isym[r_symndx].st_shndx;
 
 		      bfd_vma st_value = (isym + r_symndx)->st_value;
-		      isec = elf_elfsections (abfd)[shndx]->bfd_section;
-		      relocation = (isec->output_section->vma + isec->output_offset
-				    + st_value + irel->r_addend);
+		      isec = elf_elfsections(abfd)[shndx]->bfd_section;
+		      relocation = (isec->output_section->vma
+				    + isec->output_offset + st_value
+				    + irel->r_addend);
 		    }
 		  else
 		    {
 		      /* External symbol.  */
-		      bfd_boolean warned ATTRIBUTE_UNUSED;
+		      bfd_boolean warned;
 		      bfd_boolean ignored ATTRIBUTE_UNUSED;
-		      bfd_boolean unresolved_reloc ATTRIBUTE_UNUSED;
+		      bfd_boolean unresolved_reloc;
 		      asection *sym_sec;
 
 		      /* Maybe there is a better way to get h and relocation */
-		      RELOC_FOR_GLOBAL_SYMBOL (link_info, abfd, sec, irel,
-					       r_symndx, symtab_hdr, sym_hashes,
-					       h, sym_sec, relocation,
-					       unresolved_reloc, warned, ignored);
+		      RELOC_FOR_GLOBAL_SYMBOL(link_info, abfd, sec, irel,
+					      r_symndx, symtab_hdr, sym_hashes,
+					      h, sym_sec, relocation,
+					      unresolved_reloc, warned);
 		      relocation += irel->r_addend;
-		      if (h->type != bfd_link_hash_defined
-			  && h->type != bfd_link_hash_defweak)
+		      if ((h->type != bfd_link_hash_defined)
+			  && (h->type != bfd_link_hash_defweak))
 			{
 			  off += 4;
 			  continue;
 			}
+
+		      if (warned == unresolved_reloc) {
+			; /* ??? */
+		      }
 		    }
 
 		  /* Check for gp relative instruction alignment.  */
@@ -13999,8 +14156,9 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 		      bfd_reloc_status_type r;
 
 		      /* If the symbol is in the abs section, the out_bfd will be null.
-			 This happens when the relocation has a symbol@GOTOFF.  */
-		      r = nds32_elf_final_sda_base (output_bfd, link_info, &gp, FALSE);
+			 This happens when the relocation has a <symbol@GOTOFF>.  */
+		      r = nds32_elf_final_sda_base(output_bfd, link_info, &gp,
+						   FALSE);
 		      if (r != bfd_reloc_ok)
 			{
 			  off += 4;
@@ -14009,28 +14167,29 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 
 		      relocation -= gp;
 
-		      /* Make sure alignment is correct.  */
+		      /* Make sure alignment is correct: */
 		      if (relocation & align)
 			{
 			  /* Incorrect alignment.  */
 			  (*_bfd_error_handler)
 			    (_("%s: warning: unaligned small data access. "
 			       "For entry: {%d, %d, %d}, addr = 0x%x, align = 0x%x."),
-			     bfd_get_filename (abfd), irel->r_offset,
+			     bfd_get_filename(abfd), irel->r_offset,
 			     irel->r_info, irel->r_addend, relocation, align);
 			  off += 4;
 			  continue;
 			}
 		    }
 
-		  insn = insn_with_reg
-		    | ((relocation >> shift) & nds32_elf_irel_mask (irel));
+		  insn = (insn_with_reg
+			  | ((relocation >> shift)
+			     & nds32_elf_irel_mask(irel)));
 		}
-	      else if (ELF32_R_TYPE (irel->r_info) == R_NDS32_RELAX_REGION_BEGIN
-		       || ELF32_R_TYPE (irel->r_info) == R_NDS32_RELAX_REGION_END)
+	      else if (ELF32_R_TYPE(irel->r_info) == R_NDS32_RELAX_REGION_BEGIN
+		       || ELF32_R_TYPE(irel->r_info) == R_NDS32_RELAX_REGION_END)
 		{
-		  /* These relocations do not have to relocate contens, so it can
-		     be regard as instruction without relocation.  */
+		  ; /* These relocations do not have to relocate contens, so it
+		     * can be regarded as instruction without relocation.  */
 		}
 	      else
 		{
@@ -14039,10 +14198,10 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 		}
 	    }
 
-	  snprintf (code, sizeof (code), "%08lx", insn);
+	  snprintf(code, sizeof(code), "%08lx", insn);
 	  /* Copy "code".  */
-	  entry = (struct elf_nds32_code_hash_entry*)
-	    bfd_hash_lookup (&ex9_code_table, code, TRUE, TRUE);
+	  entry = ((struct elf_nds32_code_hash_entry*)
+		   bfd_hash_lookup(&ex9_code_table, code, TRUE, TRUE));
 	  if (entry == NULL)
 	    {
 	      (*_bfd_error_handler)
@@ -14060,10 +14219,12 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 		  struct elf_link_hash_entry_mul_list *m_list_new;
 		  struct elf_link_hash_entry_list *h_list_new;
 
-		  m_list_new = (struct elf_link_hash_entry_mul_list *)
-		    bfd_malloc (sizeof (struct elf_link_hash_entry_mul_list));
-		  h_list_new = (struct elf_link_hash_entry_list *)
-		    bfd_malloc (sizeof (struct elf_link_hash_entry_list));
+		  m_list_new =
+		    ((struct elf_link_hash_entry_mul_list *)
+		     bfd_malloc(sizeof(struct elf_link_hash_entry_mul_list)));
+		  h_list_new =
+		    ((struct elf_link_hash_entry_list *)
+		     bfd_malloc(sizeof(struct elf_link_hash_entry_list)));
 		  entry->m_list = m_list_new;
 		  m_list_new->h_list = h_list_new;
 		  m_list_new->rel_backup = rel_backup;
@@ -14080,7 +14241,7 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 
 		  while (m_list)
 		    {
-		      /* Build the different symbols that point to the same address.  */
+		      /* Build the different symbols that point to the same address: */
 		      h_list = m_list->h_list;
 		      if (h_list->h->root.u.def.value == h->root.u.def.value
 			  && h_list->h->root.u.def.section->output_section->vma
@@ -14097,8 +14258,9 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 			    {
 			      struct elf_link_hash_entry_list *h_list_new;
 
-			      h_list_new = (struct elf_link_hash_entry_list *)
-				bfd_malloc (sizeof (struct elf_link_hash_entry_list));
+			      h_list_new =
+				((struct elf_link_hash_entry_list *)
+				 bfd_malloc(sizeof(struct elf_link_hash_entry_list)));
 			      h_list->next = h_list_new;
 			      h_list_new->h = h;
 			      h_list_new->next = NULL;
@@ -14107,16 +14269,18 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 			}
 		      /* The sethi case may have different address but the
 			 hi20 is the same.  */
-		      else if (ELF32_R_TYPE (jrel->r_info) == R_NDS32_HI20_RELA
+		      else if (ELF32_R_TYPE(jrel->r_info) == R_NDS32_HI20_RELA
 			       && m_list->next == NULL)
 			{
 			  struct elf_link_hash_entry_mul_list *m_list_new;
 			  struct elf_link_hash_entry_list *h_list_new;
 
-			  m_list_new = (struct elf_link_hash_entry_mul_list *)
-			    bfd_malloc (sizeof (struct elf_link_hash_entry_mul_list));
-			  h_list_new = (struct elf_link_hash_entry_list *)
-			    bfd_malloc (sizeof (struct elf_link_hash_entry_list));
+			  m_list_new =
+			    ((struct elf_link_hash_entry_mul_list *)
+			     bfd_malloc(sizeof(struct elf_link_hash_entry_mul_list)));
+			  h_list_new =
+			    ((struct elf_link_hash_entry_list *)
+			     bfd_malloc(sizeof(struct elf_link_hash_entry_list)));
 			  m_list->next = m_list_new;
 			  m_list_new->h_list = h_list_new;
 			  m_list_new->rel_backup = rel_backup;
@@ -14138,12 +14302,12 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
 	    }
 	  else
 	    {
-	      /* Local symbol and insn without relocation*/
+	      /* Local symbol and insn without relocation: */
 	      entry->times++;
 	      entry->rel_backup = rel_backup;
 	    }
 
-	  /* Use in sethi insn with constant and global symbol in same format.  */
+	  /* Use in sethi insn w/constant and global symbol in same format: */
 	  if (!jrel)
 	    entry->const_insn = 1;
 	  else
@@ -14155,10 +14319,9 @@ nds32_elf_ex9_build_hash_table (bfd * abfd, asection * sec,
   return TRUE;
 }
 
-/* Set the _ITB_BASE, and point it to ex9 table.  */
-
+/* Set the _ITB_BASE, and point it to ex9 table: */
 bfd_boolean
-nds32_elf_ex9_itb_base (struct bfd_link_info *link_info)
+nds32_elf_ex9_itb_base(struct bfd_link_info *link_info)
 {
   bfd *abfd;
   asection *sec;
@@ -14172,13 +14335,16 @@ nds32_elf_ex9_itb_base (struct bfd_link_info *link_info)
 
   is_ITB_BASE_set = 1;
 
-  table = nds32_elf_hash_table (link_info);
-  target_optimize  = table->target_optimize;
+  table = nds32_elf_hash_table(link_info);
+  if (table != NULL)
+    target_optimize = table->target_optimize;
+  else
+    target_optimize = 0;
 
   for (abfd = link_info->input_bfds; abfd != NULL;
        abfd = abfd->link_next)
     {
-      sec = bfd_get_section_by_name (abfd, ".ex9.itable");
+      sec = bfd_get_section_by_name(abfd, ".ex9.itable");
       if (sec != NULL)
 	{
 	  output_bfd = sec->output_section->owner;
@@ -14193,14 +14359,14 @@ nds32_elf_ex9_itb_base (struct bfd_link_info *link_info)
       else
 	sec = bfd_abs_section_ptr;
     }
-  bh = bfd_link_hash_lookup (link_info->hash, "_ITB_BASE_",
-			     FALSE, FALSE, TRUE);
+  bh = bfd_link_hash_lookup(link_info->hash, "_ITB_BASE_",
+			    FALSE, FALSE, TRUE);
   return (_bfd_generic_link_add_one_symbol
 	  (link_info, output_bfd, "_ITB_BASE_",
-	   BSF_GLOBAL | BSF_WEAK, sec,
+	   (BSF_GLOBAL | BSF_WEAK), sec,
 	   /* We don't know its value yet, set it to 0.  */
 	   (target_optimize & NDS32_RELAX_EX9_ON) ? 0 : (-234 * 4),
-	   (const char *) NULL, FALSE, get_elf_backend_data
+	   (const char *)NULL, FALSE, get_elf_backend_data
 	   (output_bfd)->collect, &bh));
 } /* End EX9.IT  */
 

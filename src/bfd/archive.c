@@ -552,7 +552,7 @@ _bfd_get_elt_at_filepos(bfd *archive, file_ptr filepos)
   bfd *n_nfd;
 
 /* APPLE LOCAL: This change to supported nested archive files breaks
-   our own universal files and .a files combination, so #if 0 it out.
+   our own universal files and .a files combination, so ifdef it out.
    A universal .a file is a Mach-O archive (a universal file), and
    contained within is a BSD archive (a .a file).  The two have
    very different tdata elements (tdata.aout_ar_data vs
@@ -665,7 +665,7 @@ bfd_generic_openr_next_archived_file(bfd *archive, bfd *last_file)
       filestart = (file_ptr)(last_file->origin + size);
 
 /* APPLE LOCAL: This change to supported nested archive files breaks
-   our own universal files and .a files combination, so #if 0 it out.
+   our own universal files and .a files combination, so ifdef it out.
    A universal .a file is a Mach-O archive (a universal file), and
    contained within is a BSD archive (a .a file).  The two have
    very different tdata elements (tdata.aout_ar_data vs
@@ -855,9 +855,9 @@ do_slurp_bsd_armap(bfd *abfd)
   ardata->first_file_filepos = bfd_tell(abfd);
   /* Pad to an even boundary if you have to: */
   ardata->first_file_filepos += ((ardata->first_file_filepos) % 2);
-  /* FIXME, we should provide some way to free raw_ardata when
-     we are done using the strings from it.  For now, it seems
-     to be allocated on an objalloc anyway...  */
+  /* FIXME: we should provide some way to free raw_ardata when we are done
+   * using the strings from it.  For now, it seems to be allocated on an
+   * objalloc anyway...  */
   bfd_has_map(abfd) = TRUE;
   return TRUE;
 }
@@ -1126,10 +1126,10 @@ bfd_slurp_bsd_armap_f2(bfd *abfd)
   ardata->first_file_filepos = bfd_tell (abfd);
   /* Pad to an even boundary if you have to.  */
   ardata->first_file_filepos += (ardata->first_file_filepos) % 2;
-  /* FIXME, we should provide some way to free raw_ardata when
-     we are done using the strings from it.  For now, it seems
-     to be allocated on an objalloc anyway...  */
-  bfd_has_map (abfd) = TRUE;
+  /* FIXME: we should provide some way to free raw_ardata when we are done
+   * using the strings from it.  For now, it seems to be allocated on an
+   * objalloc anyway...  */
+  bfd_has_map(abfd) = TRUE;
   return TRUE;
 }
 

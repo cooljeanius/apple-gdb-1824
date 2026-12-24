@@ -22,7 +22,7 @@
    Foundation, Inc., 51 Franklin St., 5th Floor, Boston, MA 02110-1301, USA */
 
 /* Most of this hacked by  Steve Chamberlain,
-			sac@cygnus.com.  */
+			<sac@cygnus.com>.  */
 /*
 SECTION
 	coff backends
@@ -3846,8 +3846,7 @@ coff_write_object_contents(bfd *abfd)
   internal_f.f_target_id = TIC80_TARGET_ID;
 #endif /* TIC80_TARGET_ID */
 
-  /* FIXME, should do something about the other byte orders and
-   * architectures.  */
+  /* FIXME: should do something about the other byte orders and architectures */
 
 #ifdef RS6000COFF_C
   if ((abfd->flags & DYNAMIC) != 0) {

@@ -139,8 +139,8 @@ DESCRIPTION
 	module that implements access to a different target under BFD,
 	defines one of these.
 
-	FIXME, these names should be rationalised with the names of
-	the entry points which call them. Too bad we can't have one
+	FIXME: these names should be rationalized w/the names of the
+	entry points which call them. Too bad we cannot have one
 	macro to define them both!
 
 .enum bfd_flavour
