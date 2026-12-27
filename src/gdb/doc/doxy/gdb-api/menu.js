@@ -80,6 +80,27 @@ function initMenu(relPath,treeview) {
     }, duration);
   }
 
+  function sanitizeMenuUrl(url) {
+    const value = String(url || '').trim();
+
+    // Allow common relative URL forms used by generated docs.
+    if (/^(?:[./?#]|[^a-zA-Z][^:]*)/.test(value)) {
+      return value;
+    }
+
+    // Allow only safe absolute protocols.
+    try {
+      const parsed = new URL(value, window.location.origin);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return value;
+      }
+    } catch (e) {
+      // Ignore parsing errors and fall through to safe fallback.
+    }
+
+    return '#';
+  }
+
   // Helper to create the menu tree structure
   function makeTree(data,relPath,topLevel=false) {
     const container = topLevel ? document.createDocumentFragment() : document.createElement('ul');
@@ -96,7 +117,7 @@ function initMenu(relPath,treeview) {
 
         const li = document.createElement('li');
         const a = document.createElement('a');
-        a.setAttribute('href', url);
+        a.setAttribute('href', sanitizeMenuUrl(url));
         a.textContent = child.text;
         li.appendChild(a);
 
