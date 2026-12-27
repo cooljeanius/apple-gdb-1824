@@ -2018,7 +2018,8 @@ AC_CHECK_MEMBERS([struct task_basic_info.base_priority],[],[],[
 #endif /* HAVE_MACH_TASK_INFO_H */
 ])dnl
 
-AC_CHECK_MEMBERS([struct user.u_sa],[],[],[
+AC_CHECK_MEMBERS([struct user.u_sa, struct user.u_dsize, struct user.u_ssize,
+                  struct user.u_ar0, struct user.u_fp_regs],[],[],[
 #if defined(__USLC__) || defined(HAVE_SYS_USER_H)
 # include <sys/user.h>
 #else

@@ -300,8 +300,14 @@
    strcmp() at preproccessing time. */
 #undef PTRACE_ARG3_IS_CADDR_T
 
+/* Define to the type of arg 1 for ptrace. */
+#undef PTRACE_TYPE_ARG1
+
 /* Define to the type of arg 3 for ptrace. */
 #undef PTRACE_TYPE_ARG3
+
+/* Define to the type of arg 4 for ptrace. */
+#undef PTRACE_TYPE_ARG4
 
 /* Define to the type of arg 5 for ptrace. */
 #undef PTRACE_TYPE_ARG5

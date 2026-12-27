@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 16:18-0500\n"
+"POT-Creation-Date: 2026-12-26 21:30-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -940,6 +940,43 @@ msgstr ""
 
 #: arch-utils.c:862
 msgid "Show endianness of target."
+msgstr ""
+
+#: arm-xdep.c:296
+msgid "To look at a core file, you must kill the program with \"kill\"."
+msgstr ""
+
+#: arm-xdep.c:308
+msgid "Not a core file: reading upage"
+msgstr ""
+
+#: arm-xdep.c:310
+#, possible-c-format
+msgid "Not a core file: could only read %d bytes"
+msgstr ""
+
+#: arm-xdep.c:402 corelow.c:438
+#, c-format
+msgid "No core file now.\n"
+msgstr ""
+
+#: arm-xdep.c:514 exec.c:233 exec.c:278
+#, c-format
+msgid "No executable file now.\n"
+msgstr ""
+
+#. Address did not classify into one of the known ranges.
+#. This should never happen; we catch the endpoints.
+#: arm-xdep.c:647
+msgid "Internal: Bad case logic in xfer_core_file."
+msgstr ""
+
+#: arm-xdep.c:656
+msgid "No program file to examine."
+msgstr ""
+
+#: arm-xdep.c:658
+msgid "No core dump file or running program to examine."
 msgstr ""
 
 #: auto-load.c:59
@@ -5207,10 +5244,6 @@ msgstr ""
 msgid "Too many arguments"
 msgstr ""
 
-#: corelow.c:438
-msgid "No core file now.\n"
-msgstr ""
-
 #: corelow.c:475
 #, possible-c-format
 msgid "Failed to find %s registers in core file."
@@ -7782,10 +7815,6 @@ msgstr ""
 #: exec.c:150
 #, possible-c-format
 msgid "Writing into executable and core files is %s.\n"
-msgstr ""
-
-#: exec.c:233 exec.c:278
-msgid "No executable file now.\n"
 msgstr ""
 
 #: exec.c:339

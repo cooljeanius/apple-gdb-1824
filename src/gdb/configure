@@ -53406,6 +53406,74 @@ printf '%s\n' "#define HAVE_STRUCT_USER_U_SA 1" >>confdefs.h
 
 
 fi
+ac_fn_c_check_member "$LINENO" "struct user" "u_dsize" "ac_cv_member_struct_user_u_dsize" "
+#if defined(__USLC__) || defined(HAVE_SYS_USER_H)
+# include <sys/user.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning \"This conftest for a member of 'struct user' wants <sys/user.h>\"
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+#endif /* __USLC__ || HAVE_SYS_USER_H */
+
+"
+if test "x$ac_cv_member_struct_user_u_dsize" = xyes
+then :
+
+printf '%s\n' "#define HAVE_STRUCT_USER_U_DSIZE 1" >>confdefs.h
+
+
+fi
+ac_fn_c_check_member "$LINENO" "struct user" "u_ssize" "ac_cv_member_struct_user_u_ssize" "
+#if defined(__USLC__) || defined(HAVE_SYS_USER_H)
+# include <sys/user.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning \"This conftest for a member of 'struct user' wants <sys/user.h>\"
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+#endif /* __USLC__ || HAVE_SYS_USER_H */
+
+"
+if test "x$ac_cv_member_struct_user_u_ssize" = xyes
+then :
+
+printf '%s\n' "#define HAVE_STRUCT_USER_U_SSIZE 1" >>confdefs.h
+
+
+fi
+ac_fn_c_check_member "$LINENO" "struct user" "u_ar0" "ac_cv_member_struct_user_u_ar0" "
+#if defined(__USLC__) || defined(HAVE_SYS_USER_H)
+# include <sys/user.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning \"This conftest for a member of 'struct user' wants <sys/user.h>\"
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+#endif /* __USLC__ || HAVE_SYS_USER_H */
+
+"
+if test "x$ac_cv_member_struct_user_u_ar0" = xyes
+then :
+
+printf '%s\n' "#define HAVE_STRUCT_USER_U_AR0 1" >>confdefs.h
+
+
+fi
+ac_fn_c_check_member "$LINENO" "struct user" "u_fp_regs" "ac_cv_member_struct_user_u_fp_regs" "
+#if defined(__USLC__) || defined(HAVE_SYS_USER_H)
+# include <sys/user.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning \"This conftest for a member of 'struct user' wants <sys/user.h>\"
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+#endif /* __USLC__ || HAVE_SYS_USER_H */
+
+"
+if test "x$ac_cv_member_struct_user_u_fp_regs" = xyes
+then :
+
+printf '%s\n' "#define HAVE_STRUCT_USER_U_FP_REGS 1" >>confdefs.h
+
+
+fi
 
 ac_fn_c_check_member "$LINENO" "struct gdbarch_info" "byte_order_for_code" "ac_cv_member_struct_gdbarch_info_byte_order_for_code" "
 #include \"gdbarch.h\"
@@ -57663,6 +57731,16 @@ gdb_ptrace_headers='
 # endif /* __GNUC__ && !__STRICT_ANSI__ */
 #endif /* HAVE_UNISTD_H */
 '
+
+# conftest is broken by transition to C23, so just hardcode values for
+# platforms we care about:
+case "${host}" in
+  *-apple-darwin* | *-apple-macos*)
+    gdb_cv_func_ptrace_ret='int'
+    gdb_cv_func_ptrace_args='int,pid_t,caddr_t,int'
+  ;;
+esac
+
 # There is no point in checking if we do not have a prototype.
 ac_fn_check_decl "$LINENO" "ptrace" "ac_cv_have_decl_ptrace" "${gdb_ptrace_headers}
 " "$ac_c_undeclared_builtin_options$ac_c_future_darwin_options" "CFLAGS"
@@ -57685,12 +57763,32 @@ else case e in #(
 esac
 fi
 
-# Check return type:
+# Check return type.  Varargs (used on GNU/Linux) conflict with the
+# empty argument list, so check for that explicitly.
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking return type of ptrace" >&5
 printf %s "checking return type of ptrace... " >&6; }
 if test ${gdb_cv_func_ptrace_ret+y}
 then :
   printf %s "(cached) " >&6
+else case e in #(
+  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+${gdb_ptrace_headers}
+
+int
+main (void)
+{
+
+extern long ptrace(enum __ptrace_request, ...);
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+  gdb_cv_func_ptrace_ret='long'
 else case e in #(
   e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
 /* end confdefs.h.  */
@@ -57718,8 +57816,12 @@ rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext
  ;;
 esac
 fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+esac
+fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $gdb_cv_func_ptrace_ret" >&5
 printf '%s\n' "$gdb_cv_func_ptrace_ret" >&6; }
+
 cat >>confdefs.h <<_ACEOF
 #define PTRACE_TYPE_RET ${gdb_cv_func_ptrace_ret}
 _ACEOF
@@ -57730,6 +57832,25 @@ printf %s "checking types of arguments for ptrace... " >&6; }
 if test ${gdb_cv_func_ptrace_args+y}
 then :
   printf %s "(cached) " >&6
+else case e in #(
+  e) cat confdefs.h - <<_ACEOF >conftest.$ac_ext
+/* end confdefs.h.  */
+
+${gdb_ptrace_headers}
+
+int
+main (void)
+{
+
+extern long ptrace(enum __ptrace_request, ...);
+
+  ;
+  return 0;
+}
+_ACEOF
+if ac_fn_c_try_compile "$LINENO"
+then :
+  gdb_cv_func_ptrace_args='enum __ptrace_request,int,long,long'
 else case e in #(
   e)
 for gdb_arg1 in 'int' 'long'; do
@@ -57788,6 +57909,9 @@ done
  ;;
 esac
 fi
+rm -f core conftest.err conftest.$ac_objext conftest.beam conftest.$ac_ext ;;
+esac
+fi
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $gdb_cv_func_ptrace_args" >&5
 printf '%s\n' "$gdb_cv_func_ptrace_args" >&6; }
 if test "x${gdb_cv_func_ptrace_args}" = "xint,int,long,long"; then
@@ -57798,6 +57922,7 @@ ac_save_IFS=${IFS}; IFS=','
 set dummy `echo "${gdb_cv_func_ptrace_args}" | sed 's/\*/\*/g'`
 IFS=${ac_save_IFS}
 shift
+
 if test "x$3" = "xcaddr_t"; then
   :
 
@@ -57805,7 +57930,14 @@ printf '%s\n' "#define PTRACE_ARG3_IS_CADDR_T 1" >>confdefs.h
 
   fi
 
+
+printf '%s\n' "#define PTRACE_TYPE_ARG1 $1" >>confdefs.h
+
+
 printf '%s\n' "#define PTRACE_TYPE_ARG3 $3" >>confdefs.h
+
+
+printf '%s\n' "#define PTRACE_TYPE_ARG4 $4" >>confdefs.h
 
 if test -n "$5"; then
 

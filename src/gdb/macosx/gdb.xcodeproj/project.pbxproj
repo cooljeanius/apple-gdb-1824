@@ -9934,6 +9934,7 @@
 		A58CC9E830DCFFD9008551EF /* vms-alpha.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "vms-alpha.c"; sourceTree = "<group>"; };
 		A58CC9EA30DD0CE0008551EF /* elf32-nios2.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "elf32-nios2.h"; sourceTree = "<group>"; };
 		A58CC9EB30DD0CE0008551EF /* elf32-nios2.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "elf32-nios2.c"; sourceTree = "<group>"; };
+		A58CC9EE30E02F52008551EF /* arm-xdep.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "arm-xdep.c"; sourceTree = "<group>"; };
 		A590CA052CCB45D3000FEB87 /* .yamllint.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; name = .yamllint.yml; path = ../../../.yamllint.yml; sourceTree = "<group>"; };
 		A59249D41AAFEF1A00050903 /* AUTHORS */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = AUTHORS; sourceTree = "<group>"; };
 		A59249D51AAFEF1A00050903 /* ChangeLog */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = ChangeLog; sourceTree = "<group>"; };
@@ -13163,6 +13164,7 @@
 				2609D2D30E82C409008125DE /* arch-utils.c */,
 				2609D2D40E82C409008125DE /* arch-utils.h */,
 				A5A673C91A589E5400EDD221 /* arm-convert.s */,
+				A58CC9EE30E02F52008551EF /* arm-xdep.c */,
 				A5A673D01A589E9F00EDD221 /* auto-load.c */,
 				A5A673D11A589E9F00EDD221 /* auto-load.h */,
 				2609D2DB0E82C40A008125DE /* auxv.c */,

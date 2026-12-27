@@ -1,4 +1,4 @@
-/* arm-opcode.h
+/* arm-opcode_old.h
    ARM opcode list.
    Copyright (C) 1989, Free Software Foundation, Inc.
 
@@ -17,6 +17,9 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
+
+#ifndef ARM_OPCODE_OLD_H
+#define ARM_OPCODE_OLD_H 1
 
 /* types of instruction (encoded in bits 26 and 27 of the instruction) */
 
@@ -70,56 +73,56 @@ Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.  */
 /* Describes the format of an ARM machine instruction */
 
 struct generic_fmt {
-    unsigned rest	:25;	/* the rest of the instruction */
-    unsigned subtype	:1;	/* used to decide between block and branch */
-    unsigned type	:2;	/* one of TYPE_* */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned int rest	:25;	/* the rest of the instruction */
+    unsigned char subtype :1;	/* used to decide between block and branch */
+    unsigned char type	:2;	/* one of TYPE_* */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 struct arith_fmt {
-    unsigned operand2	:12;	/* #nn or rn or rn shift #m or rn shift rm */
-    unsigned dest	:4;	/* place where the answer goes */
-    unsigned operand1	:4;	/* first operand to instruction */
-    unsigned set	:1;	/* == 1 means set processor flags */
-    unsigned opcode	:4;	/* one of OPCODE_* defined above */
-    unsigned immed	:1;	/* operand2 is an immediate value */
-    unsigned type	:2;	/* == TYPE_ARITHMETIC */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned short operand2 :12; /* #nn or rn or rn shift #m or rn shift rm */
+    unsigned char dest	:4;	/* place where the answer goes */
+    unsigned char operand1 :4;	/* first operand to instruction */
+    unsigned char set	:1;	/* == 1 means set processor flags */
+    unsigned char opcode :4;	/* one of OPCODE_* defined above */
+    unsigned char immed	:1;	/* operand2 is an immediate value */
+    unsigned char type	:2;	/* == TYPE_ARITHMETIC */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 struct ldr_str_fmt {
-    unsigned offset	:12;	/* #nn or rn or rn shift #m */
-    unsigned reg	:4;	/* destination for LDR, source for STR */
-    unsigned base	:4;	/* base register */
-    unsigned is_load	:1;	/* == 1 for LDR */
-    unsigned writeback	:1;	/* == 1 means write back (base+offset) into base */
-    unsigned byte	:1;	/* == 1 means byte access else word */
-    unsigned up		:1;	/* == 1 means add offset else subtract it */
-    unsigned pre_index	:1;	/* == 1 means [a,b] form else [a],b form */
-    unsigned immed	:1;	/* == 0 means immediate offset */
-    unsigned type	:2;	/* == TYPE_LDR_STR */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned short offset :12;	/* #nn or rn or rn shift #m */
+    unsigned char reg	:4;	/* destination for LDR, source for STR */
+    unsigned char base	:4;	/* base register */
+    unsigned char is_load :1;	/* == 1 for LDR */
+    unsigned char writeback :1;	/* == 1 means write back (base+offset) into base */
+    unsigned char byte	:1;	/* == 1 means byte access else word */
+    unsigned char up	:1;	/* == 1 means add offset else subtract it */
+    unsigned char pre_index :1;	/* == 1 means [a,b] form else [a],b form */
+    unsigned char immed	:1;	/* == 0 means immediate offset */
+    unsigned char type	:2;	/* == TYPE_LDR_STR */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 struct block_fmt {
-    unsigned mask	:16;	/* register mask */
-    unsigned base	:4;	/* register used as base of move */
-    unsigned is_load	:1;	/* == 1 for LDM */
-    unsigned writeback	:1;	/* == 1 means update base after move */
-    unsigned set	:1;	/* == 1 means set flags in pc if included in mask */
-    unsigned increment	:1;	/* == 1 means increment base register */
-    unsigned before	:1;	/* == 1 means inc/dec before each move */
-    unsigned is_block	:1;	/* == SUBTYPE_BLOCK */
-    unsigned type	:2;	/* == TYPE_BLOCK_BRANCH */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned short mask	:16;	/* register mask */
+    unsigned char base	:4;	/* register used as base of move */
+    unsigned char is_load :1;	/* == 1 for LDM */
+    unsigned char writeback :1;	/* == 1 means update base after move */
+    unsigned char set	:1;	/* == 1 means set flags in pc if included in mask */
+    unsigned char increment :1;	/* == 1 means increment base register */
+    unsigned char before :1;	/* == 1 means inc/dec before each move */
+    unsigned char is_block :1;	/* == SUBTYPE_BLOCK */
+    unsigned char type	:2;	/* == TYPE_BLOCK_BRANCH */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 struct branch_fmt {
-    unsigned dest	:24;	/* destination of the branch */
-    unsigned link	:1;	/* branch with link (function call) */
-    unsigned is_branch	:1;	/* == SUBTYPE_BRANCH */
-    unsigned type	:2;	/* == TYPE_BLOCK_BRANCH */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned int dest	:24;	/* destination of the branch */
+    unsigned char link	:1;	/* branch with link (function call) */
+    unsigned char is_branch :1;	/* == SUBTYPE_BRANCH */
+    unsigned char type	:2;	/* == TYPE_BLOCK_BRANCH */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 #define ROUND_N		0
@@ -157,27 +160,27 @@ struct branch_fmt {
 #define FLOAT3_POL	12
 
 struct float2_fmt {
-    unsigned operand2	:3;	/* second operand */
-    unsigned immed	:1;	/* == 1 if second operand is a constant */
-    unsigned pad1	:1;	/* == 0 */
-    unsigned rounding	:2;	/* ROUND_* */
-    unsigned is_double	:1;	/* == 1 if precision is double (only if not extended) */
-    unsigned pad2	:4;	/* == 1 */
-    unsigned dest	:3;	/* destination */
-    unsigned is_2_op	:1;	/* == 1 if 2 operand ins */
-    unsigned operand1	:3;	/* first operand (only of is_2_op == 0) */
-    unsigned is_extended :1;	/* == 1 if precision is extended */
-    unsigned opcode	:4;	/* FLOAT2_* or FLOAT3_* depending on is_2_op */
-    unsigned must_be_2	:2;	/* == 2 */
-    unsigned type	:2;	/* == TYPE_SWI */
-    unsigned cond	:4;	/* COND_* */
+    unsigned char operand2 :3;	/* second operand */
+    unsigned char immed	:1;	/* == 1 if second operand is a constant */
+    unsigned char pad1	:1;	/* == 0 */
+    unsigned char rounding :2;	/* ROUND_* */
+    unsigned char is_double :1;	/* == 1 if precision is double (only if not extended) */
+    unsigned char pad2	:4;	/* == 1 */
+    unsigned char dest	:3;	/* destination */
+    unsigned char is_2_op :1;	/* == 1 if 2 operand ins */
+    unsigned char operand1 :3;	/* first operand (only of is_2_op == 0) */
+    unsigned char is_extended :1; /* == 1 if precision is extended */
+    unsigned char opcode :4;	/* FLOAT2_* or FLOAT3_* depending on is_2_op */
+    unsigned char must_be_2 :2;	/* == 2 */
+    unsigned char type	:2;	/* == TYPE_SWI */
+    unsigned char cond	:4;	/* COND_* */
 };
 
 struct swi_fmt {
-    unsigned argument	:24;	/* argument to SWI (syscall number) */
-    unsigned must_be_3	:2;	/* == 3 */
-    unsigned type	:2;	/* == TYPE_SWI */
-    unsigned cond	:4;	/* one of COND_* defined above */
+    unsigned int argument :24;	/* argument to SWI (syscall number) */
+    unsigned char must_be_3 :2;	/* == 3 */
+    unsigned char type	:2;	/* == TYPE_SWI */
+    unsigned char cond	:4;	/* one of COND_* defined above */
 };
 
 union insn_fmt {
@@ -192,7 +195,7 @@ union insn_fmt {
 
 struct opcode {
     unsigned long value, mask;	/* recognise instruction if (op&mask)==value */
-    char *assembler;		/* how to disassemble this instruction */
+    const char *assembler;	/* how to disassemble this instruction */
 };
 
 /* format of the assembler string :
@@ -219,79 +222,81 @@ struct opcode {
 
 static struct opcode opcodes[] = {
     /* ARM instructions */
-    0x00000090, 0x0fe000f0, "mul%20's %12-15r, %16-19r, %0-3r",
-    0x00200090, 0x0fe000f0, "mla%20's %12-15r, %16-19r, %0-3r, %8-11r",
-    0x00000000, 0x0de00000, "and%c%20's %12-15r, %16-19r, %o",
-    0x00200000, 0x0de00000, "eor%c%20's %12-15r, %16-19r, %o",
-    0x00400000, 0x0de00000, "sub%c%20's %12-15r, %16-19r, %o",
-    0x00600000, 0x0de00000, "rsb%c%20's %12-15r, %16-19r, %o",
-    0x00800000, 0x0de00000, "add%c%20's %12-15r, %16-19r, %o",
-    0x00a00000, 0x0de00000, "adc%c%20's %12-15r, %16-19r, %o",
-    0x00c00000, 0x0de00000, "sbc%c%20's %12-15r, %16-19r, %o",
-    0x00e00000, 0x0de00000, "rsc%c%20's %12-15r, %16-19r, %o",
-    0x01000000, 0x0de00000, "tst%c%p %16-19r, %o",
-    0x01200000, 0x0de00000, "teq%c%p %16-19r, %o",
-    0x01400000, 0x0de00000, "cmp%c%p %16-19r, %o",
-    0x01600000, 0x0de00000, "cmn%c%p %16-19r, %o",
-    0x01800000, 0x0de00000, "orr%c%20's %12-15r, %16-19r, %o",
-    0x01a00000, 0x0de00000, "mov%c%20's %12-15r, %o",
-    0x01c00000, 0x0de00000, "bic%c%20's %12-15r, %16-19r, %o",
-    0x01e00000, 0x0de00000, "mvn%c%20's %12-15r, %o",
-    0x04000000, 0x0c100000, "str%c%22'b %12-15r, %a",
-    0x04100000, 0x0c100000, "ldr%c%22'b %12-15r, %a",
-    0x08000000, 0x0e100000, "stm%c%23?id%24?ba %16-19r%22`!, %m",
-    0x08100000, 0x0e100000, "ldm%c%23?id%24?ba %16-19r%22`!, %m%22'^",
-    0x0a000000, 0x0e000000, "b%c%24'l %b",
-    0x0f000000, 0x0f000000, "swi%c %0-23x",
+    { 0x00000090, 0x0fe000f0, "mul%20's %12-15r, %16-19r, %0-3r" },
+    { 0x00200090, 0x0fe000f0, "mla%20's %12-15r, %16-19r, %0-3r, %8-11r" },
+    { 0x00000000, 0x0de00000, "and%c%20's %12-15r, %16-19r, %o" },
+    { 0x00200000, 0x0de00000, "eor%c%20's %12-15r, %16-19r, %o" },
+    { 0x00400000, 0x0de00000, "sub%c%20's %12-15r, %16-19r, %o" },
+    { 0x00600000, 0x0de00000, "rsb%c%20's %12-15r, %16-19r, %o" },
+    { 0x00800000, 0x0de00000, "add%c%20's %12-15r, %16-19r, %o" },
+    { 0x00a00000, 0x0de00000, "adc%c%20's %12-15r, %16-19r, %o" },
+    { 0x00c00000, 0x0de00000, "sbc%c%20's %12-15r, %16-19r, %o" },
+    { 0x00e00000, 0x0de00000, "rsc%c%20's %12-15r, %16-19r, %o" },
+    { 0x01000000, 0x0de00000, "tst%c%p %16-19r, %o" },
+    { 0x01200000, 0x0de00000, "teq%c%p %16-19r, %o" },
+    { 0x01400000, 0x0de00000, "cmp%c%p %16-19r, %o" },
+    { 0x01600000, 0x0de00000, "cmn%c%p %16-19r, %o" },
+    { 0x01800000, 0x0de00000, "orr%c%20's %12-15r, %16-19r, %o" },
+    { 0x01a00000, 0x0de00000, "mov%c%20's %12-15r, %o" },
+    { 0x01c00000, 0x0de00000, "bic%c%20's %12-15r, %16-19r, %o" },
+    { 0x01e00000, 0x0de00000, "mvn%c%20's %12-15r, %o" },
+    { 0x04000000, 0x0c100000, "str%c%22'b %12-15r, %a" },
+    { 0x04100000, 0x0c100000, "ldr%c%22'b %12-15r, %a" },
+    { 0x08000000, 0x0e100000, "stm%c%23?id%24?ba %16-19r%22`!, %m" },
+    { 0x08100000, 0x0e100000, "ldm%c%23?id%24?ba %16-19r%22`!, %m%22'^" },
+    { 0x0a000000, 0x0e000000, "b%c%24'l %b" },
+    { 0x0f000000, 0x0f000000, "swi%c %0-23x" },
     /* Floating point coprocessor instructions */
-    0x0e000100, 0x0ff08f10, "adf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e100100, 0x0ff08f10, "muf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e200100, 0x0ff08f10, "suf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e300100, 0x0ff08f10, "rsf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e400100, 0x0ff08f10, "dvf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e500100, 0x0ff08f10, "rdf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e600100, 0x0ff08f10, "pow%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e700100, 0x0ff08f10, "rpw%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e800100, 0x0ff08f10, "rmf%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e900100, 0x0ff08f10, "fml%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0ea00100, 0x0ff08f10, "fdv%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0eb00100, 0x0ff08f10, "frd%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0ec00100, 0x0ff08f10, "pol%c%P%R %12-14f, %16-18f, %0-3f",
-    0x0e008100, 0x0ff08f10, "mvf%c%P%R %12-14f, %0-3f",
-    0x0e108100, 0x0ff08f10, "mnf%c%P%R %12-14f, %0-3f",
-    0x0e208100, 0x0ff08f10, "abs%c%P%R %12-14f, %0-3f",
-    0x0e308100, 0x0ff08f10, "rnd%c%P%R %12-14f, %0-3f",
-    0x0e408100, 0x0ff08f10, "sqt%c%P%R %12-14f, %0-3f",
-    0x0e508100, 0x0ff08f10, "log%c%P%R %12-14f, %0-3f",
-    0x0e608100, 0x0ff08f10, "lgn%c%P%R %12-14f, %0-3f",
-    0x0e708100, 0x0ff08f10, "exp%c%P%R %12-14f, %0-3f",
-    0x0e808100, 0x0ff08f10, "sin%c%P%R %12-14f, %0-3f",
-    0x0e908100, 0x0ff08f10, "cos%c%P%R %12-14f, %0-3f",
-    0x0ea08100, 0x0ff08f10, "tan%c%P%R %12-14f, %0-3f",
-    0x0eb08100, 0x0ff08f10, "asn%c%P%R %12-14f, %0-3f",
-    0x0ec08100, 0x0ff08f10, "acs%c%P%R %12-14f, %0-3f",
-    0x0ed08100, 0x0ff08f10, "atn%c%P%R %12-14f, %0-3f",
-    0x0e000110, 0x0ff00f1f, "flt%c%P%R %16-18f, %12-15r",
-    0x0e100110, 0x0fff0f98, "fix%c%R %12-15r, %0-2f",
-    0x0e200110, 0x0fff0fff, "wfs%c %12-15r",
-    0x0e300110, 0x0fff0fff, "rfs%c %12-15r",
-    0x0e400110, 0x0fff0fff, "wfc%c %12-15r",
-    0x0e500110, 0x0fff0fff, "rfc%c %12-15r",
-    0x0e90f110, 0x0ff8fff0, "cmf%c %16-18f, %0-3f",
-    0x0eb0f110, 0x0ff8fff0, "cnf%c %16-18f, %0-3f",
-    0x0ed0f110, 0x0ff8fff0, "cmfe%c %16-18f, %0-3f",
-    0x0ef0f110, 0x0ff8fff0, "cnfe%c %16-18f, %0-3f",
-    0x0c000100, 0x0e100f00, "stf%c%Q %12-14f, %A",
-    0x0c100100, 0x0e100f00, "ldf%c%Q %12-14f, %A",
+    { 0x0e000100, 0x0ff08f10, "adf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e100100, 0x0ff08f10, "muf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e200100, 0x0ff08f10, "suf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e300100, 0x0ff08f10, "rsf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e400100, 0x0ff08f10, "dvf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e500100, 0x0ff08f10, "rdf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e600100, 0x0ff08f10, "pow%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e700100, 0x0ff08f10, "rpw%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e800100, 0x0ff08f10, "rmf%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e900100, 0x0ff08f10, "fml%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0ea00100, 0x0ff08f10, "fdv%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0eb00100, 0x0ff08f10, "frd%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0ec00100, 0x0ff08f10, "pol%c%P%R %12-14f, %16-18f, %0-3f" },
+    { 0x0e008100, 0x0ff08f10, "mvf%c%P%R %12-14f, %0-3f" },
+    { 0x0e108100, 0x0ff08f10, "mnf%c%P%R %12-14f, %0-3f" },
+    { 0x0e208100, 0x0ff08f10, "abs%c%P%R %12-14f, %0-3f" },
+    { 0x0e308100, 0x0ff08f10, "rnd%c%P%R %12-14f, %0-3f" },
+    { 0x0e408100, 0x0ff08f10, "sqt%c%P%R %12-14f, %0-3f" },
+    { 0x0e508100, 0x0ff08f10, "log%c%P%R %12-14f, %0-3f" },
+    { 0x0e608100, 0x0ff08f10, "lgn%c%P%R %12-14f, %0-3f" },
+    { 0x0e708100, 0x0ff08f10, "exp%c%P%R %12-14f, %0-3f" },
+    { 0x0e808100, 0x0ff08f10, "sin%c%P%R %12-14f, %0-3f" },
+    { 0x0e908100, 0x0ff08f10, "cos%c%P%R %12-14f, %0-3f" },
+    { 0x0ea08100, 0x0ff08f10, "tan%c%P%R %12-14f, %0-3f" },
+    { 0x0eb08100, 0x0ff08f10, "asn%c%P%R %12-14f, %0-3f" },
+    { 0x0ec08100, 0x0ff08f10, "acs%c%P%R %12-14f, %0-3f" },
+    { 0x0ed08100, 0x0ff08f10, "atn%c%P%R %12-14f, %0-3f" },
+    { 0x0e000110, 0x0ff00f1f, "flt%c%P%R %16-18f, %12-15r" },
+    { 0x0e100110, 0x0fff0f98, "fix%c%R %12-15r, %0-2f" },
+    { 0x0e200110, 0x0fff0fff, "wfs%c %12-15r" },
+    { 0x0e300110, 0x0fff0fff, "rfs%c %12-15r" },
+    { 0x0e400110, 0x0fff0fff, "wfc%c %12-15r" },
+    { 0x0e500110, 0x0fff0fff, "rfc%c %12-15r" },
+    { 0x0e90f110, 0x0ff8fff0, "cmf%c %16-18f, %0-3f" },
+    { 0x0eb0f110, 0x0ff8fff0, "cnf%c %16-18f, %0-3f" },
+    { 0x0ed0f110, 0x0ff8fff0, "cmfe%c %16-18f, %0-3f" },
+    { 0x0ef0f110, 0x0ff8fff0, "cnfe%c %16-18f, %0-3f" },
+    { 0x0c000100, 0x0e100f00, "stf%c%Q %12-14f, %A" },
+    { 0x0c100100, 0x0e100f00, "ldf%c%Q %12-14f, %A" },
     /* Generic coprocessor instructions */
-    0x0e000000, 0x0f000010, "cdp%c %8-11d, %20-23d, cr%12-15d, cr%16-19d, cr%0-3d, {%5-7d}",
-    0x0e000010, 0x0f100010, "mrc%c %8-11d, %21-23d, %12-15r, cr%16-19d, cr%0-3d, {%5-7d}",
-    0x0e100010, 0x0f100010, "mcr%c %8-11d, %21-23d, %12-15r, cr%16-19d, cr%0-3d, {%5-7d}",
-    0x0c000000, 0x0e100000, "stc%c%22`l %8-11d, cr%12-15d, %A",
-    0x0c100000, 0x0e100000, "ldc%c%22`l %8-11d, cr%12-15d, %A",
+    { 0x0e000000, 0x0f000010, "cdp%c %8-11d, %20-23d, cr%12-15d, cr%16-19d, cr%0-3d, {%5-7d}" },
+    { 0x0e000010, 0x0f100010, "mrc%c %8-11d, %21-23d, %12-15r, cr%16-19d, cr%0-3d, {%5-7d}" },
+    { 0x0e100010, 0x0f100010, "mcr%c %8-11d, %21-23d, %12-15r, cr%16-19d, cr%0-3d, {%5-7d}" },
+    { 0x0c000000, 0x0e100000, "stc%c%22`l %8-11d, cr%12-15d, %A" },
+    { 0x0c100000, 0x0e100000, "ldc%c%22`l %8-11d, cr%12-15d, %A" },
     /* the rest */
-    0x00000000, 0x00000000, "undefined instruction %0-31x",
+    { 0x00000000, 0x00000000, "undefined instruction %0-31x" },
 };
-#define N_OPCODES	(sizeof opcodes / sizeof opcodes[0])
+#define N_OPCODES	(sizeof(opcodes) / sizeof(opcodes[0]))
+
+#endif /* !ARM_OPCODE_OLD_H */
 
 /* EOF */

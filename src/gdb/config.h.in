@@ -1640,8 +1640,20 @@
 /* Define to 1 if 'gs_base' is a member of 'struct user_regs_struct'. */
 #undef HAVE_STRUCT_USER_REGS_STRUCT_GS_BASE
 
+/* Define to 1 if 'u_ar0' is a member of 'struct user'. */
+#undef HAVE_STRUCT_USER_U_AR0
+
+/* Define to 1 if 'u_dsize' is a member of 'struct user'. */
+#undef HAVE_STRUCT_USER_U_DSIZE
+
+/* Define to 1 if 'u_fp_regs' is a member of 'struct user'. */
+#undef HAVE_STRUCT_USER_U_FP_REGS
+
 /* Define to 1 if 'u_sa' is a member of 'struct user'. */
 #undef HAVE_STRUCT_USER_U_SA
+
+/* Define to 1 if 'u_ssize' is a member of 'struct user'. */
+#undef HAVE_STRUCT_USER_U_SSIZE
 
 /* Define to 1 if your 'struct stat' has 'st_blocks'. Deprecated, use
    'HAVE_STRUCT_STAT_ST_BLOCKS' instead. */
@@ -2040,8 +2052,14 @@
    strcmp() at preproccessing time. */
 #undef PTRACE_ARG3_IS_CADDR_T
 
+/* Define to the type of arg 1 for ptrace. */
+#undef PTRACE_TYPE_ARG1
+
 /* Define to the type of arg 3 for ptrace. */
 #undef PTRACE_TYPE_ARG3
+
+/* Define to the type of arg 4 for ptrace. */
+#undef PTRACE_TYPE_ARG4
 
 /* Define to the type of arg 5 for ptrace. */
 #undef PTRACE_TYPE_ARG5
