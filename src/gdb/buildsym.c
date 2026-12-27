@@ -616,8 +616,9 @@ make_blockvector(struct objfile *objfile)
       BLOCKVECTOR_BLOCK (blockvector, --i) = next->block;
     }
 
-#if 0				/* Now we make the links in the
-				   obstack, so don't free them.  */
+  /* Now we make the links in the obstack, so ifdef out the code to free
+   * them: */
+#ifdef LINKS_NOT_MADE_IN_OBSTACK
   /* Now free the links of the list, and empty the list.  */
 
   for (next = pending_blocks; next; next = next1)
@@ -625,7 +626,7 @@ make_blockvector(struct objfile *objfile)
       next1 = next->next;
       xfree (next);
     }
-#endif /* 0 */
+#endif /* LINKS_NOT_MADE_IN_OBSTACK */
   pending_blocks = NULL;
 
   /* APPLE LOCAL begin sort objfile blocks */
@@ -639,8 +640,8 @@ make_blockvector(struct objfile *objfile)
     }
   /* APPLE LOCAL end sort objfile blocks */
 
-#if 1				/* FIXME, shut this off after a while
-				   to speed up symbol reading.  */
+  /* FIXME: shut this off after a while to speed up symbol reading: */
+#ifndef SPEED_UP_SYMBOL_READING
   /* Some compilers output blocks in the wrong order, but we depend on
      their being in the right order so we can binary search. Check the
      order and moan about it.  FIXME.  */
@@ -661,7 +662,7 @@ make_blockvector(struct objfile *objfile)
 	  /* APPLE LOCAL end address ranges  */
 	}
     }
-#endif /* 1 */
+#endif /* !SPEED_UP_SYMBOL_READING */
 
   return (blockvector);
 }

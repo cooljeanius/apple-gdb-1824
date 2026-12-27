@@ -473,8 +473,8 @@ exec_file_command(const char *args, int from_tty)
 static void
 file_command(const char *arg, int from_tty)
 {
-  /* FIXME, if we lose on reading the symbol file, we should revert
-     the exec file, but that's rough.  */
+  /* FIXME: if we lose on reading the symbol file, we should revert the exec
+   * file, but that is rough.  */
   exec_file_command(arg, from_tty);
   symbol_file_command(arg, from_tty);
   if (deprecated_file_changed_hook)

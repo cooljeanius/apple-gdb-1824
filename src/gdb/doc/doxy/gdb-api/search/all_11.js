@@ -14,7 +14,7 @@ var searchData=
   ['sect_5fa_5fi_5ft_11',['sect_a_i_t',['../defs_8h.html#a31af9b0ecccd55ba1c563722253cda78',1,'defs.h']]],
   ['seek_5fcur_12',['SEEK_CUR',['../defs_8h.html#a4c8d0b76b470ba65a43ca46a88320f39',1,'defs.h']]],
   ['seek_5fset_13',['SEEK_SET',['../defs_8h.html#a0d112bae8fd35be772185b6ec6bcbe64',1,'defs.h']]],
-  ['selected_5fframe_5flevel_5fchanged_5fhook_14',['selected_frame_level_changed_hook',['../defs_8h.html#a79f2d2517525d594d2309140255457e0',1,'defs.h']]],
+  ['selected_5fframe_5flevel_5fchanged_5fhook_14',['selected_frame_level_changed_hook',['../defs_8h.html#aa1fae969603ab39ab325baecadc7df7b',1,'defs.h']]],
   ['set_5fbatch_5fflag_5fand_5fmake_5fcleanup_5frestore_5fpage_5finfo_15',['set_batch_flag_and_make_cleanup_restore_page_info',['../utils_8h.html#a900e4f9d9911a96f0618884af9db5537',1,'utils.h']]],
   ['set_5fdemangling_5fstyle_16',['set_demangling_style',['../defs_8h.html#a34bed1b757a98a0275b4c2eb4a3f118b',1,'defs.h']]],
   ['set_5ffield_5fphysaddr_17',['SET_FIELD_PHYSADDR',['../gdbtypes_8h.html#abfca93c839612d7131d642cf3d72af4a',1,'gdbtypes.h']]],
@@ -38,10 +38,10 @@ var searchData=
   ['source_5ffull_5fpath_5fof_35',['source_full_path_of',['../defs_8h.html#a7347de8831a76b0540df794ecbb2b462',1,'defs.h']]],
   ['source_5fpath_36',['source_path',['../defs_8h.html#a7185b9daf1af3b15efc4d777cc2986b4',1,'defs.h']]],
   ['spinlock_5fsubsystem_37',['SPINLOCK_SUBSYSTEM',['../defs_8h.html#ad92c21dffc9e390b5a8f1854a57a7d0b',1,'defs.h']]],
-  ['stack_5fchanged_5fhook_38',['stack_changed_hook',['../defs_8h.html#ad0fc3af33fbc486ce1615bba1598f58f',1,'defs.h']]],
+  ['stack_5fchanged_5fhook_38',['stack_changed_hook',['../defs_8h.html#a3547a9f3649854ff24428ab2f4903470',1,'defs.h']]],
   ['start_5ftimer_39',['start_timer',['../defs_8h.html#aa9076cbc24ed1df995aa2a3055d2cf5a',1,'defs.h']]],
   ['state_5factive_40',['STATE_ACTIVE',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021a5f1f347a14f3373f19eb61973636f1a6',1,'defs.h']]],
-  ['state_5fchange_5fhook_41',['state_change_hook',['../defs_8h.html#aad8eb9792b11566a1c416a86fa57fe20',1,'defs.h']]],
+  ['state_5fchange_5fhook_41',['state_change_hook',['../defs_8h.html#acfcabf9494808af2b79babca397959c9',1,'defs.h']]],
   ['state_5finferior_5fexited_42',['STATE_INFERIOR_EXITED',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021a25b06ca8db73fc4937698186f346ae67',1,'defs.h']]],
   ['state_5finferior_5floaded_43',['STATE_INFERIOR_LOADED',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021a929c8d414a40ae90259afa18bfee4a53',1,'defs.h']]],
   ['state_5finferior_5flogically_5frunning_44',['STATE_INFERIOR_LOGICALLY_RUNNING',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021a343378c639ccea508cc412579cbe453e',1,'defs.h']]],
@@ -51,7 +51,7 @@ var searchData=
   ['stderr_5ffileno_48',['STDERR_FILENO',['../defs_8h.html#ae2fe1725bb5e9823d089c46b9ed5266e',1,'defs.h']]],
   ['stdin_5ffileno_49',['STDIN_FILENO',['../defs_8h.html#afcf80a6d91178952d107ad00b165752b',1,'defs.h']]],
   ['stdout_5ffileno_50',['STDOUT_FILENO',['../defs_8h.html#abd165ee6474b5b75bf075842fff13a04',1,'defs.h']]],
-  ['stepping_5fcommand_5fhook_51',['stepping_command_hook',['../defs_8h.html#a36fbbfd882fc1afd4f686dcb2c11988f',1,'defs.h']]],
+  ['stepping_5fcommand_5fhook_51',['stepping_command_hook',['../defs_8h.html#a10496486951893d10141543ff728f956',1,'defs.h']]],
   ['store_5fsigned_5finteger_52',['store_signed_integer',['../defs_8h.html#ac9890946b3c6c668c83cad5c5e5cbc2e',1,'defs.h']]],
   ['store_5fsigned_5finteger_5fwith_5fbyte_5forder_53',['store_signed_integer_with_byte_order',['../defs_8h.html#a73e61a0275ccaad268d416056983a875',1,'defs.h']]],
   ['store_5ftyped_5faddress_54',['store_typed_address',['../defs_8h.html#a7fe848c17caf3145c8e31c96218c0573',1,'defs.h']]],
@@ -73,3 +73,4 @@ var searchData=
   ['symbol_5ffile_5fcommand_70',['symbol_file_command',['../defs_8h.html#abec1e0d4ca7935e6aec5962b6b5b938a',1,'defs.h']]],
   ['symbol_5fhash_5fnext_71',['SYMBOL_HASH_NEXT',['../minsyms_8h.html#a6f48f5fa335c55df6d85a7a39cf03bd2',1,'minsyms.h']]]
 ];
+

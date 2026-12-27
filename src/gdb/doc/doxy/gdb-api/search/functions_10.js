@@ -39,3 +39,4 @@ var searchData=
   ['substitute_5fpath_5fcomponent_36',['substitute_path_component',['../utils_8h.html#aca176459be06c2d1894fb477a0490003',1,'utils.h']]],
   ['symbol_5ffile_5fcommand_37',['symbol_file_command',['../defs_8h.html#abec1e0d4ca7935e6aec5962b6b5b938a',1,'defs.h']]]
 ];
+

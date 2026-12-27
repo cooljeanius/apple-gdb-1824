@@ -704,7 +704,7 @@ variable:	name_not_typename
 			      register int i;
 			      register char *arg = copy_name ($1.stoken);
 
-				/* FIXME, this search is linear!  At least
+				/* FIXME: this search is linear!  At least
 				   optimize the strcmp with a 1-char cmp... */
 			      for (i = 0; i < misc_function_count; i++)
 				if (!strcmp (misc_function_vector[i].name, arg))

@@ -13,3 +13,4 @@ var searchData=
   ['boolean_5fconversion_5fbadness_10',['BOOLEAN_CONVERSION_BADNESS',['../gdbtypes_8h.html#a7ecdab483862264afe94ef630bf32df5',1,'gdbtypes.h']]],
   ['buf_5flen_5fmax_5ffor_5fsnprintf_11',['BUF_LEN_MAX_FOR_SNPRINTF',['../defs_8h.html#adaed74329ba6385b0ef9d015e1e7aebe',1,'defs.h']]]
 ];
+

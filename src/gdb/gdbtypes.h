@@ -1089,7 +1089,7 @@ struct builtin_type
      (*) () can server as a generic function pointer.  */
   struct type *builtin_func_ptr;
 
-  /* * `function returning pointer to function (returning void)' type.
+  /* * 'function returning pointer to function (returning void)' type.
      The final void return type is not significant for it.  */
 
   struct type *builtin_func_func;

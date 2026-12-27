@@ -9344,8 +9344,8 @@ delete_breakpoint (struct breakpoint *bpt)
     xfree (bpt->bp_objfile_name);
   /* APPLE LOCAL end radar 5273932  */
 
-  /* Be sure no bpstat's are pointing at it after it's been freed.  */
-  /* FIXME, how can we find all bpstat's?
+  /* Be sure no bpstat's are pointing at it after it has been freed.  */
+  /* FIXME: how can we find all bpstat's?
      We just check stop_bpstat for now.  */
   for (bs = stop_bpstat; bs; bs = bs->next)
     if (bs->breakpoint_at == bpt)
@@ -9362,18 +9362,21 @@ delete_breakpoint (struct breakpoint *bpt)
   xfree(bpt);
 }
 
+/* */
 static void
 do_delete_breakpoint_cleanup(void *b)
 {
   delete_breakpoint((struct breakpoint *)b);
 }
 
+/* */
 struct cleanup *
 make_cleanup_delete_breakpoint(struct breakpoint *b)
 {
   return make_cleanup(do_delete_breakpoint_cleanup, b);
 }
 
+/* */
 struct cleanup *
 make_exec_cleanup_delete_breakpoint(struct breakpoint *b)
 {

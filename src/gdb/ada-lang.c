@@ -7182,9 +7182,10 @@ ada_enum_name(const char *name)
     }
 }
 
+/* */
 static struct value *
-evaluate_subexp (struct type *expect_type, struct expression *exp, int *pos,
-                 enum noside noside)
+evaluate_subexp(struct type *expect_type, struct expression *exp, int *pos,
+		enum noside noside)
 {
   return (*exp->language_defn->la_exp_desc->evaluate_exp)
     (expect_type, exp, pos, noside);

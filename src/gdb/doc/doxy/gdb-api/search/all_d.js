@@ -10,6 +10,7 @@ var searchData=
   ['openp_7',['openp',['../defs_8h.html#af5e33214f8a70988be03b18383d6bae8',1,'defs.h']]],
   ['opf_5fsearch_5fin_5fpath_8',['OPF_SEARCH_IN_PATH',['../defs_8h.html#a127eb06f9722fb25875390cbcfbaec08',1,'defs.h']]],
   ['opf_5ftry_5fcwd_5ffirst_9',['OPF_TRY_CWD_FIRST',['../defs_8h.html#acfe2ebd7990c064286b8551ae1fd042f',1,'defs.h']]],
-  ['output_5fradix_10',['output_radix',['../defs_8h.html#a1efd2935e349f6a83574a8befd072dac',1,'defs.h']]],
+  ['output_5fradix_10',['output_radix',['../defs_8h.html#ad891e232cd00ca5dddcaa215e791f36d',1,'defs.h']]],
   ['overload_5fdebug_11',['overload_debug',['../gdbtypes_8h.html#a18041d479bde00928d32b6852b23bc5c',1,'gdbtypes.h']]]
 ];
+

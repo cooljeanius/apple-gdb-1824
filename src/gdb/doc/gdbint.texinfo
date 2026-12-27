@@ -2252,7 +2252,7 @@ is normally faster to define @code{CRLF_SOURCE_FILES} when possible.
 
 @item L_SET
 This macro is used as the argument to @code{lseek} (or, most commonly,
-@code{bfd_seek}).  FIXME, should be replaced by SEEK_SET instead,
+@code{bfd_seek}).  FIXME: should be replaced by SEEK_SET instead,
 which is the POSIX equivalent.
 
 @item NORETURN
@@ -4945,7 +4945,8 @@ The current list of warning flags includes:
 Since @value{GDBN} coding standard requires all functions to be declared
 using a prototype, the flag has the side effect of ensuring that
 prototyped functions are always visible without resorting to
-@samp{-Wstrict-prototypes}.
+@samp{-Wstrict-prototypes}. Only enabled when compiling @value{GDBN} as
+plain C.
 
 @item -Wreturn-type
 Such code often appears to work except on instruction set architectures
@@ -4955,7 +4956,8 @@ that use register windows.
 Normally this would be part of @option{-Wall}, but we do not use that here.
 
 @item -Waddress
-Likewise.
+Likewise. Note that this one is a bit noisier with clang, so it is not
+turned on when using clang.
 
 @item -Wbool-compare
 Likewise.
@@ -4964,7 +4966,8 @@ Likewise.
 Likewise.
 
 @item -Wmain
-Likewise.
+Likewise. Only explicity enabled when compiling @value{GDBN} as plain C,
+as it is already implicitly enabled by default in C++.
 
 @item -Wmissing-braces
 Likewise.
@@ -4977,7 +4980,7 @@ Likewise.
 
 @item -Warray-bounds
 Likewise, but only at @option{-O2} and up, or when @option{-ftree-vrp} is
-active.
+active. Set to level 2 when compiling as plain C.
 
 @item -Wattributes
 Usually on by default, but specify it manually anyways.
@@ -5016,8 +5019,8 @@ Since @value{GDBN} uses the @code{format printf} attribute on all
 @code{printf} like functions these check not just @code{printf} calls
 but also calls to functions such as @code{fprintf_unfiltered}.
 
-@item -Wno-format-security
-This subset of format checks is left out because it is annoying.
+@item -Wformat-security
+Only enabled on Apple hosts.
 
 @item -Wparentheses
 This warning includes uses of the assignment operator within an
@@ -5033,8 +5036,10 @@ Likewise (pedantic).
 Slightly stricter than the default @option{-Wnormalized=nfc}.
 
 @item -Wc++-compat
-In case upstream GDB transitions to C++ some day, which it seems to be
-doing...
+Upstream GDB has transitioned to being written in C++. Instead of doing
+likewise here, we are only going to aim as far as that intermediate stage
+of the transition where GDB was compilable as both plain C and C++, and
+this flag helps maintain compatibility between the two of them.
 
 @item -Wjump-misses-init
 Part of the previous, but it makes sense to specify it separately, as well.
@@ -5046,7 +5051,8 @@ In case we start using a precompiled header.
 Pointer arithmetic can be tricky.
 
 @item -Wpointer-sign
-Another flag normally enabled by @option{-Wall}.
+Another flag normally enabled by @option{-Wall}. Only enabled when compiling
+as plain C.
 
 @item -Wuninitialized
 This flag is only used with optimization, and allows the use of
@@ -5077,12 +5083,15 @@ This one can often be ignored.
 
 @item -Wunused-macros
 This one goes hand-in-hand with the following @option{-Wundef} flag.
+Currently disabled.
 
 @item -Wunused-result
 This warning ensures that return values of function calls get checked.
 
 @item -Wundef
-Makes sure the proper configure checks have been run.
+Makes sure the proper configure checks have been run. Currently disabled,
+since it triggers in headers outside of our control, but maybe it might be
+worth adding back some day.
 
 @item -Wmissing-include-dirs
 Makes sure the build system is functioning properly.
@@ -5098,10 +5107,10 @@ Likewise (extra).
 Likewise (extra).
 
 @item -Wmissing-parameter-type
-Likewise (extra).
+Likewise (extra). Only enabled when compiling as plain C.
 
 @item -Woverride-init
-Likewise (extra).
+Likewise (extra). Only enabled when compiling as plain C.
 
 @item -Wsign-compare
 Likewise, except the @option{-Wextra} would be @option{-Wall} in C++.
@@ -5125,13 +5134,15 @@ this option.
 See the notes for why we use @option{-Wformat-nonliteral}.
 
 @item -Wmissing-noreturn
-A reminder to use @code{ATTRIBUTE_NORETURN} when applicable.
+A reminder to use @code{ATTRIBUTE_NORETURN} when applicable. Only enabled
+with optimization.
 
 @item -Wold-style-declaration
-For tranisitioning away from pre-ANSI code.
+For tranisitioning away from pre-ANSI code. Only enabled when compiling as
+plain C.
 
 @item -Wold-style-definition
-Likewise.
+Likewise. Only enabled when compiling as plain C.
 
 @item -Wlong-long
 Only for platforms that are missing this type.
@@ -5148,7 +5159,8 @@ regular doubles is non-standard).
 I like to use it anyways though, because I am kind of pedantic.
 
 @item -Wfloat-conversion
-Goes with the previous 2 options.
+Goes with the previous 2 options. Currently disabled due to triggering in
+headers outside of our control.
 
 @item -Wmost
 This is an Apple-specific subset of @option{-Wall}.
@@ -5174,11 +5186,16 @@ It is usually on by default, but we manually specify it anyways.
 A subset of @option{-Wconversion} that makes sense for 64-bit platforms.
 
 @item -Winvalid-memory-model
-FIXME: This option is undocumented.
+For use with atomics. Usually enabled by default, but specify it manually
+anyways.
 
 @item -Wno-deprecated-declarations
 I marked too many things as deprecated, so explicitly disable warnings
 about them until we can get things under control.
+
+@item Others
+New compiler warnings are added faster than I can document them here;
+check commentary in @file{configure.ac} for more info.
 
 @end table
 
@@ -5201,6 +5218,9 @@ when and where their benefits can be demonstrated.}
 @cindex source code formatting
 The standard GNU recommendations for formatting must be followed
 strictly if you intend to contribute your changes back upstream to the FSF.
+However, some of the GNU style guidelines annoy me, so I ignore them and
+impose my own style instead. The style documented here is primarily the
+pre-existing GNU recommendations.
 
 A function declaration should not have its name in column zero.  A
 function definition should have its name in column zero.

@@ -38,6 +38,6 @@
 # define NUM_REGS 18
 #endif /* !NUM_REGS && 0 */
 
-/* FIXME, should do GET_LONGJMP_TARGET for newlib. */
+/* FIXME: should do GET_LONGJMP_TARGET for newlib. */
 
 /* EOF */

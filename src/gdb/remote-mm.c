@@ -581,7 +581,7 @@ mm_resume (ptid_t ptid, int step, enum target_signal sig)
 
 /***************************************************************** REMOTE_WAIT
 ** Wait until the remote machine stops, then return,
-   storing status in STATUS just as `wait' would.  */
+   storing status in STATUS just as `wait` would.  */
 
 static ptid_t
 mm_wait(ptid_t ptid, struct target_waitstatus *status,

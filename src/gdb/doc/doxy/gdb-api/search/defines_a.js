@@ -7,3 +7,4 @@ var searchData=
   ['min_4',['min',['../defs_8h.html#ac6afabdc09a49a433ee19d8a9486056d',1,'defs.h']]],
   ['min_5fof_5ftype_5',['MIN_OF_TYPE',['../gdbtypes_8h.html#a02fb3f38e311b3d9a42e1c6bdc7b6e24',1,'gdbtypes.h']]]
 ];
+

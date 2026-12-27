@@ -20,3 +20,4 @@ var searchData=
   ['restore_5ffinal_5fcleanups_17',['restore_final_cleanups',['../defs_8h.html#a82e82b06f0cfb862708799d81f704deb',1,'defs.h']]],
   ['restore_5fmy_5fcleanups_18',['restore_my_cleanups',['../defs_8h.html#a188137e870bd0d309795d4a6210210c8',1,'defs.h']]]
 ];
+

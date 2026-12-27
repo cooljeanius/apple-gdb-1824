@@ -8,3 +8,4 @@ var searchData=
   ['deprecated_5fstreqn_5',['DEPRECATED_STREQN',['../defs_8h.html#a23d66fc18dc6ca9f029d06d7c427c55d',1,'defs.h']]],
   ['dirname_5fseparator_6',['DIRNAME_SEPARATOR',['../defs_8h.html#a9c2bdd1e6da5ec0a7ec4c1df21966d45',1,'defs.h']]]
 ];
+

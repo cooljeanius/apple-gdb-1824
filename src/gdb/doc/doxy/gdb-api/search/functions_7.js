@@ -5,3 +5,4 @@ var searchData=
   ['hex_5fstring_2',['hex_string',['../defs_8h.html#ae0443a76a4316e9571811e07daf54daa',1,'defs.h']]],
   ['hex_5fstring_5fcustom_3',['hex_string_custom',['../defs_8h.html#a1b1bf81a0015e5804fe57f1892566635',1,'defs.h']]]
 ];
+

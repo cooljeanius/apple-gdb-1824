@@ -2087,7 +2087,7 @@ ch_lex(void)
 	    yylval.ssym.stoken.ptr = NULL;
 	    yylval.ssym.stoken.length = 0;
 	    yylval.ssym.sym = sym;
-	    yylval.ssym.is_a_field_of_this = 0;	/* FIXME, C++'ism */
+	    yylval.ssym.is_a_field_of_this = 0;	/* FIXME: C++-ism */
 	    switch (SYMBOL_CLASS (sym))
 	      {
 	      case LOC_BLOCK:

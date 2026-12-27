@@ -587,7 +587,7 @@ extern void sparc_print_extra_frame_info (struct frame_info *);
  *   I understand everything in this picture except what the space
  * between fp - 0xe0 and fp - 0x140 is used for.  Oh, and I do NOT
  * understand why there is a large chunk of CALL_DUMMY that never gets
- * executed (its function is superceeded by PUSH_DUMMY_FRAME; they
+ * executed (its function is superseded by PUSH_DUMMY_FRAME; they
  * are designed to do the same thing).
  *
  *   PUSH_DUMMY_FRAME saves the registers above sp' and pushes the
@@ -752,7 +752,7 @@ extern void sparc_print_register_hook (int regno);
    we are going to proceed the child, or read its registers.
    The hook CLEAR_DEFERRED_STORES is called when we want to throw
    away the inferior process, e.g. when it dies or we kill it.
-   FIXME, this does not handle remote debugging cleanly.  */
+   FIXME: this does not handle remote debugging cleanly.  */
 
 extern int deferred_stores;
 #define	DO_DEFERRED_STORES	\

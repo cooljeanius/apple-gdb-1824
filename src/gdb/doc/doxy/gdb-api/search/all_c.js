@@ -20,3 +20,4 @@ var searchData=
   ['null_5fcleanup_17',['null_cleanup',['../defs_8h.html#a9b183262ba85a750a7de6079f771cbd0',1,'defs.h']]],
   ['null_5ftype_18',['NULL_TYPE',['../gdbtypes_8h.html#a27a1fcb44e6a426c50b3a854ba584b78',1,'gdbtypes.h']]]
 ];
+

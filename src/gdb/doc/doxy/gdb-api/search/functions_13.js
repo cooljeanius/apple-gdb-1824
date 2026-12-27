@@ -13,3 +13,4 @@ var searchData=
   ['vprintf_5funfiltered_10',['vprintf_unfiltered',['../defs_8h.html#a06de3c05fccef3c21abe3a13fd81accc',1,'vprintf_unfiltered(const char *, va_list) ATTR_FORMAT(printf:&#160;defs.h'],['../utils_8h.html#a1023c341eba8ade0167737ec1e5567b0',1,'vprintf_unfiltered(const char *, va_list) ATTRIBUTE_PRINTF(1:&#160;utils.h']]],
   ['vwarning_11',['vwarning',['../defs_8h.html#ab37f40eb41a416f5a66f300c8ebf43f7',1,'vwarning(const char *, va_list args) ATTR_FORMAT(printf:&#160;defs.h'],['../utils_8h.html#acd2f4fe5daaaf112116e1326c92a4f2f',1,'vwarning(const char *, va_list args) ATTRIBUTE_PRINTF(1:&#160;utils.h']]]
 ];
+

@@ -16,8 +16,8 @@ var searchData=
   ['command_5fcontrol_5ftype_13',['command_control_type',['../defs_8h.html#acd2d66ca4b77ba7ac2fbfc6149bf1cdd',1,'defs.h']]],
   ['command_5fline_14',['command_line',['../structcommand__line.html',1,'']]],
   ['command_5fline_5finput_15',['command_line_input',['../defs_8h.html#abca3346a78358c904da7b8d51f7a8e68',1,'defs.h']]],
-  ['command_5fline_5finput_5fhook_16',['command_line_input_hook',['../defs_8h.html#adf049fc60f7f4a1cf1d6c27f7b6fae28',1,'defs.h']]],
-  ['command_5floop_5fhook_17',['command_loop_hook',['../defs_8h.html#aa947a6a5e21a03e0d8cc3f0dd6753cb2',1,'defs.h']]],
+  ['command_5fline_5finput_5fhook_16',['command_line_input_hook',['../defs_8h.html#afc394140ea627455f0d8a46593072992',1,'defs.h']]],
+  ['command_5floop_5fhook_17',['command_loop_hook',['../defs_8h.html#a8bb2ea5da36f3eca01f5d63212cfb78e',1,'defs.h']]],
   ['commands_5fcontrol_18',['commands_control',['../defs_8h.html#acd2d66ca4b77ba7ac2fbfc6149bf1cdda13bdf2cba3850dd512df9080267fcd1e',1,'defs.h']]],
   ['compare_5fbadness_19',['compare_badness',['../gdbtypes_8h.html#ae14bdb367a6df398b47dc376500204f9',1,'gdbtypes.h']]],
   ['compare_5fpositive_5fints_20',['compare_positive_ints',['../utils_8h.html#a00f163b156a7016aea4a27a9d76cc484',1,'utils.h']]],
@@ -25,8 +25,8 @@ var searchData=
   ['continuation_22',['continuation',['../structcontinuation.html',1,'']]],
   ['continuation_5farg_23',['continuation_arg',['../structcontinuation__arg.html',1,'']]],
   ['continuation_5fdata_24',['continuation_data',['../unioncontinuation__arg_1_1continuation__data.html',1,'continuation_arg']]],
-  ['continuation_5fhook_25',['continuation_hook',['../structcontinuation.html#a488792bfa20caa48bc4cc0bca165c389',1,'continuation']]],
-  ['continue_5fcommand_5fhook_26',['continue_command_hook',['../defs_8h.html#aec76e25961e20172f62f151c3058289a',1,'defs.h']]],
+  ['continuation_5fhook_25',['continuation_hook',['../structcontinuation.html#ad4a6be7d0ceb5f13cc603111262cce73',1,'continuation']]],
+  ['continue_5fcommand_5fhook_26',['continue_command_hook',['../defs_8h.html#ab008051693f114add96fc3d23c8e4d6e',1,'defs.h']]],
   ['continue_5fcontrol_27',['continue_control',['../defs_8h.html#acd2d66ca4b77ba7ac2fbfc6149bf1cddab0329c8d1185d012736d2193bf40f65c',1,'defs.h']]],
   ['control_5ftype_28',['control_type',['../structcommand__line.html#ab4945ad7bd82e7ece55e463c3a52155f',1,'command_line']]],
   ['core_5faddr_29',['CORE_ADDR',['../defs_8h.html#aba5d0eb4e938c80ae1112a4439aaf71a',1,'defs.h']]],
@@ -47,3 +47,4 @@ var searchData=
   ['create_5fstring_5ftype_44',['create_string_type',['../gdbtypes_8h.html#a821e70690ccf752fc506e0f37212b1c2',1,'gdbtypes.h']]],
   ['current_5fdirectory_45',['current_directory',['../defs_8h.html#a6dd03da55f1ccd4375343b3a93aaf421',1,'defs.h']]]
 ];
+

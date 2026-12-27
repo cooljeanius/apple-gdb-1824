@@ -51,7 +51,7 @@
 #undef	FRAME_CHAIN_VALID
 #define FRAME_CHAIN_VALID(chain, thisframe) nonnull_frame_chain_valid (chain, thisframe)
 
-/* FIXME, Longjmp information stolen from Sun-3 config.  Dunno if right. */
+/* FIXME: Longjmp information stolen from Sun-3 config.  Dunno if right. */
 /* Offsets (in target ints) into jmp_buf.  Not defined by Sun, but at least
    documented in a comment in <machine/setjmp.h>! */
 

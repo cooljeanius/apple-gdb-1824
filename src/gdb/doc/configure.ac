@@ -13,7 +13,7 @@ m4_ifdef([ACX_PKGVERSION],[
 ACX_PKGVERSION([GDBDOC])dnl
   ## make sure it is defined:
 if test "x${PKGVERSION}" != "x"; then
-  test -n "${PKGVERSION}"
+  test -n "${PKGVERSION}" && export PKGVERSION
   AC_DEFINE_UNQUOTED([PKGVERSION],["${PKGVERSION}"],
                      [Additional package description])dnl
   ## 2...
@@ -27,7 +27,7 @@ AC_SUBST([PKGVERSION])dnl
 m4_ifdef([ACX_BUGURL],[
 ACX_BUGURL([http://www.gnu.org/software/gdb/bugs/])
 if test "x${REPORT_BUGS_TO}" != "x"; then
-  test -n "${REPORT_BUGS_TO}"
+  test -n "${REPORT_BUGS_TO}" && export REPORT_BUGS_TO
   AC_DEFINE_UNQUOTED([REPORT_BUGS_TO],["${REPORT_BUGS_TO}"],
                      [Bug reporting address])dnl
   ## 2...
@@ -74,7 +74,7 @@ AC_PROG_FGREP
 AC_PROG_INSTALL
 AC_PROG_LN_S
 if test "x${ac_cv_prog_make_make_set}" = "x"; then
-  test -z "${ac_cv_prog_make_make_set}"
+  test -z "${ac_cv_prog_make_make_set}" || unset ac_cv_prog_make_make_set
   AC_PROG_MAKE_SET
 fi
 AC_PROG_MKDIR_P
@@ -154,5 +154,6 @@ AM_MISSING_PROG([DOXYGEN],[doxygen])dnl
 AM_MISSING_PROG([INSTALL_INFO],[install-info])dnl
 
 # Output:
-AC_CONFIG_FILES([Makefile])dnl
+AC_CONFIG_FILES([Makefile Doxyfile-base Doxyfile-gdb-api Doxyfile-gdb-xref \
+                 Doxyfile-gdbserver])dnl
 AC_OUTPUT

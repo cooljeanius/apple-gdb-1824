@@ -23,3 +23,4 @@ var searchData=
   ['lookup_5ftypename_20',['lookup_typename',['../gdbtypes_8h.html#a11f2b1a8b16c802ae367cc26031b5093',1,'gdbtypes.h']]],
   ['lookup_5funsigned_5ftypename_21',['lookup_unsigned_typename',['../gdbtypes_8h.html#a1f33c0ee8467c6ed211c342ecf1ff2d6',1,'gdbtypes.h']]]
 ];
+

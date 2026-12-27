@@ -1780,8 +1780,8 @@ extern int (*deprecated_ui_load_progress_hook)(const char *section,
 extern int use_windows;
 
 /* Symbolic definitions of filename-related things.  */
-/* FIXME, this doesn't work very well if host and executable
-   filesystems conventions are different.  */
+/* FIXME: this works poorly if host and executable filesystems conventions are
+ * different.  */
 
 #ifdef __MSDOS__
 # define CANT_FORK

@@ -12,3 +12,4 @@ var searchData=
   ['state_5finferior_5fstopped_9',['STATE_INFERIOR_STOPPED',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021ae225667fd25dce6fa8acbcb32f87f9d9',1,'defs.h']]],
   ['state_5fnot_5factive_10',['STATE_NOT_ACTIVE',['../defs_8h.html#aa1caee6566e8b48479581fbc35243021abdf5a95714f345a80628accdbdb2f88e',1,'defs.h']]]
 ];
+

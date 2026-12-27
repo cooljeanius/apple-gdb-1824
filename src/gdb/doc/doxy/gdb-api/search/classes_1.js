@@ -7,3 +7,4 @@ var searchData=
   ['continuation_5fdata_4',['continuation_data',['../unioncontinuation__arg_1_1continuation__data.html',1,'continuation_arg']]],
   ['cplus_5fstruct_5ftype_5',['cplus_struct_type',['../structcplus__struct__type.html',1,'']]]
 ];
+

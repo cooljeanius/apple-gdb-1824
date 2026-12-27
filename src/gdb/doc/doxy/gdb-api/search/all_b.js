@@ -46,7 +46,7 @@ var searchData=
   ['malloc_5fsubsystem_43',['MALLOC_SUBSYSTEM',['../defs_8h.html#a0d8ca37e55123f41eadc2f706c4219f5',1,'defs.h']]],
   ['max_44',['max',['../defs_8h.html#affe776513b24d84b39af8ab0930fef7f',1,'defs.h']]],
   ['max_5fof_5ftype_45',['MAX_OF_TYPE',['../gdbtypes_8h.html#abf965ad8fdde14f081f1bdbb0c95ddd1',1,'gdbtypes.h']]],
-  ['max_5fregister_5fsize_46',['MAX_REGISTER_SIZE',['../defs_8h.html#a06fc87d81c62e9abb8790b6e5713c55ba4f3d67bb99ae292178850a8930ab8252',1,'defs.h']]],
+  ['max_5fregister_5fsize_46',['MAX_REGISTER_SIZE',['../defs_8h.html#a65102bbf9ae3bc6237764ecc7110ef03a4f3d67bb99ae292178850a8930ab8252',1,'defs.h']]],
   ['mergepid_47',['MERGEPID',['../defs_8h.html#ab0919e825a27c6dccbb4a0130ce17b23',1,'defs.h']]],
   ['min_48',['min',['../defs_8h.html#ac6afabdc09a49a433ee19d8a9486056d',1,'defs.h']]],
   ['min_5fof_5ftype_49',['MIN_OF_TYPE',['../gdbtypes_8h.html#a02fb3f38e311b3d9a42e1c6bdc7b6e24',1,'gdbtypes.h']]],
@@ -62,3 +62,4 @@ var searchData=
   ['msymbols_5fsort_59',['msymbols_sort',['../minsyms_8h.html#a6f3e97509bf34c7b99b75c505d50bad1',1,'minsyms.h']]],
   ['myread_60',['myread',['../defs_8h.html#ae7b0e95b7b7f25e2dcb72e4e0d267604',1,'myread(int, char *, int):&#160;defs.h'],['../utils_8h.html#ae7b0e95b7b7f25e2dcb72e4e0d267604',1,'myread(int, char *, int):&#160;utils.h']]]
 ];
+

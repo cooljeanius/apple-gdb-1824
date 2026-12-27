@@ -7,8 +7,9 @@ var searchData=
   ['pointer_4',['pointer',['../unioncontinuation__arg_1_1continuation__data.html#a96dfede69ac6e350d388dc9286c009ef',1,'continuation_arg::continuation_data']]],
   ['pointer_5ftype_5',['pointer_type',['../structtype.html#a7c74f95fc408f02013d4a5e812b71395',1,'type']]],
   ['primary_5fbase_6',['primary_base',['../structruntime__info.html#a5915e2e10ac9febc8dfad862569d7548',1,'runtime_info']]],
-  ['print_5fframe_5fmore_5finfo_5fhook_7',['print_frame_more_info_hook',['../defs_8h.html#a3e32d4dfe30a2ddb628ffee4ec2f6813',1,'defs.h']]],
-  ['print_5fsource_5flines_5fhook_8',['print_source_lines_hook',['../defs_8h.html#a55142369e484393ac23421b71fa7f727',1,'defs.h']]],
+  ['print_5fframe_5fmore_5finfo_5fhook_7',['print_frame_more_info_hook',['../defs_8h.html#a3dadd82413a47c7ed9bcfb8bf37d37f5',1,'defs.h']]],
+  ['print_5fsource_5flines_5fhook_8',['print_source_lines_hook',['../defs_8h.html#a6ea2543a0c099c5f52f400afe461590f',1,'defs.h']]],
   ['private_5ffield_5fbits_9',['private_field_bits',['../structcplus__struct__type.html#ab95367d9c1ceb96667db236ebc6c4daf',1,'cplus_struct_type']]],
   ['protected_5ffield_5fbits_10',['protected_field_bits',['../structcplus__struct__type.html#adab69e927951ec7ee98e9a8171a196df',1,'cplus_struct_type']]]
 ];
+

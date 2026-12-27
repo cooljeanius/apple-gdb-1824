@@ -105,7 +105,7 @@ CORE_ADDR a29k_skip_prologue ();
 /* Initializer for an array of names of registers.
    There should be NUM_REGS strings in this initializer.
 
-   FIXME, add floating point registers and support here.
+   FIXME: add floating point registers and support here.
 
    Also note that this list does not attempt to deal with kernel
    debugging (in which the first 32 registers are gr64-gr95).  */
@@ -316,7 +316,7 @@ extern use_struct_convention_fn a29k_use_struct_convention;
   }
 /* *INDENT-OFF* */
 /* The a29k user's guide documents well what the stacks look like.
-   But what is NOT so clear there is how this interracts with the
+   But what is NOT so clear there is how this interacts with the
    symbols, or with GDB.
    In the following saved_msp, saved memory stack pointer (which functions
    as a memory frame pointer), means either

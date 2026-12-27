@@ -1,12 +1,15 @@
 /* pyramid.opcode.h -- gdb initial attempt. */
 
+#ifndef PYR_OPCODE_OLD_H
+#define PYR_OPCODE_OLD_H 1
+
 /* pyramid opcode table: wot to do with this
    particular opcode */
 
 struct pyr_datum
 {
   char              nargs;
-  char *            args;	/* how to compile said opcode */
+  const char *      args;	/* how to compile said opcode */
   unsigned long     mask;	/* Bit vector: which operand modes are valid
 				   for this opcode */
   unsigned char     code;	/* op-code (always 6(?) bits */
@@ -14,7 +17,7 @@ struct pyr_datum
 
 typedef struct pyr_insn_format {
     unsigned int mode :4;
-    unsigned int operator :8;
+    unsigned int pyr_operator :8;
     unsigned int index_scale :2;
     unsigned int index_reg :6;
     unsigned int operand_1 :6;
@@ -88,7 +91,7 @@ typedef struct pyr_insn_format {
 
 struct pyr_opcode		/* pyr opcode text */
 {
-  char *            name;	/* opcode name: lowercase string  [key]  */
+  const char *      name;	/* opcode name: lowercase string  [key]  */
   struct pyr_datum  datum;	/* rest of opcode table          [datum] */
 };
 
@@ -285,5 +288,7 @@ struct pyr_opcode pyr_opcodes[] =
   {"lamst",	{ 2, "", UNKNOWN,		0x00} },
   {"tio",	{ 2, "", UNKNOWN,		0x00} },
 #endif /* 0 */
+
+#endif /* !PYR_OPCODE_OLD_H */
 
 /* EOF */

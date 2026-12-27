@@ -3725,14 +3725,14 @@ read_struct_type(const char **pp, struct type *type, enum type_code type_code,
   fi.fnlist = NULL;
 
   /* When describing struct/union/class types in stabs, G++ always drops
-     all qualifications from the name.  So if you've got:
+     all qualifications from the name.  So if you have got:
        struct A { ... struct B { ... }; ... };
      then G++ will emit stabs for `struct A::B' that call it simply
-     `struct B'.  Obviously, if you've got a real top-level definition for
+     `struct B'.  Obviously, if you have got a real top-level definition for
      `struct B', or other nested definitions, this is going to cause
      problems.
 
-     Obviously, GDB can't fix this by itself, but it can at least avoid
+     Obviously, GDB cannot fix this by itself, but it can at least avoid
      scribbling on existing structure type objects when new definitions
      appear.  */
   if (! (TYPE_CODE (type) == TYPE_CODE_UNDEF

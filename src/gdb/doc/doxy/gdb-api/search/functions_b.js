@@ -6,3 +6,4 @@ var searchData=
   ['nquery_3',['nquery',['../defs_8h.html#a96316f318ff5d17edd6f718559b4d2a4',1,'nquery(const char *,...) ATTR_FORMAT(printf:&#160;defs.h'],['../utils_8h.html#a57c00cb5c29ded802aca5b3b9e014dd3',1,'nquery(const char *,...) ATTRIBUTE_PRINTF(1:&#160;utils.h']]],
   ['null_5fcleanup_4',['null_cleanup',['../defs_8h.html#a9b183262ba85a750a7de6079f771cbd0',1,'defs.h']]]
 ];
+

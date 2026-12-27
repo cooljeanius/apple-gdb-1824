@@ -20,3 +20,4 @@ var searchData=
   ['create_5fset_5ftype_17',['create_set_type',['../gdbtypes_8h.html#aeaa82bf98c6199e5a724447dff59c260',1,'gdbtypes.h']]],
   ['create_5fstring_5ftype_18',['create_string_type',['../gdbtypes_8h.html#a821e70690ccf752fc506e0f37212b1c2',1,'gdbtypes.h']]]
 ];
+

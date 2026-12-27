@@ -3984,7 +3984,7 @@ printf '%s\n' "no, using $LN_S" >&6; }
 fi
 
 if test "x${ac_cv_prog_make_make_set}" = "x"; then
-  test -z "${ac_cv_prog_make_make_set}"
+  test -z "${ac_cv_prog_make_make_set}" || unset ac_cv_prog_make_make_set
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether ${MAKE-make} sets \$(MAKE)" >&5
 printf %s "checking whether ${MAKE-make} sets \$(MAKE)... " >&6; }
 set x ${MAKE-make}
@@ -4237,7 +4237,7 @@ DOXYGEN=${DOXYGEN-"${am_missing_run}doxygen"}
 INSTALL_INFO=${INSTALL_INFO-"${am_missing_run}install-info"}
 
 # Output:
-ac_config_files="$ac_config_files Makefile"
+ac_config_files="$ac_config_files Makefile Doxyfile-base Doxyfile-gdb-api Doxyfile-gdb-xref Doxyfile-gdbserver"
 cat >confcache <<\_ACEOF
 # This file is a shell script that caches the results of configure
 # tests run on this system so they can be shared between configure
@@ -4910,6 +4910,10 @@ for ac_config_target in $ac_config_targets
 do
   case $ac_config_target in
     "Makefile") CONFIG_FILES="$CONFIG_FILES Makefile" ;;
+    "Doxyfile-base") CONFIG_FILES="$CONFIG_FILES Doxyfile-base" ;;
+    "Doxyfile-gdb-api") CONFIG_FILES="$CONFIG_FILES Doxyfile-gdb-api" ;;
+    "Doxyfile-gdb-xref") CONFIG_FILES="$CONFIG_FILES Doxyfile-gdb-xref" ;;
+    "Doxyfile-gdbserver") CONFIG_FILES="$CONFIG_FILES Doxyfile-gdbserver" ;;
 
   *) as_fn_error $? "invalid argument: '$ac_config_target'" "$LINENO" 5;;
   esac

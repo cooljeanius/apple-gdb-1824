@@ -30,10 +30,10 @@ var searchData=
   ['print_5faddress_27',['print_address',['../defs_8h.html#a1c30f05ee5f4eba0bebf17535172cc17',1,'defs.h']]],
   ['print_5faddress_5fsymbolic_28',['print_address_symbolic',['../defs_8h.html#a7402fbbe8fffefc0a6a7928bb0e69a8a',1,'defs.h']]],
   ['print_5fcore_5faddress_29',['print_core_address',['../utils_8h.html#a308657e7d95ec9e6770b5193796d8baa',1,'utils.h']]],
-  ['print_5fframe_5fmore_5finfo_5fhook_30',['print_frame_more_info_hook',['../defs_8h.html#a3e32d4dfe30a2ddb628ffee4ec2f6813',1,'defs.h']]],
+  ['print_5fframe_5fmore_5finfo_5fhook_30',['print_frame_more_info_hook',['../defs_8h.html#a3dadd82413a47c7ed9bcfb8bf37d37f5',1,'defs.h']]],
   ['print_5fprompt_31',['print_prompt',['../defs_8h.html#aef924c3fc395643d3a42c785b2de067f',1,'defs.h']]],
   ['print_5fscalar_5fformatted_32',['print_scalar_formatted',['../gdbtypes_8h.html#a516f44d98fe1aaaef76208a04bc1e7df',1,'gdbtypes.h']]],
-  ['print_5fsource_5flines_5fhook_33',['print_source_lines_hook',['../defs_8h.html#a55142369e484393ac23421b71fa7f727',1,'defs.h']]],
+  ['print_5fsource_5flines_5fhook_33',['print_source_lines_hook',['../defs_8h.html#a6ea2543a0c099c5f52f400afe461590f',1,'defs.h']]],
   ['print_5fspaces_34',['print_spaces',['../defs_8h.html#a34b821222d6fd852c3ffa97dd136acd4',1,'print_spaces(int, struct ui_file *):&#160;defs.h'],['../utils_8h.html#a34b821222d6fd852c3ffa97dd136acd4',1,'print_spaces(int, struct ui_file *):&#160;utils.h']]],
   ['print_5fspaces_5ffiltered_35',['print_spaces_filtered',['../defs_8h.html#a7239ec9cca49f00e3e2178187223b1c3',1,'print_spaces_filtered(int, struct ui_file *):&#160;defs.h'],['../utils_8h.html#a7239ec9cca49f00e3e2178187223b1c3',1,'print_spaces_filtered(int, struct ui_file *):&#160;utils.h']]],
   ['print_5fsys_5ferrmsg_36',['print_sys_errmsg',['../defs_8h.html#a6b42cd8deef21b4b976fc64730c66a05',1,'print_sys_errmsg(const char *, int):&#160;defs.h'],['../utils_8h.html#a6b42cd8deef21b4b976fc64730c66a05',1,'print_sys_errmsg(const char *, int):&#160;utils.h']]],
@@ -54,3 +54,4 @@ var searchData=
   ['puts_5funfiltered_51',['puts_unfiltered',['../defs_8h.html#ad21f240ca627f352346f3770bcaa767f',1,'puts_unfiltered(const char *):&#160;defs.h'],['../utils_8h.html#ad21f240ca627f352346f3770bcaa767f',1,'puts_unfiltered(const char *):&#160;utils.h']]],
   ['puuid_52',['puuid',['../defs_8h.html#ad20964dc1f7638ed23baf2935f186658',1,'defs.h']]]
 ];
+

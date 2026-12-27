@@ -4,3 +4,4 @@ var searchData=
   ['xmalloc_1',['XMALLOC',['../defs_8h.html#ab6751cea794fc22fa3696fe15df3139b',1,'defs.h']]],
   ['xzalloc_2',['XZALLOC',['../defs_8h.html#ab004b072c2eba9eb35ffb7b86a72b8c0',1,'defs.h']]]
 ];
+

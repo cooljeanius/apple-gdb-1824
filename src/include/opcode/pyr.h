@@ -16,7 +16,10 @@
    along with this program; if not, write to the Free Software
    Foundation, Inc., 51 Franklin Street - Fifth Floor,
    Boston, MA 02110-1301, USA.  */
-   
+
+#ifndef OPCODE_PYR_H
+#define OPCODE_PYR_H 1
+
 /* pyramid opcode table: wot to do with this
    particular opcode */
 
@@ -32,7 +35,7 @@ struct pyr_datum
 typedef struct pyr_insn_format
 {
     unsigned int mode :4;
-    unsigned int operator :8;
+    unsigned int pyr_operator :8;
     unsigned int index_scale :2;
     unsigned int index_reg :6;
     unsigned int operand_1 :6;
@@ -302,4 +305,6 @@ struct pyr_opcode pyr_opcodes[] =
   {"ivect",	{ 2, "", UNKNOWN,		0x00} }, /* I vector? */
   {"lamst",	{ 2, "", UNKNOWN,		0x00} },
   {"tio",	{ 2, "", UNKNOWN,		0x00} },
-#endif
+#endif /* 0 */
+
+#endif /* !OPCODE_PYR_H */

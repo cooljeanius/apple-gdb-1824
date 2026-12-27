@@ -9,3 +9,4 @@ var searchData=
   ['ninstantiations_6',['ninstantiations',['../structcplus__struct__type.html#a6d815045d02f4fde6e7ca40eea40e650',1,'cplus_struct_type']]],
   ['ntemplate_5fargs_7',['ntemplate_args',['../structcplus__struct__type.html#a07eaeaeeeab0620da7608543dcf22f35',1,'cplus_struct_type']]]
 ];
+

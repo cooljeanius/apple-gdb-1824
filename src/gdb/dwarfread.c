@@ -320,8 +320,8 @@ static char *lnbase;		/* Base pointer to line section */
    pass the appropriate section number to end_symtab).  */
 static CORE_ADDR baseaddr;	/* Add to each symbol value */
 
-/* The section offsets used in the current psymtab or symtab.  FIXME,
-   only used to pass one value (baseaddr) at the moment.  */
+/* The section offsets used in the current psymtab or symtab.
+ * FIXME: only used to pass one value (baseaddr) at the moment.  */
 static struct section_offsets *base_section_offsets;
 
 /* We put a pointer to this structure in the read_symtab_private field
