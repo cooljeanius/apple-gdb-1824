@@ -82,34 +82,38 @@ function initMenu(relPath,treeview) {
 
   // Helper to create the menu tree structure
   function makeTree(data,relPath,topLevel=false) {
-    let result='';
+    const container = topLevel ? document.createDocumentFragment() : document.createElement('ul');
     if ('children' in data) {
-      if (!topLevel) {
-        result+='<ul>';
-      }
       for (let i in data.children) {
         let url;
-        const link = data.children[i].url;
+        const child = data.children[i];
+        const link = child.url;
         if (link.substring(0,1)=='^') {
           url = link.substring(1);
         } else {
           url = relPath+link;
         }
-        result+='<li><a href="'+url+'">'+
-                                data.children[i].text+'</a>'+
-                                makeTree(data.children[i],relPath)+'</li>';
-      }
-      if (!topLevel) {
-        result+='</ul>';
+
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.setAttribute('href', url);
+        a.textContent = child.text;
+        li.appendChild(a);
+
+        const childTree = makeTree(child, relPath);
+        if (childTree) {
+          li.appendChild(childTree);
+        }
+        container.appendChild(li);
       }
     }
-    return result;
+    return container;
   }
 
   const mainNav = document.getElementById('main-nav');
   if (mainNav && mainNav.children.length > 0) {
     const firstChild = mainNav.children[0];
-    firstChild.insertAdjacentHTML('afterbegin', makeTree(menudata, relPath, true));
+    firstChild.prepend(makeTree(menudata, relPath, true));
   }
 
   const searchBoxPos2 = document.getElementById('searchBoxPos2');
