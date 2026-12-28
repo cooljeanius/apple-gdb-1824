@@ -82,17 +82,26 @@ function initMenu(relPath,treeview) {
 
   function sanitizeMenuUrl(url) {
     const value = String(url || '').trim();
+    if (!value) return '#';
 
-    // Allow common relative URL forms used by generated docs.
-    if (/^(?:[./?#]|[^a-zA-Z][^:]*)/.test(value)) {
-      return value;
-    }
+    // Reject control characters that can be used to obfuscate schemes.
+    if (/[\u0000-\u001F\u007F]/.test(value)) return '#';
 
-    // Allow only safe absolute protocols.
     try {
       const parsed = new URL(value, window.location.origin);
+
+      // Allow only safe protocols.
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return value;
+        // Keep relative links relative to preserve generated-doc behavior.
+        if (parsed.origin === window.location.origin) {
+          return parsed.pathname + parsed.search + parsed.hash;
+        }
+        return parsed.href;
+      }
+
+      // Allow about:blank as a harmless special case.
+      if (parsed.protocol === 'about:' && parsed.href === 'about:blank') {
+        return parsed.href;
       }
     } catch (e) {
       // Ignore parsing errors and fall through to safe fallback.
