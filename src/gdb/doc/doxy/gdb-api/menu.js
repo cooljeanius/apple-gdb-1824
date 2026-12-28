@@ -80,12 +80,19 @@ function initMenu(relPath,treeview) {
     }, duration);
   }
 
-  function sanitizeMenuUrl(url) {
+  function sanitizeMenuUrl(url, allowedBasePath) {
     const value = String(url || '').trim();
     if (!value) return '#';
 
     // Reject control characters that can be used to obfuscate schemes.
     if (/[\u0000-\u001F\u007F]/.test(value)) return '#';
+
+    const basePath = (() => {
+      const p = String(allowedBasePath || '/').trim();
+      if (!p) return '/';
+      if (p[0] !== '/') return '/' + p;
+      return p;
+    })();
 
     try {
       const parsed = new URL(value, window.location.origin);
@@ -94,7 +101,11 @@ function initMenu(relPath,treeview) {
       if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
         // Keep relative links relative to preserve generated-doc behavior.
         if (parsed.origin === window.location.origin) {
-          return parsed.pathname + parsed.search + parsed.hash;
+          // Restrict same-origin links to the configured documentation base path.
+          if (parsed.pathname === basePath || parsed.pathname.startsWith(basePath.endsWith('/') ? basePath : (basePath + '/'))) {
+            return parsed.pathname + parsed.search + parsed.hash;
+          }
+          return '#';
         }
         return parsed.href;
       }
@@ -126,7 +137,7 @@ function initMenu(relPath,treeview) {
 
         const li = document.createElement('li');
         const a = document.createElement('a');
-        a.setAttribute('href', sanitizeMenuUrl(url));
+        a.setAttribute('href', sanitizeMenuUrl(url, relPath));
         a.textContent = child.text;
         li.appendChild(a);
 
