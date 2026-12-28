@@ -80,36 +80,70 @@ function initMenu(relPath,treeview) {
     }, duration);
   }
 
+  function sanitizeMenuUrl(url) {
+    const value = String(url || '').trim();
+    if (!value) return '#';
+
+    // Reject control characters that can be used to obfuscate schemes.
+    if (/[\u0000-\u001F\u007F]/.test(value)) return '#';
+
+    try {
+      const parsed = new URL(value, window.location.origin);
+
+      // Allow only safe protocols.
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        // Keep relative links relative to preserve generated-doc behavior.
+        if (parsed.origin === window.location.origin) {
+          return parsed.pathname + parsed.search + parsed.hash;
+        }
+        return parsed.href;
+      }
+
+      // Allow about:blank as a harmless special case.
+      if (parsed.protocol === 'about:' && parsed.href === 'about:blank') {
+        return parsed.href;
+      }
+    } catch (e) {
+      // Ignore parsing errors and fall through to safe fallback.
+    }
+
+    return '#';
+  }
+
   // Helper to create the menu tree structure
   function makeTree(data,relPath,topLevel=false) {
-    let result='';
+    const container = topLevel ? document.createDocumentFragment() : document.createElement('ul');
     if ('children' in data) {
-      if (!topLevel) {
-        result+='<ul>';
-      }
       for (let i in data.children) {
         let url;
-        const link = data.children[i].url;
+        const child = data.children[i];
+        const link = child.url;
         if (link.substring(0,1)=='^') {
           url = link.substring(1);
         } else {
           url = relPath+link;
         }
-        result+='<li><a href="'+url+'">'+
-                                data.children[i].text+'</a>'+
-                                makeTree(data.children[i],relPath)+'</li>';
-      }
-      if (!topLevel) {
-        result+='</ul>';
+
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.setAttribute('href', sanitizeMenuUrl(url));
+        a.textContent = child.text;
+        li.appendChild(a);
+
+        const childTree = makeTree(child, relPath);
+        if (childTree) {
+          li.appendChild(childTree);
+        }
+        container.appendChild(li);
       }
     }
-    return result;
+    return container;
   }
 
   const mainNav = document.getElementById('main-nav');
   if (mainNav && mainNav.children.length > 0) {
     const firstChild = mainNav.children[0];
-    firstChild.insertAdjacentHTML('afterbegin', makeTree(menudata, relPath, true));
+    firstChild.prepend(makeTree(menudata, relPath, true));
   }
 
   const searchBoxPos2 = document.getElementById('searchBoxPos2');
