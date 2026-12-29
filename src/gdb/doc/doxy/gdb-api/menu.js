@@ -31,6 +31,11 @@ function initMenu(relPath,treeview) {
   const ARROW_STEP = 5;    // 5 pixel when hovering arrow up/down
   const ARROW_POLL_INTERVAL = 20; // 20ms per arrow up/down check
   const MOBILE_WIDTH = 768; // switch point for mobile/desktop mode
+  const trustedBasePath = (() => {
+    const pathname = window.location.pathname || '/';
+    const idx = pathname.lastIndexOf('/');
+    return idx >= 0 ? pathname.substring(0, idx + 1) : '/';
+  })();
 
   // Helper function for slideDown animation
   function slideDown(element, duration, callback) {
@@ -137,7 +142,7 @@ function initMenu(relPath,treeview) {
 
         const li = document.createElement('li');
         const a = document.createElement('a');
-        a.setAttribute('href', sanitizeMenuUrl(url, relPath));
+        a.setAttribute('href', sanitizeMenuUrl(url, trustedBasePath));
         a.textContent = child.text;
         li.appendChild(a);
 
