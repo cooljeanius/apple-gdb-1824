@@ -31,6 +31,11 @@ function initMenu(relPath,treeview) {
   const ARROW_STEP = 5;    // 5 pixel when hovering arrow up/down
   const ARROW_POLL_INTERVAL = 20; // 20ms per arrow up/down check
   const MOBILE_WIDTH = 768; // switch point for mobile/desktop mode
+  const trustedBasePath = (() => {
+    const pathname = window.location.pathname || '/';
+    const idx = pathname.lastIndexOf('/');
+    return idx >= 0 ? pathname.substring(0, idx + 1) : '/';
+  })();
 
   // Helper function for slideDown animation
   function slideDown(element, duration, callback) {
@@ -80,29 +85,32 @@ function initMenu(relPath,treeview) {
     }, duration);
   }
 
-  function sanitizeMenuUrl(url) {
+  function sanitizeMenuUrl(url, allowedBasePath) {
     const value = String(url || '').trim();
     if (!value) return '#';
 
     // Reject control characters that can be used to obfuscate schemes.
     if (/[\u0000-\u001F\u007F]/.test(value)) return '#';
 
+    // Reject explicit schemes (for example javascript:, data:, http:, https:)
+    // and protocol-relative URLs. Menu links are expected to be local doc paths.
+    if (/^[^\/?#]*:/.test(value) || value.startsWith('//')) return '#';
+
+    const basePath = (() => {
+      const p = String(allowedBasePath || '/').trim();
+      if (!p) return '/';
+      const normalized = p[0] !== '/' ? ('/' + p) : p;
+      return normalized.endsWith('/') ? normalized : (normalized + '/');
+    })();
+
     try {
       const parsed = new URL(value, window.location.origin);
 
-      // Allow only safe protocols.
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        // Keep relative links relative to preserve generated-doc behavior.
-        if (parsed.origin === window.location.origin) {
-          return parsed.pathname + parsed.search + parsed.hash;
-        }
-        return parsed.href;
-      }
+      // Keep only same-origin links and confine them to the trusted doc base path.
+      if (parsed.origin !== window.location.origin) return '#';
+      if (!(parsed.pathname === basePath.slice(0, -1) || parsed.pathname.startsWith(basePath))) return '#';
 
-      // Allow about:blank as a harmless special case.
-      if (parsed.protocol === 'about:' && parsed.href === 'about:blank') {
-        return parsed.href;
-      }
+      return parsed.pathname + parsed.search + parsed.hash;
     } catch (e) {
       // Ignore parsing errors and fall through to safe fallback.
     }
@@ -126,7 +134,7 @@ function initMenu(relPath,treeview) {
 
         const li = document.createElement('li');
         const a = document.createElement('a');
-        a.setAttribute('href', sanitizeMenuUrl(url));
+        a.setAttribute('href', sanitizeMenuUrl(url, trustedBasePath));
         a.textContent = child.text;
         li.appendChild(a);
 
