@@ -931,7 +931,7 @@
 /* 1 if... yeah. */
 #undef HAVE_LTO_ODR_TYPE_MERGING
 
-/* Define if <sys/procfs.h> has lwpid_t. */
+/* Define to 1 if the system has the type 'lwpid_t'. */
 #undef HAVE_LWPID_T
 
 /* Define to 1 if you have the <machine/reg.h> header file. */
@@ -1214,8 +1214,14 @@
 /* Define if <sys/procfs.h> has psaddr_t. */
 #undef HAVE_PSADDR_T
 
+/* Define to 1 if you have the <pstat64.h> header file. */
+#undef HAVE_PSTAT64_H
+
 /* Define if <sys/procfs.h> has pstatus_t. */
 #undef HAVE_PSTATUS_T
+
+/* Define to 1 if you have the <pstat.h> header file. */
+#undef HAVE_PSTAT_H
 
 /* Define to 1 if you have the 'ps_get_thread_area' function. */
 #undef HAVE_PS_GET_THREAD_AREA
@@ -1721,6 +1727,12 @@
 /* Define to 1 if you have the <sys/proc_info.h> header file. */
 #undef HAVE_SYS_PROC_INFO_H
 
+/* Define to 1 if you have the <sys/pstat64.h> header file. */
+#undef HAVE_SYS_PSTAT64_H
+
+/* Define to 1 if you have the <sys/pstat.h> header file. */
+#undef HAVE_SYS_PSTAT_H
+
 /* Define to 1 if you have the <sys/ptrace.h> header file. */
 #undef HAVE_SYS_PTRACE_H
 
@@ -1753,6 +1765,9 @@
 
 /* Define to 1 if you have the <sys/time.h> header file. */
 #undef HAVE_SYS_TIME_H
+
+/* Define to 1 if you have the <sys/ttrace.h> header file. */
+#undef HAVE_SYS_TTRACE_H
 
 /* Define to 1 if you have the <sys/types.h> header file. */
 #undef HAVE_SYS_TYPES_H

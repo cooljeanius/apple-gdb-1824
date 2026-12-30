@@ -26,11 +26,16 @@
    Written by the Center for Software Science at the University of Utah
    and by Cygnus Support.  */
 
+#ifndef HPREAD_H
+#define HPREAD_H 1
+
 #include "defs.h"
 #include "bfd.h"
 #include "gdb_string.h"
 #include "hp-symtab.h"
-#include "syms.h"
+#if defined(__HP__) || defined(HAVE_SYMS_H) /*|| defined(__GDB_CONFIG_H__)*/
+# include "syms.h"
+#endif /* __HP__ || HAVE_SYMS_H || __GDB_CONFIG_H__ */
 #include "symtab.h"
 #include "symfile.h"
 #include "objfiles.h"
@@ -39,6 +44,8 @@
 #include "gdb-stabs.h"
 #include "gdbtypes.h"
 #include "demangle.h"
+#include "language.h"
+#include "value.h"
 
 /* Private information attached to an objfile which we use to find
    and internalize the HP C debug symbols within that objfile.  */
@@ -90,6 +97,8 @@ struct hpread_symfile_info
 #define WITHIN_FUNCTION(o)      (HPUX_SYMFILE_INFO(o)->within_function)
 #define CURRENT_FUNCTION_VALUE(o) (HPUX_SYMFILE_INFO(o)->current_function_value)
 
+extern void complain(void *, char *);
+
 /* Given the native debug symbol SYM, set NAMEP to the name associated
    with the debug symbol.  Note we may be called with a debug symbol which
    has no associated name, in that case we return an empty string.
@@ -97,15 +106,15 @@ struct hpread_symfile_info
    Also note we "know" that the name for any symbol is always in the
    same place.  Hence we don't have to conditionalize on the symbol type.  */
 #define SET_NAMESTRING(SYM, NAMEP, OBJFILE) \
-  if (! hpread_has_name ((SYM)->dblock.kind)) \
+  if (! hpread_has_name((enum dntt_entry_type)(SYM)->dblock.kind)) \
     *NAMEP = ""; \
-  else if (((unsigned)(SYM)->dsfile.name) >= VT_SIZE (OBJFILE)) \
+  else if (((unsigned int)(SYM)->dsfile.name) >= VT_SIZE(OBJFILE)) \
     { \
-      complain (&string_table_offset_complaint, (char *) symnum); \
+      complain(&string_table_offset_complaint, (char *)(uintptr_t)symnum); \
       *NAMEP = ""; \
     } \
   else \
-    *NAMEP = (SYM)->dsfile.name + VT (OBJFILE)
+    *NAMEP = ((SYM)->dsfile.name + VT(OBJFILE))
 
 /* We put a pointer to this structure in the read_symtab_private field
    of the psymtab.  */
@@ -141,5 +150,7 @@ extern union sltentry *hpread_get_slt (int, struct objfile *);
 extern union dnttentry *hpread_get_lntt (int, struct objfile *);
 
 int hpread_has_name (enum dntt_entry_type);
+
+#endif /* !HPREAD_H */
 
 /* end of hpread.h */

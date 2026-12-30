@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 21:30-0500\n"
+"POT-Creation-Date: 2026-12-30 02:43-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -312,143 +312,143 @@ msgstr ""
 msgid "argument to 'VAL out of range"
 msgstr ""
 
-#: ada-lang.c:7292
+#: ada-lang.c:7293
 msgid "Incompatible types in assignment"
 msgstr ""
 
-#: ada-lang.c:7326
+#: ada-lang.c:7327
 #, possible-c-format
 msgid "second operand of %s must not be zero."
 msgstr ""
 
-#: ada-lang.c:7366
+#: ada-lang.c:7367
 msgid "Attempt to compare array with non-array"
 msgstr ""
 
-#: ada-lang.c:7459
+#: ada-lang.c:7460
 msgid "Fixed-point values must be assigned to fixed-point variables"
 msgstr ""
 
-#: ada-lang.c:7472
+#: ada-lang.c:7473
 msgid "Operands of fixed-point addition must have the same type"
 msgstr ""
 
-#: ada-lang.c:7483
+#: ada-lang.c:7484
 msgid "Operands of fixed-point subtraction must have the same type"
 msgstr ""
 
 #. Only encountered when an unresolved symbol occurs in a
 #. * context other than a function call, in which case, it is
 #. * illegal.
-#: ada-lang.c:7553 ada-lang.c:7582
+#: ada-lang.c:7554 ada-lang.c:7583
 #, possible-c-format
 msgid "Unexpected unresolved symbol, %s, during evaluation"
 msgstr ""
 
-#: ada-lang.c:7617
+#: ada-lang.c:7618
 #, possible-c-format
 msgid "cannot subscript or call something of type `%s'"
 msgstr ""
 
-#: ada-lang.c:7636
+#: ada-lang.c:7637
 msgid "cannot subscript or call a record"
 msgstr ""
 
-#: ada-lang.c:7638
+#: ada-lang.c:7639
 #, possible-c-format
 msgid "wrong number of subscripts; expecting %d"
 msgstr ""
 
-#: ada-lang.c:7651 ada-lang.c:7664
+#: ada-lang.c:7652 ada-lang.c:7665
 msgid "element type of array unknown"
 msgstr ""
 
-#: ada-lang.c:7673
+#: ada-lang.c:7674
 msgid ""
 "Attempt to index or call something other than an                       array "
 "or function"
 msgstr ""
 
-#: ada-lang.c:7702
+#: ada-lang.c:7703
 msgid "cannot slice a packed array"
 msgstr ""
 
-#: ada-lang.c:7730 valops.c:3062
+#: ada-lang.c:7731 valops.c:3062
 msgid "cannot take slice of non-array"
 msgstr ""
 
-#: ada-lang.c:7769
+#: ada-lang.c:7770
 msgid "invalid dimension number to 'range"
 msgstr ""
 
-#: ada-lang.c:7821
+#: ada-lang.c:7822
 msgid "Attempt to dereference null array pointer."
 msgstr ""
 
-#: ada-lang.c:7840 eval.c:2152 eval.c:2456 valops.c:1101
+#: ada-lang.c:7841 eval.c:2152 eval.c:2456 valops.c:1101
 msgid "Attempt to take contents of a non-pointer value."
 msgstr ""
 
-#: ada-lang.c:7898 eval.c:2286
+#: ada-lang.c:7899 eval.c:2286
 msgid "Attempt to use a type name as an expression"
 msgstr ""
 
-#: ada-lang.c:7945
+#: ada-lang.c:7946
 #, possible-c-format
 msgid "Invalid operand to '%s"
 msgstr ""
 
-#: ada-lang.c:7961 ada-lang.c:8018
+#: ada-lang.c:7962 ada-lang.c:8019
 #, possible-c-format
 msgid "invalid dimension number to '%s"
 msgstr ""
 
-#: ada-lang.c:7968 ada-lang.c:8023
+#: ada-lang.c:7969 ada-lang.c:8024
 msgid "attempt to take bound of something that is not an array"
 msgstr ""
 
 #. Should never happen.
-#: ada-lang.c:7975 ada-lang.c:7999 ada-lang.c:8030
+#: ada-lang.c:7976 ada-lang.c:8000 ada-lang.c:8031
 msgid "unexpected attribute encountered"
 msgstr ""
 
-#: ada-lang.c:8005
+#: ada-lang.c:8006
 msgid "the 'length attribute applies only to array types"
 msgstr ""
 
-#: ada-lang.c:8009
+#: ada-lang.c:8010
 msgid "unimplemented type attribute"
 msgstr ""
 
-#: ada-lang.c:8072
+#: ada-lang.c:8073
 msgid "'modulus must be applied to modular type"
 msgstr ""
 
-#: ada-lang.c:8139
+#: ada-lang.c:8140
 msgid ""
 "Membership test incompletely implemented;                               "
 "always returns true"
 msgstr ""
 
-#: ada-lang.c:8305
+#: ada-lang.c:8306
 msgid "invalid VAX floating-point type"
 msgstr ""
 
-#: ada-lang.c:8470
+#: ada-lang.c:8471
 msgid "Unknown lower bound, using 1."
 msgstr ""
 
-#: ada-lang.c:8488
+#: ada-lang.c:8489
 #, possible-c-format
 msgid "Unknown upper bound, using %ld."
 msgstr ""
 
 #. XXX: gdb_sprint_host_address, type_sprint
-#: ada-lang.c:8706
+#: ada-lang.c:8707
 msgid "Type @"
 msgstr ""
 
-#: ada-lang.c:8922
+#: ada-lang.c:8923
 #, possible-c-format
 msgid "internal error: no Ada fundamental type %d"
 msgstr ""
@@ -1980,7 +1980,7 @@ msgstr ""
 msgid "Bad breakpoint argument: '%s'"
 msgstr ""
 
-#: breakpoint.c:735 breakpoint.c:821 breakpoint.c:864 breakpoint.c:10167
+#: breakpoint.c:735 breakpoint.c:821 breakpoint.c:864 breakpoint.c:10170
 #, possible-c-format
 msgid "No breakpoint number %d."
 msgstr ""
@@ -2226,11 +2226,11 @@ msgstr ""
 msgid " (%s) pending."
 msgstr ""
 
-#: breakpoint.c:6228 breakpoint.c:10335
+#: breakpoint.c:6228 breakpoint.c:10338
 msgid "No hardware breakpoint support in the target."
 msgstr ""
 
-#: breakpoint.c:6230 breakpoint.c:10337
+#: breakpoint.c:6230 breakpoint.c:10340
 msgid "Hardware breakpoints used exceeds limit."
 msgstr ""
 
@@ -2441,102 +2441,102 @@ msgstr ""
 msgid "Deleted breakpoints "
 msgstr ""
 
-#: breakpoint.c:9409
+#: breakpoint.c:9412
 msgid "Delete all breakpoints? "
 msgstr ""
 
-#: breakpoint.c:9450
+#: breakpoint.c:9453
 #, possible-c-format
 msgid "attempted to reset apparently deleted breakpoint #%d?"
 msgstr ""
 
-#: breakpoint.c:9900
+#: breakpoint.c:9903
 #, possible-c-format
 msgid "Deleting unknown breakpoint type %d\n"
 msgstr ""
 
-#: breakpoint.c:10153
+#: breakpoint.c:10156
 #, possible-c-format
 msgid "Will stop next time breakpoint %d is reached."
 msgstr ""
 
-#: breakpoint.c:10156
+#: breakpoint.c:10159
 #, possible-c-format
 msgid "Will ignore next crossing of breakpoint %d."
 msgstr ""
 
-#: breakpoint.c:10159
+#: breakpoint.c:10162
 #, possible-c-format
 msgid "Will ignore next %d crossings of breakpoint %d."
 msgstr ""
 
-#: breakpoint.c:10188
+#: breakpoint.c:10191
 msgid "a breakpoint number"
 msgstr ""
 
-#: breakpoint.c:10192
+#: breakpoint.c:10195
 #, possible-c-format
 msgid "bad breakpoint number: '%s'"
 msgstr ""
 
-#: breakpoint.c:10194
+#: breakpoint.c:10197
 msgid "Second argument (specified ignore-count) is missing."
 msgstr ""
 
-#: breakpoint.c:10217
+#: breakpoint.c:10220
 msgid "one or more breakpoint numbers"
 msgstr ""
 
-#: breakpoint.c:10227
+#: breakpoint.c:10230
 #, possible-c-format
 msgid "bad breakpoint number at or near '%s'"
 msgstr ""
 
-#: breakpoint.c:10242
+#: breakpoint.c:10245
 #, possible-c-format
 msgid "No breakpoint number %d.\n"
 msgstr ""
 
-#: breakpoint.c:10289
+#: breakpoint.c:10292
 #, possible-c-format
 msgid "attempted to disable apparently deleted breakpoint #%d?"
 msgstr ""
 
-#: breakpoint.c:10384
+#: breakpoint.c:10387
 #, possible-c-format
 msgid ""
 "Cannot enable watchpoint %d because the block in which its expression\n"
 "is valid is not currently in scope.\n"
 msgstr ""
 
-#: breakpoint.c:10415
+#: breakpoint.c:10418
 #, possible-c-format
 msgid ""
 "Cannot enable watchpoint %d because target watch resources\n"
 "have been allocated for other watchpoints.\n"
 msgstr ""
 
-#: breakpoint.c:10459
+#: breakpoint.c:10462
 #, possible-c-format
 msgid "attempted to enable apparently deleted breakpoint #%d?"
 msgstr ""
 
-#: breakpoint.c:10801 symtab.c:5915
+#: breakpoint.c:10804 symtab.c:5915
 msgid "Empty line specification."
 msgstr ""
 
-#: breakpoint.c:10815 symtab.c:5928
+#: breakpoint.c:10818 symtab.c:5928
 #, possible-c-format
 msgid "Junk at end of line specification: %s"
 msgstr ""
 
-#: breakpoint.c:10980
+#: breakpoint.c:10983
 msgid ""
 "Set ignore-count of breakpoint number N to COUNT.\n"
 "Usage is `ignore N COUNT'."
 msgstr ""
 
-#: breakpoint.c:10986
+#: breakpoint.c:10989
 msgid ""
 "Set commands to be executed when a breakpoint is hit.\n"
 "Give breakpoint number as argument after \"commands\".\n"
@@ -2547,14 +2547,14 @@ msgid ""
 "then no output is printed when it is hit, except what the commands print."
 msgstr ""
 
-#: breakpoint.c:10995
+#: breakpoint.c:10998
 msgid ""
 "Specify breakpoint number N to break only if COND is true.\n"
 "Usage is `condition N COND', where N is an integer and COND is an\n"
 "expression to be evaluated whenever breakpoint N is reached."
 msgstr ""
 
-#: breakpoint.c:11000
+#: breakpoint.c:11003
 msgid ""
 "Set a temporary breakpoint.  Args like \"break\" command.\n"
 "Like \"break\" except the breakpoint is only temporary,\n"
@@ -2562,21 +2562,21 @@ msgid ""
 "by using \"enable delete\" on the breakpoint number."
 msgstr ""
 
-#: breakpoint.c:11007
+#: breakpoint.c:11010
 msgid ""
 "Set a hardware assisted  breakpoint. Args like \"break\" command.\n"
 "Like \"break\" except the breakpoint requires hardware support,\n"
 "some target hardware may not have this support."
 msgstr ""
 
-#: breakpoint.c:11013
+#: breakpoint.c:11016
 msgid ""
 "Set a temporary hardware assisted breakpoint. Args like \"break\" command.\n"
 "Like \"hbreak\" except the breakpoint is only temporary,\n"
 "so it will be deleted when hit."
 msgstr ""
 
-#: breakpoint.c:11019 breakpoint.c:11027
+#: breakpoint.c:11022 breakpoint.c:11030
 msgid ""
 "Enable some breakpoints.\n"
 "Give breakpoint numbers (separated by spaces) as arguments.\n"
@@ -2585,7 +2585,7 @@ msgid ""
 "With a subcommand you can enable temporarily."
 msgstr ""
 
-#: breakpoint.c:11036
+#: breakpoint.c:11039
 msgid ""
 "Enable some breakpoints.\n"
 "Give breakpoint numbers (separated by spaces) as arguments.\n"
@@ -2593,19 +2593,19 @@ msgid ""
 "May be abbreviated to simply \"enable\".\n"
 msgstr ""
 
-#: breakpoint.c:11043 breakpoint.c:11058
+#: breakpoint.c:11046 breakpoint.c:11061
 msgid ""
 "Enable breakpoints for one hit.  Give breakpoint numbers.\n"
 "If a breakpoint is hit while enabled in this fashion, it becomes disabled."
 msgstr ""
 
-#: breakpoint.c:11048 breakpoint.c:11053
+#: breakpoint.c:11051 breakpoint.c:11056
 msgid ""
 "Enable breakpoints and delete when hit.  Give breakpoint numbers.\n"
 "If a breakpoint is hit while enabled in this fashion, it is deleted."
 msgstr ""
 
-#: breakpoint.c:11063 breakpoint.c:11072
+#: breakpoint.c:11066 breakpoint.c:11075
 msgid ""
 "Disable some breakpoints.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
@@ -2613,7 +2613,7 @@ msgid ""
 "A disabled breakpoint is not forgotten, but has no effect until re-enabled."
 msgstr ""
 
-#: breakpoint.c:11078
+#: breakpoint.c:11081
 msgid ""
 "Disable some breakpoints.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
@@ -2622,7 +2622,7 @@ msgid ""
 "This command may be abbreviated \"disable\"."
 msgstr ""
 
-#: breakpoint.c:11086
+#: breakpoint.c:11089
 msgid ""
 "Delete some breakpoints or auto-display expressions.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
@@ -2632,14 +2632,14 @@ msgid ""
 "The \"unset\" command is also an alias for \"delete\"."
 msgstr ""
 
-#: breakpoint.c:11096
+#: breakpoint.c:11099
 msgid ""
 "Delete some breakpoints.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
 "To delete all breakpoints, give no argument.\n"
 msgstr ""
 
-#: breakpoint.c:11101
+#: breakpoint.c:11104
 msgid ""
 "Delete some breakpoints or auto-display expressions.\n"
 "Arguments are breakpoint numbers with spaces in between.\n"
@@ -2647,7 +2647,7 @@ msgid ""
 "This command may be abbreviated \"delete\"."
 msgstr ""
 
-#: breakpoint.c:11108
+#: breakpoint.c:11111
 msgid ""
 "Clear breakpoint at specified line or function.\n"
 "Argument may be line number, function name, or \"*\" and an address.\n"
@@ -2663,7 +2663,7 @@ msgid ""
 msgstr ""
 
 #. APPLE LOCAL add to breakpoint help
-#: breakpoint.c:11121
+#: breakpoint.c:11124
 msgid ""
 "Set breakpoint at specified line or function.\n"
 "Argument may be line number, function name, or \"*\" and an address.\n"
@@ -2687,19 +2687,19 @@ msgid ""
 "Do \"help breakpoints\" for info on other commands dealing with breakpoints."
 msgstr ""
 
-#: breakpoint.c:11162
+#: breakpoint.c:11165
 msgid "Break in function/address or break at a line in the current file."
 msgstr ""
 
-#: breakpoint.c:11166
+#: breakpoint.c:11169
 msgid "Break in function or address."
 msgstr ""
 
-#: breakpoint.c:11168
+#: breakpoint.c:11171
 msgid "Break at a line in the current file."
 msgstr ""
 
-#: breakpoint.c:11169 breakpoint.c:11185 breakpoint.c:11201
+#: breakpoint.c:11172 breakpoint.c:11188 breakpoint.c:11204
 msgid ""
 "Status of user-settable breakpoints, or breakpoint number NUMBER.\n"
 "The \"Type\" column indicates one of:\n"
@@ -2720,7 +2720,7 @@ msgid ""
 "breakpoint set."
 msgstr ""
 
-#: breakpoint.c:11216
+#: breakpoint.c:11219
 msgid ""
 "Status of all breakpoints, or breakpoint number NUMBER.\n"
 "The \"Type\" column indicates one of:\n"
@@ -2745,7 +2745,7 @@ msgid ""
 "breakpoint set."
 msgstr ""
 
-#: breakpoint.c:11237
+#: breakpoint.c:11240
 msgid ""
 "Set catchpoints to catch events.\n"
 "Raised signals may be caught:\n"
@@ -2784,7 +2784,7 @@ msgid ""
 "Do \"help breakpoints\" for info on other commands dealing with breakpoints."
 msgstr ""
 
-#: breakpoint.c:11272
+#: breakpoint.c:11275
 msgid ""
 "Set temporary catchpoints to catch events.\n"
 "Args like \"catch\" command.\n"
@@ -2793,7 +2793,7 @@ msgid ""
 "by using \"enable delete\" on the catchpoint number."
 msgstr ""
 
-#: breakpoint.c:11300
+#: breakpoint.c:11303
 msgid ""
 "Set a watchpoint for an expression.\n"
 "A watchpoint stops execution of your program whenever the value of\n"
@@ -2803,7 +2803,7 @@ msgid ""
 "is watched."
 msgstr ""
 
-#: breakpoint.c:11309
+#: breakpoint.c:11312
 msgid ""
 "Set a read watchpoint for an expression.\n"
 "A watchpoint stops execution of your program whenever the value of\n"
@@ -2813,7 +2813,7 @@ msgid ""
 "is watched."
 msgstr ""
 
-#: breakpoint.c:11318
+#: breakpoint.c:11321
 msgid ""
 "Set a watchpoint for an expression.\n"
 "A watchpoint stops execution of your program whenever the value of\n"
@@ -2823,19 +2823,19 @@ msgid ""
 "is watched."
 msgstr ""
 
-#: breakpoint.c:11328
+#: breakpoint.c:11331
 msgid "Synonym for ``info breakpoints''."
 msgstr ""
 
-#: breakpoint.c:11333
+#: breakpoint.c:11336
 msgid "Set debugger's willingness to use watchpoint hardware."
 msgstr ""
 
-#: breakpoint.c:11334
+#: breakpoint.c:11337
 msgid "Show debugger's willingness to use watchpoint hardware."
 msgstr ""
 
-#: breakpoint.c:11335
+#: breakpoint.c:11338
 msgid ""
 "If zero, gdb will not use hardware for new watchpoints, even if\n"
 "such is available.  (However, any hardware watchpoints that were\n"
@@ -2843,7 +2843,7 @@ msgid ""
 "hardware.)"
 msgstr ""
 
-#: breakpoint.c:11348 breakpoint.c:11350
+#: breakpoint.c:11351 breakpoint.c:11353
 msgid ""
 "Set if GDB should show breakpoint hit counts.\n"
 "This will affect the output of 'info debug'"
@@ -2851,22 +2851,22 @@ msgstr ""
 
 #. APPLE LOCAL end save-breakpoints command
 #. allow-unknown
-#: breakpoint.c:11367 breakpoint.c:11373
+#: breakpoint.c:11370 breakpoint.c:11376
 msgid ""
 "Breakpoint specific settings\n"
 "Configure various breakpoint-specific variables such as\n"
 "pending breakpoint behavior"
 msgstr ""
 
-#: breakpoint.c:11381
+#: breakpoint.c:11384
 msgid "Set debugger's behavior regarding pending breakpoints."
 msgstr ""
 
-#: breakpoint.c:11382
+#: breakpoint.c:11385
 msgid "Show debugger's behavior regarding pending breakpoints."
 msgstr ""
 
-#: breakpoint.c:11383
+#: breakpoint.c:11386
 msgid ""
 "If on, an unrecognized breakpoint location will cause gdb to create a\n"
 "pending breakpoint.  If off, an unrecognized breakpoint location results in\n"
@@ -2994,7 +2994,7 @@ msgid ""
 "inner block (0x%s-0x%s) not inside outer block (0x%s-0x%s) like it should be."
 msgstr ""
 
-#: buildsym.c:659
+#: buildsym.c:660
 #, possible-c-format
 msgid "block at %s out of order"
 msgstr ""
@@ -3003,7 +3003,7 @@ msgstr ""
 #. Copy the packet into buffer BUF2, encapsulating it
 #. and giving it a checksum.
 #. Prosanity check
-#: buildsym.c:823 buildsym.c:836 common/print-utils.c:86
+#: buildsym.c:824 buildsym.c:837 common/print-utils.c:86
 #: common/print-utils.c:129 common/print-utils.c:297 dbxread.c:5549 exec.c:524
 #: exec.c:612 inflow.c:723 inflow.c:730 language.c:586 language.c:1016
 #: mdebugread.c:3590 monitor.c:380 monitor.c:408 monitor.c:1342 printcmd.c:273
@@ -3015,7 +3015,7 @@ msgstr ""
 msgid "failed internal consistency check"
 msgstr ""
 
-#: buildsym.c:1015
+#: buildsym.c:1016
 msgid "Context stack not empty in end_symtab"
 msgstr ""
 
@@ -6401,7 +6401,7 @@ msgstr ""
 msgid "unknown symbol type %s"
 msgstr ""
 
-#: dbxread.c:220 hpread.c:129
+#: dbxread.c:220 hpread.c:131
 #, possible-c-format
 msgid "N_LBRAC/N_RBRAC symbol mismatch at symtab pos %d"
 msgstr ""
@@ -6441,7 +6441,7 @@ msgstr ""
 msgid "Premature end of file reading symbol table"
 msgstr ""
 
-#: dbxread.c:1299 hpread.c:306
+#: dbxread.c:1299 hpread.c:311
 #, possible-c-format
 msgid "bad string table offset in symbol %d"
 msgstr ""
@@ -6526,7 +6526,7 @@ msgstr ""
 msgid "block start larger than block end"
 msgstr ""
 
-#: dbxread.c:5662 hpread.c:121
+#: dbxread.c:5662 hpread.c:123
 #, possible-c-format
 msgid "unmatched N_LBRAC before symtab pos %d"
 msgstr ""
@@ -7103,13 +7103,13 @@ msgid "bug: psymtab for %s is already read in."
 msgstr ""
 
 #: dwarf2read.c:3001 dwarf2read.c:3860 dwarf2read.c:4005 dwarfread.c:2429
-#: mdebugread.c:314
+#: hpread.c:2777 mdebugread.c:314
 #, possible-c-format
 msgid "Reading in symbols for %s..."
 msgstr ""
 
-#: dwarf2read.c:3015 dwarf2read.c:4069 dwarfread.c:2448 mdebugread.c:327
-#: psymtab.c:102 symfile.c:1725
+#: dwarf2read.c:3015 dwarf2read.c:4069 dwarfread.c:2448 hpread.c:2789
+#: mdebugread.c:327 psymtab.c:102 symfile.c:1725
 msgid "done.\n"
 msgstr ""
 
@@ -8142,28 +8142,28 @@ msgstr ""
 msgid "Source or bundle filename not provided."
 msgstr ""
 
-#: fix-and-continue.c:845
+#: fix-and-continue.c:846
 msgid "Unable to allocate enough space for library vector.\n"
 msgstr ""
 
-#: fix-and-continue.c:2226
+#: fix-and-continue.c:2227
 msgid "Cannot redirect function"
 msgstr ""
 
-#: fix-and-continue.c:2269 fix-and-continue.c:2482
+#: fix-and-continue.c:2270 fix-and-continue.c:2483
 msgid "Cannot redirect function with non-contiguous address ranges."
 msgstr ""
 
-#: fix-and-continue.c:2768
+#: fix-and-continue.c:2769
 msgid ""
 "Upstream has removed support for F&C on ppc; proceed at your own caution."
 msgstr ""
 
-#: fix-and-continue.c:2784
+#: fix-and-continue.c:2785
 msgid "Set if GDB prints debug information while Fix and Continuing."
 msgstr ""
 
-#: fix-and-continue.c:2785
+#: fix-and-continue.c:2786
 msgid "Show if GDB prints debug information while Fix and Continuing."
 msgstr ""
 
@@ -9760,6 +9760,249 @@ msgstr ""
 msgid "any gdb smob"
 msgstr ""
 
+#: hp-psymtab-read.c:127
+msgid "File not processed by pxdb--about to process now.\n"
+msgstr ""
+
+#: hp-psymtab-read.c:134 hpread.c:349
+#, possible-c-format
+msgid ""
+"pxdb not found at standard location: /opt/langtools/bin\n"
+"gdb will not be able to debug %s.\n"
+"Please install pxdb at the above location and then restart gdb.\n"
+"You can also run pxdb on %s with the command\n"
+"\"pxdb %s\" and then restart gdb."
+msgstr ""
+
+#: hp-psymtab-read.c:183 hp-psymtab-read.c:243
+msgid "bfd_get_section_contents\n"
+msgstr ""
+
+#: hp-psymtab-read.c:189
+msgid "file debug header info invalid\n"
+msgstr ""
+
+#: hp-psymtab-read.c:193
+msgid "invalid $HEADER$ size in executable \n"
+msgstr ""
+
+#: hp-psymtab-read.c:251
+msgid "file debug header invalid\n"
+msgstr ""
+
+#: hp-psymtab-read.c:341
+#, possible-c-format
+msgid ""
+"\n"
+"In object file \"%s\":\n"
+msgstr ""
+
+#: hp-psymtab-read.c:518 hpread.c:733
+#, c-format
+msgid "Scan_procs called, addresses %x to %x, proc %x\n"
+msgstr ""
+
+#: hp-psymtab-read.c:550
+#, c-format
+msgid "..add %s (demangled %s), index %x to this psymtab\n"
+msgstr ""
+
+#: hp-psymtab-read.c:559 hpread.c:774
+#, possible-c-format
+msgid "Procedure \"%s\" [0x%x] spans file or module boundaries."
+msgstr ""
+
+#: hp-psymtab-read.c:605 hpread.c:818
+#, c-format
+msgid "Scan_procs: no symbols found!\n"
+msgstr ""
+
+#: hp-psymtab-read.c:689 hpread.c:902
+#, c-format
+msgid ""
+"\n"
+" Printing routines as we see them\n"
+msgstr ""
+
+#: hp-psymtab-read.c:705 hpread.c:918
+#, c-format
+msgid ""
+"\n"
+" Printing files as we see them\n"
+msgstr ""
+
+#: hp-psymtab-read.c:721 hpread.c:934
+#, c-format
+msgid ""
+"\n"
+" Printing modules as we see them\n"
+msgstr ""
+
+#: hp-psymtab-read.c:736 hpread.c:949
+#, c-format
+msgid ""
+"\n"
+" Printing classes as we see them\n"
+msgstr ""
+
+#: hp-psymtab-read.c:743 hpread.c:956
+#, c-format
+msgid ""
+"\n"
+" Done with dump, on to build!\n"
+msgstr ""
+
+#: hp-psymtab-read.c:828 hpread.c:1042
+#, c-format
+msgid "Module with data only %s\n"
+msgstr ""
+
+#: hp-psymtab-read.c:865 hpread.c:1079
+#, possible-c-format
+msgid ""
+"Module \"%s\" [0x%s] has non-standard addresses.\n"
+"It starts at 0x%s, ends at 0x%s, and will be skipped."
+msgstr ""
+
+#: hp-psymtab-read.c:898 hp-psymtab-read.c:1169 hpread.c:1109 hpread.c:1382
+#, possible-c-format
+msgid "Found procedure \"%s\" [0x%x] that is not in any file or module."
+msgstr ""
+
+#: hp-psymtab-read.c:913 hpread.c:1124
+#, possible-c-format
+msgid ""
+"File \"%s\" [0x%x] has ending address after starting address of next file;\n"
+"adjusting ending address down."
+msgstr ""
+
+#: hp-psymtab-read.c:922 hpread.c:1133
+#, possible-c-format
+msgid ""
+"File \"%s\" [0x%x] has ending address after starting address of next "
+"module;\n"
+"adjusting ending address down."
+msgstr ""
+
+#: hp-psymtab-read.c:933 hpread.c:1144
+#, c-format
+msgid "Make new psymtab for file %s (%x to %x).\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1012 hpread.c:1224
+#, c-format
+msgid "File psymtab indices: %x to %x\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1031 hpread.c:1243
+#, possible-c-format
+msgid "No symbols in psymtab for file \"%s\" [0x%x]."
+msgstr ""
+
+#: hp-psymtab-read.c:1037 hpread.c:1249
+#, c-format
+msgid "Made new psymtab for file %s (%x to %x), sym %x to %x.\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1066 hpread.c:1278
+#, possible-c-format
+msgid "File \"%s\" [0x%x] crosses beginning of module \"%s\"."
+msgstr ""
+
+#: hp-psymtab-read.c:1095 hpread.c:1307
+#, c-format
+msgid "Maybe skipping file %s which overlaps with module %s\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1101 hpread.c:1314
+#, possible-c-format
+msgid "File \"%s\" [0x%x] crosses end of module \"%s\"."
+msgstr ""
+
+#: hp-psymtab-read.c:1119 hpread.c:1332
+#, possible-c-format
+msgid ""
+"Module \"%s\" [0x%x] has ending address after starting address of next "
+"module;\n"
+"adjusting ending address down."
+msgstr ""
+
+#: hp-psymtab-read.c:1129 hpread.c:1342
+#, possible-c-format
+msgid ""
+"Module \"%s\" [0x%x] has ending address after starting address of next "
+"file;\n"
+"adjusting ending address down."
+msgstr ""
+
+#: hp-psymtab-read.c:1179 hpread.c:1392
+#, c-format
+msgid "Make new psymtab for module %s (%x to %x), using file %s\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1258 hpread.c:1472
+#, c-format
+msgid "Module psymtab indices: %x to %x\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1277 hpread.c:1491
+#, possible-c-format
+msgid "No symbols in psymtab for module \"%s\" [0x%x]."
+msgstr ""
+
+#: hp-psymtab-read.c:1283 hpread.c:1497
+#, c-format
+msgid "Made new psymtab for module %s (%x to %x), sym %x to %x.\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1307 hpread.c:1521
+#, possible-c-format
+msgid "Found functions beyond end of all files and modules [0x%x]."
+msgstr ""
+
+#: hp-psymtab-read.c:1312 hpread.c:1526
+#, c-format
+msgid "Orphan functions at end, PD %d and beyond (%x to %x)\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1386 hp-psymtab-read.c:1458 hpread.c:1602 hpread.c:1672
+#, c-format
+msgid "==No debug info at all for %s.\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1419
+#, c-format
+msgid "==OOps, PINFO, let us try to handle this, %s.\n"
+msgstr ""
+
+#. This should NOT happen if we check in "symfile.c".
+#. This should never happen if we check in "symfile.c".
+#: hp-psymtab-read.c:1432 hpread.c:1646
+#, possible-c-format
+msgid "File \"%s\" not processed by pxdb!"
+msgstr ""
+
+#: hp-psymtab-read.c:1652 hpread.c:1869
+#, c-format
+msgid ""
+"\n"
+"New method for %s\n"
+msgstr ""
+
+#: hp-psymtab-read.c:1692 hpread.c:1909
+#, c-format
+msgid ""
+"\n"
+"Going on to old method for %s\n"
+msgstr ""
+
+#: hp-psymtab-read.c:2258 hpread.c:2473
+#, c-format
+msgid ""
+"\n"
+"Pst %s, LDSYMOFF %x (%x), LDSYMLEN %x (%x), globals %d, statics %d\n"
+msgstr ""
+
 #: hpacc-abi.c:100
 msgid "Address of object is null; object may not have been created."
 msgstr ""
@@ -9781,33 +10024,23 @@ msgstr ""
 msgid "Could not find run-time type: invalid type name %s in typeinfo??"
 msgstr ""
 
-#: hpread.c:337
+#: hpread.c:342
 msgid "File not processed by pxdb--about to process now."
 msgstr ""
 
-#: hpread.c:344
-#, possible-c-format
-msgid ""
-"pxdb not found at standard location: /opt/langtools/bin\n"
-"gdb will not be able to debug %s.\n"
-"Please install pxdb at the above location and then restart gdb.\n"
-"You can also run pxdb on %s with the command\n"
-"\"pxdb %s\" and then restart gdb."
-msgstr ""
-
-#: hpread.c:392 hpread.c:459
+#: hpread.c:399 hpread.c:460
 msgid "bfd_get_section_contents."
 msgstr ""
 
-#: hpread.c:398
+#: hpread.c:405
 msgid "file debug header info invalid."
 msgstr ""
 
-#: hpread.c:403
+#: hpread.c:409
 msgid "invalid $HEADER$ size in executable."
 msgstr ""
 
-#: hpread.c:467
+#: hpread.c:468
 msgid "file debug header invalid."
 msgstr ""
 
@@ -9818,173 +10051,112 @@ msgid ""
 "In object file \"%s\":"
 msgstr ""
 
-#: hpread.c:776
-#, possible-c-format
-msgid "Procedure \"%s\" [0x%x] spans file or module boundaries."
+#: hpread.c:765
+#, c-format
+msgid "...add %s (demangled %s), index %x to this psymtab\n"
 msgstr ""
 
-#: hpread.c:1081
-#, possible-c-format
-msgid ""
-"Module \"%s\" [0x%s] has non-standard addresses.  It starts at 0x%s, ends at "
-"0x%s, and will be skipped."
+#: hpread.c:1635
+#, c-format
+msgid "==OOps, PINFO, let's try to handle this, %s.\n"
 msgstr ""
 
-#: hpread.c:1110 hpread.c:1358
+#: hpread.c:2703 hpread.c:2757
 #, possible-c-format
-msgid "Found procedure \"%s\" [0x%x] that is not in any file or module."
+msgid "Psymtab for %s already read in.  Should never happen.\n"
 msgstr ""
 
-#: hpread.c:1124
-#, possible-c-format
-msgid ""
-"File \"%s\" [0x%x] has ending address after starting address of next file; "
-"adjusting ending address down."
-msgstr ""
-
-#: hpread.c:1131
-#, possible-c-format
-msgid ""
-"File \"%s\" [0x%x] has ending address after starting address of next module; "
-"adjusting ending address down."
-msgstr ""
-
-#: hpread.c:1229
-#, possible-c-format
-msgid "No symbols in psymtab for file \"%s\" [0x%x]."
-msgstr ""
-
-#: hpread.c:1261
-#, possible-c-format
-msgid "File \"%s\" [0x%x] crosses beginning of module \"%s\"."
-msgstr ""
-
-#: hpread.c:1296
-#, possible-c-format
-msgid "File \"%s\" [0x%x] crosses end of module \"%s\"."
-msgstr ""
-
-#: hpread.c:1313
-#, possible-c-format
-msgid ""
-"Module \"%s\" [0x%x] has ending address after starting address of next "
-"module; adjusting ending address down."
-msgstr ""
-
-#: hpread.c:1320
-#, possible-c-format
-msgid ""
-"Module \"%s\" [0x%x] has ending address after starting address of next file; "
-"adjusting ending address down."
-msgstr ""
-
-#: hpread.c:1457
-#, possible-c-format
-msgid "No symbols in psymtab for module \"%s\" [0x%x]."
-msgstr ""
-
-#: hpread.c:1485
-#, possible-c-format
-msgid "Found functions beyond end of all files and modules [0x%x]."
-msgstr ""
-
-#. This shouldn't happen if we check in "symfile.c".
-#: hpread.c:1612
-#, possible-c-format
-msgid "File \"%s\" not processed by pxdb!"
-msgstr ""
-
-#: hpread.c:2891
+#: hpread.c:2912
 msgid ""
 "error in hpread_type_translate\n"
 "."
 msgstr ""
 
-#: hpread.c:2967
+#: hpread.c:2988
 msgid "hpread_type_translate: unhandled type code."
 msgstr ""
 
-#: hpread.c:3760
+#: hpread.c:3778
 msgid "Invalid debug info: Template argument entry is of wrong kind"
 msgstr ""
 
-#: hpread.c:3868
+#: hpread.c:3889
 msgid ""
 "Two classes to fix up for method??  Type information may be incorrect for "
 "some classes."
 msgstr ""
 
-#: hpread.c:3870
+#: hpread.c:3892
 msgid ""
 "Two methods to be fixed up at once?? Type information may be incorrect for "
 "some classes."
 msgstr ""
 
-#: hpread.c:4054
+#: hpread.c:4087
 msgid ""
 "Debug info inconsistent: FIELD of anonymous union doesn't have a_union bit "
 "set"
 msgstr ""
 
-#: hpread.c:4086
+#: hpread.c:4122
 msgid ""
 "Debug info inconsistent: SVAR field in anonymous union doesn't have a_union "
 "bit set"
 msgstr ""
 
-#: hpread.c:4107
+#: hpread.c:4144
 msgid ""
 "Debug info inconsistent: DVAR field in anonymous union doesn't have a_union "
 "bit set"
 msgstr ""
 
-#: hpread.c:4144
+#: hpread.c:4181
 #, possible-c-format
 msgid ""
 "Internal error: Unexpected debug record kind %d found following DNTT_GENFIELD"
 msgstr ""
 
-#. neither field nor genfield ?? is this possible??
-#. pai:: FIXME walk to the next -- how?
-#: hpread.c:4222
+#. neither field nor genfield... ???: is this possible??
+#. pai:: FIXME: walk to the next -- how?
+#: hpread.c:4264
 #, possible-c-format
 msgid "Internal error: unexpected DNTT kind %d encountered as field of struct"
 msgstr ""
 
-#: hpread.c:4224
+#: hpread.c:4267
 msgid "Skipping remaining fields of struct"
 msgstr ""
 
-#: hpread.c:4541
+#: hpread.c:4596
 msgid "error in hpread_array_type."
 msgstr ""
 
-#: hpread.c:4770
+#: hpread.c:4828
 msgid "error in hpread_type_lookup()."
 msgstr ""
 
-#: hpread.c:5645
-msgid "unhandled symbol in hp-symtab-read.c: DNTT_TYPE_COMMON/DNTT_TYPE_END.\n"
+#: hpread.c:5696
+msgid "unhandled symbol in hpread.c: DNTT_TYPE_COMMON/DNTT_TYPE_END.\n"
 msgstr ""
 
-#: hpread.c:5675
-msgid "internal error in hp-symtab-read.c: Unexpected DNTT_TYPE_END kind."
+#: hpread.c:5726
+msgid "internal error in hpread.c: Unexpected DNTT_TYPE_END kind."
 msgstr ""
 
-#: hpread.c:5782 hpread.c:5786
+#: hpread.c:5832 hpread.c:5836
 msgid "Internal error in reading shared library information."
 msgstr ""
 
-#: hpread.c:5896
+#: hpread.c:5946
 msgid "error processing class tagdef"
 msgstr ""
 
-#: hpread.c:6005
-msgid "unhandled symbol in hp-symtab-read.c: DNTT_TYPE_COMMON."
+#: hpread.c:6055
+msgid "unhandled symbol in hpread.c: DNTT_TYPE_COMMON."
 msgstr ""
 
-#: hpread.c:6018
-msgid "unhandled symbol in hp-symtab-read.c: DNTT_TYPE_BLOCKDATA."
+#: hpread.c:6068
+msgid "unhandled symbol in hpread.c: DNTT_TYPE_BLOCKDATA."
 msgstr ""
 
 #: hpux-thread.c:139
@@ -10048,14 +10220,12 @@ msgstr ""
 msgid "\tUsing the running image of %s %s.\n"
 msgstr ""
 
-#: inf-ptrace.c:647 infptrace.c:238 nat/hppa-linux-nat.c:236
-#: nat/i386-linux-nat.c:184
+#: inf-ptrace.c:647 nat/hppa-linux-nat.c:236 nat/i386-linux-nat.c:184
 #, possible-c-format
 msgid "Couldn't read register %s (#%d): %s."
 msgstr ""
 
-#: inf-ptrace.c:699 infptrace.c:291 nat/hppa-linux-nat.c:262
-#: nat/i386-linux-nat.c:211
+#: inf-ptrace.c:699 nat/hppa-linux-nat.c:262 nat/i386-linux-nat.c:211
 #, possible-c-format
 msgid "Couldn't write register %s (#%d): %s."
 msgstr ""
@@ -10260,8 +10430,8 @@ msgid ""
 "to disable these inferior function calls."
 msgstr ""
 
-#: infcmd.c:191 inflow.c:614 infptrace.c:467 record-btrace.c:149
-#: remote-sim.c:597
+#: infcmd.c:191 inflow.c:614 infptrace.c:471 infttrace.c:4980
+#: record-btrace.c:149 remote-sim.c:597
 msgid "The program is not being run."
 msgstr ""
 
@@ -10881,15 +11051,25 @@ msgstr ""
 msgid "Kill execution of program being debugged."
 msgstr ""
 
+#: infptrace.c:244
+#, possible-c-format
+msgid "Failed to read register %s (#%d): %s."
+msgstr ""
+
+#: infptrace.c:295
+#, possible-c-format
+msgid "Failed to write register %s (#%d): %s."
+msgstr ""
+
 #. Adding support for this command is easy.  Typically you just add a
 #. routine, called "kernel_u_size" that returns the size of the user
 #. struct, to the appropriate *-nat.c file and then add to the native
 #. config file "#define KERNEL_U_SIZE kernel_u_size()"
-#: infptrace.c:476
+#: infptrace.c:480 infttrace.c:4988
 msgid "Don't know how large ``struct user'' is in this version of gdb."
 msgstr ""
 
-#: infptrace.c:512
+#: infptrace.c:516
 msgid "Print contents of kernel ``struct user'' for current child."
 msgstr ""
 
@@ -11121,6 +11301,764 @@ msgid ""
 "When set, doing a step over a function without debug line information\n"
 "will stop at the first instruction of that function. Otherwise, the\n"
 "function is skipped and the step command stops at a different source line."
+msgstr ""
+
+#: infttrace.c:718
+#, c-format
+msgid "First thread, pid %d tid %d!\n"
+msgstr ""
+
+#: infttrace.c:726
+#, c-format
+msgid "Subsequent thread, pid %d tid %d\n"
+msgstr ""
+
+#: infttrace.c:776
+#, c-format
+msgid "Clearing all thread info\n"
+msgstr ""
+
+#: infttrace.c:1026
+msgid "Internal error in thread database."
+msgstr ""
+
+#: infttrace.c:1037
+#, c-format
+msgid "Delete here: %d \n"
+msgstr ""
+
+#: infttrace.c:1162
+#, c-format
+msgid "clear_handled %d\n"
+msgstr ""
+
+#: infttrace.c:1167 infttrace.c:1209
+msgid "Internal error: No thread state to clear?"
+msgstr ""
+
+#: infttrace.c:1181
+#, c-format
+msgid "clear_all_handled\n"
+msgstr ""
+
+#: infttrace.c:1204
+#, c-format
+msgid "clear_stepping_mode %d\n"
+msgstr ""
+
+#: infttrace.c:1223
+#, c-format
+msgid "clear_all_stepping_mode\n"
+msgstr ""
+
+#: infttrace.c:1256
+#, c-format
+msgid " Thread pid %d, tid %d"
+msgstr ""
+
+#: infttrace.c:1258
+#, c-format
+msgid ", event is %s"
+msgstr ""
+
+#: infttrace.c:1262
+#, c-format
+msgid ", pseudo thread"
+msgstr ""
+
+#: infttrace.c:1265
+#, c-format
+msgid ", have signal 0x%x"
+msgstr ""
+
+#: infttrace.c:1268
+#, c-format
+msgid ", have start at 0x%x"
+msgstr ""
+
+#: infttrace.c:1270
+#, c-format
+msgid ", step is %s"
+msgstr ""
+
+#: infttrace.c:1274
+#, c-format
+msgid ", handled"
+msgstr ""
+
+#: infttrace.c:1276
+#, c-format
+msgid ", not handled"
+msgstr ""
+
+#: infttrace.c:1279
+#, c-format
+msgid ", seen"
+msgstr ""
+
+#: infttrace.c:1281
+#, c-format
+msgid ", not seen"
+msgstr ""
+
+#: infttrace.c:1293
+#, c-format
+msgid "Thread list is empty\n"
+msgstr ""
+
+#: infttrace.c:1296
+#, c-format
+msgid "Thread list has "
+msgstr ""
+
+#: infttrace.c:1298 infttrace.c:1313
+#, c-format
+msgid "1 entry:\n"
+msgstr ""
+
+#: infttrace.c:1300 infttrace.c:1315
+#, c-format
+msgid "%d entries:\n"
+msgstr ""
+
+#: infttrace.c:1308
+#, c-format
+msgid "Deleted thread list is empty\n"
+msgstr ""
+
+#: infttrace.c:1311
+#, c-format
+msgid "Deleted thread list has "
+msgstr ""
+
+#: infttrace.c:1352
+#, c-format
+msgid "Delete unseen thread: %d \n"
+msgstr ""
+
+#: infttrace.c:1395 infttrace.c:5680
+#, c-format
+msgid "TT fail for %s, with pid %d, tid %d, status %d \n"
+msgstr ""
+
+#: infttrace.c:1440
+#, c-format
+msgid "TW fail with pid %d, tid %d \n"
+msgstr ""
+
+#: infttrace.c:1569
+msgid "Internal error, bad ttrace request made\n"
+msgstr ""
+
+#: infttrace.c:1630
+#, c-format
+msgid "TT: Thread request, tid is %d"
+msgstr ""
+
+#: infttrace.c:1631
+#, c-format
+msgid "== SINGLE at %x"
+msgstr ""
+
+#: infttrace.c:1635
+#, c-format
+msgid "TT: Process request, tid is %d\n"
+msgstr ""
+
+#: infttrace.c:1636
+#, c-format
+msgid "==! SINGLE at %x"
+msgstr ""
+
+#: infttrace.c:1650
+#, c-format
+msgid "Unexpected call for TT_PROC_SETTRC\n"
+msgstr ""
+
+#: infttrace.c:1671
+msgid "No thread records for ttrace call"
+msgstr ""
+
+#: infttrace.c:1693
+#, c-format
+msgid "No saved pid for tid %d\n"
+msgstr ""
+
+#: infttrace.c:1709
+#, c-format
+msgid "...and couldn't make process version of thread operation\n"
+msgstr ""
+
+#: infttrace.c:1720
+#, c-format
+msgid "...using saved pid %d\n"
+msgstr ""
+
+#: infttrace.c:1728
+msgid "Unable to perform thread operation"
+msgstr ""
+
+#: infttrace.c:1742
+#, c-format
+msgid "Translated thread request to process request\n"
+msgstr ""
+
+#: infttrace.c:1744
+#, c-format
+msgid "...but there's no saved pid\n"
+msgstr ""
+
+#: infttrace.c:1748
+#, c-format
+msgid "...but have the wrong pid (%d rather than %d)\n"
+msgstr ""
+
+#. We have to have a thread.  Ooops.
+#.
+#: infttrace.c:1759
+#, possible-c-format
+msgid "Thread request with no threads (%s)"
+msgstr ""
+
+#: infttrace.c:1775
+#, c-format
+msgid "    now tid %d, pid %d\n"
+msgstr ""
+
+#: infttrace.c:1776
+#, c-format
+msgid "    request is %s\n"
+msgstr ""
+
+#: infttrace.c:1790
+#, c-format
+msgid " got error (errno==%d, status==%d)\n"
+msgstr ""
+
+#: infttrace.c:1813
+msgid "ttrace stop of other threads"
+msgstr ""
+
+#: infttrace.c:1919
+#, c-format
+msgid "Ending fake step with tid %d, state %s\n"
+msgstr ""
+
+#: infttrace.c:1957
+#, c-format
+msgid "Forgetting deleted bp hit for thread %d\n"
+msgstr ""
+
+#: infttrace.c:1992
+msgid "Internal error: fake-step failed to complete."
+msgstr ""
+
+#: infttrace.c:2004
+msgid "Internal error in call of ttrace_wait."
+msgstr ""
+
+#: infttrace.c:2009
+msgid "Internal error: no unhandled thread event to select"
+msgstr ""
+
+#: infttrace.c:2038
+#, possible-c-format
+msgid "No internal thread data for thread %d."
+msgstr ""
+
+#: infttrace.c:2044
+#, possible-c-format
+msgid "Inconsistent internal thread data for thread %d."
+msgstr ""
+
+#: infttrace.c:2049
+#, possible-c-format
+msgid "Thread %d is not terminated, internal error."
+msgstr ""
+
+#: infttrace.c:2064
+#, possible-c-format
+msgid "Internal thread data for thread %d is wrong."
+msgstr ""
+
+#: infttrace.c:2107
+#, c-format
+msgid "TW: Pid to wait on is %d\n"
+msgstr ""
+
+#: infttrace.c:2111
+msgid "No thread records for ttrace call w. specific pid"
+msgstr ""
+
+#: infttrace.c:2120
+#, c-format
+msgid "==TW: real pid %d, real tid %d\n"
+msgstr ""
+
+#: infttrace.c:2153
+msgid "Inconsistent thread state."
+msgstr ""
+
+#: infttrace.c:2167
+msgid "Process not running at wait call."
+msgstr ""
+
+#. No known state.
+#.
+#: infttrace.c:2172
+msgid "Inconsistent process state."
+msgstr ""
+
+#. An error--shouldn't have buffered events
+#. * when running.
+#.
+#: infttrace.c:2189
+msgid "Trying to continue with buffered events:"
+msgstr ""
+
+#: infttrace.c:2198
+msgid "Losing buffered thread events!\n"
+msgstr ""
+
+#: infttrace.c:2211
+msgid "Process in unknown state with buffered events."
+msgstr ""
+
+#: infttrace.c:2228
+#, c-format
+msgid "Doing a wait after a fake-step for %d, pid %d\n"
+msgstr ""
+
+#: infttrace.c:2245
+#, c-format
+msgid "TW: do it for real; pid %d, tid %d\n"
+msgstr ""
+
+#: infttrace.c:2278
+msgid "Internal error in stopping process"
+msgstr ""
+
+#: infttrace.c:2294
+#, c-format
+msgid "== Cannot stop process; more events!\n"
+msgstr ""
+
+#: infttrace.c:2296
+#, c-format
+msgid "== Cannot stop process!\n"
+msgstr ""
+
+#: infttrace.c:2304
+#, c-format
+msgid "Process set to STOPPED\n"
+msgstr ""
+
+#: infttrace.c:2314
+#, c-format
+msgid "TW: fake it\n"
+msgstr ""
+
+#: infttrace.c:2319
+#, possible-c-format
+msgid "Process not stopped at wait call, in state '%s'.\n"
+msgstr ""
+
+#: infttrace.c:2324
+msgid "Internal error in stepping over breakpoint"
+msgstr ""
+
+#: infttrace.c:2332
+msgid "Cannot find event, using previous event."
+msgstr ""
+
+#: infttrace.c:2334
+msgid "Internal error: no thread has a real event."
+msgstr ""
+
+#: infttrace.c:2338
+msgid "Internal error in stepping over breakpoint."
+msgstr ""
+
+#: infttrace.c:2587
+#, c-format
+msgid "Process %d has no threads\n"
+msgstr ""
+
+#: infttrace.c:2589
+#, c-format
+msgid "Process %d has these threads:\n"
+msgstr ""
+
+#: infttrace.c:2630
+#, c-format
+msgid " %d, with event %s"
+msgstr ""
+
+#: infttrace.c:2641
+#, c-format
+msgid " breakpoint at 0x%x\n"
+msgstr ""
+
+#: infttrace.c:2643
+#, c-format
+msgid " bpt, cannot fetch pc.\n"
+msgstr ""
+
+#: infttrace.c:2656
+#, c-format
+msgid "There are thus %d pending events\n"
+msgstr ""
+
+#: infttrace.c:2705
+#, possible-c-format
+msgid "Call of ttrace_wait returned with errno %d."
+msgstr ""
+
+#: infttrace.c:2735
+#, c-format
+msgid "New thread: pid %d, tid %d, creator tid %d\n"
+msgstr ""
+
+#: infttrace.c:2753
+#, c-format
+msgid "Thread dies: %d\n"
+msgstr ""
+
+#: infttrace.c:2762
+#, c-format
+msgid "Pid %d has zero'th thread %d; inferior pid is %d\n"
+msgstr ""
+
+#: infttrace.c:2771 infttrace.c:2944
+#, c-format
+msgid "Process-level event %s, using tid %d\n"
+msgstr ""
+
+#: infttrace.c:2796
+#, possible-c-format
+msgid "Vfork or fork causing loss of %d buffered events."
+msgstr ""
+
+#: infttrace.c:2822
+#, c-format
+msgid "Process set to FORKING\n"
+msgstr ""
+
+#: infttrace.c:2831
+#, c-format
+msgid "Process set to VFORKING\n"
+msgstr ""
+
+#: infttrace.c:2843
+#, c-format
+msgid "...a process 'event'\n"
+msgstr ""
+
+#: infttrace.c:2885
+#, c-format
+msgid "...a syscall 'event'\n"
+msgstr ""
+
+#: infttrace.c:2901
+#, c-format
+msgid "...a thread 'event'\n"
+msgstr ""
+
+#: infttrace.c:2912
+#, c-format
+msgid "...an exit\n"
+msgstr ""
+
+#: infttrace.c:2927
+#, c-format
+msgid "..a signal, %d\n"
+msgstr ""
+
+#. !WIFSTOPPED
+#. This means the process or thread terminated.  But we should have
+#. caught an explicit exit/termination above.  So warn (this is
+#. really an internal error) and claim the process or thread
+#. terminated with a SIGTRAP.
+#.
+#: infttrace.c:2940
+msgid "process_wait: unknown process state"
+msgstr ""
+
+#: infttrace.c:2956
+#, c-format
+msgid "Done waiting, pid is %d, tid %d\n"
+msgstr ""
+
+#: infttrace.c:2974
+msgid "Internal error: process-wait failed."
+msgstr ""
+
+#: infttrace.c:3029 nat/hppah-nat.c:545
+msgid "mismatched semaphore magic"
+msgstr ""
+
+#: infttrace.c:3066 infttrace.c:3121
+#, c-format
+msgid "Require notif, pid is %d\n"
+msgstr ""
+
+#: infttrace.c:3240
+#, c-format
+msgid "enable fork, tid is %d\n"
+msgstr ""
+
+#: infttrace.c:3275
+#, c-format
+msgid "disable fork, tid is %d\n"
+msgstr ""
+
+#: infttrace.c:3337
+#, c-format
+msgid "enable vfork, tid is %d\n"
+msgstr ""
+
+#: infttrace.c:3372
+#, c-format
+msgid "disable vfork, tid is %d\n"
+msgstr ""
+
+#: infttrace.c:3881
+msgid "Bad data in gdb's thread data; repairing."
+msgstr ""
+
+#. This should never happen--we're dropping a
+#. * real event.
+#.
+#: infttrace.c:3937
+#, possible-c-format
+msgid "About to continue process %d, thread %d with unhandled event %s."
+msgstr ""
+
+#. No saved state, have to assume it failed.
+#.
+#: infttrace.c:3951
+#, possible-c-format
+msgid "About to continue process %d, thread %d with unhandled event."
+msgstr ""
+
+#: infttrace.c:3977
+#, c-format
+msgid "Using loop over threads to step/resume with signals\n"
+msgstr ""
+
+#: infttrace.c:3995 infttrace.c:4118
+#, c-format
+msgid "About to continue non-stopped thread %d\n"
+msgstr ""
+
+#. Oops, do need to worry!
+#.
+#: infttrace.c:4014 infttrace.c:4137
+#, possible-c-format
+msgid "Unexpected thread with \"%s\" event."
+msgstr ""
+
+#: infttrace.c:4019
+msgid "Bad data in thread database."
+msgstr ""
+
+#: infttrace.c:4024
+#, c-format
+msgid "Why are we continuing a dead thread?\n"
+msgstr ""
+
+#: infttrace.c:4103
+#, c-format
+msgid "Using loop over threads to resume with signals\n"
+msgstr ""
+
+#: infttrace.c:4145
+#, c-format
+msgid "Why are we continuing a dead thread? (1)\n"
+msgstr ""
+
+#: infttrace.c:4207
+#, c-format
+msgid "Doing a fake-step over a bpt, etc. for %d\n"
+msgstr ""
+
+#: infttrace.c:4210
+#, c-format
+msgid "Why are we continuing a dead thread? (4)\n"
+msgstr ""
+
+#: infttrace.c:4215
+msgid "Step while step already in progress."
+msgstr ""
+
+#: infttrace.c:4234 infttrace.c:4276
+msgid "Internal error: continuing unhandled thread."
+msgstr ""
+
+#: infttrace.c:4257
+#, c-format
+msgid "Continuing one thread with a signal\n"
+msgstr ""
+
+#: infttrace.c:4272
+#, c-format
+msgid "Why are we continuing a dead thread? (2)\n"
+msgstr ""
+
+#: infttrace.c:4345
+#, c-format
+msgid "More events; "
+msgstr ""
+
+#: infttrace.c:4348
+#, c-format
+msgid "Sending signal %d; "
+msgstr ""
+
+#: infttrace.c:4353
+#, c-format
+msgid "Continue process %d\n"
+msgstr ""
+
+#: infttrace.c:4355
+#, c-format
+msgid "Step/continue thread %d\n"
+msgstr ""
+
+#: infttrace.c:4360
+#, c-format
+msgid "Continue thread %d\n"
+msgstr ""
+
+#: infttrace.c:4362
+#, c-format
+msgid "Step just thread %d\n"
+msgstr ""
+
+#: infttrace.c:4366
+#, c-format
+msgid "Vfork in flight\n"
+msgstr ""
+
+#: infttrace.c:4371
+msgid "Internal error in resume logic; doing resume or step anyway."
+msgstr ""
+
+#: infttrace.c:4385
+#, c-format
+msgid "Saving signal %d for thread %d\n"
+msgstr ""
+
+#: infttrace.c:4397
+#, c-format
+msgid "Why are we continuing a dead thread? (3)\n"
+msgstr ""
+
+#: infttrace.c:4403
+#, c-format
+msgid "No thread info for tid %d\n"
+msgstr ""
+
+#: infttrace.c:4430
+#, c-format
+msgid "Faking a process resume.\n"
+msgstr ""
+
+#: infttrace.c:4439
+#, c-format
+msgid "Faking a process step.\n"
+msgstr ""
+
+#: infttrace.c:4446
+#, possible-c-format
+msgid "No thread information for tid %d, 'next' command ignored.\n"
+msgstr ""
+
+#: infttrace.c:4455
+#, c-format
+msgid "Why are we continuing a dead thread? (3.5)\n"
+msgstr ""
+
+#: infttrace.c:4460
+msgid ""
+"Step or continue command applied to thread which is already stepping or "
+"continuing;\n"
+"command ignored."
+msgstr ""
+
+#: infttrace.c:4540
+#, c-format
+msgid "Doing a continue by loop of all threads\n"
+msgstr ""
+
+#: infttrace.c:4551
+#, c-format
+msgid "Doing a continue w/signal of just thread %d\n"
+msgstr ""
+
+#: infttrace.c:4572
+#, c-format
+msgid "Doing a continue by process of process %d\n"
+msgstr ""
+
+#: infttrace.c:4577
+msgid "Losing buffered events on continue."
+msgstr ""
+
+#: infttrace.c:4591
+#, c-format
+msgid "Doing a continue of just thread %d\n"
+msgstr ""
+
+#: infttrace.c:4593
+#, c-format
+msgid "Why are we continuing a dead thread? (5)\n"
+msgstr ""
+
+#: infttrace.c:4613
+#, c-format
+msgid "Process set to %s\n"
+msgstr ""
+
+#: infttrace.c:4640
+msgid "Internal error attaching."
+msgstr ""
+
+#: infttrace.c:4664
+#, c-format
+msgid "Attaching to process %d, thread %d\n"
+msgstr ""
+
+#. ?We just added it!
+#: infttrace.c:4685
+msgid "Internal error adding a thread on attach."
+msgstr ""
+
+#: infttrace.c:4705
+#, possible-c-format
+msgid "Internal error; skipping event %s on process %d, thread %d."
+msgstr ""
+
+#: infttrace.c:4734
+#, c-format
+msgid "Internal error: failed to handle event %s on process %d, thread %d."
+msgstr ""
+
+#: infttrace.c:4831
+#, c-format
+msgid "child-post-attach call\n"
+msgstr ""
+
+#: infttrace.c:5064 nat/hppah-nat.c:1141
+msgid "error getting parent pipe for startup semaphore"
+msgstr ""
+
+#: infttrace.c:5071 nat/hppah-nat.c:1148
+msgid "error getting child pipe for startup semaphore"
+msgstr ""
+
+#: infttrace.c:5348 infttrace.c:5424
+msgid "read or access hardware watchpoints not supported on HP-UX"
 msgstr ""
 
 #: inlining.c:918
@@ -13941,17 +14879,17 @@ msgstr ""
 msgid "File %s contains %d unresolved references:"
 msgstr ""
 
-#: mdebugread.c:4403
+#: mdebugread.c:4404
 #, possible-c-format
 msgid "illegal tq0 in forward typedef for %s"
 msgstr ""
 
-#: mdebugread.c:4441
+#: mdebugread.c:4442
 #, possible-c-format
 msgid "illegal bt %d in forward typedef for %s"
 msgstr ""
 
-#: mdebugread.c:4815
+#: mdebugread.c:4816
 #, possible-c-format
 msgid "Error reading ECOFF debugging information: %s"
 msgstr ""
@@ -15290,6 +16228,30 @@ msgstr ""
 msgid "Enables printf debugging output."
 msgstr ""
 
+#: nat/hppah-nat.c:123
+msgid "hppah-nat.c (write_register): unexpected register size"
+msgstr ""
+
+#: nat/hppah-nat.c:240
+msgid "hppah-nat.c (fetch_register): unexpected register size"
+msgstr ""
+
+#: nat/hppah-nat.c:622 nat/hppah-nat.c:630 nat/hppah-nat.c:644
+msgid "Hardware watchpoints not implemented on this platform."
+msgstr ""
+
+#: nat/hppah-nat.c:861 nat/hppah-nat.c:876
+msgid "Unable to catch forks prior to HPUX 10.0"
+msgstr ""
+
+#: nat/hppah-nat.c:891 nat/hppah-nat.c:906
+msgid "Unable to catch vforks prior to HPUX 10.0"
+msgstr ""
+
+#: nat/hppah-nat.c:991 nat/hppah-nat.c:1006
+msgid "Unable to catch execs prior to HPUX 10.0"
+msgstr ""
+
 #: nat/darwin-nat-info.c:863
 #, possible-c-format
 msgid "Ports for %s:"
@@ -16309,6 +17271,11 @@ msgstr ""
 msgid "Darwin child process (started by the \"run\" command)."
 msgstr ""
 
+#: nat/symm-nat.c:554
+#, c-format
+msgid "child_wait: PTS_EXIT: XPT_UNDEBUG: pid %d error %d\n"
+msgstr ""
+
 #: nat/i386-darwin-nat.c:71 nat/i386-darwin-nat.c:111
 #, possible-c-format
 msgid "Error calling thread_get_state for GP registers for thread 0x%ulx"
@@ -16506,43 +17473,43 @@ msgstr ""
 msgid "unlink_objfile: objfile already unlinked"
 msgstr ""
 
-#: objfiles.c:2345
+#: objfiles.c:2344
 msgid "NULL objfile"
 msgstr ""
 
-#: objfiles.c:2349
+#: objfiles.c:2348
 msgid "Objfile section offsets are uninitialized"
 msgstr ""
 
-#: objfiles.c:2351 symtab.h:794
+#: objfiles.c:2350 symtab.h:794
 msgid "Section index is uninitialized"
 msgstr ""
 
-#: objfiles.c:2353
+#: objfiles.c:2352
 msgid "Section index is out of range for objfile"
 msgstr ""
 
-#: objfiles.c:2721
+#: objfiles.c:2720
 msgid ""
 "Set if GDB should raise the symbol loading level on all frames found in "
 "backtraces."
 msgstr ""
 
-#: objfiles.c:2722
+#: objfiles.c:2721
 msgid ""
 "Show if GDB should raise the symbol loading level on all frames found in "
 "backtraces."
 msgstr ""
 
-#: objfiles.h:851
+#: objfiles.h:855
 msgid "sect_index_data not initialized"
 msgstr ""
 
-#: objfiles.h:856
+#: objfiles.h:860
 msgid "sect_index_rodata not initialized"
 msgstr ""
 
-#: objfiles.h:861
+#: objfiles.h:865
 msgid "sect_index_text not initialized"
 msgstr ""
 

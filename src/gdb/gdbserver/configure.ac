@@ -41,24 +41,24 @@ AC_CONFIG_HEADERS([config.h])dnl
 m4_ifdef([ACX_PKGVERSION],[
 ACX_PKGVERSION([GDBSERVER])
 if test "x${PKGVERSION}" != "x"; then
-  test -n "${PKGVERSION}"
+  test -n "${PKGVERSION}" && export PKGVERSION
   AC_DEFINE_UNQUOTED([PKGVERSION],["${PKGVERSION}"],
                      [Additional package description])dnl
   ## 2...
 fi
 ],[
-  test -z "${PKGVERSION}"
+  test -z "${PKGVERSION}" && sync
 ])dnl
 m4_ifdef([ACX_BUGURL],[
 ACX_BUGURL([http://www.gnu.org/software/gdb/bugs/])
 if test "x${REPORT_BUGS_TO}" != "x"; then
-  test -n "${REPORT_BUGS_TO}"
+  test -n "${REPORT_BUGS_TO}" && export REPORT_BUGS_TO
   AC_DEFINE_UNQUOTED([REPORT_BUGS_TO],["${REPORT_BUGS_TO}"],
                      [Bug reporting address])dnl
   ## 2...
 fi
 ],[
-  test -z "${REPORT_BUGS_TO}"
+  test -z "${REPORT_BUGS_TO}" && sync
 ])dnl
 
 # automake-lite sub-checks:
@@ -676,6 +676,7 @@ if test "x${ac_cv_header_sys_procfs_h}" = "xyes"; then
   ## end procfs checks
 else
   AC_MSG_NOTICE([skipping tests that require a working system procfs])
+  AC_CHECK_TYPES([lwpid_t])
 fi
 
 dnl# Check for libdl, but do not add it to LIBS as only gdbserver

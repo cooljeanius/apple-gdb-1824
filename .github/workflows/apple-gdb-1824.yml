@@ -64,7 +64,7 @@ jobs:
       - run: cd src && for dir in sim utils tcl expect dejagnu itcl tk libgui; do if test -e ${dir}/Makefile; then (echo "building in ${dir}" && make -C ${dir}); elif test -d ${dir}; then ls ${dir}/Makefile*; else echo "skipping ${dir}"; fi; done
       - run: cd src && make configure-gdb && find gdb -name Makefile -print
       - run: cd src && make info-gdb && sync && make pdf-gdb && sync && make html-gdb && sync && make TAGS-gdb
-      - run: cd src/gdb/doc && make doxy && sync && make all-doc && sync && make diststuff && sync && make links2roff
+      - run: cd src/gdb/doc && make doxy && sync && make all-doc && sync && make diststuff && sync && make links2roff && make check
       - run: cd src && make info && sync && find . -name '*.info' -print
       - run: cd src && make check-zlib && sync && make check-libiberty
       - run: cd src && yamllint ./*/*/*/*/META.yml && sync && echo "" && sleep 1

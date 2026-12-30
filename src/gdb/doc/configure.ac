@@ -6,6 +6,7 @@ AC_INIT([gdb-doc],[1824],[jmolenda@apple.com])
 dnl# bug report address is email address of last person to touch this
 dnl# directory, according to the Changelog-Apple in this directory
 AC_CONFIG_AUX_DIR([../..])
+AC_SUBST([ac_aux_dir])dnl
 AC_REQUIRE_AUX_FILE([mkinstalldirs])
 AC_CONFIG_MACRO_DIR([../m4])
 AC_CONFIG_SRCDIR([refcard.tex])
@@ -152,6 +153,47 @@ AM_MISSING_PROG([PERL],[perl])dnl
 AM_MISSING_PROG([POD2MAN],[pod2man])dnl
 AM_MISSING_PROG([DOXYGEN],[doxygen])dnl
 AM_MISSING_PROG([INSTALL_INFO],[install-info])dnl
+
+# Borrow Texinfo JS tools for doxygen javascript
+npm_path="${ac_aux_dir}/texinfo/js/node_modules/.bin"
+if test -d "${npm_path}"; then
+  # We need an absolute path to the npm programs because they are run
+  # from inside the ../../texinfo/js/ subdirectory.
+  npm_path="`cd ${npm_path} && pwd`"
+  if test "x${PATH_SEPARATOR}" != "x"; then
+    test -n "${PATH_SEPARATOR}" && npm_path="${npm_path}${PATH_SEPARATOR}${PATH}"
+  else
+    test -z "${PATH_SEPARATOR}" && npm_path="${npm_path}:${PATH}"
+  fi
+else
+  npm_path="${PATH}"
+fi
+AC_SUBST([npm_path])dnl
+
+# Additional tools for doxygen javascript
+AC_PATH_PROG([ESLINT],[eslint],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_ESLINT],[test "x${ac_cv_path_ESLINT}" != "x"])dnl
+
+AC_PATH_PROG([ESPARSE],[esparse],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_ESPARSE],[test "x${ac_cv_path_ESPARSE}" != "x"])dnl
+
+AC_PATH_PROG([ESVALIDATE],[esvalidate],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_ESVALIDATE],[test "x${ac_cv_path_ESVALIDATE}" != "x"])dnl
+
+AC_PATH_PROG([TSC],[tsc],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_TYPESCRIPT],[test "x${ac_cv_path_TSC}" != "x"])dnl
+
+AC_PATH_PROG([JSC],[jsc],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_JAVASCRIPTCORE],[test "x${ac_cv_path_JSC}" != "x"])dnl
+
+AC_PATH_PROG([UGLIFYJS],[uglifyjs],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_UGLIFYJS],[test "x${ac_cv_path_UGLIFYJS}" != "x"])dnl
+
+AC_PATH_PROG([MODERNIZR],[modernizr],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_MODERNIZR],[test "x${ac_cv_path_MODERNIZR}" != "x"])dnl
+
+AC_PATH_PROG([NODE],[node],[],[${npm_path}])
+AM_CONDITIONAL([HAVE_NODE],[test "x${ac_cv_path_NODE}" != "x"])dnl
 
 # Output:
 AC_CONFIG_FILES([Makefile Doxyfile-base Doxyfile-gdb-api Doxyfile-gdb-xref \

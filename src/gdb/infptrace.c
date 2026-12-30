@@ -189,109 +189,113 @@ detach (int signal)
 #ifndef FETCH_INFERIOR_REGISTERS
 
 /* U_REGS_OFFSET is the offset of the registers within the u area.  */
-#ifndef U_REGS_OFFSET
+# ifndef U_REGS_OFFSET
 
-#ifndef offsetof
-#define offsetof(TYPE, MEMBER) ((unsigned long) &((TYPE *)0)->MEMBER)
-#endif
+#  ifndef offsetof
+#   define offsetof(TYPE, MEMBER) ((unsigned long)&((TYPE *)0)->MEMBER)
+#  endif /* !offsetof */
 
-#define U_REGS_OFFSET \
-  ptrace (PT_READ_U, PIDGET (inferior_ptid), \
-	  (PTRACE_TYPE_ARG3) (offsetof (struct user, u_ar0)), 0) \
-    - KERNEL_U_ADDR
-#endif
+#  ifdef HAVE_STRUCT_USER_U_AR0
+#   define U_REGS_OFFSET \
+  (ptrace(PT_READ_U, PIDGET(inferior_ptid), \
+	  (PTRACE_TYPE_ARG3)(offsetof(struct user, u_ar0)), 0) \
+   - KERNEL_U_ADDR)
+#  else
+#   define U_REGS_OFFSET \
+  (ptrace(PT_READ_U, PIDGET(inferior_ptid), \
+	  (PTRACE_TYPE_ARG3)0UL, 0) \
+   - KERNEL_U_ADDR)
+#  endif /* HAVE_STRUCT_USER_U_AR0 */
+# endif /* !U_REGS_OFFSET */
 
 /* Fetch register REGNUM from the inferior.  */
-
 static void
-fetch_register (int regnum)
+fetch_register(int regnum)
 {
   CORE_ADDR addr;
   size_t size;
   PTRACE_TYPE_RET *buf;
   int tid, i;
 
-  if (CANNOT_FETCH_REGISTER (regnum))
+  if (CANNOT_FETCH_REGISTER(regnum))
     {
-      regcache_raw_supply (current_regcache, regnum, NULL);
+      regcache_raw_supply(current_regcache, regnum, NULL);
       return;
     }
 
   /* GNU/Linux LWP ID's are process ID's.  */
-  tid = TIDGET (inferior_ptid);
+  tid = TIDGET(inferior_ptid);
   if (tid == 0)
-    tid = PIDGET (inferior_ptid); /* Not a threaded program.  */
+    tid = PIDGET(inferior_ptid); /* Not a threaded program.  */
 
   /* This isn't really an address.  But ptrace thinks of it as one.  */
-  addr = register_addr (regnum, U_REGS_OFFSET);
-  size = register_size (current_gdbarch, regnum);
+  addr = register_addr(regnum, U_REGS_OFFSET);
+  size = register_size(current_gdbarch, regnum);
 
-  gdb_assert ((size % sizeof (PTRACE_TYPE_RET)) == 0);
+  gdb_assert((size % sizeof(PTRACE_TYPE_RET)) == 0);
   buf = (PTRACE_TYPE_RET *)alloca(size);
 
   /* Read the register contents from the inferior a chuck at the time.  */
   for (i = 0; i < (size / sizeof(PTRACE_TYPE_RET)); i++)
     {
       errno = 0;
-      buf[i] = ptrace (PT_READ_U, tid, (PTRACE_TYPE_ARG3) addr, 0);
+      buf[i] = ptrace(PT_READ_U, tid, (PTRACE_TYPE_ARG3)addr, 0);
       if (errno != 0)
-	error (_("Couldn't read register %s (#%d): %s."), REGISTER_NAME (regnum),
-	       regnum, safe_strerror (errno));
+	error(_("Failed to read register %s (#%d): %s."), REGISTER_NAME(regnum),
+	      regnum, safe_strerror (errno));
 
-      addr += sizeof (PTRACE_TYPE_RET);
+      addr += sizeof(PTRACE_TYPE_RET);
     }
-  regcache_raw_supply (current_regcache, regnum, buf);
+  regcache_raw_supply(current_regcache, regnum, buf);
 }
 
 /* Fetch register REGNUM from the inferior.  If REGNUM is -1, do this
    for all registers.  */
-
 void
-fetch_inferior_registers (int regnum)
+fetch_inferior_registers(int regnum)
 {
   if (regnum == -1)
     for (regnum = 0; regnum < NUM_REGS; regnum++)
-      fetch_register (regnum);
+      fetch_register(regnum);
   else
-    fetch_register (regnum);
+    fetch_register(regnum);
 }
 
 /* Store register REGNUM into the inferior.  */
-
 static void
-store_register (int regnum)
+store_register(int regnum)
 {
   CORE_ADDR addr;
   size_t size;
   PTRACE_TYPE_RET *buf;
   int tid, i;
 
-  if (CANNOT_STORE_REGISTER (regnum))
+  if (CANNOT_STORE_REGISTER(regnum))
     return;
 
   /* GNU/Linux LWP ID's are process ID's.  */
-  tid = TIDGET (inferior_ptid);
+  tid = TIDGET(inferior_ptid);
   if (tid == 0)
-    tid = PIDGET (inferior_ptid); /* Not a threaded program.  */
+    tid = PIDGET(inferior_ptid); /* Not a threaded program.  */
 
   /* This isn't really an address.  But ptrace thinks of it as one.  */
-  addr = register_addr (regnum, U_REGS_OFFSET);
-  size = register_size (current_gdbarch, regnum);
+  addr = register_addr(regnum, U_REGS_OFFSET);
+  size = register_size(current_gdbarch, regnum);
 
-  gdb_assert ((size % sizeof (PTRACE_TYPE_RET)) == 0);
+  gdb_assert ((size % sizeof(PTRACE_TYPE_RET)) == 0);
   buf = (PTRACE_TYPE_RET *)alloca(size);
 
   /* Write the register contents into the inferior a chunk at the time.  */
-  regcache_raw_collect (current_regcache, regnum, buf);
+  regcache_raw_collect(current_regcache, regnum, buf);
   for (i = 0; i < (size / sizeof(PTRACE_TYPE_RET)); i++)
     {
       errno = 0;
-      ptrace (PT_WRITE_U, tid, (PTRACE_TYPE_ARG3) addr, buf[i]);
+      ptrace(PT_WRITE_U, tid, (PTRACE_TYPE_ARG3)addr, buf[i]);
       if (errno != 0)
-	error (_("Couldn't write register %s (#%d): %s."),
-	       REGISTER_NAME (regnum), regnum, safe_strerror (errno));
+	error(_("Failed to write register %s (#%d): %s."),
+	      REGISTER_NAME(regnum), regnum, safe_strerror(errno));
 
-      addr += sizeof (PTRACE_TYPE_RET);
+      addr += sizeof(PTRACE_TYPE_RET);
     }
 }
 
@@ -308,7 +312,7 @@ store_inferior_registers (int regnum)
     store_register (regnum);
 }
 
-#endif /* not FETCH_INFERIOR_REGISTERS.  */
+#endif /* !FETCH_INFERIOR_REGISTERS  */
 
 
 /* Set an upper limit on alloca.  */
@@ -398,7 +402,7 @@ child_xfer_memory (CORE_ADDR memaddr, gdb_byte *myaddr, int len, int write,
 			      (PTRACE_TYPE_ARG3) addr, 0);
 	}
 
-      if (count > 1)		/* FIXME, avoid if even boundary.  */
+      if (count > 1)		/* FIXME: avoid if even boundary.  */
 	{
 	  buffer[count - 1] =
 	    ptrace (PT_READ_I, PIDGET (inferior_ptid),

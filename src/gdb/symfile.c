@@ -4707,8 +4707,8 @@ add_psymbol_to_list(const char *name, int namelength, domain_enum domain,
  * add_psymbol_to_list above in taking both a mangled and a demangled
  * name. */
 void
-add_psymbol_with_dem_name_to_list(char *name, int namelength,
-                                  char *dem_name,
+add_psymbol_with_dem_name_to_list(const char *name, int namelength,
+				  const char *dem_name,
 				  int dem_namelength, domain_enum domain,
 				  enum address_class addrclass,
 				  struct psymbol_allocation_list *list,

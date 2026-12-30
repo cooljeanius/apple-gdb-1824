@@ -3276,9 +3276,9 @@ ac_compiler_gnu=$ac_cv_c_compiler_gnu
 
   ac_config_headers="$ac_config_headers config.h"
 
-  test -z "${PKGVERSION}"
+  test -z "${PKGVERSION}" && sync
 
-  test -z "${REPORT_BUGS_TO}"
+  test -z "${REPORT_BUGS_TO}" && sync
 
 # automake-lite sub-checks:
 { printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking whether sleep supports fractional seconds" >&5
@@ -11864,6 +11864,15 @@ printf '%s\n' "$bfd_cv_have_sys_procfs_type_elf_fpregset_t" >&6; }
 else
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: skipping tests that require a working system procfs" >&5
 printf '%s\n' "$as_me: skipping tests that require a working system procfs" >&6;}
+  ac_fn_c_check_type "$LINENO" "lwpid_t" "ac_cv_type_lwpid_t" "$ac_includes_default"
+if test "x$ac_cv_type_lwpid_t" = xyes
+then :
+
+printf '%s\n' "#define HAVE_LWPID_T 1" >>confdefs.h
+
+
+fi
+
 fi
 
 old_LIBS="${LIBS}"

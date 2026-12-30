@@ -115,7 +115,6 @@ struct objfile_data;
 
 struct entry_info
   {
-
     /* The value we should use for this objects entry point.
        The illegal/unknown value needs to be something other than 0, ~0
        for instance, which is much less likely than 0. */
@@ -135,8 +134,7 @@ struct entry_info
 #define INVALID_ENTRY_LOWPC (3)
 #define INVALID_ENTRY_HIGHPC (1)
 
-#define INVALID_ENTRY_POINT (~0)	/* ~0 will not be in any file, we hope.  */
-
+#define INVALID_ENTRY_POINT (~0) /* ~0 will not be in any file, we hope.  */
   };
 
 /* Sections in an objfile.
@@ -232,7 +230,6 @@ extern void print_symbol_bcache_statistics (void);
 
 struct objfile
   {
-
     /* All struct objfile's are chained together by their next pointers.
        The global variable "object_files" points to the first link in this
        chain.
@@ -528,6 +525,11 @@ struct objfile
     int num_thumb_psyms;
     int max_thumb_psyms;
     /* APPLE LOCAL end differentiate arm & thumb msymbols */
+#ifdef HPREAD_H
+    struct obstack psymbol_obstack;
+    struct obstack symbol_obstack;
+    void *sym_private;
+#endif /* HPREAD_H */
   };
 
 /* Defines for the objfile flag word. */
@@ -627,11 +629,13 @@ extern struct objfile *object_files;
 
 /* Declarations for functions defined in objfiles.c */
 
-extern struct objfile *allocate_objfile (bfd *, int, int symflags, CORE_ADDR mapaddr, const char *prefix);
+extern struct objfile *allocate_objfile(bfd *, int, int, CORE_ADDR,
+					const char *);
 
 /* APPLE LOCAL: for use with clear_objfile.  */
-extern struct objfile *allocate_objfile_using_objfile (struct objfile *, bfd *, int, int symflags,
-						      CORE_ADDR mapaddr, const char *prefix);
+extern struct objfile *allocate_objfile_using_objfile(struct objfile *, bfd *,
+						      int, int, CORE_ADDR,
+						      const char *);
 
 extern void init_entry_point_info (struct objfile *);
 
@@ -671,21 +675,21 @@ extern int have_full_symbols (void);
    weren't explicitly loaded by the user, via e.g., the add-symbol-file
    command.
  */
-extern void objfile_purge_solibs (void);
+extern void objfile_purge_solibs(void);
 
 /* Functions for dealing with the minimal symbol table, really a misc
    address<->symbol mapping for things we don't have debug symbols for.  */
 
-extern int have_minimal_symbols (void);
+extern int have_minimal_symbols(void);
 
-extern struct obj_section *find_pc_section (CORE_ADDR pc);
+extern struct obj_section *find_pc_section(CORE_ADDR pc);
 
-extern struct obj_section *find_pc_sect_section (CORE_ADDR pc,
-						 asection * section);
+extern struct obj_section *find_pc_sect_section(CORE_ADDR pc,
+						asection *section);
 
-extern int in_plt_section (CORE_ADDR, char *);
+extern int in_plt_section(CORE_ADDR, char *);
 
-extern int is_in_import_list (char *, struct objfile *);
+extern int is_in_import_list(const char *, struct objfile *);
 
 /* Keep a registry of per-objfile data-pointers required by other GDB
    modules.  */

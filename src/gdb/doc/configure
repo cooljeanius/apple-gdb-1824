@@ -596,6 +596,31 @@ PACKAGE_URL=''
 ac_unique_file="refcard.tex"
 ac_subst_vars='LTLIBOBJS
 LIBOBJS
+HAVE_NODE_FALSE
+HAVE_NODE_TRUE
+NODE
+HAVE_MODERNIZR_FALSE
+HAVE_MODERNIZR_TRUE
+MODERNIZR
+HAVE_UGLIFYJS_FALSE
+HAVE_UGLIFYJS_TRUE
+UGLIFYJS
+HAVE_JAVASCRIPTCORE_FALSE
+HAVE_JAVASCRIPTCORE_TRUE
+JSC
+HAVE_TYPESCRIPT_FALSE
+HAVE_TYPESCRIPT_TRUE
+TSC
+HAVE_ESVALIDATE_FALSE
+HAVE_ESVALIDATE_TRUE
+ESVALIDATE
+HAVE_ESPARSE_FALSE
+HAVE_ESPARSE_TRUE
+ESPARSE
+HAVE_ESLINT_FALSE
+HAVE_ESLINT_TRUE
+ESLINT
+npm_path
 INSTALL_INFO
 DOXYGEN
 POD2MAN
@@ -643,6 +668,7 @@ MAINTAINER_MODE_TRUE
 REPORT_BUGS_TEXI
 REPORT_BUGS_TO
 PKGVERSION
+ac_aux_dir
 ECHO_T
 ECHO_N
 ECHO_C
@@ -4236,6 +4262,454 @@ DOXYGEN=${DOXYGEN-"${am_missing_run}doxygen"}
 
 INSTALL_INFO=${INSTALL_INFO-"${am_missing_run}install-info"}
 
+# Borrow Texinfo JS tools for doxygen javascript
+npm_path="${ac_aux_dir}/texinfo/js/node_modules/.bin"
+if test -d "${npm_path}"; then
+  # We need an absolute path to the npm programs because they are run
+  # from inside the ../../texinfo/js/ subdirectory.
+  npm_path="`cd ${npm_path} && pwd`"
+  if test "x${PATH_SEPARATOR}" != "x"; then
+    test -n "${PATH_SEPARATOR}" && npm_path="${npm_path}${PATH_SEPARATOR}${PATH}"
+  else
+    test -z "${PATH_SEPARATOR}" && npm_path="${npm_path}:${PATH}"
+  fi
+else
+  npm_path="${PATH}"
+fi
+
+# Additional tools for doxygen javascript
+# Extract the first word of "eslint", so it can be a program name with args.
+set dummy eslint; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_ESLINT+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $ESLINT in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_ESLINT="$ESLINT" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_ESLINT="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+ESLINT=$ac_cv_path_ESLINT
+if test -n "$ESLINT"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ESLINT" >&5
+printf '%s\n' "$ESLINT" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_ESLINT}" != "x"; then
+  HAVE_ESLINT_TRUE=
+  HAVE_ESLINT_FALSE='#'
+else
+  HAVE_ESLINT_TRUE='#'
+  HAVE_ESLINT_FALSE=
+fi
+
+# Extract the first word of "esparse", so it can be a program name with args.
+set dummy esparse; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_ESPARSE+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $ESPARSE in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_ESPARSE="$ESPARSE" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_ESPARSE="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+ESPARSE=$ac_cv_path_ESPARSE
+if test -n "$ESPARSE"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ESPARSE" >&5
+printf '%s\n' "$ESPARSE" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_ESPARSE}" != "x"; then
+  HAVE_ESPARSE_TRUE=
+  HAVE_ESPARSE_FALSE='#'
+else
+  HAVE_ESPARSE_TRUE='#'
+  HAVE_ESPARSE_FALSE=
+fi
+
+# Extract the first word of "esvalidate", so it can be a program name with args.
+set dummy esvalidate; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_ESVALIDATE+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $ESVALIDATE in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_ESVALIDATE="$ESVALIDATE" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_ESVALIDATE="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+ESVALIDATE=$ac_cv_path_ESVALIDATE
+if test -n "$ESVALIDATE"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $ESVALIDATE" >&5
+printf '%s\n' "$ESVALIDATE" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_ESVALIDATE}" != "x"; then
+  HAVE_ESVALIDATE_TRUE=
+  HAVE_ESVALIDATE_FALSE='#'
+else
+  HAVE_ESVALIDATE_TRUE='#'
+  HAVE_ESVALIDATE_FALSE=
+fi
+
+# Extract the first word of "tsc", so it can be a program name with args.
+set dummy tsc; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_TSC+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $TSC in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_TSC="$TSC" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_TSC="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+TSC=$ac_cv_path_TSC
+if test -n "$TSC"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $TSC" >&5
+printf '%s\n' "$TSC" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_TSC}" != "x"; then
+  HAVE_TYPESCRIPT_TRUE=
+  HAVE_TYPESCRIPT_FALSE='#'
+else
+  HAVE_TYPESCRIPT_TRUE='#'
+  HAVE_TYPESCRIPT_FALSE=
+fi
+
+# Extract the first word of "jsc", so it can be a program name with args.
+set dummy jsc; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_JSC+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $JSC in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_JSC="$JSC" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_JSC="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+JSC=$ac_cv_path_JSC
+if test -n "$JSC"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $JSC" >&5
+printf '%s\n' "$JSC" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_JSC}" != "x"; then
+  HAVE_JAVASCRIPTCORE_TRUE=
+  HAVE_JAVASCRIPTCORE_FALSE='#'
+else
+  HAVE_JAVASCRIPTCORE_TRUE='#'
+  HAVE_JAVASCRIPTCORE_FALSE=
+fi
+
+# Extract the first word of "uglifyjs", so it can be a program name with args.
+set dummy uglifyjs; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_UGLIFYJS+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $UGLIFYJS in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_UGLIFYJS="$UGLIFYJS" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_UGLIFYJS="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+UGLIFYJS=$ac_cv_path_UGLIFYJS
+if test -n "$UGLIFYJS"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $UGLIFYJS" >&5
+printf '%s\n' "$UGLIFYJS" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_UGLIFYJS}" != "x"; then
+  HAVE_UGLIFYJS_TRUE=
+  HAVE_UGLIFYJS_FALSE='#'
+else
+  HAVE_UGLIFYJS_TRUE='#'
+  HAVE_UGLIFYJS_FALSE=
+fi
+
+# Extract the first word of "modernizr", so it can be a program name with args.
+set dummy modernizr; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_MODERNIZR+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $MODERNIZR in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_MODERNIZR="$MODERNIZR" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_MODERNIZR="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+MODERNIZR=$ac_cv_path_MODERNIZR
+if test -n "$MODERNIZR"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $MODERNIZR" >&5
+printf '%s\n' "$MODERNIZR" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_MODERNIZR}" != "x"; then
+  HAVE_MODERNIZR_TRUE=
+  HAVE_MODERNIZR_FALSE='#'
+else
+  HAVE_MODERNIZR_TRUE='#'
+  HAVE_MODERNIZR_FALSE=
+fi
+
+# Extract the first word of "node", so it can be a program name with args.
+set dummy node; ac_word=$2
+{ printf '%s\n' "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
+printf %s "checking for $ac_word... " >&6; }
+if test ${ac_cv_path_NODE+y}
+then :
+  printf %s "(cached) " >&6
+else case e in #(
+  e) case $NODE in
+  [\\/]* | ?:[\\/]*)
+  ac_cv_path_NODE="$NODE" # Let the user override the test with a path.
+  ;;
+  *)
+  as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
+for as_dir in ${npm_path}
+do
+  IFS=$as_save_IFS
+  case $as_dir in #(((
+    '') as_dir=./ ;;
+    */) ;;
+    *) as_dir=$as_dir/ ;;
+  esac
+    for ac_exec_ext in '' $ac_executable_extensions; do
+  if as_fn_executable_p "$as_dir$ac_word$ac_exec_ext"; then
+    ac_cv_path_NODE="$as_dir$ac_word$ac_exec_ext"
+    printf '%s\n' "$as_me:${as_lineno-$LINENO}: found $as_dir$ac_word$ac_exec_ext" >&5
+    break 2
+  fi
+done
+  done
+IFS=$as_save_IFS
+
+  ;;
+esac ;;
+esac
+fi
+NODE=$ac_cv_path_NODE
+if test -n "$NODE"; then
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: $NODE" >&5
+printf '%s\n' "$NODE" >&6; }
+else
+  { printf '%s\n' "$as_me:${as_lineno-$LINENO}: result: no" >&5
+printf '%s\n' "no" >&6; }
+fi
+
+
+ if test "x${ac_cv_path_NODE}" != "x"; then
+  HAVE_NODE_TRUE=
+  HAVE_NODE_FALSE='#'
+else
+  HAVE_NODE_TRUE='#'
+  HAVE_NODE_FALSE=
+fi
+
 # Output:
 ac_config_files="$ac_config_files Makefile Doxyfile-base Doxyfile-gdb-api Doxyfile-gdb-xref Doxyfile-gdbserver"
 cat >confcache <<\_ACEOF
@@ -4360,6 +4834,38 @@ else
   AM_DEFAULT_V=$AM_DEFAULT_VERBOSITY
 fi
 
+if test -z "${HAVE_ESLINT_TRUE}" && test -z "${HAVE_ESLINT_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_ESLINT\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_ESPARSE_TRUE}" && test -z "${HAVE_ESPARSE_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_ESPARSE\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_ESVALIDATE_TRUE}" && test -z "${HAVE_ESVALIDATE_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_ESVALIDATE\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_TYPESCRIPT_TRUE}" && test -z "${HAVE_TYPESCRIPT_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_TYPESCRIPT\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_JAVASCRIPTCORE_TRUE}" && test -z "${HAVE_JAVASCRIPTCORE_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_JAVASCRIPTCORE\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_UGLIFYJS_TRUE}" && test -z "${HAVE_UGLIFYJS_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_UGLIFYJS\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_MODERNIZR_TRUE}" && test -z "${HAVE_MODERNIZR_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_MODERNIZR\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${HAVE_NODE_TRUE}" && test -z "${HAVE_NODE_FALSE}"; then
+  as_fn_error $? "conditional \"HAVE_NODE\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
 
 : "${CONFIG_STATUS=./config.status}"
 case $CONFIG_STATUS in #(

@@ -619,9 +619,10 @@ get_fixinfo_for_new_request (const char *source_filename)
   struct fixinfo *i, *prev = NULL;
 
   /* Let's scan over the list to make sure there aren't any half-allocated
-     fixinfo structures.  FIXME, this is obviously a hack; see the
-     documentation for the fixinfo->complete variable at the top of
-     the file about why I haven't solved this yet.  */
+   * fixinfo structures.
+   * FIXME: this is obviously a hack; see the documentation for the
+   * fixinfo->complete variable at the top of the file about why I haven't
+   * solved this yet.  */
 
   i = fixinfo_chain;
   while (i != NULL)

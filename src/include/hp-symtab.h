@@ -18,7 +18,7 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 51 Franklin Street - Fifth Floor, Boston, MA 02110-1301, USA.  */
+   Foundation, Inc., 51 Franklin St., 5th Floor, Boston, MA 02110-1301, USA */
 
 #ifndef HP_SYMTAB_INCLUDED
 #define HP_SYMTAB_INCLUDED
@@ -638,11 +638,11 @@ struct dntt_type_type
   unsigned int typeinfo:	1;
   unsigned int unused:		19;
   vtpointer name;
-  dnttpointer type;                    /* Underlying type, which for TAGDEF's may be
-                                          DNTT_TYPE_STRUCT, DNTT_TYPE_UNION,
-                                          DNTT_TYPE_ENUM, or DNTT_TYPE_CLASS. 
-                                          For TYPEDEF's other underlying types
-                                          are also possible.  */
+  dnttpointer type; /* Underlying type, which for TAGDEF's may be
+		       DNTT_TYPE_STRUCT, DNTT_TYPE_UNION, DNTT_TYPE_ENUM,
+		       or DNTT_TYPE_CLASS.
+		       For TYPEDEF's other underlying types are also
+		       possible.  */
 };
 
 /* DNTT_TYPE_POINTER:
@@ -1149,7 +1149,7 @@ struct dntt_type_modifier
   unsigned long future       ;     /* padding to 3-word block end   */
 };
 
-/* I'm not sure what this was intended for - DDE ignores it.  */
+/* I am not sure what this was intended for - DDE ignores it.  */
 
 struct dntt_type_object_id
 {
@@ -1230,7 +1230,7 @@ struct dntt_type_func_template
 {
   unsigned int extension:   1;	   /* always zero */
   unsigned int kind:       10;     /* always DNTT_TYPE_FUNC_TEMPLATE */
-  unsigned int public:      1;     /* 1 => globally visible        */
+  unsigned int is_public:   1;     /* 1 => globally visible        */
   unsigned int language:    4;     /* type of language             */
   unsigned int level:       5;     /* nesting level (top level = 0)*/
   unsigned int optimize:    2;     /* level of optimization        */
@@ -1481,19 +1481,19 @@ dst_ln_escape1_t;
 
 typedef enum
 {
-  dst_ln_ctx_1,        	/* next byte describes context switch with 5-bit */
-  			/* index into the image table and 3-bit run length. */
-			/* If run length is 0, end with another cxt specifier or ctx_end */
-  dst_ln_ctx_2,        	/* next 2 bytes switch context: 13 bit index, 3 bit run length */
-  dst_ln_ctx_4,        	/* next 4 bytes switch context: 29 bit index, 3 bit run length */
-  dst_ln_ctx_end,      	/* end current context */
-  dst_ln_col_run_1,    	/* next byte is column position of start of next statement, */
-                        /* following byte is length of statement */
-  dst_ln_col_run_2,    	/* next 2 bytes is column position of start of next statement, */
-                        /* following 2 bytes is length of statement */
-  dst_ln_init_base1,   	/* next 4 bytes are absolute PC, followed by 1 byte of line number */
-  dst_ln_init_base2,   	/* next 4 bytes are absolute PC, followed by 2 bytes of line number */
-  dst_ln_init_base3,   	/* next 4 bytes are absolute PC, followed by 3 bytes of line number */
+  dst_ln_ctx_1, /* next byte describes context switch with 5-bit */
+		/* index into the image table and 3-bit run length. */
+		/* If run length is 0, end with another cxt specifier or ctx_end */
+  dst_ln_ctx_2, /* next 2 bytes switch context: 13 bit index, 3 bit run length */
+  dst_ln_ctx_4, /* next 4 bytes switch context: 29 bit index, 3 bit run length */
+  dst_ln_ctx_end,   /* end current context */
+  dst_ln_col_run_1, /* next byte is column position of start of next statement, */
+		    /* following byte is length of statement */
+  dst_ln_col_run_2, /* next 2 bytes is column position of start of next statement, */
+		    /* following 2 bytes is length of statement */
+  dst_ln_init_base1, /* next 4 bytes are absolute PC, followed by 1 byte of line number */
+  dst_ln_init_base2, /* next 4 bytes are absolute PC, followed by 2 bytes of line number */
+  dst_ln_init_base3, /* next 4 bytes are absolute PC, followed by 3 bytes of line number */
   dst_ln_escape2_END_OF_ENUM
 }
 dst_ln_escape2_t;           
@@ -1502,23 +1502,23 @@ typedef union
 {
   struct
   {
-    unsigned int     pc_delta : 4;      /* 4 bit pc delta */
-    int              ln_delta : 4;      /* 4 bit line number delta */
+    unsigned int pc_delta : 4;      /* 4 bit pc delta */
+    int          ln_delta : 4;      /* 4 bit line number delta */
   }
   delta;
 
   struct
   {
-    unsigned int     esc_flag : 4;      /* alias for pc_delta  */
-    unsigned int     esc_code : 4;      /* escape function code (dst_ln_escape1_t, or ...2_t */
+    unsigned int esc_flag : 4; /* alias for pc_delta  */
+    unsigned int esc_code : 4; /* escape function code (dst_ln_escape1_t, or ...2_t */
   }
   esc;
 
   struct
   {
-    unsigned int     esc_flag   : 4;      /* dst_ln_ctx_spec1, or dst_ln_ctx_spec2 */
-    unsigned int     run_length : 2;      
-    unsigned int     ctx_index  : 2;      /* ...spec2 contains index;  ...spec1, index - 4 */
+    unsigned int esc_flag   : 4; /* dst_ln_ctx_spec1, or dst_ln_ctx_spec2 */
+    unsigned int run_length : 2;
+    unsigned int ctx_index  : 2; /* ...spec2 contains index;  ...spec1, index - 4 */
   }
   ctx_spec;
 
@@ -1538,7 +1538,7 @@ dst_ln_entry_t,
 /* Structure for interpreting the byte following a dst_ln_ctx1 entry.  */
 typedef struct
 {
-    unsigned int          ctx1_index : 5;      /* 5 bit index into context table */
+    unsigned int          ctx1_index : 5;   /* 5 bit index into context table */
     unsigned int          ctx1_run_length : 3; /* 3 bit run length */
 } dst_ln_ctx1_t,
   *dst_ln_ctx1_ptr_t;
@@ -1546,7 +1546,7 @@ typedef struct
 /* Structure for interpreting the bytes following a dst_ln_ctx2 entry.  */
 typedef struct
 {
-    unsigned int          ctx2_index : 13;     /* 13 bit index into context table */
+    unsigned int          ctx2_index : 13; /* 13 bit index into context table */
     unsigned int          ctx2_run_length : 3; /* 3 bit run length */
 } dst_ln_ctx2_t,
   *dst_ln_ctx2_ptr_t;
@@ -1554,7 +1554,7 @@ typedef struct
 /* Structure for interpreting the bytes following a dst_ln_ctx4 entry.  */
 typedef struct
 {
-    unsigned int          ctx4_index : 29;     /* 29 bit index into context table */
+    unsigned int          ctx4_index : 29; /* 29 bit index into context table */
     unsigned int          ctx4_run_length : 3; /* 3 bit run length */
 } dst_ln_ctx4_t,
   *dst_ln_ctx4_ptr_t;
@@ -1700,10 +1700,10 @@ typedef struct DOC_info_header_struct
                                    format. For 10.0 the value 
                                    will be 1. For "Davis" the value is 2.  */
   unsigned int reserved_for_flags: 18; /* for future use; -- must be set to zero.  */
-  unsigned int has_range_table: 1;     /* space contains a $RANGE$ subspace for variable ranges.  */
-  unsigned int has_context_table: 1;   /* space contains a $CTXT$ subspace for context/inline table.  */
-  unsigned int has_lines_table: 1;     /* space contains a $LINES$ subspace for line tables. */
-  unsigned int has_lt_offset_map: 1;   /* space contains an lt_offset subspace for line table mapping.  */
+  unsigned int has_range_table: 1; /* space contains a $RANGE$ subspace for variable ranges.  */
+  unsigned int has_context_table: 1; /* space contains a $CTXT$ subspace for context/inline table.  */
+  unsigned int has_lines_table: 1; /* space contains a $LINES$ subspace for line tables. */
+  unsigned int has_lt_offset_map: 1; /* space contains an lt_offset subspace for line table mapping.  */
 
   long   gntt_length;  /* same as old header */
   long   lntt_length;  /* same as old header */

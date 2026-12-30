@@ -253,7 +253,7 @@
 /* Define to 1 if the system has the type 'long unsigned int'. */
 #undef HAVE_LONG_UNSIGNED_INT
 
-/* Define if <sys/procfs.h> has lwpid_t. */
+/* Define to 1 if the system has the type 'lwpid_t'. */
 #undef HAVE_LWPID_T
 
 /* Define to 1 if you have the <mach/arm/thread_act.h> header file. */

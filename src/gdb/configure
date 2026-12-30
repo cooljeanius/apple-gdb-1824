@@ -50280,10 +50280,34 @@ then :
   printf '%s\n' "#define HAVE_PATHS_H 1" >>confdefs.h
 
 fi
+ac_fn_c_check_header_compile "$LINENO" "pstat.h" "ac_cv_header_pstat_h" "$ac_includes_default"
+if test "x$ac_cv_header_pstat_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_PSTAT_H 1" >>confdefs.h
+
+fi
+ac_fn_c_check_header_compile "$LINENO" "pstat64.h" "ac_cv_header_pstat64_h" "$ac_includes_default"
+if test "x$ac_cv_header_pstat64_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_PSTAT64_H 1" >>confdefs.h
+
+fi
 ac_fn_c_check_header_compile "$LINENO" "sys/param.h" "ac_cv_header_sys_param_h" "$ac_includes_default"
 if test "x$ac_cv_header_sys_param_h" = xyes
 then :
   printf '%s\n' "#define HAVE_SYS_PARAM_H 1" >>confdefs.h
+
+fi
+ac_fn_c_check_header_compile "$LINENO" "sys/pstat.h" "ac_cv_header_sys_pstat_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_pstat_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_PSTAT_H 1" >>confdefs.h
+
+fi
+ac_fn_c_check_header_compile "$LINENO" "sys/pstat64.h" "ac_cv_header_sys_pstat64_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_pstat64_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_PSTAT64_H 1" >>confdefs.h
 
 fi
 ac_fn_c_check_header_compile "$LINENO" "sys/socket.h" "ac_cv_header_sys_socket_h" "$ac_includes_default"
@@ -50302,6 +50326,12 @@ ac_fn_c_check_header_compile "$LINENO" "sys/time.h" "ac_cv_header_sys_time_h" "$
 if test "x$ac_cv_header_sys_time_h" = xyes
 then :
   printf '%s\n' "#define HAVE_SYS_TIME_H 1" >>confdefs.h
+
+fi
+ac_fn_c_check_header_compile "$LINENO" "sys/ttrace.h" "ac_cv_header_sys_ttrace_h" "$ac_includes_default"
+if test "x$ac_cv_header_sys_ttrace_h" = xyes
+then :
+  printf '%s\n' "#define HAVE_SYS_TTRACE_H 1" >>confdefs.h
 
 fi
 ac_fn_c_check_header_compile "$LINENO" "utmp.h" "ac_cv_header_utmp_h" "$ac_includes_default"
@@ -59312,6 +59342,15 @@ printf '%s\n' "#define HAVE_DECL_PS_GET_THREAD_AREA $ac_have_decl" >>confdefs.h
 else
   { printf '%s\n' "$as_me:${as_lineno-$LINENO}: skipping checks that require a working procfs" >&5
 printf '%s\n' "$as_me: skipping checks that require a working procfs" >&6;}
+  ac_fn_c_check_type "$LINENO" "lwpid_t" "ac_cv_type_lwpid_t" "$ac_includes_default"
+if test "x$ac_cv_type_lwpid_t" = xyes
+then :
+
+printf '%s\n' "#define HAVE_LWPID_T 1" >>confdefs.h
+
+
+fi
+
 fi
 
 if test "x${host}" = "x${target}"; then

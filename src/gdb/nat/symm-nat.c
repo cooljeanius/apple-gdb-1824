@@ -69,8 +69,9 @@ extern char *registers;
 # endif /* DEPRECATED_REGISTER_BYTE */
 #endif /* !REGISTER_BYTE */
 
+/* */
 void
-store_inferior_registers (int regno)
+store_inferior_registers(int regno)
 {
   struct pt_regset regs;
   int i;
@@ -144,7 +145,7 @@ fetch_inferior_registers (int regno)
 
 /* FIXME:  This should be merged with i387-tdep.c as well. */
 static void
-print_fpu_status (struct pt_regset ep)
+print_fpu_status(struct pt_regset ep)
 {
   int i;
   int bothstatus;
@@ -212,6 +213,7 @@ print_fpu_status (struct pt_regset ep)
     warning ("rsvd5 is 0x%x\n", ep.pr_fpu.fpu_rsvd5);
 }
 
+/* */
 void
 print_1167_control_word (unsigned int pcr)
 {
@@ -330,6 +332,7 @@ print_1167_control_word (unsigned int pcr)
   printf_unfiltered ("\n");
 }
 
+/* */
 int
 print_1167_regs(long regs[FPA_NREGS])
 {
@@ -364,8 +367,10 @@ print_1167_regs(long regs[FPA_NREGS])
 	  printf_unfiltered (", double= %f\n", xd.d);
 	}
     }
+  return 0;
 }
 
+/* */
 int
 print_fpa_status(struct pt_regset ep)
 {
@@ -380,9 +385,11 @@ print_fpa_status(struct pt_regset ep)
     {
       printf_unfiltered (" not in use.\n");
     }
+  return 0;
 }
 
-#if 0	 /* disabled because it does NOT go through the target vector.  */
+/* disabled because it does NOT go through the target vector.  */
+#ifdef FIGURED_OUT_HOW_TO_MAKE_IT_GO_THROUGH_TARGET_VECTOR
 i386_float_info (void)
 {
   char ubuf[UPAGES * NBPG];
@@ -410,14 +417,14 @@ i386_float_info (void)
   print_fpu_status (regset);
   print_fpa_status (regset);
 }
-#endif
+#endif /* FIGURED_OUT_HOW_TO_MAKE_IT_GO_THROUGH_TARGET_VECTOR */
 
 static volatile int got_sigchld;
 
 /*ARGSUSED */
 /* This will eventually be more interesting. */
 void
-sigchld_handler (int signo)
+sigchld_handler(int signo)
 {
   got_sigchld++;
 }
@@ -440,7 +447,7 @@ sigchld_handler (int signo)
  * Thanks to XPT_MPDEBUGGER, we have to mange child_wait().
  */
 ptid_t
-child_wait (ptid_t ptid, struct target_waitstatus *status)
+child_wait(ptid_t ptid, struct target_waitstatus *status)
 {
   int save_errno, rv, xvaloff, saoff, sa_hand;
   struct pt_stop pt;
@@ -452,11 +459,10 @@ child_wait (ptid_t ptid, struct target_waitstatus *status)
 #ifdef SVR4_SHARED_LIBS		/* use this to distinguish ptx 2 vs ptx 4 */
   prstatus_t pstatus;
 #endif
-  int pid = PIDGET (ptid);
+  int pid = PIDGET(ptid);
 
-  do
-    {
-      set_sigint_trap ();	/* Causes SIGINT to be passed on to the
+  do {
+      set_sigint_trap();	/* Causes SIGINT to be passed on to the
 				   attached process. */
       save_errno = errno;
 
@@ -545,8 +551,8 @@ child_wait (ptid_t ptid, struct target_waitstatus *status)
 	  rv = mptrace (XPT_UNDEBUG, pid, 0, 0);
 	  if (-1 == rv)
 	    {
-	      printf ("child_wait: PTS_EXIT: XPT_UNDEBUG: pid %d error %d\n", pid,
-		      errno);
+	      printf(_("child_wait: PTS_EXIT: XPT_UNDEBUG: pid %d error %d\n"),
+		     pid, errno);
 	    }
 	  break;
 	case PTS_WATCHPT_HIT:
@@ -591,11 +597,9 @@ child_wait (ptid_t ptid, struct target_waitstatus *status)
 	    }
 	  break;
 	}
+  } while (pid != PIDGET(inferior_ptid)); /* Some other child died or stopped */
 
-    }
-  while (pid != PIDGET (inferior_ptid));	/* Some other child died or stopped */
-
-  return pid_to_ptid (pid);
+  return pid_to_ptid(pid);
 }
 #else /* !ATTACH_DETACH */
 /*
@@ -604,14 +608,13 @@ child_wait (ptid_t ptid, struct target_waitstatus *status)
  * that is fixed.
  */
 ptid_t
-child_wait (ptid_t ptid, struct target_waitstatus *ourstatus)
+child_wait(ptid_t ptid, struct target_waitstatus *ourstatus)
 {
   int save_errno;
   int status;
-  int pid = PIDGET (ptid);
+  int pid = PIDGET(ptid);
 
-  do
-    {
+  do {
       pid = wait (&status);
       save_errno = errno;
 
@@ -625,8 +628,7 @@ child_wait (ptid_t ptid, struct target_waitstatus *ourstatus)
 	  ourstatus->value.sig = TARGET_SIGNAL_UNKNOWN;
 	  return pid_to_ptid (-1);
 	}
-    }
-  while (pid != PIDGET (inferior_ptid));	/* Some other child died or stopped */
+  } while (pid != PIDGET(inferior_ptid));	/* Some other child died or stopped */
   store_waitstatus (ourstatus, status);
   return pid_to_ptid (pid);
 }
@@ -649,15 +651,16 @@ call_mptrace (int request, int pid, PTRACE_ARG3_TYPE addr, int data)
   return mptrace (request, pid, addr, data);
 }
 
-#if defined (DEBUG_PTRACE)
+#if defined(DEBUG_PTRACE)
 /* For the rest of the file, use an extra level of indirection */
 /* This lets us breakpoint usefully on call_ptrace. */
-#define ptrace call_ptrace
-#define mptrace call_mptrace
-#endif
+# define ptrace call_ptrace
+# define mptrace call_mptrace
+#endif /* defined(DEBUG_PTRACE) */
 
+/* */
 void
-kill_inferior (void)
+kill_inferior(void)
 {
   if (ptid_equal (inferior_ptid, null_ptid))
     return;
@@ -778,7 +781,7 @@ child_xfer_memory(CORE_ADDR memaddr, gdb_byte *myaddr, int len, int write,
     (int)((((memaddr + len) - addr) + sizeof(PTRACE_XFER_TYPE) - 1)
 	  / sizeof(PTRACE_XFER_TYPE));
   /* Allocate buffer of that many longwords.  */
-  /* FIXME (alloca): This code, cloned from infptrace.c, is unsafe
+  /* FIXME: (alloca): This code, cloned from infptrace.c, is unsafe
      because it uses alloca to allocate a buffer of arbitrary size.
      For very large xfers, this could crash GDB's stack.  */
   register PTRACE_XFER_TYPE *buffer =
@@ -788,27 +791,26 @@ child_xfer_memory(CORE_ADDR memaddr, gdb_byte *myaddr, int len, int write,
     {
       /* Fill start and end extra bytes of buffer with existing memory data.  */
 
-      if (addr != memaddr || len < (int) sizeof (PTRACE_XFER_TYPE))
+      if ((addr != memaddr) || (len < (int)sizeof(PTRACE_XFER_TYPE)))
 	{
 	  /* Need part of initial word -- fetch it.  */
-	  buffer[0] = ptrace (PT_RTEXT, PIDGET (inferior_ptid), (PTRACE_ARG3_TYPE) addr,
-			      0);
+	  buffer[0] = ptrace(PT_RTEXT, PIDGET(inferior_ptid),
+			     (PTRACE_ARG3_TYPE)addr, 0);
 	}
 
-      if (count > 1)		/* FIXME, avoid if even boundary */
+      if (count > 1)		/* FIXME: avoid if even boundary */
 	{
-	  buffer[count - 1]
-	    = ptrace (PT_RTEXT, PIDGET (inferior_ptid),
-		      ((PTRACE_ARG3_TYPE)
-		       (addr + (count - 1) * sizeof (PTRACE_XFER_TYPE))),
-		      0);
+	  buffer[count - 1] =
+	    ptrace(PT_RTEXT, PIDGET(inferior_ptid),
+		   ((PTRACE_ARG3_TYPE)
+		    (addr + (count - 1) * sizeof(PTRACE_XFER_TYPE))),
+		   0);
 	}
 
       /* Copy data to be written over corresponding part of buffer */
 
-      memcpy ((char *) buffer + (memaddr & (sizeof (PTRACE_XFER_TYPE) - 1)),
-	      myaddr,
-	      len);
+      memcpy((char *)buffer + (memaddr & (sizeof(PTRACE_XFER_TYPE) - 1)),
+	     myaddr, len);
 
       /* Write the entire buffer.  */
 
@@ -913,7 +915,7 @@ _initialize_symm_nat(void)
 		      "_initialize_symm_nat(): sigaction(SIGCHLD): %s",
 		      safe_strerror (errno));
     }
-#endif
+#endif /* ATTACH_DETACH */
 }
 
 /* EOF */

@@ -26,9 +26,13 @@
 #include "hpread.h"
 #include "demangle.h"
 
-/* To generate dumping code, uncomment this define.  The dumping
+/* To generate dumping code, unifdef this define.  The dumping
    itself is controlled by routine-local statics called "dumping". */
-/* #define DUMPING         1 */
+#ifndef DUMPING
+# ifdef GENERATE_DUMPING_CODE
+#  define DUMPING         1
+# endif /* GENERATE_DUMPING_CODE */
+#endif /* !DUMPING */
 
 /* To use the quick look-up tables, uncomment this define. */
 #define QUICK_LOOK_UP      1
@@ -51,11 +55,11 @@ static union dnttentry *hpread_get_gntt (int, struct objfile *);
 static unsigned long hpread_get_textlow (int, int, struct objfile *, int);
 
 static struct partial_symtab *hpread_start_psymtab
-  (struct objfile *, char *, CORE_ADDR, int,
+  (struct objfile *, const char *, CORE_ADDR, int,
    struct partial_symbol **, struct partial_symbol **);
 
 static struct partial_symtab *hpread_end_psymtab
-  (struct partial_symtab *, char **, int, int, CORE_ADDR,
+  (struct partial_symtab *, const char **, int, int, CORE_ADDR,
    struct partial_symtab **, int);
 
 /* End of forward routine declarations */
@@ -71,11 +75,11 @@ static struct partial_symtab *hpread_end_psymtab
 # include "gdb_string.h"
 
 /* check for the existence of a file, given its full pathname */
-int
-file_exists (char *filename)
+static int
+file_exists(const char *filename)
 {
   if (filename)
-    return (access (filename, F_OK) == 0);
+    return (access(filename, F_OK) == 0);
   return 0;
 }
 
@@ -83,22 +87,19 @@ file_exists (char *filename)
 /* Translate from the "hp_language" enumeration in hp-symtab.h
    used in the debug info to gdb's generic enumeration in defs.h. */
 static enum language
-trans_lang (enum hp_language in_lang)
+trans_lang(enum hp_language in_lang)
 {
   if (in_lang == HP_LANGUAGE_C)
     return language_c;
-
   else if (in_lang == HP_LANGUAGE_CPLUSPLUS)
     return language_cplus;
-
   else if (in_lang == HP_LANGUAGE_FORTRAN)
     return language_fortran;
-
   else
     return language_unknown;
 }
 
-static char main_string[] = "main";
+static const char main_string[] = "main";
 
 /* Call PXDB to process our file.
 
@@ -109,28 +110,32 @@ static char main_string[] = "main";
    NOTE: uses system function and string functions directly.
 
    Return value: 1 if ok, 0 if not */
-int
-hpread_call_pxdb (const char *file_name)
+static int
+hpread_call_pxdb(const char *file_name)
 {
   char *p;
   int status;
   int retval;
 
-  if (file_exists (PXDB_SVR4))
+  if (file_exists(PXDB_SVR4))
     {
-      p = xmalloc (strlen (PXDB_SVR4) + strlen (file_name) + 2);
-      strcpy (p, PXDB_SVR4);
-      strcat (p, " ");
-      strcat (p, file_name);
+      p = (char *)xmalloc(strlen(PXDB_SVR4) + strlen(file_name) + 2UL);
+      strcpy(p, PXDB_SVR4);
+      strcat(p, " ");
+      strcat(p, file_name);
 
-      warning ("File not processed by pxdb--about to process now.\n");
-      status = system (p);
+      warning(_("File not processed by pxdb--about to process now.\n"));
+      status = system(p);
 
       retval = (status == 0);
     }
   else
     {
-      warning ("pxdb not found at standard location: /opt/langtools/bin\ngdb will not be able to debug %s.\nPlease install pxdb at the above location and then restart gdb.\nYou can also run pxdb on %s with the command\n\"pxdb %s\" and then restart gdb.", file_name, file_name, file_name);
+      warning(_("\
+pxdb not found at standard location: /opt/langtools/bin\ngdb will not be able to debug %s.\n\
+Please install pxdb at the above location and then restart gdb.\n\
+You can also run pxdb on %s with the command\n\"pxdb %s\" and then restart gdb."),
+	      file_name, file_name, file_name);
 
       retval = 0;
     }
@@ -142,8 +147,8 @@ hpread_call_pxdb (const char *file_name)
    by PXDB, and we have thus called PXDB to do this processing
    and the file therefore needs to be re-loaded.  Otherwise
    return 0. */
-int
-hpread_pxdb_needed (bfd *sym_bfd)
+static int
+hpread_pxdb_needed(bfd *sym_bfd)
 {
   asection *pinfo_section, *debug_section, *header_section;
   unsigned int do_pxdb;
@@ -153,47 +158,42 @@ hpread_pxdb_needed (bfd *sym_bfd)
   unsigned long tmp;
   unsigned int pxdbed;
 
-  header_section = bfd_get_section_by_name (sym_bfd, "$HEADER$");
+  header_section = bfd_get_section_by_name(sym_bfd, "$HEADER$");
   if (!header_section)
     {
       return 0;			/* No header at all, cannot recover... */
     }
 
-  debug_section = bfd_get_section_by_name (sym_bfd, "$DEBUG$");
-  pinfo_section = bfd_get_section_by_name (sym_bfd, "$PINFO$");
+  debug_section = bfd_get_section_by_name(sym_bfd, "$DEBUG$");
+  pinfo_section = bfd_get_section_by_name(sym_bfd, "$PINFO$");
 
   if (pinfo_section && !debug_section)
     {
       /* Debug info with DOC, has different header format.
          this only happens if the file was pxdbed and compiled optimized
          otherwise the PINFO section is not there. */
-      header_section_size = bfd_section_size (objfile->obfd, header_section);
+      header_section_size = bfd_section_size(objfile->obfd, header_section);
 
-      if (header_section_size == (bfd_size_type) sizeof (DOC_info_PXDB_header))
+      if (header_section_size == (bfd_size_type)sizeof(DOC_info_PXDB_header))
 	{
-	  buf = alloca (sizeof (DOC_info_PXDB_header));
+	  buf = (char *)alloca(sizeof(DOC_info_PXDB_header));
 
-	  if (!bfd_get_section_contents (sym_bfd,
-					 header_section,
-					 buf, 0,
-					 header_section_size))
-	    error ("bfd_get_section_contents\n");
+	  if (!bfd_get_section_contents(sym_bfd, header_section, buf, 0,
+					header_section_size))
+	    error(_("bfd_get_section_contents\n"));
 
-	  tmp = bfd_get_32 (sym_bfd, (bfd_byte *) (buf + sizeof (int) * 4));
-	  pxdbed = (tmp >> 31) & 0x1;
+	  tmp = bfd_get_32(sym_bfd, (bfd_byte *)(buf + (sizeof(int) * 4UL)));
+	  pxdbed = ((tmp >> 31) & 0x1);
 
 	  if (!pxdbed)
-	    error ("file debug header info invalid\n");
+	    error(_("file debug header info invalid\n"));
 	  do_pxdb = 0;
 	}
-
       else
-	error ("invalid $HEADER$ size in executable \n");
+	error(_("invalid $HEADER$ size in executable \n"));
     }
-
   else
     {
-
       /* this can be three different cases:
          1. pxdbed and not doc
          - DEBUG and HEADER sections are there
@@ -233,27 +233,24 @@ hpread_pxdb_needed (bfd *sym_bfd)
       /* decide which case depending on the size of the header section.
          The size is as defined in hp-symtab.h  */
 
-      header_section_size = bfd_section_size (objfile->obfd, header_section);
+      header_section_size = bfd_section_size(objfile->obfd, header_section);
 
-      if (header_section_size == (bfd_size_type) sizeof (PXDB_header))	/* pxdb and not doc */
+      if (header_section_size == (bfd_size_type)sizeof(PXDB_header)) /* pxdb and not doc */
 	{
+	  buf = (char *)alloca(sizeof(PXDB_header));
+	  if (!bfd_get_section_contents(sym_bfd, header_section, buf, 0,
+					header_section_size))
+	    error(_("bfd_get_section_contents\n"));
 
-	  buf = alloca (sizeof (PXDB_header));
-	  if (!bfd_get_section_contents (sym_bfd,
-					 header_section,
-					 buf, 0,
-					 header_section_size))
-	    error ("bfd_get_section_contents\n");
-
-	  tmp = bfd_get_32 (sym_bfd, (bfd_byte *) (buf + sizeof (int) * 3));
-	  pxdbed = (tmp >> 31) & 0x1;
+	  tmp = bfd_get_32(sym_bfd, (bfd_byte *)(buf + (sizeof(int) * 3UL)));
+	  pxdbed = ((tmp >> 31) & 0x1);
 
 	  if (pxdbed)
 	    do_pxdb = 0;
 	  else
-	    error ("file debug header invalid\n");
+	    error(_("file debug header invalid\n"));
 	}
-      else			/* not pxdbed and doc OR not pxdbed and non doc */
+      else		/* not pxdbed and doc OR not pxdbed and non doc */
 	do_pxdb = 1;
     }
 
@@ -273,7 +270,7 @@ hpread_pxdb_needed (bfd *sym_bfd)
    If so, call pxdb. */
 
 void
-do_pxdb (bfd *sym_bfd)
+do_pxdb(bfd *sym_bfd)
 {
   /* The following code is HP-specific.  The "right" way of
      doing this is unknown, but we bet would involve a target-
@@ -281,16 +278,16 @@ do_pxdb (bfd *sym_bfd)
 
   /* This code will not be executed if the file is not in SOM
      format (i.e. if compiled with gcc) */
-  if (hpread_pxdb_needed (sym_bfd))
+  if (hpread_pxdb_needed(sym_bfd))
     {
       /*This file has not been pre-processed. Preprocess now */
 
-      if (hpread_call_pxdb (sym_bfd->filename))
+      if (hpread_call_pxdb(sym_bfd->filename))
 	{
 	  /* The call above has changed the on-disk file,
 	     we can close the file anyway, because the
 	     symbols will be reread in when the target is run */
-	  bfd_close (sym_bfd);
+	  bfd_close(sym_bfd);
 	}
     }
 }
@@ -339,10 +336,10 @@ do_pxdb (bfd *sym_bfd)
 
 #define TELL_OBJFILE                                      \
             do {                                          \
-               if( !told_objfile ) {                      \
+	       if (!told_objfile) {                       \
                    told_objfile = 1;                      \
-                   warning ("\nIn object file \"%s\":\n", \
-                            objfile->name);               \
+		   warning(_("\nIn object file \"%s\":\n"), \
+			   objfile->name);                \
                }                                          \
             } while (0)
 
@@ -358,41 +355,43 @@ typedef struct
 }
 pst_syms_struct;
 
-static pst_syms_struct *pst_syms_array = 0;
+static pst_syms_struct *pst_syms_array = NULL;
 
-static pst_syms_count = 0;
-static pst_syms_size = 0;
+static int pst_syms_count = 0;
+static int pst_syms_size = 0;
 
 /* used by the TELL_OBJFILE macro */
-static boolean told_objfile = 0;
+static bfd_boolean told_objfile = FALSE;
 
 /* Set up psymtab symbol index stuff */
 static void
-init_pst_syms (void)
+init_pst_syms(void)
 {
   pst_syms_count = 0;
   pst_syms_size = 20;
-  pst_syms_array = (pst_syms_struct *) xmalloc (20 * sizeof (pst_syms_struct));
+  pst_syms_array = (pst_syms_struct *)xmalloc(20 * sizeof(pst_syms_struct));
 }
 
 /* Clean up psymtab symbol index stuff */
 static void
-clear_pst_syms (void)
+clear_pst_syms(void)
 {
   pst_syms_count = 0;
   pst_syms_size = 0;
-  xfree (pst_syms_array);
+  xfree(pst_syms_array);
   pst_syms_array = 0;
 }
 
 /* Add information about latest psymtab to symbol index table */
 static void
-record_pst_syms (int start_sym, int end_sym)
+record_pst_syms(int start_sym, int end_sym)
 {
   if (++pst_syms_count > pst_syms_size)
     {
-      pst_syms_array = (pst_syms_struct *) xrealloc (pst_syms_array,
-			      2 * pst_syms_size * sizeof (pst_syms_struct));
+      pst_syms_array =
+	((pst_syms_struct *)
+	 xrealloc(pst_syms_array,
+		  (2UL * pst_syms_size * sizeof(pst_syms_struct))));
       pst_syms_size *= 2;
     }
   pst_syms_array[pst_syms_count - 1].start = start_sym;
@@ -409,21 +408,23 @@ record_pst_syms (int start_sym, int end_sym)
 
    Return 0 => not found */
 static int
-find_next_pst_start (int index)
+find_next_pst_start(int index)
 {
   int i;
 
-  for (i = pst_syms_count - 1; i >= 0; i--)
+  for (i = (pst_syms_count - 1); i >= 0; i--)
     if (pst_syms_array[i].end <= index)
-      return (i == pst_syms_count - 1) ? 0 : pst_syms_array[i + 1].start - 1;
+      return ((i == (pst_syms_count - 1))
+	      ? 0 : (pst_syms_array[i + 1].start - 1));
 
   if (pst_syms_array[0].start > index)
-    return pst_syms_array[0].start - 1;
+    return (pst_syms_array[0].start - 1);
 
   return 0;
 }
 
-
+extern int hpread_quick_traverse(struct objfile *, char *, char *,
+				 PXDB_header_ptr);
 
 /* Utility functions to find the ending symbol index for a psymtab */
 
@@ -434,13 +435,13 @@ find_next_pst_start (int index)
 
    Return 0 => not found */
 static int
-find_next_file_isym (int index, quick_file_entry *qFD, int curr_fd,
-		     PXDB_header_ptr pxdb_header_p)
+find_next_file_isym(int index, quick_file_entry *qFD, int curr_fd,
+		    PXDB_header_ptr pxdb_header_p)
 {
   while (VALID_CURR_FILE)
     {
       if (CURR_FILE_ISYM >= index)
-	return CURR_FILE_ISYM - 1;
+	return (CURR_FILE_ISYM - 1);
       curr_fd++;
     }
   return 0;
@@ -453,13 +454,13 @@ find_next_file_isym (int index, quick_file_entry *qFD, int curr_fd,
 
    Return 0 => not found */
 static int
-find_next_proc_isym (int index, quick_procedure_entry *qPD, int curr_pd,
-		     PXDB_header_ptr pxdb_header_p)
+find_next_proc_isym(int index, quick_procedure_entry *qPD, int curr_pd,
+		    PXDB_header_ptr pxdb_header_p)
 {
   while (VALID_CURR_PROC)
     {
       if (CURR_PROC_ISYM >= index)
-	return CURR_PROC_ISYM - 1;
+	return (CURR_PROC_ISYM - 1);
       curr_pd++;
     }
   return 0;
@@ -472,13 +473,13 @@ find_next_proc_isym (int index, quick_procedure_entry *qPD, int curr_pd,
 
    Return 0 => not found */
 static int
-find_next_module_isym (int index, quick_module_entry *qMD, int curr_md,
-		       PXDB_header_ptr pxdb_header_p)
+find_next_module_isym(int index, quick_module_entry *qMD, int curr_md,
+		      PXDB_header_ptr pxdb_header_p)
 {
   while (VALID_CURR_MODULE)
     {
       if (CURR_MODULE_ISYM >= index)
-	return CURR_MODULE_ISYM - 1;
+	return (CURR_MODULE_ISYM - 1);
       curr_md++;
     }
   return 0;
@@ -500,15 +501,14 @@ find_next_module_isym (int index, quick_module_entry *qMD, int curr_md,
    the current psymtab.  PST is the current psymtab.  VT_bits is
    a pointer to the strings table of SOM debug space.  OBJFILE is
    the current object file. */
-
 static int
-scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
-	    CORE_ADDR start_adr, CORE_ADDR end_adr, struct partial_symtab *pst,
-	    char *vt_bits, struct objfile *objfile)
+scan_procs(int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
+	   CORE_ADDR start_adr, CORE_ADDR end_adr, struct partial_symtab *pst,
+	   char *vt_bits, struct objfile *objfile)
 {
   union dnttentry *dn_bufp;
   int symbol_count = 0;		/* Total number of symbols in this psymtab */
-  int curr_pd = *curr_pd_p;	/* Convenience variable -- avoid dereferencing pointer all the time */
+  int curr_pd = *curr_pd_p; /* Convenience variable -- avoid dereferencing pointer all the time */
 
 #ifdef DUMPING
   /* Turn this on for lots of debugging information in this routine */
@@ -518,41 +518,40 @@ scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("Scan_procs called, addresses %x to %x, proc %x\n", start_adr, end_adr, curr_pd);
+      printf(_("Scan_procs called, addresses %x to %x, proc %x\n"), start_adr,
+	     end_adr, curr_pd);
     }
 #endif /* DUMPING */
 
   while ((CURR_PROC_START <= end_adr) && (curr_pd < max_procs))
     {
+      const char *rtn_name;		/* mangled name */
+      const char *rtn_dem_name;	/* qualified demangled name */
 
-      char *rtn_name;		/* mangled name */
-      char *rtn_dem_name;	/* qualified demangled name */
-      char *class_name;
-      int class;
-
-      if ((trans_lang ((enum hp_language) qPD[curr_pd].language) == language_cplus) &&
-	  vt_bits[(long) qPD[curr_pd].sbAlias])		/* not a null string */
+      if ((trans_lang((enum hp_language)qPD[curr_pd].language) == language_cplus)
+	  && vt_bits[(long)qPD[curr_pd].sbAlias])	/* not a null string */
 	{
 	  /* Get mangled name for the procedure, and demangle it */
-	  rtn_name = &vt_bits[(long) qPD[curr_pd].sbAlias];
-	  rtn_dem_name = cplus_demangle (rtn_name, DMGL_ANSI | DMGL_PARAMS);
+	  rtn_name = &vt_bits[(long)qPD[curr_pd].sbAlias];
+	  rtn_dem_name = cplus_demangle(rtn_name, DMGL_ANSI | DMGL_PARAMS);
 	}
       else
 	{
-	  rtn_name = &vt_bits[(long) qPD[curr_pd].sbProc];
+	  rtn_name = &vt_bits[(long)qPD[curr_pd].sbProc];
 	  rtn_dem_name = NULL;
 	}
 
       /* Hack to get around HP C/C++ compilers' insistence on providing
          "_MAIN_" as an alternate name for "main" */
-      if ((strcmp (rtn_name, "_MAIN_") == 0) &&
-	  (strcmp (&vt_bits[(long) qPD[curr_pd].sbProc], "main") == 0))
+      if ((strcmp(rtn_name, "_MAIN_") == 0)
+	  && (strcmp(&vt_bits[(long)qPD[curr_pd].sbProc], "main") == 0))
 	rtn_dem_name = rtn_name = main_string;
 
 #ifdef DUMPING
       if (dumping)
 	{
-	  printf ("..add %s (demangled %s), index %x to this psymtab\n", rtn_name, rtn_dem_name, curr_pd);
+	  printf(_("..add %s (demangled %s), index %x to this psymtab\n"),
+		 rtn_name, rtn_dem_name, curr_pd);
 	}
 #endif /* DUMPING */
 
@@ -560,7 +559,8 @@ scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
       if (CURR_PROC_END > end_adr)
 	{
 	  TELL_OBJFILE;
-	  warning ("Procedure \"%s\" [0x%x] spans file or module boundaries.", rtn_name, curr_pd);
+	  warning(_("Procedure \"%s\" [0x%x] spans file or module boundaries."),
+		  rtn_name, curr_pd);
 	}
 
       /* Add this routine symbol to the list in the objfile.
@@ -571,33 +571,31 @@ scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
          symbol_lookup() needs to be tweaked a bit to account
          for the fact that the function might not be found on
          the correct list in the psymtab. - RT */
-      dn_bufp = hpread_get_lntt (qPD[curr_pd].isym, objfile);
+      dn_bufp = hpread_get_lntt(qPD[curr_pd].isym, objfile);
       if (dn_bufp->dfunc.global)
-	add_psymbol_with_dem_name_to_list (rtn_name,
-					   strlen (rtn_name),
-					   rtn_dem_name,
-					   strlen (rtn_dem_name),
-					   VAR_NAMESPACE,
-					   LOC_BLOCK,	/* "I am a routine"        */
-					   &objfile->global_psymbols,
-					   (qPD[curr_pd].adrStart +	/* Starting address of rtn */
-				 ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile))),
-					   0,	/* core addr?? */
-		      trans_lang ((enum hp_language) qPD[curr_pd].language),
-					   objfile);
+	add_psymbol_with_dem_name_to_list(rtn_name, strlen(rtn_name),
+					  rtn_dem_name, strlen(rtn_dem_name),
+					  VAR_NAMESPACE,
+					  LOC_BLOCK, /* "I am a routine" */
+					  &objfile->global_psymbols,
+					  (qPD[curr_pd].adrStart /* Starting address of rtn */
+					   + ANOFFSET(objfile->section_offsets,
+						      SECT_OFF_TEXT(objfile))),
+					  0, /* core addr?? */
+		      trans_lang((enum hp_language)qPD[curr_pd].language),
+					  objfile);
       else
-	add_psymbol_with_dem_name_to_list (rtn_name,
-					   strlen (rtn_name),
-					   rtn_dem_name,
-					   strlen (rtn_dem_name),
-					   VAR_NAMESPACE,
-					   LOC_BLOCK,	/* "I am a routine"        */
-					   &objfile->static_psymbols,
-					   (qPD[curr_pd].adrStart +	/* Starting address of rtn */
-				 ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile))),
-					   0,	/* core addr?? */
-		      trans_lang ((enum hp_language) qPD[curr_pd].language),
-					   objfile);
+	add_psymbol_with_dem_name_to_list(rtn_name, strlen(rtn_name),
+					  rtn_dem_name, strlen(rtn_dem_name),
+					  VAR_NAMESPACE,
+					  LOC_BLOCK, /* "I am a routine" */
+					  &objfile->static_psymbols,
+					  (qPD[curr_pd].adrStart /* Starting address of rtn */
+					   + ANOFFSET(objfile->section_offsets,
+						      SECT_OFF_TEXT(objfile))),
+					  0, /* core addr?? */
+		      trans_lang((enum hp_language)qPD[curr_pd].language),
+					  objfile);
 
       symbol_count++;
       *curr_pd_p = ++curr_pd;	/* bump up count & reflect in caller */
@@ -607,7 +605,7 @@ scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
   if (dumping)
     {
       if (symbol_count == 0)
-	printf ("Scan_procs: no symbols found!\n");
+	printf(_("Scan_procs: no symbols found!\n"));
     }
 #endif /* DUMPING */
 
@@ -624,10 +622,9 @@ scan_procs (int *curr_pd_p, quick_procedure_entry *qPD, int max_procs,
    create psymtabs that correspond to modules; however, in some cases
    a file can result in a compiled object which does not have a module
    entry for it, so in such cases we create a psymtab for the file.  */
-
 int
-hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
-		       char *vt_bits, PXDB_header_ptr pxdb_header_p)
+hpread_quick_traverse(struct objfile *objfile, char *gntt_bits,
+		      char *vt_bits, PXDB_header_ptr pxdb_header_p)
 {
   struct partial_symtab *pst;
 
@@ -638,11 +635,15 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
   quick_module_entry *qMD;
   quick_class_entry *qCD;
 
+#ifdef DUMPING
   int idx;
   int i;
+#endif /* DUMPING */
   CORE_ADDR start_adr;		/* current psymtab's starting code addr   */
   CORE_ADDR end_adr;		/* current psymtab's ending code addr     */
+#ifdef ALLOW_UNUSED_VARIABLES
   CORE_ADDR next_mod_adr;	/* next module's starting code addr    */
+#endif /* ALLOW_UNUSED_VARIABLES */
   int curr_pd;			/* current procedure */
   int curr_fd;			/* current file      */
   int curr_md;			/* current module    */
@@ -674,7 +675,7 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
   if (current_demangling_style != edg_demangling)
     {
       /* Otherwise, ensure that we are using HP style demangling */
-      set_demangling_style (HP_DEMANGLING_STYLE_STRING);
+      set_demangling_style(HP_DEMANGLING_STYLE_STRING);
     }
 
   /* First we need to find the starting points of the quick
@@ -682,70 +683,70 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 
   addr = gntt_bits;
 
-  qPD = (quick_procedure_entry_ptr) addr;
-  addr += pxdb_header_p->pd_entries * sizeof (quick_procedure_entry);
+  qPD = (quick_procedure_entry_ptr)addr;
+  addr += (pxdb_header_p->pd_entries * sizeof(quick_procedure_entry));
 
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("\n Printing routines as we see them\n");
+      printf(_("\n Printing routines as we see them\n"));
       for (i = 0; VALID_PROC (i); i++)
 	{
-	  idx = (long) qPD[i].sbProc;
-	  printf ("%s %x..%x\n", &vt_bits[idx],
-		  (int) PROC_START (i),
-		  (int) PROC_END (i));
+	  idx = (long)qPD[i].sbProc;
+	  printf("%s %x..%x\n", &vt_bits[idx],
+		 (int)PROC_START(i), (int)PROC_END(i));
 	}
     }
 #endif /* DUMPING */
 
-  qFD = (quick_file_entry_ptr) addr;
-  addr += pxdb_header_p->fd_entries * sizeof (quick_file_entry);
+  qFD = (quick_file_entry_ptr)addr;
+  addr += (pxdb_header_p->fd_entries * sizeof(quick_file_entry));
 
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("\n Printing files as we see them\n");
-      for (i = 0; VALID_FILE (i); i++)
+      printf(_("\n Printing files as we see them\n"));
+      for (i = 0; VALID_FILE(i); i++)
 	{
-	  idx = (long) qFD[i].sbFile;
-	  printf ("%s %x..%x\n", &vt_bits[idx],
-		  (int) FILE_START (i),
-		  (int) FILE_END (i));
+	  idx = (long)qFD[i].sbFile;
+	  printf("%s %x..%x\n", &vt_bits[idx],
+		 (int)FILE_START(i), (int)FILE_END(i));
 	}
     }
 #endif /* DUMPING */
 
-  qMD = (quick_module_entry_ptr) addr;
-  addr += pxdb_header_p->md_entries * sizeof (quick_module_entry);
+  qMD = (quick_module_entry_ptr)addr;
+  addr += (pxdb_header_p->md_entries * sizeof(quick_module_entry));
 
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("\n Printing modules as we see them\n");
+      printf(_("\n Printing modules as we see them\n"));
       for (i = 0; i < pxdb_header_p->md_entries; i++)
 	{
-	  idx = (long) qMD[i].sbMod;
-	  printf ("%s\n", &vt_bits[idx]);
+	  idx = (long)qMD[i].sbMod;
+	  printf("%s\n", &vt_bits[idx]);
 	}
     }
 #endif /* DUMPING */
 
-  qCD = (quick_class_entry_ptr) addr;
-  addr += pxdb_header_p->cd_entries * sizeof (quick_class_entry);
+  qCD = (quick_class_entry_ptr)addr;
+  addr += (pxdb_header_p->cd_entries * sizeof(quick_class_entry));
 
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("\n Printing classes as we see them\n");
-      for (i = 0; VALID_CLASS (i); i++)
+      printf(_("\n Printing classes as we see them\n"));
+      for (i = 0; VALID_CLASS(i); i++)
 	{
-	  idx = (long) qCD[i].sbClass;
-	  printf ("%s\n", &vt_bits[idx]);
+	  idx = (long)qCD[i].sbClass;
+	  printf("%s\n", &vt_bits[idx]);
 	}
 
-      printf ("\n Done with dump, on to build!\n");
+      printf(_("\n Done with dump, on to build!\n"));
     }
+#else
+  (void)qCD;
 #endif /* DUMPING */
 
   /* We need this index only while hp-symtab-read.c expects
@@ -756,7 +757,7 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
      LNTT from the objfile at psymtab-time, and start-up will be
      faster. To make that work, we will need some way to create
      a null pst for the "globals" pseudo-module. */
-  max_LNTT_sym_index = LNTT_SYMCOUNT (objfile);
+  max_LNTT_sym_index = LNTT_SYMCOUNT(objfile);
 
   /* Scan the module descriptors and make a psymtab for each.
 
@@ -813,7 +814,6 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 
   while (VALID_CURR_FILE || VALID_CURR_MODULE)
     {
-
       char *mod_name_string;
       char *full_name_string;
 
@@ -821,14 +821,14 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
          in them but still have qMD entries.  They also have no qFD or
          qPD entries.  Their start address is -1 and their end address
          is 0.  */
-      if (VALID_CURR_MODULE && (CURR_MODULE_START == -1) && (CURR_MODULE_END == 0))
+      if (VALID_CURR_MODULE
+	  && (CURR_MODULE_START == (CORE_ADDR)-1) && (CURR_MODULE_END == 0))
 	{
-
-	  mod_name_string = &vt_bits[(long) qMD[curr_md].sbMod];
+	  mod_name_string = &vt_bits[(long)qMD[curr_md].sbMod];
 
 #ifdef DUMPING
 	  if (dumping)
-	    printf ("Module with data only %s\n", mod_name_string);
+	    printf(_("Module with data only %s\n"), mod_name_string);
 #endif /* DUMPING */
 
 	  /* We will skip the rest (it makes error-checking easier), and
@@ -836,37 +836,40 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	     in the pst chain, so all this is for naught, but later it
 	     might help.  */
 
-	  pst = hpread_start_psymtab (objfile,
-				      mod_name_string,
-				      CURR_MODULE_START,	/* Low text address: bogus! */
-		       (CURR_MODULE_ISYM * sizeof (struct dntt_type_block)),
+	  pst = hpread_start_psymtab(objfile, mod_name_string,
+				     CURR_MODULE_START, /* Low text address: bogus! */
+		       (CURR_MODULE_ISYM * sizeof(struct dntt_type_block)),
 	  /* ldsymoff */
-				      global_syms,
-				      static_syms);
+				     global_syms, static_syms);
 
-	  pst = hpread_end_psymtab (pst,
-				    NULL,	/* psymtab_include_list */
-				    0,	/* includes_used        */
-				  end_sym * sizeof (struct dntt_type_block),
+	  pst = hpread_end_psymtab(pst,
+				   NULL,	/* psymtab_include_list */
+				   0,	/* includes_used        */
+				   (end_sym * sizeof(struct dntt_type_block)),
 	  /* byte index in LNTT of end
 	     = capping symbol offset
 	     = LDSYMOFF of nextfile */
-				    0,	/* text high            */
-				    NULL,	/* dependency_list      */
-				    0);		/* dependencies_used    */
+				   0,	/* text high            */
+				   NULL,	/* dependency_list      */
+				   0);		/* dependencies_used    */
 
 	  global_syms = objfile->global_psymbols.next;
 	  static_syms = objfile->static_psymbols.next;
 
 	  curr_md++;
 	}
-      else if (VALID_CURR_MODULE &&
-	       ((CURR_MODULE_START == 0) || (CURR_MODULE_START == -1) ||
-		(CURR_MODULE_END == 0) || (CURR_MODULE_END == -1)))
+      else if (VALID_CURR_MODULE
+	       && ((CURR_MODULE_START == 0)
+		   || (CURR_MODULE_START == (CORE_ADDR)-1)
+		   || (CURR_MODULE_END == 0)
+		   || (CURR_MODULE_END == (CORE_ADDR)-1)))
 	{
 	  TELL_OBJFILE;
-	  warning ("Module \"%s\" [0x%s] has non-standard addresses.  It starts at 0x%s, ends at 0x%s, and will be skipped.",
-		   mod_name_string, paddr_nz (curr_md), paddr_nz (start_adr), paddr_nz (end_adr));
+	  warning(_("\
+Module \"%s\" [0x%s] has non-standard addresses.\n\
+It starts at 0x%s, ends at 0x%s, and will be skipped."),
+		  mod_name_string, paddr_nz(curr_md), paddr_nz(start_adr),
+		  paddr_nz(end_adr));
 	  /* On to next module */
 	  curr_md++;
 	}
@@ -875,56 +878,62 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	  /* First check if we are looking at a file with code in it
 	     that does not overlap the current module's code range */
 
-	  if (VALID_CURR_FILE ? (VALID_CURR_MODULE ? (CURR_FILE_END < CURR_MODULE_START) : 1) : 0)
+	  if (VALID_CURR_FILE
+	      ? (VALID_CURR_MODULE
+		 ? (CURR_FILE_END < CURR_MODULE_START) : 1) : 0)
 	    {
-
 	      /* Looking at file not corresponding to any module,
 	         create a psymtab for it */
-	      full_name_string = &vt_bits[(long) qFD[curr_fd].sbFile];
+	      full_name_string = &vt_bits[(long)qFD[curr_fd].sbFile];
 	      start_adr = CURR_FILE_START;
 	      end_adr = CURR_FILE_END;
 	      start_sym = CURR_FILE_ISYM;
 
 	      /* Check if there are any procedures not handled until now, that
-	         begin before the start address of this file, and if so, adjust
-	         this module's start address to include them.  This handles routines that
-	         are in between file or module ranges for some reason (probably
-	         indicates a compiler bug */
+	       * begin before the start address of this file, and if so, adjust
+	       * this module's start address to include them.  This handles
+	       * routines that are in between file or module ranges for some
+	       * reason (probably indicates a compiler bug) */
 
 	      if (CURR_PROC_START < start_adr)
 		{
 		  TELL_OBJFILE;
-		  warning ("Found procedure \"%s\" [0x%x] that is not in any file or module.",
-			   &vt_bits[(long) qPD[curr_pd].sbProc], curr_pd);
+		  warning(_("Found procedure \"%s\" [0x%x] that is not in any file or module."),
+			  &vt_bits[(long)qPD[curr_pd].sbProc], curr_pd);
 		  start_adr = CURR_PROC_START;
 		  if (CURR_PROC_ISYM < start_sym)
 		    start_sym = CURR_PROC_ISYM;
 		}
 
-	      /* Sometimes (compiler bug -- COBOL) the module end address is higher
-	         than the start address of the next module, so check for that and
-	         adjust accordingly */
+	      /* Sometimes (compiler bug -- COBOL) the module end address is
+	       * higher than the start address of the next module, so check for
+	       * that and adjust accordingly */
 
-	      if (VALID_FILE (curr_fd + 1) && (FILE_START (curr_fd + 1) <= end_adr))
+	      if (VALID_FILE(curr_fd + 1)
+		  && (FILE_START(curr_fd + 1) <= end_adr))
 		{
 		  TELL_OBJFILE;
-		  warning ("File \"%s\" [0x%x] has ending address after starting address of next file; adjusting ending address down.",
-			   full_name_string, curr_fd);
-		  end_adr = FILE_START (curr_fd + 1) - 1;	/* Is -4 (or -8 for 64-bit) better? */
+		  warning(_("\
+File \"%s\" [0x%x] has ending address after starting address of next file;\n\
+adjusting ending address down."),
+			  full_name_string, curr_fd);
+		  end_adr = (FILE_START(curr_fd + 1) - 1); /* Is -4 (or -8 for 64-bit) better? */
 		}
-	      if (VALID_MODULE (curr_md) && (CURR_MODULE_START <= end_adr))
+	      if (VALID_MODULE(curr_md) && (CURR_MODULE_START <= end_adr))
 		{
 		  TELL_OBJFILE;
-		  warning ("File \"%s\" [0x%x] has ending address after starting address of next module; adjusting ending address down.",
-			   full_name_string, curr_fd);
-		  end_adr = CURR_MODULE_START - 1;	/* Is -4 (or -8 for 64-bit) better? */
+		  warning(_("\
+File \"%s\" [0x%x] has ending address after starting address of next module;\n\
+adjusting ending address down."),
+			  full_name_string, curr_fd);
+		  end_adr = (CURR_MODULE_START - 1); /* Is -4 (or -8 for 64-bit) better? */
 		}
 
 
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("Make new psymtab for file %s (%x to %x).\n",
+		  printf(_("Make new psymtab for file %s (%x to %x).\n"),
 			  full_name_string, start_adr, end_adr);
 		}
 #endif /* DUMPING */
@@ -937,55 +946,63 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	         turn this into an index (fix in hp-symtab-read.c as well).
 	         And it is not even the right byte offset, as we are using
 	         the size of a union! FIXME!  */
-	      pst = hpread_start_psymtab (objfile,
-					  full_name_string,
-					  start_adr,	/* Low text address */
-			      (start_sym * sizeof (struct dntt_type_block)),
+	      pst = hpread_start_psymtab(objfile, full_name_string,
+					 start_adr, /* Low text address */
+			      (start_sym * sizeof(struct dntt_type_block)),
 	      /* ldsymoff */
-					  global_syms,
-					  static_syms);
+					 global_syms, static_syms);
 
-	      /* Set up to only enter each class referenced in this module once.  */
-	      class_entered = xmalloc (B_BYTES (pxdb_header_p->cd_entries));
-	      B_CLRALL (class_entered, pxdb_header_p->cd_entries);
+	      /* Set up to only enter each class referenced in this module
+	       * once.  */
+	      class_entered =
+		(unsigned char *)xmalloc(B_BYTES(pxdb_header_p->cd_entries));
+	      B_CLRALL(class_entered, pxdb_header_p->cd_entries);
 
 	      /* Scan the procedure descriptors for procedures in the current
 	         file, based on the starting addresses. */
 
-	      syms_in_pst = scan_procs (&curr_pd, qPD, pxdb_header_p->pd_entries,
-					start_adr, end_adr, pst, vt_bits, objfile);
+	      syms_in_pst = scan_procs(&curr_pd, qPD, pxdb_header_p->pd_entries,
+				       start_adr, end_adr, pst, vt_bits,
+				       objfile);
 
 	      /* Get ending symbol offset */
 
 	      end_sym = 0;
 	      /* First check for starting index before previous psymtab */
-	      if (pst_syms_count && start_sym < pst_syms_array[pst_syms_count - 1].end)
+	      if (pst_syms_count
+		  && (start_sym < pst_syms_array[pst_syms_count - 1].end))
 		{
-		  end_sym = find_next_pst_start (start_sym);
+		  end_sym = find_next_pst_start(start_sym);
 		}
 	      /* Look for next start index of a file or module, or procedure */
 	      if (!end_sym)
 		{
-		  int next_file_isym = find_next_file_isym (start_sym, qFD, curr_fd + 1, pxdb_header_p);
-		  int next_module_isym = find_next_module_isym (start_sym, qMD, curr_md, pxdb_header_p);
-		  int next_proc_isym = find_next_proc_isym (start_sym, qPD, curr_pd, pxdb_header_p);
+		  int next_file_isym =
+		    find_next_file_isym(start_sym, qFD, (curr_fd + 1),
+					pxdb_header_p);
+		  int next_module_isym =
+		    find_next_module_isym(start_sym, qMD, curr_md,
+					  pxdb_header_p);
+		  int next_proc_isym =
+		    find_next_proc_isym(start_sym, qPD, curr_pd,
+					pxdb_header_p);
 
 		  if (next_file_isym && next_module_isym)
 		    {
 		      /* pick lower of next file or module start index */
-		      end_sym = min (next_file_isym, next_module_isym);
+		      end_sym = min(next_file_isym, next_module_isym);
 		    }
 		  else
 		    {
 		      /* one of them is zero, pick the other */
-		      end_sym = max (next_file_isym, next_module_isym);
+		      end_sym = max(next_file_isym, next_module_isym);
 		    }
 
 		  /* As a precaution, check next procedure index too */
 		  if (!end_sym)
 		    end_sym = next_proc_isym;
 		  else
-		    end_sym = min (end_sym, next_proc_isym);
+		    end_sym = min(end_sym, next_proc_isym);
 		}
 
 	      /* Could NOT find procedure, file, or module, use globals as default */
@@ -995,37 +1012,40 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("File psymtab indices: %x to %x\n", start_sym, end_sym);
+		  printf(_("File psymtab indices: %x to %x\n"),
+			 start_sym, end_sym);
 		}
 #endif /* DUMPING */
 
-	      pst = hpread_end_psymtab (pst,
-					NULL,	/* psymtab_include_list */
-					0,	/* includes_used        */
-				  end_sym * sizeof (struct dntt_type_block),
+	      pst = hpread_end_psymtab(pst,
+				       NULL,	/* psymtab_include_list */
+				       0,	/* includes_used        */
+				  (end_sym * sizeof(struct dntt_type_block)),
 	      /* byte index in LNTT of end
 	         = capping symbol offset
 	         = LDSYMOFF of nextfile */
-					end_adr,	/* text high */
-					NULL,	/* dependency_list */
-					0);	/* dependencies_used */
+				       end_adr,	/* text high */
+				       NULL,	/* dependency_list */
+				       0);	/* dependencies_used */
 
-	      record_pst_syms (start_sym, end_sym);
+	      record_pst_syms(start_sym, end_sym);
 
 	      if (NULL == pst)
-		warning ("No symbols in psymtab for file \"%s\" [0x%x].", full_name_string, curr_fd);
+		warning(_("No symbols in psymtab for file \"%s\" [0x%x]."),
+			full_name_string, curr_fd);
 
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("Made new psymtab for file %s (%x to %x), sym %x to %x.\n",
-			  full_name_string, start_adr, end_adr, CURR_FILE_ISYM, end_sym);
+		  printf(_("Made new psymtab for file %s (%x to %x), sym %x to %x.\n"),
+			 full_name_string, start_adr, end_adr, CURR_FILE_ISYM,
+			 end_sym);
 		}
 #endif /* DUMPING */
 	      /* Prepare for the next psymtab. */
 	      global_syms = objfile->global_psymbols.next;
 	      static_syms = objfile->static_psymbols.next;
-	      xfree (class_entered);
+	      xfree(class_entered);
 
 	      curr_fd++;
 	    }			/* Psymtab for file */
@@ -1033,37 +1053,39 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	    {
 	      /* We have a module for which we create a psymtab */
 
-	      mod_name_string = &vt_bits[(long) qMD[curr_md].sbMod];
+	      mod_name_string = &vt_bits[(long)qMD[curr_md].sbMod];
 
 	      /* We will include the code ranges of any files that happen to
 	         overlap with this module */
 
-	      /* So, first pick the lower of the file's and module's start addresses */
+	      /* So, first pick the lower of the file's and module's start
+	       * addresses */
 	      start_adr = CURR_MODULE_START;
 	      if (VALID_CURR_FILE)
 		{
 		  if (CURR_FILE_START < CURR_MODULE_START)
 		    {
 		      TELL_OBJFILE;
-		      warning ("File \"%s\" [0x%x] crosses beginning of module \"%s\".",
-			       &vt_bits[(long) qFD[curr_fd].sbFile],
-			       curr_fd, mod_name_string);
+		      warning(_("File \"%s\" [0x%x] crosses beginning of module \"%s\"."),
+			      &vt_bits[(long)qFD[curr_fd].sbFile],
+			      curr_fd, mod_name_string);
 
 		      start_adr = CURR_FILE_START;
 		    }
 		}
 
-	      /* Also pick the lower of the file's and the module's start symbol indices */
+	      /* Also pick the lower of the file's and the module's start symbol
+	       * indices */
 	      start_sym = CURR_MODULE_ISYM;
 	      if (VALID_CURR_FILE && (CURR_FILE_ISYM < CURR_MODULE_ISYM))
 		start_sym = CURR_FILE_ISYM;
 
 	      /* For the end address, we scan through the files till we find one
-	         that overlaps the current module but ends beyond it; if no such file exists we
-	         simply use the module's start address.
-	         (Note, if file entries themselves overlap
-	         we take the longest overlapping extension beyond the end of the module...)
-	         We assume that modules never overlap. */
+	       * that overlaps the current module but ends beyond it; if no such
+	       * file exists we simply use the module's start address.
+	       * (Note, if file entries themselves overlap, we take the longest
+	       * overlapping extension beyond the end of the module...)
+	       * We assume that modules never overlap. */
 
 	      end_adr = CURR_MODULE_END;
 
@@ -1071,18 +1093,17 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 		{
 		  while (VALID_CURR_FILE && (CURR_FILE_START < end_adr))
 		    {
-
 #ifdef DUMPING
 		      if (dumping)
-			printf ("Maybe skipping file %s which overlaps with module %s\n",
-				&vt_bits[(long) qFD[curr_fd].sbFile], mod_name_string);
+			printf(_("Maybe skipping file %s which overlaps with module %s\n"),
+			       &vt_bits[(long)qFD[curr_fd].sbFile], mod_name_string);
 #endif /* DUMPING */
 		      if (CURR_FILE_END > end_adr)
 			{
 			  TELL_OBJFILE;
-			  warning ("File \"%s\" [0x%x] crosses end of module \"%s\".",
-				   &vt_bits[(long) qFD[curr_fd].sbFile],
-				   curr_fd, mod_name_string);
+			  warning(_("File \"%s\" [0x%x] crosses end of module \"%s\"."),
+				  &vt_bits[(long)qFD[curr_fd].sbFile],
+				  curr_fd, mod_name_string);
 			  end_adr = CURR_FILE_END;
 			}
 		      curr_fd++;
@@ -1090,23 +1111,29 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 		  curr_fd--;	/* back up after going too far */
 		}
 
-	      /* Sometimes (compiler bug -- COBOL) the module end address is higher
-	         than the start address of the next module, so check for that and
-	         adjust accordingly */
+	      /* Sometimes (compiler bug -- COBOL) the module end address is
+	       * higher than the start address of the next module, so check for
+	       * that and adjust accordingly */
 
-	      if (VALID_MODULE (curr_md + 1) && (MODULE_START (curr_md + 1) <= end_adr))
+	      if (VALID_MODULE(curr_md + 1)
+		  && (MODULE_START(curr_md + 1) <= end_adr))
 		{
 		  TELL_OBJFILE;
-		  warning ("Module \"%s\" [0x%x] has ending address after starting address of next module; adjusting ending address down.",
-			   mod_name_string, curr_md);
-		  end_adr = MODULE_START (curr_md + 1) - 1;	/* Is -4 (or -8 for 64-bit) better? */
+		  warning(_("\
+Module \"%s\" [0x%x] has ending address after starting address of next module;\n\
+adjusting ending address down."),
+			  mod_name_string, curr_md);
+		  end_adr = (MODULE_START(curr_md + 1) - 1); /* Is -4 (or -8 for 64-bit) better? */
 		}
-	      if (VALID_FILE (curr_fd + 1) && (FILE_START (curr_fd + 1) <= end_adr))
+	      if (VALID_FILE(curr_fd + 1)
+		  && (FILE_START(curr_fd + 1) <= end_adr))
 		{
 		  TELL_OBJFILE;
-		  warning ("Module \"%s\" [0x%x] has ending address after starting address of next file; adjusting ending address down.",
-			   mod_name_string, curr_md);
-		  end_adr = FILE_START (curr_fd + 1) - 1;	/* Is -4 (or -8 for 64-bit) better? */
+		  warning(_("\
+Module \"%s\" [0x%x] has ending address after starting address of next file;\n\
+adjusting ending address down."),
+			  mod_name_string, curr_md);
+		  end_adr = (FILE_START(curr_fd + 1) - 1); /* Is -4 (or -8 for 64-bit) better? */
 		}
 
 	      /* Use one file to get the full name for the module.  This
@@ -1129,21 +1156,21 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	         path name ends with the module name. */
 
 	      if (VALID_CURR_FILE)
-		full_name_string = &vt_bits[(long) qFD[curr_fd].sbFile];
+		full_name_string = &vt_bits[(long)qFD[curr_fd].sbFile];
 	      else
 		full_name_string = mod_name_string;
 
 	      /* Check if there are any procedures not handled until now, that
-	         begin before the start address we have now, and if so, adjust
-	         this psymtab's start address to include them.  This handles routines that
-	         are in between file or module ranges for some reason (probably
-	         indicates a compiler bug */
+	       * begin before the start address we have now, and if so, adjust
+	       * this psymtab's start address to include them.  This handles
+	       * routines that are in between file or module ranges for some
+	       * reason (probably indicates a compiler bug) */
 
 	      if (CURR_PROC_START < start_adr)
 		{
 		  TELL_OBJFILE;
-		  warning ("Found procedure \"%s\" [0x%x] that is not in any file or module.",
-			   &vt_bits[(long) qPD[curr_pd].sbProc], curr_pd);
+		  warning(_("Found procedure \"%s\" [0x%x] that is not in any file or module."),
+			  &vt_bits[(long)qPD[curr_pd].sbProc], curr_pd);
 		  start_adr = CURR_PROC_START;
 		  if (CURR_PROC_ISYM < start_sym)
 		    start_sym = CURR_PROC_ISYM;
@@ -1152,8 +1179,8 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("Make new psymtab for module %s (%x to %x), using file %s\n",
-		     mod_name_string, start_adr, end_adr, full_name_string);
+		  printf(_("Make new psymtab for module %s (%x to %x), using file %s\n"),
+			 mod_name_string, start_adr, end_adr, full_name_string);
 		}
 #endif /* DUMPING */
 	      /* Create the basic psymtab, connecting it in the list
@@ -1165,48 +1192,56 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 	         turn this into an index (fix in hp-symtab-read.c as well).
 	         And it is not even the right byte offset, as we are using
 	         the size of a union! FIXME!  */
-	      pst = hpread_start_psymtab (objfile,
-					  full_name_string,
-					  start_adr,	/* Low text address */
-			      (start_sym * sizeof (struct dntt_type_block)),
+	      pst = hpread_start_psymtab(objfile, full_name_string,
+					 start_adr, /* Low text address */
+			      (start_sym * sizeof(struct dntt_type_block)),
 	      /* ldsymoff */
-					  global_syms,
-					  static_syms);
+					 global_syms, static_syms);
 
-	      /* Set up to only enter each class referenced in this module once.  */
-	      class_entered = xmalloc (B_BYTES (pxdb_header_p->cd_entries));
-	      B_CLRALL (class_entered, pxdb_header_p->cd_entries);
+	      /* Set up to only enter each class referenced in this module
+	       * once.  */
+	      class_entered =
+		(unsigned char *)xmalloc(B_BYTES(pxdb_header_p->cd_entries));
+	      B_CLRALL(class_entered, pxdb_header_p->cd_entries);
 
 	      /* Scan the procedure descriptors for procedures in the current
 	         module, based on the starting addresses. */
 
-	      syms_in_pst = scan_procs (&curr_pd, qPD, pxdb_header_p->pd_entries,
-					start_adr, end_adr, pst, vt_bits, objfile);
+	      syms_in_pst = scan_procs(&curr_pd, qPD, pxdb_header_p->pd_entries,
+				       start_adr, end_adr, pst, vt_bits,
+				       objfile);
 
 	      /* Get ending symbol offset */
 
 	      end_sym = 0;
 	      /* First check for starting index before previous psymtab */
-	      if (pst_syms_count && start_sym < pst_syms_array[pst_syms_count - 1].end)
+	      if (pst_syms_count
+		  && (start_sym < pst_syms_array[pst_syms_count - 1].end))
 		{
-		  end_sym = find_next_pst_start (start_sym);
+		  end_sym = find_next_pst_start(start_sym);
 		}
 	      /* Look for next start index of a file or module, or procedure */
 	      if (!end_sym)
 		{
-		  int next_file_isym = find_next_file_isym (start_sym, qFD, curr_fd + 1, pxdb_header_p);
-		  int next_module_isym = find_next_module_isym (start_sym, qMD, curr_md + 1, pxdb_header_p);
-		  int next_proc_isym = find_next_proc_isym (start_sym, qPD, curr_pd, pxdb_header_p);
+		  int next_file_isym =
+		    find_next_file_isym(start_sym, qFD, (curr_fd + 1),
+					pxdb_header_p);
+		  int next_module_isym =
+		    find_next_module_isym(start_sym, qMD, (curr_md + 1),
+					  pxdb_header_p);
+		  int next_proc_isym =
+		    find_next_proc_isym(start_sym, qPD, curr_pd,
+					pxdb_header_p);
 
 		  if (next_file_isym && next_module_isym)
 		    {
 		      /* pick lower of next file or module start index */
-		      end_sym = min (next_file_isym, next_module_isym);
+		      end_sym = min(next_file_isym, next_module_isym);
 		    }
 		  else
 		    {
 		      /* one of them is zero, pick the other */
-		      end_sym = max (next_file_isym, next_module_isym);
+		      end_sym = max(next_file_isym, next_module_isym);
 		    }
 
 		  /* As a precaution, check next procedure index too */
@@ -1223,38 +1258,41 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("Module psymtab indices: %x to %x\n", start_sym, end_sym);
+		  printf(_("Module psymtab indices: %x to %x\n"), start_sym,
+			 end_sym);
 		}
 #endif /* DUMPING */
 
-	      pst = hpread_end_psymtab (pst,
-					NULL,	/* psymtab_include_list */
-					0,	/* includes_used        */
-				  end_sym * sizeof (struct dntt_type_block),
+	      pst = hpread_end_psymtab(pst,
+				       NULL,	/* psymtab_include_list */
+				       0,	/* includes_used        */
+				  (end_sym * sizeof(struct dntt_type_block)),
 	      /* byte index in LNTT of end
 	         = capping symbol offset
 	         = LDSYMOFF of nextfile */
-					end_adr,	/* text high */
-					NULL,	/* dependency_list      */
-					0);	/* dependencies_used    */
+				       end_adr,	/* text high */
+				       NULL,	/* dependency_list      */
+				       0);	/* dependencies_used    */
 
-	      record_pst_syms (start_sym, end_sym);
+	      record_pst_syms(start_sym, end_sym);
 
 	      if (NULL == pst)
-		warning ("No symbols in psymtab for module \"%s\" [0x%x].", mod_name_string, curr_md);
+		warning(_("No symbols in psymtab for module \"%s\" [0x%x]."),
+			mod_name_string, curr_md);
 
 #ifdef DUMPING
 	      if (dumping)
 		{
-		  printf ("Made new psymtab for module %s (%x to %x), sym %x to %x.\n",
-			  mod_name_string, start_adr, end_adr, CURR_MODULE_ISYM, end_sym);
+		  printf(_("Made new psymtab for module %s (%x to %x), sym %x to %x.\n"),
+			 mod_name_string, start_adr, end_adr, CURR_MODULE_ISYM,
+			 end_sym);
 		}
 #endif /* DUMPING */
 
 	      /* Prepare for the next psymtab. */
 	      global_syms = objfile->global_psymbols.next;
 	      static_syms = objfile->static_psymbols.next;
-	      xfree (class_entered);
+	      xfree(class_entered);
 
 	      curr_md++;
 	      curr_fd++;
@@ -1269,35 +1307,34 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
       start_adr = CURR_PROC_START;
       end_adr = qPD[pxdb_header_p->pd_entries - 1].adrEnd;
       TELL_OBJFILE;
-      warning ("Found functions beyond end of all files and modules [0x%x].", curr_pd);
+      warning(_("Found functions beyond end of all files and modules [0x%x]."),
+	      curr_pd);
 #ifdef DUMPING
       if (dumping)
 	{
-	  printf ("Orphan functions at end, PD %d and beyond (%x to %x)\n",
-		  curr_pd, start_adr, end_adr);
+	  printf(_("Orphan functions at end, PD %d and beyond (%x to %x)\n"),
+		 curr_pd, start_adr, end_adr);
 	}
 #endif /* DUMPING */
-      pst = hpread_start_psymtab (objfile,
-				  "orphans",
-				  start_adr,	/* Low text address */
-			 (CURR_PROC_ISYM * sizeof (struct dntt_type_block)),
+      pst = hpread_start_psymtab(objfile, "orphans",
+				 start_adr,	/* Low text address */
+			 (CURR_PROC_ISYM * sizeof(struct dntt_type_block)),
       /* ldsymoff */
-				  global_syms,
-				  static_syms);
+				 global_syms, static_syms);
 
-      scan_procs (&curr_pd, qPD, pxdb_header_p->pd_entries,
-		  start_adr, end_adr, pst, vt_bits, objfile);
+      scan_procs(&curr_pd, qPD, pxdb_header_p->pd_entries,
+		 start_adr, end_adr, pst, vt_bits, objfile);
 
-      pst = hpread_end_psymtab (pst,
-				NULL,	/* psymtab_include_list */
-				0,	/* includes_used */
-		   pxdb_header_p->globals * sizeof (struct dntt_type_block),
+      pst = hpread_end_psymtab(pst,
+			       NULL,	/* psymtab_include_list */
+			       0,	/* includes_used */
+		   (pxdb_header_p->globals * sizeof(struct dntt_type_block)),
       /* byte index in LNTT of end
          = capping symbol offset
          = LDSYMOFF of nextfile */
-				end_adr,	/* text high  */
-				NULL,	/* dependency_list */
-				0);	/* dependencies_used */
+			       end_adr,	/* text high  */
+			       NULL,	/* dependency_list */
+			       0);	/* dependencies_used */
     }
 
 
@@ -1306,32 +1343,31 @@ hpread_quick_traverse (struct objfile *objfile, char *gntt_bits,
      the LNTT, after the last END MODULE entry).
 
      If null psts were kept on the chain, this would be
-     a solution.  FIXME */
-  pst = hpread_start_psymtab (objfile,
-			      "globals",
-			      0,
-			      (pxdb_header_p->globals
-			       * sizeof (struct dntt_type_block)),
-			      objfile->global_psymbols.next,
-			      objfile->static_psymbols.next);
-  hpread_end_psymtab (pst,
-		      NULL, 0,
-		      (max_LNTT_sym_index * sizeof (struct dntt_type_block)),
-		      0,
-		      NULL, 0);
+     a solution.  FIXME! */
+  pst = hpread_start_psymtab(objfile, "globals", 0,
+			     (pxdb_header_p->globals
+			      * sizeof(struct dntt_type_block)),
+			     objfile->global_psymbols.next,
+			     objfile->static_psymbols.next);
+  hpread_end_psymtab(pst, NULL, 0,
+		     (max_LNTT_sym_index * sizeof(struct dntt_type_block)),
+		     0, NULL, 0);
+#else
+  (void)max_LNTT_sym_index;
 #endif /* NEVER_NEVER */
 
-  clear_pst_syms ();
+  clear_pst_syms();
+
+  (void)syms_in_pst;
 
   return 1;
-
 }				/* End of hpread_quick_traverse. */
 
 
 /* Get appropriate header, based on pxdb type.
    Return value: 1 if ok, 0 if not */
-int
-hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
+static int
+hpread_get_header(struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
 {
   asection *pinfo_section, *debug_section, *header_section;
 
@@ -1340,7 +1376,7 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
   static int dumping = 0;
 #endif /* DUMPING */
 
-  header_section = bfd_get_section_by_name (objfile->obfd, "$HEADER$");
+  header_section = bfd_get_section_by_name(objfile->obfd, "$HEADER$");
   if (!header_section)
     {
       /* We do NOT have either PINFO or DEBUG sections. But
@@ -1350,7 +1386,7 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
          messages. */
 #ifdef DUMPING
       if (dumping)
-	printf ("==No debug info at all for %s.\n", objfile->name);
+	printf(_("==No debug info at all for %s.\n"), objfile->name);
 #endif /* DUMPING */
 
       return 0;
@@ -1360,13 +1396,13 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
      Once we know which, we can understand the header
      data (which we have defined to suit the more common
      $DEBUG$ case). */
-  debug_section = bfd_get_section_by_name (objfile->obfd, "$DEBUG$");
-  pinfo_section = bfd_get_section_by_name (objfile->obfd, "$PINFO$");
+  debug_section = bfd_get_section_by_name(objfile->obfd, "$DEBUG$");
+  pinfo_section = bfd_get_section_by_name(objfile->obfd, "$PINFO$");
   if (debug_section)
     {
       /* The expected case: normal pxdb header. */
-      bfd_get_section_contents (objfile->obfd, header_section,
-				pxdb_header_p, 0, sizeof (PXDB_header));
+      bfd_get_section_contents(objfile->obfd, header_section,
+			       pxdb_header_p, 0, sizeof(PXDB_header));
 
       if (!pxdb_header_p->pxdbed)
 	{
@@ -1374,7 +1410,6 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
 	  return 0;
 	}			/* DEBUG section */
     }
-
   else if (pinfo_section)
     {
       /* The DOC case; we need to translate this into a
@@ -1384,19 +1419,18 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
 #ifdef DUMPING
       if (dumping)
 	{
-	  printf ("==OOps, PINFO, let us try to handle this, %s.\n", objfile->name);
+	  printf(_("==OOps, PINFO, let us try to handle this, %s.\n"),
+		 objfile->name);
 	}
 #endif /* DUMPING */
 
-      bfd_get_section_contents (objfile->obfd,
-				header_section,
-				&doc_header, 0,
-				sizeof (DOC_info_PXDB_header));
+      bfd_get_section_contents(objfile->obfd, header_section, &doc_header, 0,
+			       sizeof(DOC_info_PXDB_header));
 
       if (!doc_header.pxdbed)
 	{
 	  /* This should NOT happen if we check in "symfile.c". */
-	  warning ("File \"%s\" not processed by pxdb!", objfile->name);
+	  warning(_("File \"%s\" not processed by pxdb!"), objfile->name);
 	  return 0;
 	}
 
@@ -1418,16 +1452,14 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
       pxdb_header_p->oi_entries = doc_header.oi_entries;
       pxdb_header_p->version = doc_header.version;
     }				/* PINFO section */
-
   else
     {
-#ifdef DUMPING
+# ifdef DUMPING
       if (dumping)
-	printf ("==No debug info at all for %s.\n", objfile->name);
-#endif /* DUMPING */
+	printf(_("==No debug info at all for %s.\n"), objfile->name);
+# endif /* DUMPING */
 
       return 0;
-
     }
 
   return 1;
@@ -1446,86 +1478,84 @@ hpread_get_header (struct objfile *objfile, PXDB_header_ptr pxdb_header_p)
    way (and may never do so...), we have to do it ourselves.  Note we may
    be called on a file without native HP C debugging symbols.
 
-   FIXME, there should be a cleaner peephole into the BFD environment
-   here. */
+   FIXME: there should be a cleaner peephole into the BFD environment here. */
 void
-hpread_symfile_init (struct objfile *objfile)
+hpread_symfile_init(struct objfile *objfile)
 {
   asection *vt_section, *slt_section, *lntt_section, *gntt_section;
 
   /* Allocate struct to keep track of the symfile */
-  objfile->sym_private = (PTR)
-    xmmalloc (objfile->md, sizeof (struct hpread_symfile_info));
-  memset (objfile->sym_private, 0, sizeof (struct hpread_symfile_info));
+  objfile->sym_private = xmmalloc(objfile->md,
+				  sizeof(struct hpread_symfile_info));
+  memset(objfile->sym_private, 0, sizeof(struct hpread_symfile_info));
 
   /* We have NOT read in any types yet.  */
-  TYPE_VECTOR (objfile) = 0;
+  TYPE_VECTOR(objfile) = 0;
 
   /* Read in data from the $GNTT$ subspace.  */
-  gntt_section = bfd_get_section_by_name (objfile->obfd, "$GNTT$");
+  gntt_section = bfd_get_section_by_name(objfile->obfd, "$GNTT$");
   if (!gntt_section)
     return;
 
-  GNTT (objfile)
-    = obstack_alloc (&objfile->symbol_obstack,
-		     bfd_section_size (objfile->obfd, gntt_section));
+  GNTT(objfile) =
+    (char *)obstack_alloc(&objfile->symbol_obstack,
+			  bfd_section_size(objfile->obfd, gntt_section));
 
-  bfd_get_section_contents (objfile->obfd, gntt_section, GNTT (objfile),
-			 0, bfd_section_size (objfile->obfd, gntt_section));
+  bfd_get_section_contents(objfile->obfd, gntt_section, GNTT(objfile),
+			   0, bfd_section_size(objfile->obfd, gntt_section));
 
-  GNTT_SYMCOUNT (objfile)
-    = bfd_section_size (objfile->obfd, gntt_section)
-    / sizeof (struct dntt_type_block);
+  GNTT_SYMCOUNT(objfile) =
+    (bfd_section_size(objfile->obfd, gntt_section)
+     / sizeof(struct dntt_type_block));
 
-  /* Read in data from the $LNTT$ subspace.   Also keep track of the number
-     of LNTT symbols.
-
-     FIXME: this could be moved into the psymtab-to-symtab expansion
-     code, and save startup time.  At the moment this data is
-     still used, though.  We'd need a way to tell hp-symtab-read.c
-     whether or not to load the LNTT. */
-  lntt_section = bfd_get_section_by_name (objfile->obfd, "$LNTT$");
+  /* Read in data from the $LNTT$ subspace.
+   * Also keep track of the number of LNTT symbols.
+   *
+   * FIXME: this could be moved into the psymtab-to-symtab expansion code,
+   * and save startup time.  At the moment this data is still used, though.
+   * We would need a way to tell hp-symtab-read.c whether or not to load the
+   * LNTT. */
+  lntt_section = bfd_get_section_by_name(objfile->obfd, "$LNTT$");
   if (!lntt_section)
     return;
 
-  LNTT (objfile)
-    = obstack_alloc (&objfile->symbol_obstack,
-		     bfd_section_size (objfile->obfd, lntt_section));
+  LNTT(objfile) =
+    (char *)obstack_alloc(&objfile->symbol_obstack,
+			  bfd_section_size(objfile->obfd, lntt_section));
 
-  bfd_get_section_contents (objfile->obfd, lntt_section, LNTT (objfile),
-			 0, bfd_section_size (objfile->obfd, lntt_section));
+  bfd_get_section_contents(objfile->obfd, lntt_section, LNTT(objfile),
+			   0, bfd_section_size(objfile->obfd, lntt_section));
 
-  LNTT_SYMCOUNT (objfile)
-    = bfd_section_size (objfile->obfd, lntt_section)
-    / sizeof (struct dntt_type_block);
+  LNTT_SYMCOUNT(objfile) =
+    (bfd_section_size(objfile->obfd, lntt_section)
+     / sizeof(struct dntt_type_block));
 
   /* Read in data from the $SLT$ subspace.  $SLT$ contains information
      on source line numbers.  */
-  slt_section = bfd_get_section_by_name (objfile->obfd, "$SLT$");
+  slt_section = bfd_get_section_by_name(objfile->obfd, "$SLT$");
   if (!slt_section)
     return;
 
-  SLT (objfile) =
-    obstack_alloc (&objfile->symbol_obstack,
-		   bfd_section_size (objfile->obfd, slt_section));
+  SLT(objfile) =
+    (char *)obstack_alloc(&objfile->symbol_obstack,
+			  bfd_section_size(objfile->obfd, slt_section));
 
-  bfd_get_section_contents (objfile->obfd, slt_section, SLT (objfile),
-			  0, bfd_section_size (objfile->obfd, slt_section));
+  bfd_get_section_contents(objfile->obfd, slt_section, SLT(objfile),
+			   0, bfd_section_size(objfile->obfd, slt_section));
 
   /* Read in data from the $VT$ subspace.  $VT$ contains things like
      names and constants.  Keep track of the number of symbols in the VT.  */
-  vt_section = bfd_get_section_by_name (objfile->obfd, "$VT$");
+  vt_section = bfd_get_section_by_name(objfile->obfd, "$VT$");
   if (!vt_section)
     return;
 
-  VT_SIZE (objfile) = bfd_section_size (objfile->obfd, vt_section);
+  VT_SIZE(objfile) = bfd_section_size(objfile->obfd, vt_section);
 
-  VT (objfile) =
-    (char *) obstack_alloc (&objfile->symbol_obstack,
-			    VT_SIZE (objfile));
+  VT(objfile) =
+    (char *)obstack_alloc(&objfile->symbol_obstack, VT_SIZE(objfile));
 
-  bfd_get_section_contents (objfile->obfd, vt_section, VT (objfile),
-			    0, VT_SIZE (objfile));
+  bfd_get_section_contents(objfile->obfd, vt_section, VT(objfile),
+			   0, VT_SIZE(objfile));
 }
 
 /* Scan and build partial symbols for a symbol file.
@@ -1544,17 +1574,15 @@ hpread_symfile_init (struct objfile *objfile)
 
    MAINLINE is true if we are reading the main symbol table (as
    opposed to a shared lib or dynamically loaded file). */
-
 void
-hpread_build_psymtabs (struct objfile *objfile, int mainline)
+hpread_build_psymtabs(struct objfile *objfile, int mainline)
 {
-
 #ifdef DUMPING
   /* Turn this on to get debugging output. */
   static int dumping = 0;
 #endif /* DUMPING */
 
-  char *namestring;
+  const char *namestring;
   int past_first_source_file = 0;
   struct cleanup *old_chain;
 
@@ -1571,7 +1599,7 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
   struct partial_symtab *pst;
 
   /* List of current psymtab's include files */
-  char **psymtab_include_list;
+  const char **psymtab_include_list;
   int includes_allocated;
   int includes_used;
 
@@ -1580,10 +1608,10 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
   int dependencies_used, dependencies_allocated;
 
   /* Just in case the stabs reader left turds lying around.  */
-  free_pending_blocks ();
-  make_cleanup (really_free_pendings, 0);
+  free_pending_blocks();
+  make_cleanup(really_free_pendings, 0);
 
-  pst = (struct partial_symtab *) 0;
+  pst = (struct partial_symtab *)0;
 
   /* We should NOT use alloca, instead use malloc/free. Doing so avoids
      a number of problems with cross compilation and creating useless holes
@@ -1591,16 +1619,16 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 
   includes_allocated = 30;
   includes_used = 0;
-  psymtab_include_list = (char **) alloca (includes_allocated *
-					   sizeof (char *));
+  psymtab_include_list =
+    (const char **)alloca(includes_allocated * sizeof(const char *));
 
   dependencies_allocated = 30;
   dependencies_used = 0;
   dependency_list =
-    (struct partial_symtab **) alloca (dependencies_allocated *
-				       sizeof (struct partial_symtab *));
+    (struct partial_symtab **)alloca(dependencies_allocated
+				     * sizeof(struct partial_symtab *));
 
-  old_chain = make_cleanup_free_objfile (objfile);
+  old_chain = make_cleanup_free_objfile(objfile);
 
   last_source_file = 0;
 
@@ -1616,14 +1644,14 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
     PXDB_header pxdb_header;
     int found_modules_in_program;
 
-    if (hpread_get_header (objfile, &pxdb_header))
+    if (hpread_get_header(objfile, &pxdb_header))
       {
 	/* Build a minimal table.  No types, no global variables,
 	   no include files.... */
-#ifdef DUMPING
+# ifdef DUMPING
 	if (dumping)
-	  printf ("\nNew method for %s\n", objfile->name);
-#endif /* DUMPING */
+	  printf(_("\nNew method for %s\n"), objfile->name);
+# endif /* DUMPING */
 
 	/* elz: quick_traverse returns true if it found
 	   some modules in the main source file, other
@@ -1638,12 +1666,12 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	   So, if modules (other than those in end.c) are
 	   not found we give up on the quick table stuff,
 	   and fall back on the slower method  */
-	found_modules_in_program = hpread_quick_traverse (objfile,
-							  GNTT (objfile),
-							  VT (objfile),
-							  &pxdb_header);
+	found_modules_in_program = hpread_quick_traverse(objfile,
+							 GNTT(objfile),
+							 VT(objfile),
+							 &pxdb_header);
 
-	discard_cleanups (old_chain);
+	discard_cleanups(old_chain);
 
 	/* Set up to scan the global section of the LNTT.
 
@@ -1658,13 +1686,13 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	if (found_modules_in_program)
 	  scan_start = pxdb_header.globals;
       }
-#ifdef DUMPING
+# ifdef DUMPING
     else
       {
 	if (dumping)
-	  printf ("\nGoing on to old method for %s\n", objfile->name);
+	  printf(_("\nGoing on to old method for %s\n"), objfile->name);
       }
-#endif /* DUMPING */
+# endif /* DUMPING */
   }
 #endif /* QUICK_LOOK_UP */
 
@@ -1678,18 +1706,18 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
       int within_function = 0;
 
       if (i)
-	symcount = GNTT_SYMCOUNT (objfile);
+	symcount = GNTT_SYMCOUNT(objfile);
       else
-	symcount = LNTT_SYMCOUNT (objfile);
+	symcount = LNTT_SYMCOUNT(objfile);
 
 
       for (hp_symnum = scan_start; hp_symnum < symcount; hp_symnum++)
 	{
 	  QUIT;
 	  if (i)
-	    dn_bufp = hpread_get_gntt (hp_symnum, objfile);
+	    dn_bufp = hpread_get_gntt(hp_symnum, objfile);
 	  else
-	    dn_bufp = hpread_get_lntt (hp_symnum, objfile);
+	    dn_bufp = hpread_get_lntt(hp_symnum, objfile);
 
 	  if (dn_bufp->dblock.extension)
 	    continue;
@@ -1715,23 +1743,23 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 
 		/* A source file of some kind.  Note this may simply
 		   be an included file.  */
-		SET_NAMESTRING (dn_bufp, &namestring, objfile);
+		SET_NAMESTRING(dn_bufp, &namestring, objfile);
 
 		/* Check if this is the source file we are already working
 		   with.  */
-		if (pst && !strcmp (namestring, pst->filename))
+		if (pst && !strcmp(namestring, pst->filename))
 		  continue;
 
 		/* Check if this is an include file, if so check if we have
 		   already seen it.  Add it to the include list */
-		p = strrchr (namestring, '.');
-		if (!strcmp (p, ".h"))
+		p = strrchr(namestring, '.');
+		if (!strcmp(p, ".h"))
 		  {
 		    int j, found;
 
 		    found = 0;
 		    for (j = 0; j < includes_used; j++)
-		      if (!strcmp (namestring, psymtab_include_list[j]))
+		      if (!strcmp(namestring, psymtab_include_list[j]))
 			{
 			  found = 1;
 			  break;
@@ -1744,13 +1772,14 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 		    psymtab_include_list[includes_used++] = namestring;
 		    if (includes_used >= includes_allocated)
 		      {
-			char **orig = psymtab_include_list;
+			const char **orig = psymtab_include_list;
 
-			psymtab_include_list = (char **)
-			  alloca ((includes_allocated *= 2) *
-				  sizeof (char *));
-			memcpy ((PTR) psymtab_include_list, (PTR) orig,
-				includes_used * sizeof (char *));
+			psymtab_include_list =
+			  ((const char **)
+			   alloca((includes_allocated *= 2)
+				  * sizeof(const char *)));
+			memcpy((PTR)psymtab_include_list, (PTR)orig,
+			       (includes_used * sizeof(const char *)));
 		      }
 		    continue;
 		  }
@@ -1759,10 +1788,11 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 		  {
 		    if (!have_name)
 		      {
-			pst->filename = (char *)
-			  obstack_alloc (&pst->objfile->psymbol_obstack,
-					 strlen (namestring) + 1);
-			strcpy (pst->filename, namestring);
+			pst->filename =
+			  ((char *)
+			   obstack_alloc(&pst->objfile->psymbol_obstack,
+					 (strlen(namestring) + 1UL)));
+			strcpy(pst->filename, namestring);
 			have_name = 1;
 			continue;
 		      }
@@ -1774,63 +1804,63 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 
 		if (pst && past_first_source_file)
 		  {
-		    hpread_end_psymtab (pst, psymtab_include_list,
-					includes_used,
-					(hp_symnum
-					 * sizeof (struct dntt_type_block)),
-					texthigh,
-					dependency_list, dependencies_used);
-		    pst = (struct partial_symtab *) 0;
+		    hpread_end_psymtab(pst, psymtab_include_list, includes_used,
+				       (hp_symnum
+					* sizeof(struct dntt_type_block)),
+				       texthigh, dependency_list,
+				       dependencies_used);
+		    pst = (struct partial_symtab *)0;
 		    includes_used = 0;
 		    dependencies_used = 0;
 		  }
 		else
 		  past_first_source_file = 1;
 
-		valu = hpread_get_textlow (i, hp_symnum, objfile, symcount);
-		valu += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
-		pst = hpread_start_psymtab (objfile,
-					    namestring, valu,
-					    (hp_symnum
-					 * sizeof (struct dntt_type_block)),
-					    objfile->global_psymbols.next,
-					    objfile->static_psymbols.next);
+		valu = hpread_get_textlow(i, hp_symnum, objfile, symcount);
+		valu += ANOFFSET(objfile->section_offsets,
+				 SECT_OFF_TEXT(objfile));
+		pst = hpread_start_psymtab(objfile, namestring, valu,
+					   (hp_symnum
+					    * sizeof(struct dntt_type_block)),
+					   objfile->global_psymbols.next,
+					   objfile->static_psymbols.next);
 		texthigh = valu;
 		have_name = 1;
 		continue;
 	      }
 
 	    case DNTT_TYPE_MODULE:
-	      /* A source file. It is still unclear to me what the
-	         real difference between a DNTT_TYPE_SRCFILE and DNTT_TYPE_MODULE
-	         is supposed to be.  */
+	      /* A source file. It is still unclear to me what the real
+	       * difference between a DNTT_TYPE_SRCFILE and DNTT_TYPE_MODULE
+	       * is supposed to be.  */
 
 	      /* First end the previous psymtab */
 	      if (pst)
 		{
-		  hpread_end_psymtab (pst, psymtab_include_list, includes_used,
-				      ((hp_symnum - 1)
-				       * sizeof (struct dntt_type_block)),
-				      texthigh,
-				      dependency_list, dependencies_used);
-		  pst = (struct partial_symtab *) 0;
+		  hpread_end_psymtab(pst, psymtab_include_list, includes_used,
+				     ((hp_symnum - 1)
+				      * sizeof(struct dntt_type_block)),
+				     texthigh, dependency_list,
+				     dependencies_used);
+		  pst = (struct partial_symtab *)0;
 		  includes_used = 0;
 		  dependencies_used = 0;
 		  have_name = 0;
 		}
 
 	      /* Now begin a new module and a new psymtab for it */
-	      SET_NAMESTRING (dn_bufp, &namestring, objfile);
-	      valu = hpread_get_textlow (i, hp_symnum, objfile, symcount);
-	      valu += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+	      SET_NAMESTRING(dn_bufp, &namestring, objfile);
+	      valu = hpread_get_textlow(i, hp_symnum, objfile, symcount);
+	      valu += ANOFFSET(objfile->section_offsets,
+			       SECT_OFF_TEXT(objfile));
 	      if (!pst)
 		{
-		  pst = hpread_start_psymtab (objfile,
-					      namestring, valu,
-					      (hp_symnum
-					 * sizeof (struct dntt_type_block)),
-					      objfile->global_psymbols.next,
-					      objfile->static_psymbols.next);
+		  pst =
+		    hpread_start_psymtab(objfile, namestring, valu,
+					 (hp_symnum
+					  * sizeof(struct dntt_type_block)),
+					 objfile->global_psymbols.next,
+					 objfile->static_psymbols.next);
 		  texthigh = valu;
 		  have_name = 0;
 		}
@@ -1840,44 +1870,48 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	    case DNTT_TYPE_ENTRY:
 	      /* The beginning of a function.  DNTT_TYPE_ENTRY may also denote
 	         a secondary entry point.  */
-	      valu = dn_bufp->dfunc.hiaddr + ANOFFSET (objfile->section_offsets,
-						       SECT_OFF_TEXT (objfile));
+	      valu = (dn_bufp->dfunc.hiaddr
+		      + ANOFFSET(objfile->section_offsets,
+				 SECT_OFF_TEXT(objfile)));
 	      if (valu > texthigh)
 		texthigh = valu;
-	      valu = dn_bufp->dfunc.lowaddr +
-		ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
-	      SET_NAMESTRING (dn_bufp, &namestring, objfile);
+	      valu =
+		(dn_bufp->dfunc.lowaddr
+		 + ANOFFSET(objfile->section_offsets, SECT_OFF_TEXT(objfile)));
+	      SET_NAMESTRING(dn_bufp, &namestring, objfile);
 	      if (dn_bufp->dfunc.global)
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_BLOCK,
-				     &objfile->global_psymbols, valu,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_BLOCK,
+				    &objfile->global_psymbols, valu,
+				    0, language_unknown, objfile);
 	      else
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_BLOCK,
-				     &objfile->static_psymbols, valu,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_BLOCK,
+				    &objfile->static_psymbols, valu,
+				    0, language_unknown, objfile);
 	      within_function = 1;
 	      continue;
 
 	    case DNTT_TYPE_DOC_FUNCTION:
-	      valu = dn_bufp->ddocfunc.hiaddr + ANOFFSET (objfile->section_offsets,
-							  SECT_OFF_TEXT (objfile));
+	      valu = (dn_bufp->ddocfunc.hiaddr
+		      + ANOFFSET(objfile->section_offsets,
+				 SECT_OFF_TEXT(objfile)));
 	      if (valu > texthigh)
 		texthigh = valu;
-	      valu = dn_bufp->ddocfunc.lowaddr +
-		ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
-	      SET_NAMESTRING (dn_bufp, &namestring, objfile);
+	      valu =
+		(dn_bufp->ddocfunc.lowaddr
+		 + ANOFFSET(objfile->section_offsets, SECT_OFF_TEXT(objfile)));
+	      SET_NAMESTRING(dn_bufp, &namestring, objfile);
 	      if (dn_bufp->ddocfunc.global)
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_BLOCK,
-				     &objfile->global_psymbols, valu,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_BLOCK,
+				    &objfile->global_psymbols, valu,
+				    0, language_unknown, objfile);
 	      else
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_BLOCK,
-				     &objfile->static_psymbols, valu,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_BLOCK,
+				    &objfile->static_psymbols, valu,
+				    0, language_unknown, objfile);
 	      within_function = 1;
 	      continue;
 
@@ -1886,7 +1920,6 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	      /* We do NOT check MODULE end here, because there can be
 	         symbols beyond the module end which properly belong to the
 	         current psymtab -- so we wait till the next MODULE start */
-
 
 #ifdef QUICK_LOOK_UP
 	      if (scan_start == hp_symnum
@@ -1904,8 +1937,8 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	      /* Scope block begin/end. We only care about function
 	         and file blocks right now.  */
 
-	      if ((dn_bufp->dend.endkind == DNTT_TYPE_FUNCTION) ||
-		  (dn_bufp->dend.endkind == DNTT_TYPE_DOC_FUNCTION))
+	      if ((dn_bufp->dend.endkind == DNTT_TYPE_FUNCTION)
+		  || (dn_bufp->dend.endkind == DNTT_TYPE_DOC_FUNCTION))
 		within_function = 0;
 	      continue;
 
@@ -1916,7 +1949,7 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	      {
 		/* Variables, typedefs an the like.  */
 		enum address_class storage;
-		namespace_enum namespace;
+		domain_enum namespace_e;
 
 		/* Do NOT add locals to the partial symbol table.  */
 		if (within_function
@@ -1926,9 +1959,9 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 
 		/* TAGDEFs go into the structure namespace.  */
 		if (dn_bufp->dblock.kind == DNTT_TYPE_TAGDEF)
-		  namespace = STRUCT_NAMESPACE;
+		  namespace_e = STRUCT_NAMESPACE;
 		else
-		  namespace = VAR_NAMESPACE;
+		  namespace_e = VAR_NAMESPACE;
 
 		/* What kind of "storage" does this use?  */
 		if (dn_bufp->dblock.kind == DNTT_TYPE_SVAR)
@@ -1941,22 +1974,23 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 		else
 		  storage = LOC_UNDEF;
 
-		SET_NAMESTRING (dn_bufp, &namestring, objfile);
+		SET_NAMESTRING(dn_bufp, &namestring, objfile);
 		if (!pst)
 		  {
-		    pst = hpread_start_psymtab (objfile,
-						"globals", 0,
-						(hp_symnum
-					 * sizeof (struct dntt_type_block)),
-					      objfile->global_psymbols.next,
-					     objfile->static_psymbols.next);
+		    pst =
+		      hpread_start_psymtab(objfile, "globals", 0,
+					   (hp_symnum
+					    * sizeof(struct dntt_type_block)),
+					   objfile->global_psymbols.next,
+					   objfile->static_psymbols.next);
 		  }
 
 		/* Compute address of the data symbol */
 		valu = dn_bufp->dsvar.location;
 		/* Relocate in case it is in a shared library */
 		if (storage == LOC_STATIC)
-		  valu += ANOFFSET (objfile->section_offsets, SECT_OFF_DATA (objfile));
+		  valu += ANOFFSET(objfile->section_offsets,
+				   SECT_OFF_DATA(objfile));
 
 		/* Luckily, dvar, svar, typedef, and tagdef all
 		   have their "global" bit in the same place, so it works
@@ -1965,19 +1999,17 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 		   any of the above four types. */
 		if (dn_bufp->dsvar.global)
 		  {
-		    add_psymbol_to_list (namestring, strlen (namestring),
-					 namespace, storage,
-					 &objfile->global_psymbols,
-					 valu,
-					 0, language_unknown, objfile);
+		    add_psymbol_to_list(namestring, strlen(namestring),
+					namespace_e, storage,
+					&objfile->global_psymbols, valu, 0,
+					language_unknown, objfile);
 		  }
 		else
 		  {
-		    add_psymbol_to_list (namestring, strlen (namestring),
-					 namespace, storage,
-					 &objfile->static_psymbols,
-					 valu,
-					 0, language_unknown, objfile);
+		    add_psymbol_to_list(namestring, strlen(namestring),
+					namespace_e, storage,
+					&objfile->static_psymbols, valu, 0,
+					language_unknown, objfile);
 		  }
 
 		/* For TAGDEF's, the above code added the tagname to the
@@ -1991,31 +2023,33 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 		   in hp-symtab-read.c).
 		   We do the same for templates, so that "ptype t"
 		   where "t" is a template also works. */
-		if (dn_bufp->dblock.kind == DNTT_TYPE_TAGDEF &&
-		  dn_bufp->dtype.type.dnttp.index < LNTT_SYMCOUNT (objfile))
+		if ((dn_bufp->dblock.kind == DNTT_TYPE_TAGDEF)
+		    && (dn_bufp->dtype.type.dnttp.index
+			< LNTT_SYMCOUNT(objfile)))
 		  {
 		    int global = dn_bufp->dtag.global;
 		    /* Look ahead to see if it is a C++ class */
-		    dn_bufp = hpread_get_lntt (dn_bufp->dtype.type.dnttp.index, objfile);
-		    if (dn_bufp->dblock.kind == DNTT_TYPE_CLASS ||
-			dn_bufp->dblock.kind == DNTT_TYPE_ENUM ||
-			dn_bufp->dblock.kind == DNTT_TYPE_TEMPLATE)
+		    dn_bufp = hpread_get_lntt(dn_bufp->dtype.type.dnttp.index,
+					      objfile);
+		    if ((dn_bufp->dblock.kind == DNTT_TYPE_CLASS)
+			|| (dn_bufp->dblock.kind == DNTT_TYPE_ENUM)
+			|| (dn_bufp->dblock.kind == DNTT_TYPE_TEMPLATE))
 		      {
 			if (global)
 			  {
-			    add_psymbol_to_list (namestring, strlen (namestring),
-						 VAR_NAMESPACE, storage,
-						 &objfile->global_psymbols,
-						 dn_bufp->dsvar.location,
-					      0, language_unknown, objfile);
+			    add_psymbol_to_list(namestring, strlen(namestring),
+						VAR_NAMESPACE, storage,
+						&objfile->global_psymbols,
+						dn_bufp->dsvar.location,
+						0, language_unknown, objfile);
 			  }
 			else
 			  {
-			    add_psymbol_to_list (namestring, strlen (namestring),
-						 VAR_NAMESPACE, storage,
-						 &objfile->static_psymbols,
-						 dn_bufp->dsvar.location,
-					      0, language_unknown, objfile);
+			    add_psymbol_to_list(namestring, strlen(namestring),
+						VAR_NAMESPACE, storage,
+						&objfile->static_psymbols,
+						dn_bufp->dsvar.location,
+						0, language_unknown, objfile);
 			  }
 		      }
 		  }
@@ -2025,26 +2059,25 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
 	    case DNTT_TYPE_MEMENUM:
 	    case DNTT_TYPE_CONST:
 	      /* Constants and members of enumerated types.  */
-	      SET_NAMESTRING (dn_bufp, &namestring, objfile);
+	      SET_NAMESTRING(dn_bufp, &namestring, objfile);
 	      if (!pst)
 		{
-		  pst = hpread_start_psymtab (objfile,
-					      "globals", 0,
-					      (hp_symnum
-					 * sizeof (struct dntt_type_block)),
-					      objfile->global_psymbols.next,
-					      objfile->static_psymbols.next);
+		  pst = hpread_start_psymtab(objfile, "globals", 0,
+					     (hp_symnum
+					      * sizeof(struct dntt_type_block)),
+					     objfile->global_psymbols.next,
+					     objfile->static_psymbols.next);
 		}
 	      if (dn_bufp->dconst.global)
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_CONST,
-				     &objfile->global_psymbols, 0,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_CONST,
+				    &objfile->global_psymbols, 0,
+				    0, language_unknown, objfile);
 	      else
-		add_psymbol_to_list (namestring, strlen (namestring),
-				     VAR_NAMESPACE, LOC_CONST,
-				     &objfile->static_psymbols, 0,
-				     0, language_unknown, objfile);
+		add_psymbol_to_list(namestring, strlen(namestring),
+				    VAR_NAMESPACE, LOC_CONST,
+				    &objfile->static_psymbols, 0,
+				    0, language_unknown, objfile);
 	      continue;
 	    default:
 	      continue;
@@ -2055,25 +2088,24 @@ hpread_build_psymtabs (struct objfile *objfile, int mainline)
   /* End any pending partial symbol table. */
   if (pst)
     {
-      hpread_end_psymtab (pst, psymtab_include_list, includes_used,
-			  hp_symnum * sizeof (struct dntt_type_block),
-			  0, dependency_list, dependencies_used);
+      hpread_end_psymtab(pst, psymtab_include_list, includes_used,
+			 (hp_symnum * sizeof(struct dntt_type_block)),
+			 0, dependency_list, dependencies_used);
     }
 
-  discard_cleanups (old_chain);
+  discard_cleanups(old_chain);
 }
 
 /* Perform any local cleanups required when we are done with a particular
    objfile.  I.E, we are in the process of discarding all symbol information
    for an objfile, freeing up all memory held for it, and unlinking the
    objfile struct from the global list of known objfiles. */
-
 void
-hpread_symfile_finish (struct objfile *objfile)
+hpread_symfile_finish(struct objfile *objfile)
 {
   if (objfile->sym_private != NULL)
     {
-      xmfree (objfile->md, objfile->sym_private);
+      xmfree(objfile->md, objfile->sym_private);
     }
 }
 
@@ -2081,25 +2113,27 @@ hpread_symfile_finish (struct objfile *objfile)
 /* The remaining functions are all for internal use only.  */
 
 /* Various small functions to get entries in the debug symbol sections.  */
-
+/* 1 */
 union dnttentry *
-hpread_get_lntt (int index, struct objfile *objfile)
+hpread_get_lntt(int index, struct objfile *objfile)
 {
-  return (union dnttentry *)
-    &(LNTT (objfile)[(index * sizeof (struct dntt_type_block))]);
+  return ((union dnttentry *)
+	  &(LNTT(objfile)[(index * sizeof(struct dntt_type_block))]));
 }
 
+/* 2 */
 static union dnttentry *
-hpread_get_gntt (int index, struct objfile *objfile)
+hpread_get_gntt(int index, struct objfile *objfile)
 {
-  return (union dnttentry *)
-    &(GNTT (objfile)[(index * sizeof (struct dntt_type_block))]);
+  return ((union dnttentry *)
+	  &(GNTT(objfile)[(index * sizeof(struct dntt_type_block))]));
 }
 
+/* 3 */
 union sltentry *
-hpread_get_slt (int index, struct objfile *objfile)
+hpread_get_slt(int index, struct objfile *objfile)
 {
-  return (union sltentry *) &(SLT (objfile)[index * sizeof (union sltentry)]);
+  return (union sltentry *)&(SLT(objfile)[index * sizeof(union sltentry)]);
 }
 
 /* Get the low address associated with some symbol (typically the start
@@ -2108,8 +2142,8 @@ hpread_get_slt (int index, struct objfile *objfile)
    must infer it from the existence of DNTT_TYPE_FUNCTION symbols.  */
 
 static unsigned long
-hpread_get_textlow (int global, int index, struct objfile *objfile,
-		    int symcount)
+hpread_get_textlow(int global, int index, struct objfile *objfile,
+		   int symcount)
 {
   union dnttentry *dn_bufp;
   struct minimal_symbol *msymbol;
@@ -2117,21 +2151,19 @@ hpread_get_textlow (int global, int index, struct objfile *objfile,
   /* Look for a DNTT_TYPE_FUNCTION symbol.  */
   if (index < symcount)		/* symcount is the number of symbols in */
     {				/*   the dbinfo, LNTT table */
-      do
-	{
-	  if (global)
-	    dn_bufp = hpread_get_gntt (index++, objfile);
-	  else
-	    dn_bufp = hpread_get_lntt (index++, objfile);
-	}
-      while (dn_bufp->dblock.kind != DNTT_TYPE_FUNCTION
-	     && dn_bufp->dblock.kind != DNTT_TYPE_DOC_FUNCTION
-	     && dn_bufp->dblock.kind != DNTT_TYPE_END
-	     && index < symcount);
+      do {
+	if (global)
+	  dn_bufp = hpread_get_gntt(index++, objfile);
+	else
+	  dn_bufp = hpread_get_lntt(index++, objfile);
+      } while ((dn_bufp->dblock.kind != DNTT_TYPE_FUNCTION)
+	       && (dn_bufp->dblock.kind != DNTT_TYPE_DOC_FUNCTION)
+	       && (dn_bufp->dblock.kind != DNTT_TYPE_END)
+	       && (index < symcount));
     }
 
-  /* Avoid going past a DNTT_TYPE_END when looking for a DNTT_TYPE_FUNCTION.  This
-     might happen when a sourcefile has no functions.  */
+  /* Avoid going past a DNTT_TYPE_END when looking for a DNTT_TYPE_FUNCTION.
+   * This might happen when a sourcefile has no functions.  */
   if (dn_bufp->dblock.kind == DNTT_TYPE_END)
     return 0;
 
@@ -2141,17 +2173,20 @@ hpread_get_textlow (int global, int index, struct objfile *objfile,
 
   /* The minimal symbols are typically more accurate for some reason.  */
   if (dn_bufp->dblock.kind == DNTT_TYPE_FUNCTION)
-    msymbol = lookup_minimal_symbol (dn_bufp->dfunc.name + VT (objfile), NULL,
-				     objfile);
+    msymbol = lookup_minimal_symbol(dn_bufp->dfunc.name + VT(objfile), NULL,
+				    objfile);
   else				/* must be a DNTT_TYPE_DOC_FUNCTION */
-    msymbol = lookup_minimal_symbol (dn_bufp->ddocfunc.name + VT (objfile), NULL,
-				     objfile);
+    msymbol = lookup_minimal_symbol(dn_bufp->ddocfunc.name + VT(objfile), NULL,
+				    objfile);
 
   if (msymbol)
-    return SYMBOL_VALUE_ADDRESS (msymbol);
+    return SYMBOL_VALUE_ADDRESS(msymbol);
   else
     return dn_bufp->dfunc.lowaddr;
 }
+
+/* from hp-symtab-read.c: */
+extern void hpread_psymtab_to_symtab(struct partial_symtab *);
 
 /* Allocate and partially fill a partial symtab. It will be
    completely filled at the end of the symbol list.
@@ -2159,23 +2194,22 @@ hpread_get_textlow (int global, int index, struct objfile *objfile,
    SYMFILE_NAME is the name of the symbol-file we are reading from, and ADDR
    is the address relative to which its symbols are (incremental) or 0
    (normal). */
-
 static struct partial_symtab *
-hpread_start_psymtab (struct objfile *objfile, char *filename,
-		      CORE_ADDR textlow, int ldsymoff,
-		      struct partial_symbol **global_syms,
-		      struct partial_symbol **static_syms)
+hpread_start_psymtab(struct objfile *objfile, const char *filename,
+		     CORE_ADDR textlow, int ldsymoff,
+		     struct partial_symbol **global_syms,
+		     struct partial_symbol **static_syms)
 {
-  int offset = ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
-  extern void hpread_psymtab_to_symtab ();
+  int offset = ANOFFSET(objfile->section_offsets, SECT_OFF_TEXT(objfile));
   struct partial_symtab *result =
-  start_psymtab_common (objfile, objfile->section_offsets,
-			filename, textlow, global_syms, static_syms);
+    start_psymtab_common(objfile, objfile->section_offsets,
+			 filename, textlow, global_syms, static_syms);
 
   result->textlow += offset;
-  result->read_symtab_private = (char *)
-    obstack_alloc (&objfile->psymbol_obstack, sizeof (struct symloc));
-  LDSYMOFF (result) = ldsymoff;
+  result->read_symtab_private =
+    ((char *)
+     obstack_alloc(&objfile->psymbol_obstack, sizeof(struct symloc)));
+  LDSYMOFF(result) = ldsymoff;
   result->read_symtab = hpread_psymtab_to_symtab;
 
   return result;
@@ -2190,17 +2224,16 @@ hpread_start_psymtab (struct objfile *objfile, char *filename,
    of the previous pst.
 
    FIXME:  List variables and peculiarities of same.  */
-
 static struct partial_symtab *
-hpread_end_psymtab (struct partial_symtab *pst, char **include_list,
-		    int num_includes, int capping_symbol_offset,
-		    CORE_ADDR capping_text,
-		    struct partial_symtab **dependency_list,
-		    int number_dependencies)
+hpread_end_psymtab(struct partial_symtab *pst, const char **include_list,
+		   int num_includes, int capping_symbol_offset,
+		   CORE_ADDR capping_text,
+		   struct partial_symtab **dependency_list,
+		   int number_dependencies)
 {
   int i;
   struct objfile *objfile = pst->objfile;
-  int offset = ANOFFSET (pst->section_offsets, SECT_OFF_TEXT (objfile));
+  int offset = ANOFFSET(pst->section_offsets, SECT_OFF_TEXT(objfile));
 
 #ifdef DUMPING
   /* Turn on to see what kind of a psymtab we have built. */
@@ -2208,37 +2241,39 @@ hpread_end_psymtab (struct partial_symtab *pst, char **include_list,
 #endif /* DUMPING */
 
   if (capping_symbol_offset != -1)
-    LDSYMLEN (pst) = capping_symbol_offset - LDSYMOFF (pst);
+    LDSYMLEN(pst) = (capping_symbol_offset - LDSYMOFF(pst));
   else
-    LDSYMLEN (pst) = 0;
-  pst->texthigh = capping_text + offset;
+    LDSYMLEN(pst) = 0;
+  pst->texthigh = (capping_text + offset);
 
   pst->n_global_syms =
-    objfile->global_psymbols.next - (objfile->global_psymbols.list + pst->globals_offset);
+    (objfile->global_psymbols.next
+     - (objfile->global_psymbols.list + pst->globals_offset));
   pst->n_static_syms =
-    objfile->static_psymbols.next - (objfile->static_psymbols.list + pst->statics_offset);
+    (objfile->static_psymbols.next
+     - (objfile->static_psymbols.list + pst->statics_offset));
 
 #ifdef DUMPING
   if (dumping)
     {
-      printf ("\nPst %s, LDSYMOFF %x (%x), LDSYMLEN %x (%x), globals %d, statics %d\n",
-	      pst->filename,
-	      LDSYMOFF (pst),
-	      LDSYMOFF (pst) / sizeof (struct dntt_type_block),
-	      LDSYMLEN (pst),
-	      LDSYMLEN (pst) / sizeof (struct dntt_type_block),
-	      pst->n_global_syms, pst->n_static_syms);
+      printf(_("\nPst %s, LDSYMOFF %x (%x), LDSYMLEN %x (%x), globals %d, statics %d\n"),
+	     pst->filename,
+	     LDSYMOFF(pst), (LDSYMOFF(pst) / sizeof(struct dntt_type_block)),
+	     LDSYMLEN(pst), (LDSYMLEN(pst) / sizeof(struct dntt_type_block)),
+	     pst->n_global_syms, pst->n_static_syms);
     }
 #endif /* DUMPING */
 
   pst->number_of_dependencies = number_dependencies;
   if (number_dependencies)
     {
-      pst->dependencies = (struct partial_symtab **)
-	obstack_alloc (&objfile->psymbol_obstack,
-		    number_dependencies * sizeof (struct partial_symtab *));
-      memcpy (pst->dependencies, dependency_list,
-	      number_dependencies * sizeof (struct partial_symtab *));
+      pst->dependencies =
+	((struct partial_symtab **)
+	 obstack_alloc(&objfile->psymbol_obstack,
+		       (number_dependencies
+			* sizeof(struct partial_symtab *))));
+      memcpy(pst->dependencies, dependency_list,
+	     (number_dependencies * sizeof(struct partial_symtab *)));
     }
   else
     pst->dependencies = 0;
@@ -2246,28 +2281,25 @@ hpread_end_psymtab (struct partial_symtab *pst, char **include_list,
   for (i = 0; i < num_includes; i++)
     {
       struct partial_symtab *subpst =
-      allocate_psymtab (include_list[i], objfile);
+	allocate_psymtab(include_list[i], objfile);
 
       subpst->section_offsets = pst->section_offsets;
       subpst->read_symtab_private =
-	(char *) obstack_alloc (&objfile->psymbol_obstack,
-				sizeof (struct symloc));
-      LDSYMOFF (subpst) =
-	LDSYMLEN (subpst) =
-	subpst->textlow =
+	(char *)obstack_alloc(&objfile->psymbol_obstack,
+			      sizeof(struct symloc));
+      LDSYMOFF(subpst) = LDSYMLEN(subpst) = subpst->textlow =
 	subpst->texthigh = 0;
 
       /* We could save slight bits of space by only making one of these,
          shared by the entire set of include files.  FIXME-someday.  */
-      subpst->dependencies = (struct partial_symtab **)
-	obstack_alloc (&objfile->psymbol_obstack,
-		       sizeof (struct partial_symtab *));
+      subpst->dependencies =
+	((struct partial_symtab **)
+	 obstack_alloc(&objfile->psymbol_obstack,
+		       sizeof(struct partial_symtab *)));
       subpst->dependencies[0] = pst;
       subpst->number_of_dependencies = 1;
 
-      subpst->globals_offset =
-	subpst->n_global_syms =
-	subpst->statics_offset =
+      subpst->globals_offset = subpst->n_global_syms = subpst->statics_offset =
 	subpst->n_static_syms = 0;
 
       subpst->readin = 0;
@@ -2275,12 +2307,12 @@ hpread_end_psymtab (struct partial_symtab *pst, char **include_list,
       subpst->read_symtab = pst->read_symtab;
     }
 
-  sort_pst_symbols (pst);
+  sort_pst_symbols(pst);
 
   /* If there is already a psymtab or symtab for a file of this name, remove it.
      (If there is a symtab, more drastic things also happen.)
      This happens in VxWorks.  */
-  free_named_symtabs (pst->filename);
+  free_named_symtabs(pst->filename);
 
   if (num_includes == 0
       && number_dependencies == 0
@@ -2306,7 +2338,6 @@ hpread_end_psymtab (struct partial_symtab *pst, char **include_list,
     }
   return pst;
 }
-
 
 /* End of hp-psymtab-read.c */
 

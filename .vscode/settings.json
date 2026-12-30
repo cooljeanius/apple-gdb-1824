@@ -2,5 +2,6 @@
     "dotnet.preferCSharpExtension": true,
     "dotnet.defaultSolution": "disable",
     "java.compile.nullAnalysis.mode": "automatic",
-    "codeQL.createQuery.qlPackLocation": "/Users/ericgallager/apple-gdb-1824"
+    "codeQL.createQuery.qlPackLocation": "/Users/ericgallager/apple-gdb-1824",
+    "cmake.sourceDirectory": "/Users/ericgallager/apple-gdb-1824/src/zlib"
 }

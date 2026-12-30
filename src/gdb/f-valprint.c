@@ -38,9 +38,9 @@
 #include "command.h"
 #include "block.h"
 
-#if 0
+#ifdef ALLOW_UNUSED_PROTOTYPES
 static int there_is_a_visible_common_named(char *);
-#endif /* 0 */
+#endif /* ALLOW_UNUSED_PROTOTYPES */
 
 extern void _initialize_f_valprint(void);
 static void info_common_command(const char *, int);
@@ -458,7 +458,7 @@ f_val_print (struct type *type, const gdb_byte *valaddr, int embedded_offset,
 	  print_scalar_formatted (valaddr, type, format, 0, stream);
 	  break;
 	}
-      /* FIXME, we should consider, at least for ANSI C language, eliminating
+      /* FIXME: we should consider, at least for ANSI C language, eliminating
          the distinction made between FUNCs and POINTERs to FUNCs.  */
       fprintf_filtered (stream, "{");
       type_print (type, "", stream, -1);
@@ -503,7 +503,7 @@ f_val_print (struct type *type, const gdb_byte *valaddr, int embedded_offset,
       break;
 
     case TYPE_CODE_RANGE:
-      /* FIXME, we should not ever have to print one of these yet.  */
+      /* FIXME: we should not ever have to print one of these yet.  */
       fprintf_filtered (stream, "<range type>");
       break;
 
@@ -708,7 +708,7 @@ info_common_command(const char *comname, int from_tty)
 /* This function is used to determine whether there is a
    F77 common block visible at the current scope called 'comname'. */
 
-#if 0
+#ifdef ALLOW_UNUSED_FUNCTIONS
 static int
 there_is_a_visible_common_named(char *comname)
 {
@@ -769,7 +769,7 @@ there_is_a_visible_common_named(char *comname)
 
   return (the_common ? 1 : 0);
 }
-#endif /* 0 */
+#endif /* ALLOW_UNUSED_FUNCTIONS */
 
 void
 _initialize_f_valprint(void)
@@ -781,4 +781,4 @@ _initialize_f_valprint(void)
 	    _("Print out the values contained in a Fortran COMMON block."));
 }
 
-/* 0 */
+/* EOF */

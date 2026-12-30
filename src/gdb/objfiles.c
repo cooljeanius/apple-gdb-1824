@@ -1583,9 +1583,8 @@ in_plt_section (CORE_ADDR pc, char *name)
 
 /* Return nonzero if NAME is in the import list of OBJFILE.  Else
    return zero.  */
-
 int
-is_in_import_list (char *name, struct objfile *objfile)
+is_in_import_list(const char *name, struct objfile *objfile)
 {
   int i;
 
@@ -1593,7 +1592,7 @@ is_in_import_list (char *name, struct objfile *objfile)
     return 0;
 
   for (i = 0; i < objfile->import_list_size; i++)
-    if (objfile->import_list[i] && DEPRECATED_STREQ (name, objfile->import_list[i]))
+    if (objfile->import_list[i] && DEPRECATED_STREQ(name, objfile->import_list[i]))
       return 1;
   return 0;
 }

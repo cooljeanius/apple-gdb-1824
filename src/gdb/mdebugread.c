@@ -70,14 +70,14 @@
 
 #include "expression.h"
 
-extern void _initialize_mdebugread (void);
+extern void _initialize_mdebugread(void);
 
 /* Provide a way to test if we have both ECOFF and ELF symbol tables.
    We use this define in order to know whether we should override a
    symbol's ECOFF section with its ELF section.  This is necessary in
    case the symbol's ELF section could not be represented in ECOFF.  */
-#define ECOFF_IN_ELF(bfd) (bfd_get_flavour (bfd) == bfd_target_elf_flavour \
-			   && bfd_get_section_by_name (bfd, ".mdebug") != NULL)
+#define ECOFF_IN_ELF(bfd) (bfd_get_flavour(bfd) == bfd_target_elf_flavour \
+			   && bfd_get_section_by_name(bfd, ".mdebug") != NULL)
 
 
 /* We put a pointer to this structure in the read_symtab_private field
@@ -683,7 +683,7 @@ parse_symbol(SYMR *sh, union aux_ext *ax, char *ext_sh, int bigend,
 
 	  /* Special GNU C++ name.  */
 	  if (is_cplus_marker(name[0]) && (name[1] == 't') && (name[2] == 0))
-	    name = "this";		/* FIXME, not alloc-ed in obstack */
+	    name = "this";		/* FIXME: not alloc-ed in obstack */
 	  s = new_symbol (name);
 
 	  SYMBOL_DOMAIN (s) = VAR_DOMAIN;
@@ -1906,7 +1906,7 @@ parse_procedure (PDR *pr, struct symtab *search_symtab,
 #if 1
       return;
 #else
-/* FIXME -- delete.  We can't do symbol allocation now; it's all done.  */
+/* FIXME: delete.  We cannot do symbol allocation now; it's all done.  */
       s = new_symbol (sh_name);
       SYMBOL_DOMAIN (s) = VAR_DOMAIN;
       SYMBOL_CLASS (s) = LOC_BLOCK;
@@ -2379,7 +2379,7 @@ parse_partial_symbols (struct objfile *objfile)
      For ECOFF in ELF, we skip the creation of the minimal symbols.
      The ECOFF symbols should be a subset of the Elf symbols, and the
      section information of the elf symbols will be more accurate.
-     FIXME!  What about Irix 5's native linker?
+     FIXME: What about Irix 5's native linker?!
 
      By default, Elf sections which don't exist in ECOFF
      get put in ECOFF's absolute section by the gnu linker.
@@ -2725,7 +2725,7 @@ parse_partial_symbols (struct objfile *objfile)
 			  break;
 
 			default:
-			  /* FIXME!  Shouldn't this use cases for bss,
+			  /* FIXME: (!) Shouldn't this use cases for bss,
 			     then have the default be abs? */
 			  namestring = (debug_info->ss + fh->issBase + sh.iss);
 			  sh.value += ANOFFSET(objfile->section_offsets,
@@ -2796,7 +2796,7 @@ parse_partial_symbols (struct objfile *objfile)
 		  case N_BSS:
 		  case N_BSS | N_EXT:
 		  case N_NBBSS | N_EXT:
-		  case N_SETV | N_EXT:		/* FIXME, is this in BSS? */
+		  case N_SETV | N_EXT:		/* FIXME: is this in BSS? */
 		    sh.value += ANOFFSET (objfile->section_offsets, SECT_OFF_BSS (objfile));
 		    goto record_it;
 
@@ -3353,7 +3353,7 @@ parse_partial_symbols (struct objfile *objfile)
 		  || ((sh.index == indexNil)
 		      && ((sh.st != stStatic) || (sh.sc == scAbs))))
 		{
-		  /* FIXME, premature? */
+		  /* FIXME: premature? */
 		  cur_sdx++;
 		  continue;
 		}
@@ -3406,7 +3406,7 @@ parse_partial_symbols (struct objfile *objfile)
 		  if (sh.index >= hdr->iauxMax)
 		    {
 		      /* Should not happen, but does when cross-compiling
-		         with the MIPS compiler.  FIXME -- pull later.  */
+			 with the MIPS compiler.  FIXME: pull later.  */
 		      index_complaint(name);
 		      new_sdx = cur_sdx + 1;	/* Don't skip at all */
 		    }
@@ -3418,7 +3418,7 @@ parse_partial_symbols (struct objfile *objfile)
 
 		  if (new_sdx <= cur_sdx)
 		    {
-		      /* This should not happen either... FIXME.  */
+		      /* This should not happen either... FIXME: prevent.  */
 		      complaint(&symfile_complaints,
                                 _("bad proc end in aux found from symbol %s"),
                                 name);
@@ -3851,8 +3851,8 @@ mdebug_next_symbol_text(struct objfile *objfile)
 
    This function has a split personality, based on whether the
    symbol table contains ordinary ecoff symbols, or stabs-in-ecoff.
-   The flow of control and even the memory allocation differs.  FIXME.  */
-
+   The flow of control and even the memory allocation differs.
+   FIXME: bring consistency. */
 static void
 psymtab_to_symtab_1 (struct partial_symtab *pst, char *filename)
 {
@@ -3944,7 +3944,7 @@ psymtab_to_symtab_1 (struct partial_symtab *pst, char *filename)
 
       /* Parse local symbols first */
 
-      if (fh->csym <= 2)	/* FIXME, this blows psymtab->symtab ptr */
+      if (fh->csym <= 2)	/* FIXME: this blows psymtab->symtab ptr */
 	{
 	  current_objfile = NULL;
 	  return;
@@ -4212,9 +4212,9 @@ psymtab_to_symtab_1 (struct partial_symtab *pst, char *filename)
 
       LINETABLE (st) = lines;
 
-      /* .. and our share of externals.
-         XXX use the global list to speed up things here. how?
-         FIXME, Maybe quit once we have found the right number of ext's? */
+      /* ...and our share of externals.
+	 XXX: use the global list to speed up things here... how?
+	 FIXME: Maybe quit once we have found the right number of ext's? */
       top_stack->cur_st = st;
       top_stack->cur_block = BLOCKVECTOR_BLOCK (BLOCKVECTOR (top_stack->cur_st),
 						GLOBAL_BLOCK);
@@ -4318,7 +4318,8 @@ cross_ref(int fd, union aux_ext *ax, struct type **tpp,
   if (rf == (unsigned int)-1)
     {
       *pname = "<undefined>";
-      *tpp = init_type(type_code, 0, TYPE_FLAG_STUB, (char *)NULL, current_objfile);
+      *tpp = init_type(type_code, 0, TYPE_FLAG_STUB, (char *)NULL,
+		       current_objfile);
       return result;
     }
 
@@ -4914,7 +4915,7 @@ _initialize_mdebugread (void)
   TYPE_TARGET_TYPE (mdebug_type_double_complex) = mdebug_type_double;
 
   /* Is a "string" the way btString means it the same as TYPE_CODE_STRING?
-     FIXME.  */
+   * FIXME: figure that out. */
   mdebug_type_string =
     init_type (TYPE_CODE_STRING,
 	       TARGET_CHAR_BIT / TARGET_CHAR_BIT,

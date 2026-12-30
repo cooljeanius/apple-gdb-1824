@@ -20,13 +20,17 @@
    Foundation, Inc., 59 Temple Place - Suite 330,
    Boston, MA 02111-1307, USA.  */
 
+#ifndef NM_HPPAH_H
+#define NM_HPPAH_H 1
+
 #define U_REGS_OFFSET 0
 
+#undef KERNEL_U_ADDR
 #define KERNEL_U_ADDR 0
 
 /* What a coincidence! */
 #define REGISTER_U_ADDR(addr, blockend, regno)				\
-{ addr = (int)(blockend) + REGISTER_BYTE (regno);}
+{ addr = (int)(blockend) + REGISTER_BYTE(regno);}
 
 /* This is NOT really correct, because ptrace is actually a 32-bit
    interface. However, the modern HP-UX targets all really use
@@ -38,6 +42,7 @@
    compatibility layer which is allegedly a 32-bit interface.
 
    So I do NOT feel the least bit guilty about this.  */
+#undef PTRACE_ARG3_TYPE
 #define PTRACE_ARG3_TYPE CORE_ADDR
 
 /* HPUX 8.0, in its infinite wisdom, has chosen to prototype ptrace
@@ -56,7 +61,7 @@
    fetch/store_inferior_registers() gdb will not complain about I/O errors
    on fetching these registers.  If all registers in REGISTER_NAMES
    are available, then return false (0).  */
-
+#undef CANNOT_STORE_REGISTER
 #define CANNOT_STORE_REGISTER(regno)            \
                    ((regno) == 0) ||     \
                    ((regno) == PCSQ_HEAD_REGNUM) || \
@@ -72,7 +77,7 @@
 /* While this is for use by threaded programs, it does NOT appear
  * to hurt non-threaded ones.  This is used in infrun.c: */
 #define PREPARE_TO_PROCEED(select_it) hppa_prepare_to_proceed()
-extern int hppa_prepare_to_proceed (void);
+extern int hppa_prepare_to_proceed(void);
 
 /* In infptrace.c or infttrace.c: */
 #define CHILD_PID_TO_EXEC_FILE
@@ -95,23 +100,32 @@ extern int hppa_prepare_to_proceed (void);
 #define CHILD_PID_TO_STR
 
 #define REQUIRE_ATTACH(pid) hppa_require_attach(pid)
-extern int hppa_require_attach (int);
+extern int hppa_require_attach(int);
 
 #define REQUIRE_DETACH(pid,signal) hppa_require_detach(pid,signal)
-extern int hppa_require_detach (int, int);
+extern int hppa_require_detach(int, int);
 
 /* So we can cleanly use code in infptrace.c.  */
+#undef PT_KILL
 #define PT_KILL		PT_EXIT
+#undef PT_STEP
 #define PT_STEP		PT_SINGLE
+#undef PT_CONTINUE
 #define PT_CONTINUE	PT_CONTIN
 
-/* FIXME HP MERGE : Previously, PT_RDUAREA. this is actually fixed
+/* FIXME: HP MERGE: Previously, PT_RDUAREA. this is actually fixed
    in gdb-hp-snapshot-980509  */
+#undef PT_READ_U
 #define PT_READ_U	PT_RUAREA
+#undef PT_WRITE_U
 #define PT_WRITE_U	PT_WUAREA
+#undef PT_READ_I
 #define PT_READ_I	PT_RIUSER
+#undef PT_READ_D
 #define PT_READ_D	PT_RDUSER
+#undef PT_WRITE_I
 #define PT_WRITE_I	PT_WIUSER
+#undef PT_WRITE_D
 #define PT_WRITE_D	PT_WDUSER
 
 /* attach/detach works to some extent under BSD and HPUX. So long
@@ -138,12 +152,15 @@ extern int hppa_require_detach (int, int);
 
 /* The PA can watch any number of locations (generic routines already check
    that all intermediates are in watchable memory locations). */
+#undef TARGET_CAN_USE_HARDWARE_WATCHPOINT
 #define TARGET_CAN_USE_HARDWARE_WATCHPOINT(type, cnt, ot) \
         hppa_can_use_hw_watchpoint(type, cnt, ot)
+extern int hppa_can_use_hw_watchpoint(enum bptype, int, enum bptype);
 
 /* The PA can also watch memory regions of arbitrary size, since we are using
    a page-protection scheme.  (On some targets, apparently watch registers
-   are used, which can only accomodate regions of REGISTER_SIZE.) */
+   are used, which can only accommodate regions of REGISTER_SIZE.) */
+#undef TARGET_REGION_SIZE_OK_FOR_HW_WATCHPOINT
 #define TARGET_REGION_SIZE_OK_FOR_HW_WATCHPOINT(byte_count) \
         (1)
 
@@ -171,6 +188,7 @@ extern int hppa_require_detach (int, int);
    as well use normal watchpoints, aka single-step & test. */
 #define TARGET_RANGE_PROFITABLE_FOR_HW_WATCHPOINT(pid,start,len) \
         hppa_range_profitable_for_hw_watchpoint(pid, start, (LONGEST)(len))
+extern int hppa_range_profitable_for_hw_watchpoint(int, CORE_ADDR, LONGEST);
 
 /* On HP-UX, we are using page-protection to implement hardware watchpoints.
    When an instruction attempts to write to a write-protected memory page,
@@ -186,17 +204,18 @@ extern int hppa_require_detach (int, int);
    The only intended client of this macro is wait_for_inferior(), in infrun.c.
    When HAVE_NONSTEPPABLE_WATCHPOINT is true, that function will take care
    of the stepping & etc. */
-
+#undef STOPPED_BY_WATCHPOINT
 #define STOPPED_BY_WATCHPOINT(W) \
         ((W.kind == TARGET_WAITKIND_STOPPED) && \
          (stop_signal == TARGET_SIGNAL_BUS) && \
-         ! stepped_after_stopped_by_watchpoint && \
-         bpstat_have_active_hw_watchpoints ())
+	 !stepped_after_stopped_by_watchpoint && \
+	 bpstat_have_active_hw_watchpoints())
 
 /* When a hardware watchpoint triggers, we will move the inferior past it
    by removing all eventpoints; stepping past the instruction that caused
    the trigger; reinserting eventpoints; and checking whether any watched
    location changed. */
+#undef HAVE_NONSTEPPABLE_WATCHPOINT
 #define HAVE_NONSTEPPABLE_WATCHPOINT
 
 /* Our implementation of "hardware" watchpoints uses memory page-protection
@@ -204,37 +223,42 @@ extern int hppa_require_detach (int, int);
    system calls; basically, it is unsafe to have page protections on when a
    syscall is running.  Therefore, we also ask for notification of syscall
    entries and returns.  When the inferior enters a syscall, we disable
-   h/w watchpoints.  When the inferior returns from a syscall, we reenable
+   h/w watchpoints.  When the inferior returns from a syscall, we re-enable
    h/w watchpoints.
 
    infptrace.c supplies dummy versions of these; infttrace.c is where the
    meaningful implementations are.
  */
 #define TARGET_ENABLE_HW_WATCHPOINTS(pid) \
-        hppa_enable_page_protection_events (pid)
-extern void hppa_enable_page_protection_events (int);
+  hppa_enable_page_protection_events(pid)
+extern void hppa_enable_page_protection_events(int);
 
 #define TARGET_DISABLE_HW_WATCHPOINTS(pid) \
-        hppa_disable_page_protection_events (pid)
-extern void hppa_disable_page_protection_events (int);
+  hppa_disable_page_protection_events(pid)
+extern void hppa_disable_page_protection_events(int);
 
 /* Use these macros for watchpoint insertion/deletion.  */
+#undef target_insert_watchpoint
 #define target_insert_watchpoint(addr, len, type) \
-        hppa_insert_hw_watchpoint (PIDGET (inferior_ptid), addr, (LONGEST)(len), type)
+  hppa_insert_hw_watchpoint(PIDGET(inferior_ptid), addr, (LONGEST)(len), type)
+extern int hppa_insert_hw_watchpoint(int, CORE_ADDR, LONGEST, int);
 
+#undef target_remove_watchpoint
 #define target_remove_watchpoint(addr, len, type) \
-        hppa_remove_hw_watchpoint (PIDGET (inferior_ptid), addr, (LONGEST)(len), type)
+  hppa_remove_hw_watchpoint(PIDGET(inferior_ptid), addr, (LONGEST)(len), type)
+extern int hppa_remove_hw_watchpoint(int, CORE_ADDR, LONGEST, enum bptype);
 
 /* We call our k-thread processes "threads", rather
  * than processes.  So we need a new way to print
  * the string.  Code is in hppah-nat.c.
  */
 
-extern char *child_pid_to_str (ptid_t);
+extern char *child_pid_to_str(ptid_t);
 
-#define target_tid_to_str( ptid ) \
-        hppa_tid_to_str( ptid )
-extern char *hppa_tid_to_str (ptid_t);
+#undef target_tid_to_str
+#define target_tid_to_str(ptid) \
+  hppa_tid_to_str(ptid)
+extern char *hppa_tid_to_str(ptid_t);
 
 /* For this, ID can be either a process or thread ID, and the function
    will describe it appropriately, returning the description as a printable
@@ -243,9 +267,10 @@ extern char *hppa_tid_to_str (ptid_t);
    The function that implements this macro is defined in infptrace.c and
    infttrace.c.
  */
+#undef target_pid_or_tid_to_str
 #define target_pid_or_tid_to_str(ID) \
-        hppa_pid_or_tid_to_str (ID)
-extern char *hppa_pid_or_tid_to_str (ptid_t);
+  hppa_pid_or_tid_to_str(ID)
+extern char *hppa_pid_or_tid_to_str(ptid_t);
 
 /* This is used when handling events caused by a call to vfork().  On ptrace-
    based HP-UXs, when you resume the vforked child, the parent automagically
@@ -261,9 +286,10 @@ extern char *hppa_pid_or_tid_to_str (ptid_t);
    The first is always received first. The other two may be received in any
    order; HP-UX does NOT guarantee an order.
  */
+#undef ENSURE_VFORKING_PARENT_REMAINS_STOPPED
 #define ENSURE_VFORKING_PARENT_REMAINS_STOPPED(PID) \
-        hppa_ensure_vforking_parent_remains_stopped (PID)
-extern void hppa_ensure_vforking_parent_remains_stopped (int);
+  hppa_ensure_vforking_parent_remains_stopped(PID)
+extern void hppa_ensure_vforking_parent_remains_stopped(int);
 
 /* This is used when handling events caused by a call to vfork().
 
@@ -272,12 +298,13 @@ extern void hppa_ensure_vforking_parent_remains_stopped (int);
    or child, and get both events.
 
    On ptrace-based HP-UXs, you must resume the child after its exec event is
-   delivered or you will NOT get the parent's vfork. I.e., you cannot just wait()
-   and get the parent vfork, after receiving the child exec.
+   delivered or you will NOT get the parent's vfork. I.e., you cannot just
+   wait() and get the parent vfork, after receiving the child exec.
  */
+#undef RESUME_EXECD_VFORKING_CHILD_TO_GET_PARENT_VFORK
 #define RESUME_EXECD_VFORKING_CHILD_TO_GET_PARENT_VFORK() \
-        hppa_resume_execd_vforking_child_to_get_parent_vfork ()
-extern int hppa_resume_execd_vforking_child_to_get_parent_vfork (void);
+  hppa_resume_execd_vforking_child_to_get_parent_vfork()
+extern int hppa_resume_execd_vforking_child_to_get_parent_vfork(void);
 
 #define HPUXHPPA
 
@@ -286,5 +313,9 @@ extern int hppa_resume_execd_vforking_child_to_get_parent_vfork (void);
 #define MAY_FOLLOW_EXEC (1)
 
 #define USE_THREAD_STEP_NEEDED (1)
+
+extern pid_t hppa_switched_threads(pid_t);
+
+#endif /* !NM_HPPAH_H */
 
 /* EOF */

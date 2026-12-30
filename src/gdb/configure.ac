@@ -1670,8 +1670,10 @@ unset ac_cv_header_sys_socket_h
 unset ac_cv_header_wchar_h
 AC_CHECK_HEADERS([arpa/inet.h asm/prctl.h langinfo.h libintl.h limits.h \
                   locale.h mach/mach.h malloc.h malloc/malloc.h netdb.h \
-                  netinet/in.h nl_types.h paths.h sys/param.h sys/socket.h \
-                  sys/sysctl.h sys/time.h utmp.h wchar.h wctype.h])dnl
+                  netinet/in.h nl_types.h paths.h pstat.h pstat64.h \
+                  sys/param.h sys/pstat.h sys/pstat64.h sys/socket.h \
+                  sys/sysctl.h sys/time.h sys/ttrace.h utmp.h wchar.h \
+                  wctype.h])dnl
 
 # The Makefile says this could be in /usr/include/sys if the OS violates
 # POSIX, so check both places:
@@ -2860,6 +2862,7 @@ int main(void)
   fi
 else
   AC_MSG_NOTICE([skipping checks that require a working procfs])
+  AC_CHECK_TYPES([lwpid_t])
 fi
 
 dnl# For native ports (host == target), check to see what kind of

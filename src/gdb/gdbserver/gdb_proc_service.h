@@ -28,9 +28,9 @@
 #ifdef HAVE_SYS_PROCFS_H
 # include <sys/procfs.h>
 #else
-# ifdef __GNUC__
-#  warning gdb_proc_service.h expects <sys/procfs.h> to be included.
-# endif /* __GNUC__ */
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning "gdb_proc_service.h expects <sys/procfs.h> to be included."
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
 #endif /* HAVE_SYS_PROCFS_H */
 
 /* Not all platforms bring in <linux/elf.h> via <sys/procfs.h>. If

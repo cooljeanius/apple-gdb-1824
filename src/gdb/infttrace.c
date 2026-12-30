@@ -34,26 +34,65 @@
    According to HP, we should use the 64bit interfaces, so we
    define _PSTAT64 to achieve this.  */
 #define _PSTAT64
-#include <sys/pstat.h>
+#ifdef HAVE_SYS_PSTAT_H
+# include <sys/pstat.h>
+#else
+# ifdef HAVE_PSTAT_H
+#  include <pstat.h>
+# else
+#  ifdef HAVE_SYS_PSTAT64_H
+#   include <sys/pstat64.h>
+#  else
+#   ifdef HAVE_PSTAT64_H
+#    include <pstat64.h>
+#   else
+#    if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#     warning "infttrace.c expects a pstat-related header to be included"
+/* Guess at the parts we need: */
+extern struct pst_status;
+extern int pstat_getproc(struct pst_status *, size_t, int, int);
+#    endif /* __GNUC__ && !__STRICT_ANSI__ */
+#   endif /* HAVE_PSTAT64_H */
+#  endif /* HAVE_SYS_PSTAT64_H */
+# endif /* HAVE_PSTAT_H */
+#endif /* HAVE_SYS_PSTAT_H */
 
 /* Some hackery to work around a use of the #define name NO_FLAGS
  * in both gdb and HPUX (bfd.h and /usr/include/machine/vmparam.h).
  */
-#ifdef  NO_FLAGS
+#ifdef NO_FLAGS
 # define INFTTRACE_TEMP_HACK NO_FLAGS
-# undef  NO_FLAGS
+# undef NO_FLAGS
 #endif /* NO_FLAGS */
 
-#ifdef USG
+#if defined(USG) || defined(HAVE_SYS_TYPES_H)
 # include <sys/types.h>
-#endif /* USG */
+#endif /* USG || HAVE_SYS_TYPES_H */
 
 #include <sys/param.h>
 #include <sys/dir.h>
 #include <signal.h>
 #include <sys/ioctl.h>
 
-#include <sys/ttrace.h>
+#ifdef HAVE_SYS_PROCFS_H
+# include <sys/procfs.h>
+#else
+# ifndef HAVE_LWPID_T
+typedef unsigned int lwpid_t;
+# endif /* !HAVE_LWPID_T */
+#endif /* HAVE_SYS_PROCFS_H */
+
+#define TTRACE_ARG_TYPE uint64_t
+
+#ifdef HAVE_SYS_TTRACE_H
+# include <sys/ttrace.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning "infttrace.c expects <sys/ttrace.h> to be included."
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+/* Guess at the parts we need: */
+extern int ttrace(int, pid_t, lwpid_t, TTRACE_ARG_TYPE, int, TTRACE_ARG_TYPE);
+#endif /* HAVE_SYS_TTRACE_H */
 #include <sys/mman.h>
 
 #ifndef NO_PTRACE_H
@@ -64,73 +103,83 @@
 # endif /* PTRACE_IN_WRONG_PLACE */
 #endif /* NO_PTRACE_H */
 
-/* Second half of the hackery above. Non-ANSI C, so
- * we cannot use "#error", alas.
+#include "config/pa/nm-hppah.h"
+
+/* Second half of the hackery above. Non-ANSI C, so we cannot use "#error"
+ * unguarded, alas.
  */
 #ifdef NO_FLAGS
-#if (NO_FLAGS != INFTTRACE_TEMP_HACK )
-  /* #error "Hackery to remove warning didn't work right" */
+# if (NO_FLAGS != INFTTRACE_TEMP_HACK)
+#  ifdef __STDC__
+#   error "Hackery to remove warning failed"
+#  endif /* __STDC__ */
+# else
+  /* Ok, new definition of NO_FLAGS is same as old one; no action needed. */
+# endif
 #else
-  /* Ok, new def'n of NO_FLAGS is same as old one; no action needed. */
-#endif
-#else
-  /* #error "Didn't get expected re-definition of NO_FLAGS" */
-#define NO_FLAGS INFTTRACE_TEMP_HACK
-#endif
+# ifdef __STDC__
+#  error "Failed to get expected re-definition of NO_FLAGS"
+#  include <failed_to_get_expected_re_definition_of_no_flags.h>
+# endif /* __STDC__ */
+# define NO_FLAGS INFTTRACE_TEMP_HACK
+#endif /* NO_FLAGS */
 
-#if !defined (PT_SETTRC)
-#define PT_SETTRC	0	/* Make process traceable by parent */
+#if !defined(PT_SETTRC)
+# define PT_SETTRC	0	/* Make process traceable by parent */
 #endif
-#if !defined (PT_READ_I)
-#define PT_READ_I	1	/* Read word from text space */
+#if !defined(PT_READ_I)
+# define PT_READ_I	1	/* Read word from text space */
 #endif
-#if !defined (PT_READ_D)
-#define	PT_READ_D	2	/* Read word from data space */
+#if !defined(PT_READ_D)
+# define PT_READ_D	2	/* Read word from data space */
 #endif
-#if !defined (PT_READ_U)
-#define PT_READ_U	3	/* Read word from kernel user struct */
+#if !defined(PT_READ_U)
+# define PT_READ_U	3	/* Read word from kernel user struct */
 #endif
-#if !defined (PT_WRITE_I)
-#define PT_WRITE_I	4	/* Write word to text space */
+#if !defined(PT_WRITE_I)
+# define PT_WRITE_I	4	/* Write word to text space */
 #endif
-#if !defined (PT_WRITE_D)
-#define PT_WRITE_D	5	/* Write word to data space */
+#if !defined(PT_WRITE_D)
+# define PT_WRITE_D	5	/* Write word to data space */
 #endif
-#if !defined (PT_WRITE_U)
-#define PT_WRITE_U	6	/* Write word to kernel user struct */
+#if !defined(PT_WRITE_U)
+# define PT_WRITE_U	6	/* Write word to kernel user struct */
 #endif
-#if !defined (PT_CONTINUE)
-#define PT_CONTINUE	7	/* Continue after signal */
+#if !defined(PT_CONTINUE)
+# define PT_CONTINUE	7	/* Continue after signal */
 #endif
-#if !defined (PT_STEP)
-#define PT_STEP		9	/* Set flag for single stepping */
+#if !defined(PT_STEP)
+# define PT_STEP	9	/* Set flag for single stepping */
 #endif
-#if !defined (PT_KILL)
-#define PT_KILL		8	/* Send child a SIGKILL signal */
+#if !defined(PT_KILL)
+# define PT_KILL	8	/* Send child a SIGKILL signal */
 #endif
 
 #ifndef PT_ATTACH
-#define PT_ATTACH PTRACE_ATTACH
+# define PT_ATTACH PTRACE_ATTACH
 #endif
 #ifndef PT_DETACH
-#define PT_DETACH PTRACE_DETACH
+# define PT_DETACH PTRACE_DETACH
 #endif
 
 #include "gdbcore.h"
-#ifndef	NO_SYS_FILE
-#include <sys/file.h>
+#include "gdbthread.h"
+#ifndef NO_SYS_FILE
+# include <sys/file.h>
 #endif
 
 /* This semaphore is used to coordinate the child and parent processes
-   after a fork(), and before an exec() by the child.  See parent_attach_all
+   after a fork(), and before an exec() by the child.  See parent_attach_all()
    for details.
  */
 typedef struct
   {
-    int parent_channel[2];	/* Parent "talks" to [1], child "listens" to [0] */
-    int child_channel[2];	/* Child "talks" to [1], parent "listens" to [0] */
+    int parent_channel[2]; /* Parent "talks" to [1], child "listens" to [0] */
+    int child_channel[2]; /* Child "talks" to [1], parent "listens" to [0] */
   }
 startup_semaphore_t;
+
+extern int parent_attach_all(void);
 
 #define SEM_TALK (1)
 #define SEM_LISTEN (0)
@@ -149,28 +198,26 @@ static int reported_bpt = 0;
 
 /* 1 if ok as results of a ttrace or ttrace_wait call, 0 otherwise.
  */
-#define TT_OK( _status, _errno ) \
+#define TT_OK(_status, _errno) \
     (((_status) == 1) && ((_errno) == 0))
-
-#define TTRACE_ARG_TYPE uint64_t
 
 /* When supplied as the "addr" operand, ttrace interprets this
    to mean, "from the current address".
  */
-#define TT_USE_CURRENT_PC ((TTRACE_ARG_TYPE) TT_NOPC)
+#define TT_USE_CURRENT_PC ((TTRACE_ARG_TYPE)TT_NOPC)
 
 /* When supplied as the "addr", "data" or "addr2" operand for most
    requests, ttrace interprets this to mean, "pay no heed to this
    argument".
  */
-#define TT_NIL ((TTRACE_ARG_TYPE) TT_NULLARG)
+#define TT_NIL ((TTRACE_ARG_TYPE)TT_NULLARG)
 
 /* This is capable of holding the value of a 32-bit register.  The
    value is always left-aligned in the buffer; i.e., [0] contains
    the most-significant byte of the register's value, and [sizeof(reg)]
    contains the least-significant value.
 
-   ??rehrauer: Yes, this assumes that an int is 32-bits on HP-UX, and
+   ???: rehrauer: Yes, this assumes that an int is 32-bits on HP-UX, and
    that registers are 32-bits on HP-UX.  The latter assumption changes
    with PA2.0.
  */
@@ -252,7 +299,7 @@ typedef int register_value_t;
    and it will be re-posted to the end...
 
    This means we have to scan the stopped thread list, build up
-   a work-list, and then run down the work list; we can't do the
+   a work-list, and then run down the work list; we cannot do the
    step/continue during the scan.
 
    3. Buffering events
@@ -280,23 +327,35 @@ typedef int register_value_t;
 ****************************************************************
 */
 
-/* Uncomment these to turn on various debugging output */
-/* #define THREAD_DEBUG */
-/* #define WAIT_BUFFER_DEBUG */
-/* #define PARANOIA */
+/* Unifdef these to turn on various debugging output */
+#ifndef THREAD_DEBUG
+# ifdef WANT_THREAD_DEBUG
+#  define THREAD_DEBUG 1
+# endif /* WANT_THREAD_DEBUG */
+#endif /* !THREAD_DEBUG */
+#ifndef WAIT_BUFFER_DEBUG
+# ifdef WANT_WAIT_BUFFER_DEBUG
+#  define WAIT_BUFFER_DEBUG 1
+# endif /* WANT_WAIT_BUFFER_DEBUG */
+#endif /* !WAIT_BUFFER_DEBUG */
+#ifndef PARANOIA
+# ifdef WANT_PARANOIA
+#  define PARANOIA 1
+# endif /* WANT_PARANOIA */
+#endif /* !PARANOIA */
 
 
 #define INFTTRACE_ALL_THREADS (-1)
 #define INFTTRACE_STEP        (1)
 #define INFTTRACE_CONTINUE    (0)
 
-/* FIX: this is used in inftarg.c/child_wait, in a hack.
+/* FIXME: this is used in inftarg.c/child_wait, in a hack.
  */
 extern int not_same_real_pid;
 
 /* This is used to count buffered events.
  */
-static unsigned int more_events_left = 0;
+static unsigned int more_events_left = 0U;
 
 /* Process state.
  */
@@ -368,11 +427,11 @@ struct thread_info_struct
     stepping_mode_t stepping_mode;	/* Whether to step or continue */
     CORE_ADDR start;		/* Where to start */
     int have_state;		/* 1 if the event state has been set */
-    ttstate_t last_stop_state;	/* The most recently-waited event for this thread. */
+    ttstate_t last_stop_state; /* The most recently-waited event for this thread. */
     struct thread_info_struct
-     *next;			/* All threads are linked via this field. */
+      *next;			/* All threads are linked via this field. */
     struct thread_info_struct
-     *next_pseudo;		/* All pseudo-threads are linked via this field. */
+      *next_pseudo;	 /* All pseudo-threads are linked via this field. */
   }
 thread_info;
 
@@ -382,7 +441,6 @@ struct thread_info_header_struct
     int count;
     thread_info *head;
     thread_info *head_pseudo;
-
   }
 thread_info_header;
 
@@ -393,36 +451,65 @@ static thread_info_header deleted_threads =
 
 static ptid_t saved_real_ptid;
 
+/* Some extra prototypes: */
+extern const char *get_printable_name_of_ttrace_event(ttevents_t);
+extern int read_from_register_save_state(int, TTRACE_ARG_TYPE, char *, int);
+static void clear_ttstate_t(ttstate_t *);
+static void copy_ttstate_t(ttstate_t *, ttstate_t *);
+static lwpid_t get_process_first_stopped_thread_id(int, ttstate_t *);
+static int call_real_ttrace(ttreq_t, pid_t, lwpid_t, TTRACE_ARG_TYPE,
+			    TTRACE_ARG_TYPE, TTRACE_ARG_TYPE);
+#if defined(CHILD_HAS_FORKED)
+extern int child_has_forked(int, int *);
+#endif /* CHILD_HAS_FORKED */
+#if defined(CHILD_HAS_VFORKED)
+extern int child_has_vforked(int, int *);
+#endif /* CHILD_HAS_VFORKED */
+#if defined(CHILD_CAN_FOLLOW_VFORK_PRIOR_TO_EXEC)
+extern int child_can_follow_vfork_prior_to_exec(void);
+#endif /* CHILD_CAN_FOLLOW_VFORK_PRIOR_TO_EXEC */
+#if defined(CHILD_HAS_EXECD)
+int child_has_execd(int, char **);
+#endif /* CHILD_HAS_EXECD */
+#if defined(CHILD_HAS_SYSCALL_EVENT)
+extern int child_has_syscall_event(int, enum target_waitkind *, int *);
+#endif /* CHILD_HAS_SYSCALL_EVENT */
+extern int write_to_register_save_state(int, TTRACE_ARG_TYPE, char *, int);
+#ifdef ATTACH_DETACH
+# if defined(CHILD_POST_ATTACH)
+extern void child_post_attach(int);
+# endif /* CHILD_POST_ATTACH */
+#endif /* ATTACH_DETACH */
+extern int ttrace_write_reg_64(int, CORE_ADDR, CORE_ADDR);
 
-/*************************************************
+/*
+ *************************************************
  *          Debugging support functions          *
  *************************************************
  */
-CORE_ADDR
-get_raw_pc (lwpid_t ttid)
+static CORE_ADDR
+get_raw_pc(lwpid_t ttid)
 {
   unsigned long pc_val;
   int offset;
   int res;
 
-  offset = register_addr (PC_REGNUM, U_REGS_OFFSET);
-  res = read_from_register_save_state (
-					ttid,
-					(TTRACE_ARG_TYPE) offset,
-					(char *) &pc_val,
-					sizeof (pc_val));
+  offset = register_addr(PC_REGNUM, U_REGS_OFFSET);
+  res = read_from_register_save_state(ttid, (TTRACE_ARG_TYPE)offset,
+				      (char *)&pc_val, sizeof(pc_val));
   if (res <= 0)
     {
-      return (CORE_ADDR) pc_val;
+      return (CORE_ADDR)pc_val;
     }
   else
     {
-      return (CORE_ADDR) 0;
+      return (CORE_ADDR)0UL;
     }
 }
 
-static char *
-get_printable_name_of_stepping_mode (stepping_mode_t mode)
+/* */
+static const char *
+get_printable_name_of_stepping_mode(stepping_mode_t mode)
 {
   switch (mode)
     {
@@ -440,13 +527,12 @@ get_printable_name_of_stepping_mode (stepping_mode_t mode)
 /* This function returns a pointer to a string describing the
  * ttrace event being reported.
  */
-char *
-get_printable_name_of_ttrace_event (ttevents_t event)
+const char *
+get_printable_name_of_ttrace_event(ttevents_t event)
 {
   /* This enumeration is "gappy", so don't use a table. */
   switch (event)
     {
-
     case TTEVT_NONE:
       return "TTEVT_NONE";
     case TTEVT_SIGNAL:
@@ -483,10 +569,10 @@ get_printable_name_of_ttrace_event (ttevents_t event)
  * a character string that is its printable (aka "human readable")
  * name.
  */
-char *
-get_printable_name_of_ttrace_request (ttreq_t request)
+const char *
+get_printable_name_of_ttrace_request(ttreq_t request)
 {
-  if (!IS_TTRACE_REQ (request))
+  if (!IS_TTRACE_REQ(request))
     return "?bad req?";
 
   /* This enumeration is "gappy", so don't use a table. */
@@ -554,8 +640,8 @@ get_printable_name_of_ttrace_request (ttreq_t request)
  * a character string that is its printable (aka "human readable")
  * name.
  */
-static char *
-get_printable_name_of_process_state (process_state_t process_state)
+static const char *
+get_printable_name_of_process_state(process_state_t process_state)
 {
   switch (process_state)
     {
@@ -577,7 +663,7 @@ get_printable_name_of_process_state (process_state_t process_state)
 /* Set a ttrace thread state to a safe, initial state.
  */
 static void
-clear_ttstate_t (ttstate_t *tts)
+clear_ttstate_t(ttstate_t *tts)
 {
   tts->tts_pid = 0;
   tts->tts_lwpid = 0;
@@ -588,15 +674,15 @@ clear_ttstate_t (ttstate_t *tts)
 /* Copy ttrace thread state TTS_FROM into TTS_TO.
  */
 static void
-copy_ttstate_t (ttstate_t *tts_to, ttstate_t *tts_from)
+copy_ttstate_t(ttstate_t *tts_to, ttstate_t *tts_from)
 {
-  memcpy ((char *) tts_to, (char *) tts_from, sizeof (*tts_to));
+  memcpy((char *)tts_to, (char *)tts_from, sizeof(*tts_to));
 }
 
 /* Are there any live threads we know about?
  */
 static int
-any_thread_records (void)
+any_thread_records(void)
 {
   return (thread_head.count > 0);
 }
@@ -604,19 +690,19 @@ any_thread_records (void)
 /* Create, fill in and link in a thread descriptor.
  */
 static thread_info *
-create_thread_info (int pid, lwpid_t tid)
+create_thread_info(int pid, lwpid_t tid)
 {
   thread_info *new_p;
   thread_info *p;
   int thread_count_of_pid;
 
-  new_p = xmalloc (sizeof (thread_info));
+  new_p = (thread_info *)xmalloc(sizeof(thread_info));
   new_p->pid = pid;
   new_p->tid = tid;
   new_p->have_signal = 0;
   new_p->have_start = 0;
   new_p->have_state = 0;
-  clear_ttstate_t (&new_p->last_stop_state);
+  clear_ttstate_t(&new_p->last_stop_state);
   new_p->am_pseudo = 0;
   new_p->handled = 0;
   new_p->seen = 0;
@@ -629,7 +715,7 @@ create_thread_info (int pid, lwpid_t tid)
     {
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("First thread, pid %d tid %d!\n", pid, tid);
+	printf(_("First thread, pid %d tid %d!\n"), pid, tid);
 #endif
       saved_real_ptid = inferior_ptid;
     }
@@ -637,7 +723,7 @@ create_thread_info (int pid, lwpid_t tid)
     {
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("Subsequent thread, pid %d tid %d\n", pid, tid);
+	printf(_("Subsequent thread, pid %d tid %d\n"), pid, tid);
 #endif
     }
 
@@ -680,14 +766,14 @@ create_thread_info (int pid, lwpid_t tid)
 /* Get rid of our thread info.
  */
 static void
-clear_thread_info (void)
+clear_thread_info(void)
 {
   thread_info *p;
   thread_info *q;
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Clearing all thread info\n");
+    printf(_("Clearing all thread info\n"));
 #endif
 
   p = thread_head.head;
@@ -695,7 +781,7 @@ clear_thread_info (void)
     {
       q = p;
       p = p->next;
-      xfree (q);
+      xfree(q);
     }
 
   thread_head.head = NULL;
@@ -707,14 +793,14 @@ clear_thread_info (void)
     {
       q = p;
       p = p->next;
-      xfree (q);
+      xfree(q);
     }
 
   deleted_threads.head = NULL;
   deleted_threads.head_pseudo = NULL;
   deleted_threads.count = 0;
 
-  /* No threads, so can't have pending events.
+  /* No threads, so cannot have pending events.
    */
   more_events_left = 0;
 }
@@ -722,7 +808,7 @@ clear_thread_info (void)
 /* Given a tid, find the thread block for it.
  */
 static thread_info *
-find_thread_info (lwpid_t tid)
+find_thread_info(lwpid_t tid)
 {
   thread_info *p;
 
@@ -753,7 +839,7 @@ find_thread_info (lwpid_t tid)
  * deleted threads.  We do the map, but we don't like it.
  */
 static lwpid_t
-map_from_gdb_tid (lwpid_t gdb_tid)
+map_from_gdb_tid(lwpid_t gdb_tid)
 {
   thread_info *p;
 
@@ -802,7 +888,7 @@ map_from_gdb_tid (lwpid_t gdb_tid)
  * also need to consider deleted threads.
  */
 static lwpid_t
-map_to_gdb_tid (lwpid_t real_tid)
+map_to_gdb_tid(lwpid_t real_tid)
 {
   thread_info *p;
 
@@ -820,10 +906,12 @@ map_to_gdb_tid (lwpid_t real_tid)
   for (p = deleted_threads.head; p; p = p->next)
     {
       if (p->tid == real_tid)
-	if (p->am_pseudo)
-	  return p->pid;	/* Error? */
-	else
-	  return real_tid;
+	{
+	  if (p->am_pseudo)
+	    return p->pid;	/* Error? */
+	  else
+	    return real_tid;
+	}
     }
 
   return 0;			/* Error?  Never heard of this thread! */
@@ -832,7 +920,7 @@ map_to_gdb_tid (lwpid_t real_tid)
 /* Do any threads have saved signals?
  */
 static int
-saved_signals_exist (void)
+saved_signals_exist(void)
 {
   thread_info *p;
 
@@ -850,9 +938,9 @@ saved_signals_exist (void)
 /* Is this the tid for the zero-th thread?
  */
 static int
-is_pseudo_thread (lwpid_t tid)
+is_pseudo_thread(lwpid_t tid)
 {
-  thread_info *p = find_thread_info (tid);
+  thread_info *p = find_thread_info(tid);
   if (NULL == p || p->terminated)
     return 0;
   else
@@ -862,9 +950,9 @@ is_pseudo_thread (lwpid_t tid)
 /* Is this thread terminated?
  */
 static int
-is_terminated (lwpid_t tid)
+is_terminated(lwpid_t tid)
 {
-  thread_info *p = find_thread_info (tid);
+  thread_info *p = find_thread_info(tid);
 
   if (NULL != p)
     return p->terminated;
@@ -875,7 +963,7 @@ is_terminated (lwpid_t tid)
 /* Is this pid a real PID or a TID?
  */
 static int
-is_process_id (int pid)
+is_process_id(int pid)
 {
   lwpid_t tid;
   thread_info *tinfo;
@@ -884,11 +972,11 @@ is_process_id (int pid)
 
   /* What does PID really represent?
    */
-  tid = map_from_gdb_tid (pid);
+  tid = map_from_gdb_tid(pid);
   if (tid <= 0)
     return 0;			/* Actually, is probably an error... */
 
-  tinfo = find_thread_info (tid);
+  tinfo = find_thread_info(tid);
 
   /* Does it appear to be a true thread?
    */
@@ -914,13 +1002,13 @@ is_process_id (int pid)
 /* Add a thread to our info.  Prevent duplicate entries.
  */
 static thread_info *
-add_tthread (int pid, lwpid_t tid)
+add_tthread(int pid, lwpid_t tid)
 {
   thread_info *p;
 
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (NULL == p)
-    p = create_thread_info (pid, tid);
+    p = create_thread_info(pid, tid);
 
   return p;
 }
@@ -928,14 +1016,14 @@ add_tthread (int pid, lwpid_t tid)
 /* Notice that a thread was deleted.
  */
 static void
-del_tthread (lwpid_t tid)
+del_tthread(lwpid_t tid)
 {
   thread_info *p;
   thread_info *chase;
 
   if (thread_head.count <= 0)
     {
-      error ("Internal error in thread database.");
+      error(_("Internal error in thread database."));
       return;
     }
 
@@ -944,10 +1032,9 @@ del_tthread (lwpid_t tid)
     {
       if (p->tid == tid)
 	{
-
 #ifdef THREAD_DEBUG
 	  if (debug_on)
-	    printf ("Delete here: %d \n", tid);
+	    printf(_("Delete here: %d \n"), tid);
 #endif
 
 	  if (p->am_pseudo)
@@ -1004,7 +1091,6 @@ del_tthread (lwpid_t tid)
 
 	  return;
 	}
-
       else
 	chase = p;
     }
@@ -1013,7 +1099,7 @@ del_tthread (lwpid_t tid)
 /* Get the pid for this tid. (Has to be a real TID!).
  */
 static int
-get_pid_for (lwpid_t tid)
+get_pid_for(lwpid_t tid)
 {
   thread_info *p;
 
@@ -1039,13 +1125,13 @@ get_pid_for (lwpid_t tid)
 /* Note that this thread's current event has been handled.
  */
 static void
-set_handled (int pid, lwpid_t tid)
+set_handled(int pid, lwpid_t tid)
 {
   thread_info *p;
 
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (NULL == p)
-    p = add_tthread (pid, tid);
+    p = add_tthread(pid, tid);
 
   p->handled = 1;
 }
@@ -1053,11 +1139,11 @@ set_handled (int pid, lwpid_t tid)
 /* Was this thread's current event handled?
  */
 static int
-was_handled (lwpid_t tid)
+was_handled(lwpid_t tid)
 {
   thread_info *p;
 
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (NULL != p)
     return p->handled;
 
@@ -1067,18 +1153,18 @@ was_handled (lwpid_t tid)
 /* Set this thread to unhandled.
  */
 static void
-clear_handled (lwpid_t tid)
+clear_handled(lwpid_t tid)
 {
   thread_info *p;
 
 #ifdef WAIT_BUFFER_DEBUG
   if (debug_on)
-    printf ("clear_handled %d\n", (int) tid);
+    printf(_("clear_handled %d\n"), (int)tid);
 #endif
 
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (p == NULL)
-    error ("Internal error: No thread state to clear?");
+    error(_("Internal error: No thread state to clear?"));
 
   p->handled = 0;
 }
@@ -1086,13 +1172,13 @@ clear_handled (lwpid_t tid)
 /* Set all threads to unhandled.
  */
 static void
-clear_all_handled (void)
+clear_all_handled(void)
 {
   thread_info *p;
 
 #ifdef WAIT_BUFFER_DEBUG
   if (debug_on)
-    printf ("clear_all_handled\n");
+    printf(_("clear_all_handled\n"));
 #endif
 
   for (p = thread_head.head; p; p = p->next)
@@ -1109,18 +1195,18 @@ clear_all_handled (void)
 /* Set this thread to default stepping mode.
  */
 static void
-clear_stepping_mode (lwpid_t tid)
+clear_stepping_mode(lwpid_t tid)
 {
   thread_info *p;
 
 #ifdef WAIT_BUFFER_DEBUG
   if (debug_on)
-    printf ("clear_stepping_mode %d\n", (int) tid);
+    printf(_("clear_stepping_mode %d\n"), (int)tid);
 #endif
 
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (p == NULL)
-    error ("Internal error: No thread state to clear?");
+    error(_("Internal error: No thread state to clear?"));
 
   p->stepping_mode = DO_DEFAULT;
 }
@@ -1128,13 +1214,13 @@ clear_stepping_mode (lwpid_t tid)
 /* Set all threads to do default continue on resume.
  */
 static void
-clear_all_stepping_mode (void)
+clear_all_stepping_mode(void)
 {
   thread_info *p;
 
 #ifdef WAIT_BUFFER_DEBUG
   if (debug_on)
-    printf ("clear_all_stepping_mode\n");
+    printf(_("clear_all_stepping_mode\n"));
 #endif
 
   for (p = thread_head.head; p; p = p->next)
@@ -1151,7 +1237,7 @@ clear_all_stepping_mode (void)
 /* Set all threads to unseen on this pass.
  */
 static void
-set_all_unseen (void)
+set_all_unseen(void)
 {
   thread_info *p;
 
@@ -1161,97 +1247,97 @@ set_all_unseen (void)
     }
 }
 
-#if (defined( THREAD_DEBUG ) || defined( PARANOIA ))
+#if (defined(THREAD_DEBUG) || defined(PARANOIA))
 /* debugging routine.
  */
 static void
-print_tthread (thread_info *p)
+print_tthread(thread_info *p)
 {
-  printf (" Thread pid %d, tid %d", p->pid, p->tid);
+  printf(_(" Thread pid %d, tid %d"), p->pid, p->tid);
   if (p->have_state)
-    printf (", event is %s",
-	 get_printable_name_of_ttrace_event (p->last_stop_state.tts_event));
+    printf(_(", event is %s"),
+	   get_printable_name_of_ttrace_event(p->last_stop_state.tts_event));
 
   if (p->am_pseudo)
-    printf (", pseudo thread");
+    printf(_(", pseudo thread"));
 
   if (p->have_signal)
-    printf (", have signal 0x%x", p->signal_value);
+    printf(_(", have signal 0x%x"), p->signal_value);
 
   if (p->have_start)
-    printf (", have start at 0x%x", p->start);
+    printf(_(", have start at 0x%x"), p->start);
 
-  printf (", step is %s", get_printable_name_of_stepping_mode (p->stepping_mode));
+  printf(_(", step is %s"),
+	 get_printable_name_of_stepping_mode(p->stepping_mode));
 
   if (p->handled)
-    printf (", handled");
+    printf(_(", handled"));
   else
-    printf (", not handled");
+    printf(_(", not handled"));
 
   if (p->seen)
-    printf (", seen");
+    printf(_(", seen"));
   else
-    printf (", not seen");
+    printf(_(", not seen"));
 
-  printf ("\n");
+  printf("\n");
 }
 
+/* */
 static void
-print_tthreads (void)
+print_tthreads(void)
 {
   thread_info *p;
 
   if (thread_head.count == 0)
-    printf ("Thread list is empty\n");
+    printf(_("Thread list is empty\n"));
   else
     {
-      printf ("Thread list has ");
+      printf(_("Thread list has "));
       if (thread_head.count == 1)
-	printf ("1 entry:\n");
+	printf(_("1 entry:\n"));
       else
-	printf ("%d entries:\n", thread_head.count);
+	printf(_("%d entries:\n"), thread_head.count);
       for (p = thread_head.head; p; p = p->next)
 	{
-	  print_tthread (p);
+	  print_tthread(p);
 	}
     }
 
   if (deleted_threads.count == 0)
-    printf ("Deleted thread list is empty\n");
+    printf(_("Deleted thread list is empty\n"));
   else
     {
-      printf ("Deleted thread list has ");
+      printf(_("Deleted thread list has "));
       if (deleted_threads.count == 1)
-	printf ("1 entry:\n");
+	printf(_("1 entry:\n"));
       else
-	printf ("%d entries:\n", deleted_threads.count);
+	printf(_("%d entries:\n"), deleted_threads.count);
 
       for (p = deleted_threads.head; p; p = p->next)
 	{
-	  print_tthread (p);
+	  print_tthread(p);
 	}
     }
 }
-#endif
+#endif /* (defined(THREAD_DEBUG) || defined(PARANOIA)) */
 
 /* Update the thread list based on the "seen" bits.
  */
 static void
-update_thread_list (void)
+update_thread_list(void)
 {
   thread_info *p;
-  thread_info *chase;
 
-  chase = NULL;
   for (p = thread_head.head; p; p = p->next)
     {
       /* Is this an "unseen" thread which really happens to be a process?
-         If so, is it inferior_ptid and is a vfork in flight?  If yes to
-         all, then DON'T REMOVE IT!  We're in the midst of moving a vfork
-         operation, which is a multiple step thing, to the point where we
-         can touch the parent again.  We've most likely stopped to examine
-         the child at a late stage in the vfork, and if we're not following
-         the child, we'd best not treat the parent as a dead "thread"...
+       * If so, is it inferior_ptid and is a vfork in flight?  If yes to
+       * all, then DON'T REMOVE IT!  We're in the midst of moving a vfork
+       * operation, which is a multiple step thing, to the point where we
+       * can touch the parent again.  We have most likely stopped to examine
+       * the child at a late stage in the vfork, and if we're not following
+       * the child, we had best not treat the parent as a dead "thread"...
        */
       if ((!p->seen) && p->am_pseudo && vfork_in_flight
 	  && (p->pid != vforking_child_pid))
@@ -1261,12 +1347,11 @@ update_thread_list (void)
 	{
 	  /* Remove this one
 	   */
-
 #ifdef THREAD_DEBUG
 	  if (debug_on)
-	    printf ("Delete unseen thread: %d \n", p->tid);
+	    printf(_("Delete unseen thread: %d \n"), p->tid);
 #endif
-	  del_tthread (p->tid);
+	  del_tthread(p->tid);
 	}
     }
 }
@@ -1285,13 +1370,13 @@ update_thread_list (void)
  * No other "raw" calls to ttrace should exist in this module.
  */
 static int
-call_real_ttrace (ttreq_t request, pid_t pid, lwpid_t tid, TTRACE_ARG_TYPE addr,
-		  TTRACE_ARG_TYPE data, TTRACE_ARG_TYPE addr2)
+call_real_ttrace(ttreq_t request, pid_t pid, lwpid_t tid, TTRACE_ARG_TYPE addr,
+		 TTRACE_ARG_TYPE data, TTRACE_ARG_TYPE addr2)
 {
   int tt_status;
 
   errno = 0;
-  tt_status = ttrace (request, pid, tid, addr, data, addr2);
+  tt_status = ttrace(request, pid, tid, addr, data, addr2);
 
 #ifdef THREAD_DEBUG
   if (errno)
@@ -1303,31 +1388,31 @@ call_real_ttrace (ttreq_t request, pid_t pid, lwpid_t tid, TTRACE_ARG_TYPE addr,
        * We have this inside the #ifdef because our caller will do
        * this check for real.
        */
-      if (request != TT_PROC_GET_FIRST_LWP_STATE
-	  || errno != EPROTO)
+      if ((request != TT_PROC_GET_FIRST_LWP_STATE)
+	  || (errno != EPROTO))
 	{
 	  if (debug_on)
-	    printf ("TT fail for %s, with pid %d, tid %d, status %d \n",
-		    get_printable_name_of_ttrace_request (request),
-		    pid, tid, tt_status);
+	    printf(_("TT fail for %s, with pid %d, tid %d, status %d \n"),
+		   get_printable_name_of_ttrace_request(request),
+		   pid, tid, tt_status);
 	}
     }
-#endif
+#endif /* THREAD_DEBUG */
 
-#if 0
-  /* ??rehrauer: It would probably be most robust to catch and report
-   * failed requests here.  However, some clients of this interface
-   * seem to expect to catch & deal with them, so we'd best not.
+#ifdef CATCH_AND_REPORT_FAILED_REQUESTS_HERE
+  /* ???: rehrauer: It would probably be most robust to catch and report failed
+   * requests here.  However, some clients of this interface seem to expect
+   * to catch & deal with them, so we had best not.
    */
   if (errno)
     {
-      strcpy (reason_for_failure, "ttrace (");
-      strcat (reason_for_failure, get_printable_name_of_ttrace_request (request));
-      strcat (reason_for_failure, ")");
-      printf ("ttrace error, errno = %d\n", errno);
-      perror_with_name (reason_for_failure);
+      strcpy(reason_for_failure, "ttrace (");
+      strcat(reason_for_failure, get_printable_name_of_ttrace_request(request));
+      strcat(reason_for_failure, ")");
+      printf("ttrace error, errno = %d\n", errno);
+      perror_with_name(reason_for_failure);
     }
-#endif
+#endif /* CATCH_AND_REPORT_FAILED_REQUESTS_HERE */
 
   return tt_status;
 }
@@ -1339,23 +1424,23 @@ call_real_ttrace (ttreq_t request, pid_t pid, lwpid_t tid, TTRACE_ARG_TYPE addr,
  * No "raw" calls to ttrace_wait should exist elsewhere.
  */
 static int
-call_real_ttrace_wait (int pid, lwpid_t tid, ttwopt_t option, ttstate_t *tsp,
-		       size_t tsp_size)
+call_real_ttrace_wait(int pid, lwpid_t tid, ttwopt_t option, ttstate_t *tsp,
+		      size_t tsp_size)
 {
   int ttw_status;
   thread_info *tinfo = NULL;
 
   errno = 0;
-  ttw_status = ttrace_wait (pid, tid, option, tsp, tsp_size);
+  ttw_status = ttrace_wait(pid, tid, option, tsp, tsp_size);
 
   if (errno)
     {
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("TW fail with pid %d, tid %d \n", pid, tid);
+	printf(_("TW fail with pid %d, tid %d \n"), pid, tid);
 #endif
 
-      perror_with_name ("ttrace wait");
+      perror_with_name("ttrace wait");
     }
 
   return ttw_status;
@@ -1370,16 +1455,15 @@ call_real_ttrace_wait (int pid, lwpid_t tid, ttwopt_t option, ttstate_t *tsp,
    to iterate over the IDs of all stopped threads of this process.
  */
 static lwpid_t
-get_process_first_stopped_thread_id (int pid, ttstate_t *thread_state)
+get_process_first_stopped_thread_id(int pid, ttstate_t *thread_state)
 {
   int tt_status;
 
-  tt_status = call_real_ttrace (TT_PROC_GET_FIRST_LWP_STATE,
-				(pid_t) pid,
-				(lwpid_t) TT_NIL,
-				(TTRACE_ARG_TYPE) thread_state,
-				(TTRACE_ARG_TYPE) sizeof (*thread_state),
-				TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_GET_FIRST_LWP_STATE, (pid_t)pid,
+			       (lwpid_t)TT_NIL,
+			       (TTRACE_ARG_TYPE)thread_state,
+			       (TTRACE_ARG_TYPE)sizeof(*thread_state),
+			       TT_NIL);
 
   if (errno)
     {
@@ -1396,7 +1480,7 @@ get_process_first_stopped_thread_id (int pid, ttstate_t *thread_state)
 	  return 0;
 	}
       else
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
     }
 
   if (tt_status < 0)
@@ -1418,25 +1502,22 @@ get_process_first_stopped_thread_id (int pid, ttstate_t *thread_state)
    to iterate over the IDs of all stopped threads of this process.
  */
 static lwpid_t
-get_process_next_stopped_thread_id (int pid, ttstate_t *thread_state)
+get_process_next_stopped_thread_id(int pid, ttstate_t *thread_state)
 {
   int tt_status;
 
-  tt_status = call_real_ttrace (
-				 TT_PROC_GET_NEXT_LWP_STATE,
-				 (pid_t) pid,
-				 (lwpid_t) TT_NIL,
-				 (TTRACE_ARG_TYPE) thread_state,
-				 (TTRACE_ARG_TYPE) sizeof (*thread_state),
-				 TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_GET_NEXT_LWP_STATE, (pid_t)pid,
+			       (lwpid_t)TT_NIL,
+			       (TTRACE_ARG_TYPE)thread_state,
+			       (TTRACE_ARG_TYPE)sizeof(*thread_state),
+			       TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   if (tt_status < 0)
     /* Failed
      */
     return 0;
-
   else if (tt_status == 0)
     {
       /* End of list, no next state.  Don't return the
@@ -1450,9 +1531,9 @@ get_process_next_stopped_thread_id (int pid, ttstate_t *thread_state)
   return thread_state->tts_lwpid;
 }
 
-/* ??rehrauer: Eventually this function perhaps should be calling
+/* ???: rehrauer: Eventually this function perhaps should be calling
    pid_to_thread_id.  However, that function currently does nothing
-   for HP-UX.  Even then, I'm not clear whether that function
+   for HP-UX.  Even then, I am not clear whether that function
    will return a "kernel" thread ID, or a "user" thread ID.  If
    the former, we can just call it here.  If the latter, we must
    map from the "user" tid to a "kernel" tid.
@@ -1460,20 +1541,20 @@ get_process_next_stopped_thread_id (int pid, ttstate_t *thread_state)
    NOTE: currently not called.
  */
 static lwpid_t
-get_active_tid_of_pid (int pid)
+get_active_tid_of_pid(int pid)
 {
   ttstate_t thread_state;
 
-  return get_process_first_stopped_thread_id (pid, &thread_state);
+  return get_process_first_stopped_thread_id(pid, &thread_state);
 }
 
 /* This function returns 1 if tt_request is a ttrace request that
  * operates upon all threads of a (i.e., the entire) process.
  */
 int
-is_process_ttrace_request (ttreq_t tt_request)
+is_process_ttrace_request(ttreq_t tt_request)
 {
-  return IS_TTRACE_PROCREQ (tt_request);
+  return IS_TTRACE_PROCREQ(tt_request);
 }
 
 
@@ -1481,11 +1562,11 @@ is_process_ttrace_request (ttreq_t tt_request)
  * the equivalent process request for a one-thread process.
  */
 static ttreq_t
-make_process_version (ttreq_t request)
+make_process_version(ttreq_t request)
 {
-  if (!IS_TTRACE_REQ (request))
+  if (!IS_TTRACE_REQ(request))
     {
-      error ("Internal error, bad ttrace request made\n");
+      error(_("Internal error, bad ttrace request made\n"));
       return -1;
     }
 
@@ -1525,8 +1606,8 @@ make_process_version (ttreq_t request)
  * reasons).
  */
 static int
-call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
-	     TTRACE_ARG_TYPE data, TTRACE_ARG_TYPE addr2)
+call_ttrace(ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
+	    TTRACE_ARG_TYPE data, TTRACE_ARG_TYPE addr2)
 {
   lwpid_t real_tid;
   int real_pid;
@@ -1542,31 +1623,31 @@ call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
       is_interesting = 1;	/* Adjust code here as desired */
     }
 
-  if (is_interesting && 0 && debug_on)
+  if (is_interesting && (gdb_tid > 0) && (addr > 0) && debug_on)
     {
-      if (!is_process_ttrace_request (request))
+      if (!is_process_ttrace_request(request))
 	{
-	  printf ("TT: Thread request, tid is %d", gdb_tid);
-	  printf ("== SINGLE at %x", addr);
+	  printf(_("TT: Thread request, tid is %d"), gdb_tid);
+	  printf(_("== SINGLE at %x"), addr);
 	}
       else
 	{
-	  printf ("TT: Process request, tid is %d\n", gdb_tid);
-	  printf ("==! SINGLE at %x", addr);
+	  printf(_("TT: Process request, tid is %d\n"), gdb_tid);
+	  printf(_("==! SINGLE at %x"), addr);
 	}
     }
-#endif
+#endif /* THREAD_DEBUG */
 
   /* The initial SETTRC and SET_EVENT_MASK calls (and all others
    * which happen before any threads get set up) should go
    * directly to "call_real_ttrace", so they don't happen here.
    *
-   * But hardware watchpoints do a SET_EVENT_MASK, so we can't
+   * But hardware watchpoints do a SET_EVENT_MASK, so we cannot
    * rule them out....
    */
 #ifdef THREAD_DEBUG
   if (request == TT_PROC_SETTRC && debug_on)
-    printf ("Unexpected call for TT_PROC_SETTRC\n");
+    printf(_("Unexpected call for TT_PROC_SETTRC\n"));
 #endif
 
   /* Sometimes we get called with a bogus tid (e.g., if a
@@ -1575,28 +1656,29 @@ call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
    */
   if (gdb_tid == 0)
     {
-      errno = ESRCH;		/* ttrace's response would probably be "No such process". */
+      errno = ESRCH;
+      /* ttrace's response would probably be "No such process". */
       return -1;
     }
 
   /* All other cases should be able to expect that there are
    * thread records.
    */
-  if (!any_thread_records ())
+  if (!any_thread_records())
     {
 #ifdef THREAD_DEBUG
       if (debug_on)
-	warning ("No thread records for ttrace call");
+	warning(_("No thread records for ttrace call"));
 #endif
-      errno = ESRCH;		/* ttrace's response would be "No such process". */
+      errno = ESRCH; /* ttrace's response would be "No such process". */
       return -1;
     }
 
   /* OK, now the task is to translate the incoming tid into
    * a pid/tid pair.
    */
-  real_tid = map_from_gdb_tid (gdb_tid);
-  real_pid = get_pid_for (real_tid);
+  real_tid = map_from_gdb_tid(gdb_tid);
+  real_pid = get_pid_for(real_tid);
 
   /* Now check the result.  "Real_pid" is NULL if our list
    * didn't find it.  We have some tricks we can play to fix
@@ -1608,47 +1690,43 @@ call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
 
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("No saved pid for tid %d\n", gdb_tid);
+	printf(_("No saved pid for tid %d\n"), gdb_tid);
 #endif
 
-      if (is_process_ttrace_request (request))
+      if (is_process_ttrace_request(request))
 	{
-
 	  /* Ok, we couldn't get a tid.  Try to translate to
 	   * the equivalent process operation.  We expect this
 	   * NOT to happen, so this is a desparation-type
 	   * move.  It can happen if there is an internal
 	   * error and so no "wait()" call is ever done.
 	   */
-	  new_request = make_process_version (request);
+	  new_request = make_process_version(request);
 	  if (new_request == -1)
 	    {
-
 #ifdef THREAD_DEBUG
 	      if (debug_on)
-		printf ("...and couldn't make process version of thread operation\n");
+		printf(_("...and couldn't make process version of thread operation\n"));
 #endif
 
 	      /* Use hacky saved pid, which won't always be correct
 	       * in the multi-process future.  Use tid as thread,
-	       * probably dooming this to failure.  FIX!
+	       * probably dooming this to failure.  FIXME: avoid failure!
 	       */
-	      if (! ptid_equal (saved_real_ptid, null_ptid))
+	      if (! ptid_equal(saved_real_ptid, null_ptid))
 		{
 #ifdef THREAD_DEBUG
 		  if (debug_on)
-		    printf ("...using saved pid %d\n",
-		            PIDGET (saved_real_ptid));
+		    printf(_("...using saved pid %d\n"),
+			   PIDGET(saved_real_ptid));
 #endif
 
-		  real_pid = PIDGET (saved_real_ptid);
+		  real_pid = PIDGET(saved_real_ptid);
 		  real_tid = gdb_tid;
 		}
-
 	      else
-		error ("Unable to perform thread operation");
+		error(_("Unable to perform thread operation"));
 	    }
-
 	  else
 	    {
 	      /* Sucessfully translated this to a process request,
@@ -1661,58 +1739,57 @@ call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
 #ifdef THREAD_DEBUG
 	      if (debug_on)
 		{
-		  printf ("Translated thread request to process request\n");
-		  if (ptid_equal (saved_real_ptid, null_ptid))
-		    printf ("...but there's no saved pid\n");
-
+		  printf(_("Translated thread request to process request\n"));
+		  if (ptid_equal(saved_real_ptid, null_ptid))
+		    printf(_("...but there's no saved pid\n"));
 		  else
 		    {
-		      if (gdb_tid != PIDGET (saved_real_ptid))
-			printf ("...but have the wrong pid (%d rather than %d)\n",
-				gdb_tid, PIDGET (saved_real_ptid));
+		      if (gdb_tid != PIDGET(saved_real_ptid))
+			printf(_("...but have the wrong pid (%d rather than %d)\n"),
+			       gdb_tid, PIDGET(saved_real_ptid));
 		    }
 		}
-#endif
+#endif /* THREAD_DEBUG */
 	    }			/* Translated to a process request */
 	}			/* Is a process request */
-
       else
 	{
 	  /* We have to have a thread.  Ooops.
 	   */
-	  error ("Thread request with no threads (%s)",
-		 get_printable_name_of_ttrace_request (request));
+	  error(_("Thread request with no threads (%s)"),
+		get_printable_name_of_ttrace_request(request));
 	}
     }
 
   /* Ttrace doesn't like to see tid values on process requests,
    * even if we have the right one.
    */
-  if (is_process_ttrace_request (request))
+  if (is_process_ttrace_request(request))
     {
       real_tid = 0;
     }
 
 #ifdef THREAD_DEBUG
-  if (is_interesting && 0 && debug_on)
+  if (is_interesting && (real_tid > 0) && (real_pid > 0) && debug_on)
     {
-      printf ("    now tid %d, pid %d\n", real_tid, real_pid);
-      printf ("    request is %s\n", get_printable_name_of_ttrace_request (request));
+      printf(_("    now tid %d, pid %d\n"), real_tid, real_pid);
+      printf(_("    request is %s\n"),
+	     get_printable_name_of_ttrace_request(request));
     }
-#endif
+#endif /* THREAD_DEBUG */
 
   /* Finally, the (almost) real call.
    */
-  tt_status = call_real_ttrace (request, real_pid, real_tid, addr, data, addr2);
+  tt_status = call_real_ttrace(request, real_pid, real_tid, addr, data, addr2);
 
 #ifdef THREAD_DEBUG
   if (is_interesting && debug_on)
     {
-      if (!TT_OK (tt_status, errno)
-	  && !(tt_status == 0 & errno == 0))
-	printf (" got error (errno==%d, status==%d)\n", errno, tt_status);
+      if (!TT_OK(tt_status, errno)
+	  && !(tt_status == 0 && errno == 0))
+	printf(_(" got error (errno==%d, status==%d)\n"), errno, tt_status);
     }
-#endif
+#endif /* THREAD_DEBUG */
 
   return tt_status;
 }
@@ -1725,18 +1802,19 @@ call_ttrace (ttreq_t request, int gdb_tid, TTRACE_ARG_TYPE addr,
  *       very careful, and only call TT_PROC_STOP when you mean it!
  */
 static void
-stop_all_threads_of_process (pid_t real_pid)
+stop_all_threads_of_process(pid_t real_pid)
 {
   int ttw_status;
 
-  ttw_status = call_real_ttrace (TT_PROC_STOP,
-				 (pid_t) real_pid,
-				 (lwpid_t) TT_NIL,
-				 (TTRACE_ARG_TYPE) TT_NIL,
-				 (TTRACE_ARG_TYPE) TT_NIL,
-				 TT_NIL);
+  ttw_status = call_real_ttrace(TT_PROC_STOP, (pid_t)real_pid, (lwpid_t)TT_NIL,
+				(TTRACE_ARG_TYPE)TT_NIL,
+				(TTRACE_ARG_TYPE)TT_NIL, TT_NIL);
   if (errno)
-    perror_with_name ("ttrace stop of other threads");
+    perror_with_name(_("ttrace stop of other threads"));
+
+  if (ttw_status) {
+    ; /* ??? */
+  }
 }
 
 
@@ -1756,24 +1834,23 @@ stop_all_threads_of_process (pid_t real_pid)
    have its threads examined.
  */
 #define CHILD_VFORKED(evt,pid) \
-  (((evt) == TTEVT_VFORK) && ((pid) != PIDGET (inferior_ptid)))
+  (((evt) == TTEVT_VFORK) && ((pid) != PIDGET(inferior_ptid)))
 #define CHILD_URPED(evt,pid) \
   ((((evt) == TTEVT_EXEC) || ((evt) == TTEVT_EXIT)) && ((pid) != vforking_child_pid))
 #define PARENT_VFORKED(evt,pid) \
-  (((evt) == TTEVT_VFORK) && ((pid) == PIDGET (inferior_ptid)))
+  (((evt) == TTEVT_VFORK) && ((pid) == PIDGET(inferior_ptid)))
 
 static int
-can_touch_threads_of_process (int pid, ttevents_t stopping_event)
+can_touch_threads_of_process(int pid, ttevents_t stopping_event)
 {
-  if (CHILD_VFORKED (stopping_event, pid))
+  if (CHILD_VFORKED(stopping_event, pid))
     {
       vforking_child_pid = pid;
       vfork_in_flight = 1;
     }
-
-  else if (vfork_in_flight &&
-	   (PARENT_VFORKED (stopping_event, pid) ||
-	    CHILD_URPED (stopping_event, pid)))
+  else if (vfork_in_flight
+	   && (PARENT_VFORKED(stopping_event, pid)
+	       || CHILD_URPED(stopping_event, pid)))
     {
       vfork_in_flight = 0;
       vforking_child_pid = 0;
@@ -1785,13 +1862,13 @@ can_touch_threads_of_process (int pid, ttevents_t stopping_event)
 
 /* If we can find an as-yet-unhandled thread state of a
  * stopped thread of this process return 1 and set "tsp".
- * Return 0 if we can't.
+ * Return 0 if we cannot.
  *
  * If this function is used when the threads of PIS haven't
  * been stopped, undefined behaviour is guaranteed!
  */
 static int
-select_stopped_thread_of_process (int pid, ttstate_t *tsp)
+select_stopped_thread_of_process(int pid, ttstate_t *tsp)
 {
   lwpid_t candidate_tid, tid;
   ttstate_t candidate_tstate, tstate;
@@ -1802,7 +1879,7 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
    * This supports "vfork".  It's ok, really, to double the
    * current event (the child EXEC, we hope!).
    */
-  if (!can_touch_threads_of_process (pid, tsp->tts_event))
+  if (!can_touch_threads_of_process(pid, tsp->tts_event))
     return 1;
 
   /* Decide which of (possibly more than one) events to
@@ -1810,9 +1887,9 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
    * we always return the result of a fake-step first.
    */
   candidate_tid = 0;
-  for (tid = get_process_first_stopped_thread_id (pid, &tstate);
+  for (tid = get_process_first_stopped_thread_id(pid, &tstate);
        tid != 0;
-       tid = get_process_next_stopped_thread_id (pid, &tstate))
+       tid = get_process_next_stopped_thread_id(pid, &tstate))
     {
       /* TTEVT_NONE events are uninteresting to our clients.  They're
        * an artifact of our "stop the world" model--the thread is
@@ -1820,9 +1897,8 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
        */
       if (tstate.tts_event == TTEVT_NONE)
 	{
-	  set_handled (pid, tstate.tts_lwpid);
+	  set_handled(pid, tstate.tts_lwpid);
 	}
-
       /* Did we just single-step a single thread, without letting any
        * of the others run?  Is this an event for that thread?
        *
@@ -1840,10 +1916,10 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
 	   * watchpoints).
 	   */
 	  if (debug_on)
-	    printf ("Ending fake step with tid %d, state %s\n",
-		    tstate.tts_lwpid,
-		    get_printable_name_of_ttrace_event (tstate.tts_event));
-#endif
+	    printf(_("Ending fake step with tid %d, state %s\n"),
+		   tstate.tts_lwpid,
+		   get_printable_name_of_ttrace_event(tstate.tts_event));
+#endif /* WAIT_BUFFER_DEBUG */
 
 	  /* Remember this one, and throw away any previous
 	   * candidate.
@@ -1851,10 +1927,8 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
 	  candidate_tid = tstate.tts_lwpid;
 	  candidate_tstate = tstate;
 	}
-
 #ifdef FORGET_DELETED_BPTS
-
-      /* We can't just do this, as if we do, and then wind
+      /* We cannot just do this, as if we do, and then wind
        * up the loop with no unhandled events, we need to
        * handle that case--the appropriate reaction is to
        * just continue, but there's no easy way to do that.
@@ -1870,29 +1944,28 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
        */
       else if ((TTEVT_SIGNAL == tstate.tts_event)
 	       && (5 == tstate.tts_u.tts_signal.tts_signo)
-	       && (0 != get_raw_pc (tstate.tts_lwpid))
-	       && !breakpoint_here_p (get_raw_pc (tstate.tts_lwpid)))
+	       && (0 != get_raw_pc(tstate.tts_lwpid))
+	       && !breakpoint_here_p(get_raw_pc(tstate.tts_lwpid)))
 	{
 	  /*
 	   * If the user deleted a breakpoint while this
 	   * breakpoint-hit event was buffered, we can forget
 	   * it now.
 	   */
-#ifdef WAIT_BUFFER_DEBUG
+# ifdef WAIT_BUFFER_DEBUG
 	  if (debug_on)
-	    printf ("Forgetting deleted bp hit for thread %d\n",
-		    tstate.tts_lwpid);
-#endif
+	    printf(_("Forgetting deleted bp hit for thread %d\n"),
+		   tstate.tts_lwpid);
+# endif
 
-	  set_handled (pid, tstate.tts_lwpid);
+	  set_handled(pid, tstate.tts_lwpid);
 	}
-#endif
-
+#endif /* FORGET_DELETED_BPTS */
       /* Else, is this the first "unhandled" event?  If so,
        * we believe our client wants to see it (if we don't
        * see a fake-step later on in the scan).
        */
-      else if (!was_handled (tstate.tts_lwpid) && candidate_tid == 0)
+      else if (!was_handled(tstate.tts_lwpid) && candidate_tid == 0)
 	{
 	  candidate_tid = tstate.tts_lwpid;
 	  candidate_tstate = tstate;
@@ -1916,7 +1989,7 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
 	}
       else
 	{
-	  warning ("Internal error: fake-step failed to complete.");
+	  warning(_("Internal error: fake-step failed to complete."));
 	  return 0;
 	}
     }
@@ -1928,16 +2001,16 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
     }
   else if (tid != 0)
     {
-      warning ("Internal error in call of ttrace_wait.");
+      warning(_("Internal error in call of ttrace_wait."));
       return 0;
     }
   else
     {
-      warning ("Internal error: no unhandled thread event to select");
+      warning(_("Internal error: no unhandled thread event to select"));
       return 0;
     }
 
-  copy_ttstate_t (tsp, &tstate);
+  copy_ttstate_t(tsp, &tstate);
   return 1;
 }				/* End of select_stopped_thread_of_process */
 
@@ -1945,54 +2018,50 @@ select_stopped_thread_of_process (int pid, ttstate_t *tsp)
 /* Check our internal thread data against the real thing.
  */
 static void
-check_thread_consistency (pid_t real_pid)
+check_thread_consistency(pid_t real_pid)
 {
   int tid;			/* really lwpid_t */
   ttstate_t tstate;
   thread_info *p;
 
   /* Spin down the O/S list of threads, checking that they
-   * match what we've got.
+   * match what we have got.
    */
-  for (tid = get_process_first_stopped_thread_id (real_pid, &tstate);
+  for (tid = get_process_first_stopped_thread_id(real_pid, &tstate);
        tid != 0;
-       tid = get_process_next_stopped_thread_id (real_pid, &tstate))
+       tid = get_process_next_stopped_thread_id(real_pid, &tstate))
     {
-
-      p = find_thread_info (tid);
+      p = find_thread_info(tid);
 
       if (NULL == p)
 	{
-	  warning ("No internal thread data for thread %d.", tid);
+	  warning(_("No internal thread data for thread %d."), tid);
 	  continue;
 	}
 
       if (!p->seen)
 	{
-	  warning ("Inconsistent internal thread data for thread %d.", tid);
+	  warning(_("Inconsistent internal thread data for thread %d."), tid);
 	}
 
       if (p->terminated)
 	{
-	  warning ("Thread %d is not terminated, internal error.", tid);
+	  warning(_("Thread %d is not terminated, internal error."), tid);
 	  continue;
 	}
 
 
-#define TT_COMPARE( fld ) \
-            tstate.fld != p->last_stop_state.fld
+# define TT_COMPARE(fld) \
+	(tstate.fld != p->last_stop_state.fld)
 
       if (p->have_state)
 	{
-	  if (TT_COMPARE (tts_pid)
-	      || TT_COMPARE (tts_lwpid)
-	      || TT_COMPARE (tts_user_tid)
-	      || TT_COMPARE (tts_event)
-	      || TT_COMPARE (tts_flags)
-	      || TT_COMPARE (tts_scno)
-	      || TT_COMPARE (tts_scnargs))
+	  if (TT_COMPARE(tts_pid) || TT_COMPARE(tts_lwpid)
+	      || TT_COMPARE(tts_user_tid) || TT_COMPARE(tts_event)
+	      || TT_COMPARE(tts_flags) || TT_COMPARE(tts_scno)
+	      || TT_COMPARE(tts_scnargs))
 	    {
-	      warning ("Internal thread data for thread %d is wrong.", tid);
+	      warning(_("Internal thread data for thread %d is wrong."), tid);
 	      continue;
 	    }
 	}
@@ -2011,7 +2080,7 @@ check_thread_consistency (pid_t real_pid)
  * Return value is the status of the pseudo wait.
  */
 static int
-call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
+call_ttrace_wait(int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 {
   /* This holds the actual, for-real, true process ID.
    */
@@ -2035,20 +2104,20 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
        */
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("TW: Pid to wait on is %d\n", pid);
+	printf(_("TW: Pid to wait on is %d\n"), pid);
 #endif
 
-      if (!any_thread_records ())
-	error ("No thread records for ttrace call w. specific pid");
+      if (!any_thread_records())
+	error(_("No thread records for ttrace call w. specific pid"));
 
       /* OK, now the task is to translate the incoming tid into
        * a pid/tid pair.
        */
-      real_tid = map_from_gdb_tid (pid);
-      real_pid = get_pid_for (real_tid);
+      real_tid = map_from_gdb_tid(pid);
+      real_pid = get_pid_for(real_tid);
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("==TW: real pid %d, real tid %d\n", real_pid, real_tid);
+	printf(_("==TW: real pid %d, real tid %d\n"), real_pid, real_tid);
 #endif
     }
 
@@ -2066,7 +2135,6 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
    */
   if (more_events_left == 0)
     {
-
       if (process_state == RUNNING)
 	{
 	  /* OK--normal call of ttrace_wait with no buffered events.
@@ -2082,7 +2150,7 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	   */
 	  if (!doing_fake_step)
 	    {
-	      warning ("Inconsistent thread state.");
+	      warning(_("Inconsistent thread state."));
 	    }
 	}
       else if ((process_state == FORKING)
@@ -2096,14 +2164,13 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	}
       else if (process_state == STOPPED)
 	{
-	  warning ("Process not running at wait call.");
+	  warning(_("Process not running at wait call."));
 	}
       else
 	/* No known state.
 	 */
-	warning ("Inconsistent process state.");
+	warning(_("Inconsistent process state."));
     }
-
   else
     {
       /* More events left
@@ -2119,7 +2186,7 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	  /* An error--shouldn't have buffered events
 	   * when running.
 	   */
-	  warning ("Trying to continue with buffered events:");
+	  warning(_("Trying to continue with buffered events:"));
 	}
       else if (process_state == FAKE_STEPPING)
 	{
@@ -2128,7 +2195,7 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	   */
 	  if (!doing_fake_step)
 	    {
-	      warning ("Losing buffered thread events!\n");
+	      warning(_("Losing buffered thread events!\n"));
 	    }
 	}
       else if ((process_state == FORKING)
@@ -2141,7 +2208,7 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	  ;
 	}
       else
-	warning ("Process in unknown state with buffered events.");
+	warning(_("Process in unknown state with buffered events."));
     }
 
   /* Sometimes we have to wait for a particular thread
@@ -2149,17 +2216,17 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
    * _know_ it's going to complete the single-step we
    * asked for (because we're only doing the step under
    * certain very well-understood circumstances), so it
-   * can't block.
+   * cannot block.
    */
   if (doing_fake_step)
     {
       wait_tid = fake_step_tid;
-      wait_pid = get_pid_for (fake_step_tid);
+      wait_pid = get_pid_for(fake_step_tid);
 
 #ifdef WAIT_BUFFER_DEBUG
       if (debug_on)
-	printf ("Doing a wait after a fake-step for %d, pid %d\n",
-		wait_tid, wait_pid);
+	printf(_("Doing a wait after a fake-step for %d, pid %d\n"),
+	       wait_tid, wait_pid);
 #endif
     }
 
@@ -2175,16 +2242,17 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 #ifdef WAIT_BUFFER_DEBUG
       /* Normal case... */
       if (debug_on)
-	printf ("TW: do it for real; pid %d, tid %d\n", wait_pid, wait_tid);
+	printf(_("TW: do it for real; pid %d, tid %d\n"), wait_pid, wait_tid);
 #endif
 
       /* The actual wait call.
        */
-      ttw_status = call_real_ttrace_wait (wait_pid, wait_tid, option, tsp, tsp_size);
+      ttw_status = call_real_ttrace_wait(wait_pid, wait_tid, option, tsp,
+					 tsp_size);
 
       /* Note that the routines we'll call will be using "call_real_ttrace",
-       * not "call_ttrace", and thus need the real pid rather than the pseudo-tid
-       * the rest of the world uses (which is actually the tid).
+       * not "call_ttrace", and thus need the real pid rather than the
+       * pseudo-tid the rest of the world uses (which is actually the tid).
        */
       real_pid = tsp->tts_pid;
 
@@ -2194,7 +2262,7 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
        * Sometimes it's not even safe to ask for the thread state
        * of a process!
        */
-      if (can_touch_threads_of_process (real_pid, tsp->tts_event))
+      if (can_touch_threads_of_process(real_pid, tsp->tts_event))
 	{
 	  /* If we're really only stepping a single thread, then don't
 	   * try to stop all the others -- we only do this single-stepping
@@ -2207,37 +2275,35 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 	  if (!doing_fake_step)
 	    {
 	      if (more_events_left > 0)
-		warning ("Internal error in stopping process");
+		warning(_("Internal error in stopping process"));
 
-	      stop_all_threads_of_process (real_pid);
+	      stop_all_threads_of_process(real_pid);
 
 	      /* At this point, we could scan and update_thread_list(),
 	       * and only use the local list for the rest of the
-	       * module! We'd get rid of the scans in the various
-	       * continue routines (adding one in attach).  It'd
+	       * module! We had get rid of the scans in the various
+	       * continue routines (adding one in attach).  It would
 	       * be great--UPGRADE ME!
 	       */
 	    }
 	}
-
 #ifdef PARANOIA
       else if (debug_on)
 	{
 	  if (more_events_left > 0)
-	    printf ("== Can't stop process; more events!\n");
+	    printf(_("== Cannot stop process; more events!\n"));
 	  else
-	    printf ("== Can't stop process!\n");
+	    printf(_("== Cannot stop process!\n"));
 	}
-#endif
+#endif /* PARANOIA */
 
       process_state = STOPPED;
 
 #ifdef WAIT_BUFFER_DEBUG
       if (debug_on)
-	printf ("Process set to STOPPED\n");
+	printf(_("Process set to STOPPED\n"));
 #endif
     }
-
   else
     {
       /* Fake a call to ttrace_wait.  The process must be
@@ -2245,33 +2311,31 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
        */
 #ifdef WAIT_BUFFER_DEBUG
       if (debug_on)
-	printf ("TW: fake it\n");
+	printf(_("TW: fake it\n"));
 #endif
 
       if (process_state != STOPPED)
 	{
-	  warning ("Process not stopped at wait call, in state '%s'.\n",
-		   get_printable_name_of_process_state (process_state));
+	  warning(_("Process not stopped at wait call, in state '%s'.\n"),
+		  get_printable_name_of_process_state(process_state));
 	}
 
       if (doing_fake_step)
-	error ("Internal error in stepping over breakpoint");
+	error(_("Internal error in stepping over breakpoint");
 
       ttw_status = 0;		/* Faking it is always successful! */
     }				/* End of fake or not? if */
 
   /* Pick an event to pass to our caller.  Be paranoid.
    */
-  if (!select_stopped_thread_of_process (real_pid, tsp))
-    warning ("Can't find event, using previous event.");
-
+  if (!select_stopped_thread_of_process(real_pid, tsp))
+    warning(_("Cannot find event, using previous event."));
   else if (tsp->tts_event == TTEVT_NONE)
-    warning ("Internal error: no thread has a real event.");
-
+    warning(_("Internal error: no thread has a real event."));
   else if (doing_fake_step)
     {
       if (fake_step_tid != tsp->tts_lwpid)
-	warning ("Internal error in stepping over breakpoint.");
+	warning(_("Internal error in stepping over breakpoint."));
 
       /* This wait clears the (current) fake-step if there was one.
        */
@@ -2292,14 +2356,14 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
      target_has_execd can then use this cached state, rather than
      be forced to make an explicit ttrace call to get it.
 
-     (Guard against the condition that this is the first time we've
+     (Guard against the condition that this is the first time we have
      waited on, i.e., seen this thread, and so haven't yet entered
      it into our list of threads.)
    */
-  tinfo = find_thread_info (tsp->tts_lwpid);
+  tinfo = find_thread_info(tsp->tts_lwpid);
   if (tinfo != NULL)
     {
-      copy_ttstate_t (&tinfo->last_stop_state, tsp);
+      copy_ttstate_t(&tinfo->last_stop_state, tsp);
       tinfo->have_state = 1;
     }
 
@@ -2308,11 +2372,11 @@ call_ttrace_wait (int pid, ttwopt_t option, ttstate_t *tsp, size_t tsp_size)
 
 #if defined(CHILD_REPORTED_EXEC_EVENTS_PER_EXEC_CALL)
 int
-child_reported_exec_events_per_exec_call (void)
+child_reported_exec_events_per_exec_call(void)
 {
   return 1;			/* ttrace reports the event once per call. */
 }
-#endif
+#endif /* defined(CHILD_REPORTED_EXEC_EVENTS_PER_EXEC_CALL) */
 
 
 
@@ -2356,33 +2420,33 @@ static struct
   }
 memory_page_dictionary;
 
-
+/* */
 static void
-require_memory_page_dictionary (void)
+require_memory_page_dictionary(void)
 {
   int i;
 
-  /* Is the memory page dictionary ready for use?  If so, we're done. */
-  if (memory_page_dictionary.page_count >= (LONGEST) 0)
+  /* Is the memory page dictionary ready for use?  If so, we are done. */
+  if (memory_page_dictionary.page_count >= (LONGEST)0L)
     return;
 
   /* Else, initialize it. */
-  memory_page_dictionary.page_count = (LONGEST) 0;
+  memory_page_dictionary.page_count = (LONGEST)0L;
 
   for (i = 0; i < MEMORY_PAGE_DICTIONARY_BUCKET_COUNT; i++)
     {
-      memory_page_dictionary.buckets[i].page_start = (CORE_ADDR) 0;
+      memory_page_dictionary.buckets[i].page_start = (CORE_ADDR)0UL;
       memory_page_dictionary.buckets[i].reference_count = 0;
       memory_page_dictionary.buckets[i].next = NULL;
       memory_page_dictionary.buckets[i].previous = NULL;
     }
 }
 
-
+/* */
 static void
-retire_memory_page_dictionary (void)
+retire_memory_page_dictionary(void)
 {
-  memory_page_dictionary.page_count = (LONGEST) - 1;
+  memory_page_dictionary.page_count = (LONGEST)-1L;
 }
 
 
@@ -2391,17 +2455,15 @@ retire_memory_page_dictionary (void)
    Returns the original permissions of the page.
  */
 static int
-write_protect_page (int pid, CORE_ADDR page_start)
+write_protect_page(int pid, CORE_ADDR page_start)
 {
   int tt_status;
   int original_permissions;
   int new_permissions;
 
-  tt_status = call_ttrace (TT_PROC_GET_MPROTECT,
-			   pid,
-			   (TTRACE_ARG_TYPE) page_start,
-			   TT_NIL,
-			   (TTRACE_ARG_TYPE) & original_permissions);
+  tt_status = call_ttrace(TT_PROC_GET_MPROTECT, pid,
+			  (TTRACE_ARG_TYPE)page_start, TT_NIL,
+			  (TTRACE_ARG_TYPE)&original_permissions);
   if (errno || (tt_status < 0))
     {
       return 0;			/* What else can we do? */
@@ -2410,12 +2472,11 @@ write_protect_page (int pid, CORE_ADDR page_start)
   /* We'll also write-protect the page now, if that's allowed. */
   if (memory_page_dictionary.page_protections_allowed)
     {
-      new_permissions = original_permissions & ~PROT_WRITE;
-      tt_status = call_ttrace (TT_PROC_SET_MPROTECT,
-			       pid,
-			       (TTRACE_ARG_TYPE) page_start,
-			 (TTRACE_ARG_TYPE) memory_page_dictionary.page_size,
-			       (TTRACE_ARG_TYPE) new_permissions);
+      new_permissions = (original_permissions & ~PROT_WRITE);
+      tt_status = call_ttrace(TT_PROC_SET_MPROTECT, pid,
+			      (TTRACE_ARG_TYPE)page_start,
+			 (TTRACE_ARG_TYPE)memory_page_dictionary.page_size,
+			      (TTRACE_ARG_TYPE)new_permissions);
       if (errno || (tt_status < 0))
 	{
 	  return 0;		/* What else can we do? */
@@ -2430,15 +2491,14 @@ write_protect_page (int pid, CORE_ADDR page_start)
    (what we must assume are) its original permissions.
  */
 static void
-unwrite_protect_page (int pid, CORE_ADDR page_start, int original_permissions)
+unwrite_protect_page(int pid, CORE_ADDR page_start, int original_permissions)
 {
   int tt_status;
 
-  tt_status = call_ttrace (TT_PROC_SET_MPROTECT,
-			   pid,
-			   (TTRACE_ARG_TYPE) page_start,
-			 (TTRACE_ARG_TYPE) memory_page_dictionary.page_size,
-			   (TTRACE_ARG_TYPE) original_permissions);
+  tt_status = call_ttrace(TT_PROC_SET_MPROTECT, pid,
+			  (TTRACE_ARG_TYPE)page_start,
+			  (TTRACE_ARG_TYPE)memory_page_dictionary.page_size,
+			  (TTRACE_ARG_TYPE)original_permissions);
   if (errno || (tt_status < 0))
     {
       return;			/* What else can we do? */
@@ -2453,7 +2513,7 @@ unwrite_protect_page (int pid, CORE_ADDR page_start, int original_permissions)
    presently should be write-protected), write-protect it.
  */
 void
-hppa_enable_page_protection_events (int pid)
+hppa_enable_page_protection_events(int pid)
 {
   int bucket;
 
@@ -2466,7 +2526,8 @@ hppa_enable_page_protection_events (int pid)
       page = memory_page_dictionary.buckets[bucket].next;
       while (page != NULL)
 	{
-	  page->original_permissions = write_protect_page (pid, page->page_start);
+	  page->original_permissions =
+	    write_protect_page(pid, page->page_start);
 	  page = page->next;
 	}
     }
@@ -2480,7 +2541,7 @@ hppa_enable_page_protection_events (int pid)
    presently is or should be write-protected), un-write-protect it.
  */
 void
-hppa_disable_page_protection_events (int pid)
+hppa_disable_page_protection_events(int pid)
 {
   int bucket;
 
@@ -2491,7 +2552,8 @@ hppa_disable_page_protection_events (int pid)
       page = memory_page_dictionary.buckets[bucket].next;
       while (page != NULL)
 	{
-	  unwrite_protect_page (pid, page->page_start, page->original_permissions);
+	  unwrite_protect_page(pid, page->page_start,
+			       page->original_permissions);
 	  page = page->next;
 	}
     }
@@ -2504,10 +2566,10 @@ hppa_disable_page_protection_events (int pid)
  * as the one to be "reported" upwards to core gdb.
  * That thread is already marked as "handled".
  *
- * Note: we could just scan our own thread list.  FIXME!
+ * Note: we could just scan our own thread list.  FIXME: do that!
  */
 static int
-count_unhandled_events (int real_pid, lwpid_t real_tid)
+count_unhandled_events(int real_pid, lwpid_t real_tid)
 {
   ttstate_t tstate;
   lwpid_t ttid;
@@ -2516,22 +2578,22 @@ count_unhandled_events (int real_pid, lwpid_t real_tid)
   /* Ok, find out how many threads have real events to report.
    */
   events_left = 0;
-  ttid = get_process_first_stopped_thread_id (real_pid, &tstate);
+  ttid = get_process_first_stopped_thread_id(real_pid, &tstate);
 
 #ifdef THREAD_DEBUG
   if (debug_on)
     {
       if (ttid == 0)
-	printf ("Process %d has no threads\n", real_pid);
+	printf(_("Process %d has no threads\n"), real_pid);
       else
-	printf ("Process %d has these threads:\n", real_pid);
+	printf(_("Process %d has these threads:\n"), real_pid);
     }
-#endif
+#endif /* THREAD_DEBUG */
 
   while (ttid > 0)
     {
-      if (tstate.tts_event != TTEVT_NONE
-	  && !was_handled (ttid))
+      if ((tstate.tts_event != TTEVT_NONE)
+	  && !was_handled(ttid))
 	{
 	  /* TTEVT_NONE implies we just stopped it ourselves
 	   * because we're the stop-the-world guys, so it's
@@ -2547,55 +2609,61 @@ count_unhandled_events (int real_pid, lwpid_t real_tid)
 	  events_left++;
 	}
 
-#if defined( THREAD_DEBUG ) || defined( WAIT_BUFFER_DEBUG )
+#if defined(THREAD_DEBUG) || defined(WAIT_BUFFER_DEBUG)
       if (debug_on)
 	{
 	  if (ttid == real_tid)
-	    printf ("*");	/* Thread we're reporting */
+	    printf("*");	/* Thread we're reporting */
 	  else
-	    printf (" ");
+	    printf(" ");
 
 	  if (tstate.tts_event != TTEVT_NONE)
-	    printf ("+");	/* Thread with a real event */
+	    printf("+");	/* Thread with a real event */
 	  else
-	    printf (" ");
+	    printf(" ");
 
 	  if (was_handled (ttid))
-	    printf ("h");	/* Thread has been handled */
+	    printf("h");	/* Thread has been handled */
 	  else
-	    printf (" ");
+	    printf(" ");
 
-	  printf (" %d, with event %s", ttid,
-		  get_printable_name_of_ttrace_event (tstate.tts_event));
+	  printf(_(" %d, with event %s"), ttid,
+		 get_printable_name_of_ttrace_event(tstate.tts_event));
 
 	  if (tstate.tts_event == TTEVT_SIGNAL
 	      && 5 == tstate.tts_u.tts_signal.tts_signo)
 	    {
 	      CORE_ADDR pc_val;
 
-	      pc_val = get_raw_pc (ttid);
+	      pc_val = get_raw_pc(ttid);
 
 	      if (pc_val > 0)
-		printf (" breakpoint at 0x%x\n", pc_val);
+		printf(_(" breakpoint at 0x%x\n"), pc_val);
 	      else
-		printf (" bpt, can't fetch pc.\n");
+		printf(_(" bpt, cannot fetch pc.\n"));
 	    }
 	  else
-	    printf ("\n");
+	    printf("\n");
 	}
-#endif
+#endif /* defined(THREAD_DEBUG) || defined(WAIT_BUFFER_DEBUG) */
 
-      ttid = get_process_next_stopped_thread_id (real_pid, &tstate);
+      ttid = get_process_next_stopped_thread_id(real_pid, &tstate);
     }
 
-#if defined( THREAD_DEBUG ) || defined( WAIT_BUFFER_DEBUG )
+#if defined(THREAD_DEBUG) || defined(WAIT_BUFFER_DEBUG)
   if (debug_on)
     if (events_left > 0)
-      printf ("There are thus %d pending events\n", events_left);
+      printf(_("There are thus %d pending events\n"), events_left);
 #endif
 
   return events_left;
 }
+
+#ifndef _SIGTRAP
+# ifdef SIGTRAP
+#  define _SIGTRAP SIGTRAP
+# endif /* SIGTRAP */
+#endif /* !_SIGTRAP */
 
 /* This function is provided as a sop to clients that are calling
  * ptrace_wait to wait for a process to stop.  (see the
@@ -2605,12 +2673,14 @@ count_unhandled_events (int real_pid, lwpid_t real_tid)
  * Note: used by core gdb and so uses the pseudo-pid (really tid).
  */
 int
-ptrace_wait (ptid_t ptid, int *status)
+ptrace_wait(ptid_t ptid, int *status)
 {
   ttstate_t tsp;
   int ttwait_return;
   int real_pid;
+#ifdef ALLOW_UNUSED_VARIABLES
   ttstate_t state;
+#endif /* ALLOW_UNUSED_VARIABLES */
   lwpid_t real_tid;
   int return_pid;
 
@@ -2618,10 +2688,10 @@ ptrace_wait (ptid_t ptid, int *status)
    */
   *status = 0;
 
-  ttwait_return = call_ttrace_wait (0, TTRACE_WAITOK, &tsp, sizeof (tsp));
+  ttwait_return = call_ttrace_wait(0, TTRACE_WAITOK, &tsp, sizeof(tsp));
   if (ttwait_return < 0)
     {
-      /* ??rehrauer: It appears that if our inferior exits and we
+      /* ???: rehrauer: It appears that if our inferior exits and we
          haven't asked for exit events, that we're not getting any
          indication save a negative return from ttrace_wait and an
          errno set to ESRCH?
@@ -2629,13 +2699,12 @@ ptrace_wait (ptid_t ptid, int *status)
       if (errno == ESRCH)
 	{
 	  *status = 0;		/* WIFEXITED */
-	  return PIDGET (inferior_ptid);
+	  return PIDGET(inferior_ptid);
 	}
 
-      warning ("Call of ttrace_wait returned with errno %d.",
-	       errno);
+      warning(_("Call of ttrace_wait returned with errno %d."), errno);
       *status = ttwait_return;
-      return PIDGET (inferior_ptid);
+      return PIDGET(inferior_ptid);
     }
 
   real_pid = tsp.tts_pid;
@@ -2648,7 +2717,6 @@ ptrace_wait (ptid_t ptid, int *status)
    */
   if (tsp.tts_event & TTEVT_LWP_CREATE)
     {
-
       /* Unlike what you might expect, this event is reported in
        * the _creating_ thread, and the _created_ thread (whose tid
        * we have) is still running.  So we have to stop it.  This
@@ -2664,10 +2732,9 @@ ptrace_wait (ptid_t ptid, int *status)
 
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("New thread: pid %d, tid %d, creator tid %d\n",
-		real_pid, tsp.tts_u.tts_thread.tts_target_lwpid,
-		real_tid);
-#endif
+	printf(_("New thread: pid %d, tid %d, creator tid %d\n"),
+	       real_pid, tsp.tts_u.tts_thread.tts_target_lwpid, real_tid);
+#endif /* THREAD_DEBUG */
 
       /* Now we have to return the tid of the created thread, not
        * the creating thread, or "wait_for_inferior" won't know we
@@ -2676,48 +2743,42 @@ ptrace_wait (ptid_t ptid, int *status)
        */
       real_tid = tsp.tts_u.tts_thread.tts_target_lwpid;
 
-      add_tthread (real_pid, real_tid);
+      add_tthread(real_pid, real_tid);
     }
-
   else if ((tsp.tts_event & TTEVT_LWP_TERMINATE)
 	   || (tsp.tts_event & TTEVT_LWP_EXIT))
     {
-
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("Thread dies: %d\n", real_tid);
+	printf(_("Thread dies: %d\n"), real_tid);
 #endif
 
       del_tthread (real_tid);
     }
-
   else if (tsp.tts_event & TTEVT_EXEC)
     {
-
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("Pid %d has zero'th thread %d; inferior pid is %d\n",
-		real_pid, real_tid, PIDGET (inferior_ptid));
+	printf(_("Pid %d has zero'th thread %d; inferior pid is %d\n"),
+	       real_pid, real_tid, PIDGET(inferior_ptid));
 #endif
 
       add_tthread (real_pid, real_tid);
     }
-
 #ifdef THREAD_DEBUG
   else if (debug_on)
     {
-      printf ("Process-level event %s, using tid %d\n",
-	      get_printable_name_of_ttrace_event (tsp.tts_event),
-	      real_tid);
+      printf(_("Process-level event %s, using tid %d\n"),
+	     get_printable_name_of_ttrace_event(tsp.tts_event), real_tid);
 
       /* OK to do this, as "add_tthread" won't add
        * duplicate entries.  Also OK not to do it,
        * as this event isn't one which can change the
        * thread state.
        */
-      add_tthread (real_pid, real_tid);
+      add_tthread(real_pid, real_tid);
     }
-#endif
+#endif /* THREAD_DEBUG */
 
 
   /* How many events are left to report later?
@@ -2727,14 +2788,13 @@ ptrace_wait (ptid_t ptid, int *status)
    * which is what count_unhandled_events does.  (If unsafe, we're left with
    * no other resort than to assume that no more events remain...)
    */
-  if (can_touch_threads_of_process (real_pid, tsp.tts_event))
-    more_events_left = count_unhandled_events (real_pid, real_tid);
-
+  if (can_touch_threads_of_process(real_pid, tsp.tts_event))
+    more_events_left = count_unhandled_events(real_pid, real_tid);
   else
     {
       if (more_events_left > 0)
-	warning ("Vfork or fork causing loss of %d buffered events.",
-		 more_events_left);
+	warning(_("Vfork or fork causing loss of %d buffered events."),
+		more_events_left);
 
       more_events_left = 0;
     }
@@ -2742,7 +2802,7 @@ ptrace_wait (ptid_t ptid, int *status)
   /* Attempt to translate the ttrace_wait-returned status into the
      ptrace equivalent.
 
-     ??rehrauer: This is somewhat fragile.  We really ought to rewrite
+     ???: rehrauer: This is somewhat fragile.  We really ought to rewrite
      clients that expect to pick apart a ptrace wait status, to use
      something a little more abstract.
    */
@@ -2759,7 +2819,7 @@ ptrace_wait (ptid_t ptid, int *status)
 
 #ifdef WAIT_BUFFER_DEBUG
 	  if (debug_on)
-	    printf ("Process set to FORKING\n");
+	    printf(_("Process set to FORKING\n"));
 #endif
 	}
       else if (tsp.tts_event & TTEVT_VFORK)
@@ -2768,7 +2828,7 @@ ptrace_wait (ptid_t ptid, int *status)
 
 #ifdef WAIT_BUFFER_DEBUG
 	  if (debug_on)
-	    printf ("Process set to VFORKING\n");
+	    printf(_("Process set to VFORKING\n"));
 #endif
 	}
 
@@ -2780,14 +2840,13 @@ ptrace_wait (ptid_t ptid, int *status)
 
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("..a process 'event'\n");
+	printf(_("...a process 'event'\n"));
 #endif
 
       /* Also make fork and exec events look like bpts, so they can be caught.
        */
-      *status = 0177 | (_SIGTRAP << 8);
+      *status = (0177 | (_SIGTRAP << 8));
     }
-
   /* Special-cases: We ask for syscall entry and exit events to implement
      "fast" (aka "hardware") watchpoints.
 
@@ -2804,7 +2863,7 @@ ptrace_wait (ptid_t ptid, int *status)
      get for a single-step completion.  This should cause wait_for_inferior
      to evaluate whether any watchpoint triggered.
 
-     Or rather, that's what we'd LIKE to do for syscall exit; we can't,
+     Or rather, that's what we would LIKE to do for syscall exit; we cannot,
      due to some HP-UX "features".  Some syscalls have problems with
      write-protections on some pages, and some syscalls seem to have
      pending writes to those pages at the time we're getting the return
@@ -2823,14 +2882,13 @@ ptrace_wait (ptid_t ptid, int *status)
        */
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("..a syscall 'event'\n");
+	printf(_("...a syscall 'event'\n"));
 #endif
 
       /* Also make syscall events look like bpts, so they can be caught.
        */
-      *status = 0177 | (_SIGTRAP << 8);
+      *status = (0177 | (_SIGTRAP << 8));
     }
-
   else if ((tsp.tts_event & TTEVT_LWP_CREATE)
 	   || (tsp.tts_event & TTEVT_LWP_TERMINATE)
 	   || (tsp.tts_event & TTEVT_LWP_EXIT))
@@ -2840,68 +2898,62 @@ ptrace_wait (ptid_t ptid, int *status)
        */
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("..a thread 'event'\n");
+	printf(_("...a thread 'event'\n"));
 #endif
 
       /* Also make thread events look like bpts, so they can be caught.
        */
-      *status = 0177 | (_SIGTRAP << 8);
+      *status = (0177 | (_SIGTRAP << 8));
     }
-
   else if ((tsp.tts_event & TTEVT_EXIT))
     {				/* WIFEXITED */
-
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("..an exit\n");
+	printf(_("...an exit\n"));
 #endif
 
       /* Prevent rest of gdb from thinking this is
        * a new thread if for some reason it's never
        * seen the main thread before.
        */
-      inferior_ptid = pid_to_ptid (map_to_gdb_tid (real_tid));	/* HACK, FIX */
+      inferior_ptid = pid_to_ptid(map_to_gdb_tid(real_tid)); /* HACK, FIXME! */
 
-      *status = 0 | (tsp.tts_u.tts_exit.tts_exitcode);
+      *status = (0 | (tsp.tts_u.tts_exit.tts_exitcode));
     }
-
   else if (tsp.tts_event & TTEVT_SIGNAL)
     {				/* WIFSTOPPED */
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("..a signal, %d\n", tsp.tts_u.tts_signal.tts_signo);
+	printf(_("..a signal, %d\n"), tsp.tts_u.tts_signal.tts_signo);
 #endif
 
-      *status = 0177 | (tsp.tts_u.tts_signal.tts_signo << 8);
+      *status = (0177 | (tsp.tts_u.tts_signal.tts_signo << 8));
     }
-
   else
     {				/* !WIFSTOPPED */
-
-      /* This means the process or thread terminated.  But we should've
+      /* This means the process or thread terminated.  But we should have
          caught an explicit exit/termination above.  So warn (this is
          really an internal error) and claim the process or thread
          terminated with a SIGTRAP.
        */
 
-      warning ("process_wait: unknown process state");
+      warning(_("process_wait: unknown process state"));
 
 #ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("Process-level event %s, using tid %d\n",
-		get_printable_name_of_ttrace_event (tsp.tts_event),
-		real_tid);
-#endif
+	printf(_("Process-level event %s, using tid %d\n"),
+	       get_printable_name_of_ttrace_event(tsp.tts_event), real_tid);
+#endif /* THREAD_DEBUG */
 
       *status = _SIGTRAP;
     }
 
-  target_post_wait (pid_to_ptid (tsp.tts_pid), *status);
+  target_post_wait(pid_to_ptid(tsp.tts_pid), *status);
 
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Done waiting, pid is %d, tid %d\n", real_pid, real_tid);
+    printf(_("Done waiting, pid is %d, tid %d\n"), real_pid, real_tid);
 #endif
 
   /* All code external to this module uses the tid, but calls
@@ -2909,17 +2961,17 @@ ptrace_wait (ptid_t ptid, int *status)
    * the first thread as having the same number as the starting
    * pid.
    */
-  return_pid = map_to_gdb_tid (real_tid);
+  return_pid = map_to_gdb_tid(real_tid);
 
   /* Remember this for later use in "hppa_prepare_to_proceed".
    */
-  old_gdb_pid = PIDGET (inferior_ptid);
+  old_gdb_pid = PIDGET(inferior_ptid);
   reported_pid = return_pid;
   reported_bpt = ((tsp.tts_event & TTEVT_SIGNAL) && (5 == tsp.tts_u.tts_signal.tts_signo));
 
   if (real_tid == 0 || return_pid == 0)
     {
-      warning ("Internal error: process-wait failed.");
+      warning(_("Internal error: process-wait failed."));
     }
 
   return return_pid;
@@ -2947,7 +2999,7 @@ ptrace_wait (ptid_t ptid, int *status)
    child_acknowledge_created_inferior.)
  */
 int
-parent_attach_all (void)
+parent_attach_all(void)
 {
   int tt_status;
 
@@ -2959,35 +3011,28 @@ parent_attach_all (void)
   uint64_t tc_magic_child = TT_VERSION;
   uint64_t tc_magic_parent = 0;
 
-  tt_status = call_real_ttrace (
-				 TT_PROC_SETTRC,
-				 (int) TT_NIL,
-				 (lwpid_t) TT_NIL,
-				 TT_NIL,
-				 (TTRACE_ARG_TYPE) TT_VERSION,
-				 TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_SETTRC, (int)TT_NIL, (lwpid_t)TT_NIL,
+			       TT_NIL, (TTRACE_ARG_TYPE)TT_VERSION, TT_NIL);
 
   if (tt_status < 0)
     return tt_status;
 
   /* Notify the parent that we're potentially ready to exec(). */
-  write (startup_semaphore.child_channel[SEM_TALK],
-	 &tc_magic_child,
-	 sizeof (tc_magic_child));
+  write(startup_semaphore.child_channel[SEM_TALK], &tc_magic_child,
+	sizeof(tc_magic_child));
 
   /* Wait for acknowledgement from the parent. */
-  read (startup_semaphore.parent_channel[SEM_LISTEN],
-	&tc_magic_parent,
-	sizeof (tc_magic_parent));
+  read(startup_semaphore.parent_channel[SEM_LISTEN], &tc_magic_parent,
+       sizeof(tc_magic_parent));
 
   if (tc_magic_child != tc_magic_parent)
-    warning ("mismatched semaphore magic");
+    warning(_("mismatched semaphore magic"));
 
   /* Discard our copy of the semaphore. */
-  (void) close (startup_semaphore.parent_channel[SEM_LISTEN]);
-  (void) close (startup_semaphore.parent_channel[SEM_TALK]);
-  (void) close (startup_semaphore.child_channel[SEM_LISTEN]);
-  (void) close (startup_semaphore.child_channel[SEM_TALK]);
+  (void)close(startup_semaphore.parent_channel[SEM_LISTEN]);
+  (void)close(startup_semaphore.parent_channel[SEM_TALK]);
+  (void)close(startup_semaphore.child_channel[SEM_LISTEN]);
+  (void)close(startup_semaphore.child_channel[SEM_TALK]);
 
   return tt_status;
 }
@@ -3006,17 +3051,19 @@ parent_attach_all (void)
  * have to be the common part of both.
  */
 static void
-require_notification_of_events (int real_pid)
+require_notification_of_events(int real_pid)
 {
   int tt_status;
   ttevent_t notifiable_events;
 
+#ifdef ALLOW_UNUSED_VARIABLES
   lwpid_t tid;
   ttstate_t thread_state;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Require notif, pid is %d\n", real_pid);
+    printf(_("Require notif, pid is %d\n"), real_pid);
 #endif
 
   /* Temporary HACK: tell inftarg.c/child_wait to not
@@ -3024,7 +3071,7 @@ require_notification_of_events (int real_pid)
    */
   not_same_real_pid = 0;
 
-  sigemptyset (&notifiable_events.tte_signals);
+  sigemptyset(&notifiable_events.tte_signals);
   notifiable_events.tte_opts = TTEO_NONE;
 
   /* This ensures that forked children inherit their parent's
@@ -3046,27 +3093,32 @@ require_notification_of_events (int real_pid)
   notifiable_events.tte_events |= TTEVT_LWP_EXIT;
   notifiable_events.tte_events |= TTEVT_LWP_TERMINATE;
 
-  tt_status = call_real_ttrace (
-				 TT_PROC_SET_EVENT_MASK,
-				 real_pid,
-				 (lwpid_t) TT_NIL,
-				 (TTRACE_ARG_TYPE) & notifiable_events,
-			       (TTRACE_ARG_TYPE) sizeof (notifiable_events),
-				 TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_SET_EVENT_MASK, real_pid,
+			       (lwpid_t)TT_NIL,
+			       (TTRACE_ARG_TYPE)&notifiable_events,
+			       (TTRACE_ARG_TYPE)sizeof(notifiable_events),
+			       TT_NIL);
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
+/* */
 static void
-require_notification_of_exec_events (int real_pid)
+require_notification_of_exec_events(int real_pid)
 {
   int tt_status;
   ttevent_t notifiable_events;
 
+#ifdef ALLOW_UNUSED_VARIABLES
   lwpid_t tid;
   ttstate_t thread_state;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Require notif, pid is %d\n", real_pid);
+    printf(_("Require notif, pid is %d\n"), real_pid);
 #endif
 
   /* Temporary HACK: tell inftarg.c/child_wait to not
@@ -3074,7 +3126,7 @@ require_notification_of_exec_events (int real_pid)
    */
   not_same_real_pid = 0;
 
-  sigemptyset (&notifiable_events.tte_signals);
+  sigemptyset(&notifiable_events.tte_signals);
   notifiable_events.tte_opts = TTEO_NOSTRCCHLD;
 
   /* This ensures that forked children don't inherit their parent's
@@ -3086,13 +3138,15 @@ require_notification_of_exec_events (int real_pid)
   notifiable_events.tte_events |= TTEVT_EXEC;
   notifiable_events.tte_events |= TTEVT_EXIT;
 
-  tt_status = call_real_ttrace (
-				 TT_PROC_SET_EVENT_MASK,
-				 real_pid,
-				 (lwpid_t) TT_NIL,
-				 (TTRACE_ARG_TYPE) & notifiable_events,
-			       (TTRACE_ARG_TYPE) sizeof (notifiable_events),
-				 TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_SET_EVENT_MASK, real_pid,
+			       (lwpid_t)TT_NIL,
+			       (TTRACE_ARG_TYPE)&notifiable_events,
+			       (TTRACE_ARG_TYPE)sizeof(notifiable_events),
+			       TT_NIL);
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
 
@@ -3100,7 +3154,7 @@ require_notification_of_exec_events (int real_pid)
  * ID of the child process, after the debugger has forked.
  */
 void
-child_acknowledge_created_inferior (int pid)
+child_acknowledge_created_inferior(int pid)
 {
   /* We need a memory home for a constant, to pass it to ttrace.
      The value of the constant is arbitrary, so long as both
@@ -3111,14 +3165,13 @@ child_acknowledge_created_inferior (int pid)
   uint64_t tc_magic_child = 0;
 
   /* Wait for the child to tell us that it has forked. */
-  read (startup_semaphore.child_channel[SEM_LISTEN],
-	&tc_magic_child,
-	sizeof (tc_magic_child));
+  read(startup_semaphore.child_channel[SEM_LISTEN],
+      &tc_magic_child, sizeof(tc_magic_child));
 
-  /* Clear thread info now.  We'd like to do this in
+  /* Clear thread info now.  We would like to do this in
    * "require...", but that messes up attach.
    */
-  clear_thread_info ();
+  clear_thread_info();
 
   /* Tell the "rest of gdb" that the initial thread exists.
    * This isn't really a hack.  Other thread-based versions
@@ -3127,30 +3180,29 @@ child_acknowledge_created_inferior (int pid)
    * Q: Why don't we also add this thread to the local
    *    list via "add_tthread"?
    *
-   * A: Because we don't know the tid, and can't stop the
+   * A: Because we don't know the tid, and cannot stop the
    *    the process safely to ask what it is.  Anyway, we'll
    *    add it when it gets the EXEC event.
    */
-  add_thread (pid_to_ptid (pid));		/* in thread.c */
+  add_thread(pid_to_ptid(pid));		/* in thread.c */
 
   /* We can now set the child's ttrace event mask.
    */
-  require_notification_of_exec_events (pid);
+  require_notification_of_exec_events(pid);
 
   /* Tell ourselves that the process is running.
    */
   process_state = RUNNING;
 
   /* Notify the child that it can exec. */
-  write (startup_semaphore.parent_channel[SEM_TALK],
-	 &tc_magic_parent,
-	 sizeof (tc_magic_parent));
+  write(startup_semaphore.parent_channel[SEM_TALK],
+	&tc_magic_parent, sizeof(tc_magic_parent));
 
   /* Discard our copy of the semaphore. */
-  (void) close (startup_semaphore.parent_channel[SEM_LISTEN]);
-  (void) close (startup_semaphore.parent_channel[SEM_TALK]);
-  (void) close (startup_semaphore.child_channel[SEM_LISTEN]);
-  (void) close (startup_semaphore.child_channel[SEM_TALK]);
+  (void)close(startup_semaphore.parent_channel[SEM_LISTEN]);
+  (void)close(startup_semaphore.parent_channel[SEM_TALK]);
+  (void)close(startup_semaphore.child_channel[SEM_LISTEN]);
+  (void)close(startup_semaphore.child_channel[SEM_TALK]);
 }
 
 
@@ -3159,206 +3211,205 @@ child_acknowledge_created_inferior (int pid)
  * calling require_notification_of_events.
  */
 void
-child_post_startup_inferior (ptid_t ptid)
+child_post_startup_inferior(ptid_t ptid)
 {
-  require_notification_of_events (PIDGET (ptid));
+  require_notification_of_events(PIDGET(ptid));
 }
 
 /* From here on, we should expect tids rather than pids.
  */
 static void
-hppa_enable_catch_fork (int tid)
+hppa_enable_catch_fork(int tid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled.
    */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Add forks to that set. */
   ttrace_events.tte_events |= TTEVT_FORK;
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("enable fork, tid is %d\n", tid);
+    printf(_("enable fork, tid is %d\n"), tid);
 #endif
 
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
-
+/* */
 static void
-hppa_disable_catch_fork (int tid)
+hppa_disable_catch_fork(int tid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled.
    */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Remove forks from that set. */
   ttrace_events.tte_events &= ~TTEVT_FORK;
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("disable fork, tid is %d\n", tid);
+    printf(_("disable fork, tid is %d\n"), tid);
 #endif
 
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
 
 #if defined(CHILD_INSERT_FORK_CATCHPOINT)
 int
-child_insert_fork_catchpoint (int tid)
+child_insert_fork_catchpoint(int tid)
 {
   /* Enable reporting of fork events from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_INSERT_FORK_CATCHPOINT) */
 
 
 #if defined(CHILD_REMOVE_FORK_CATCHPOINT)
 int
-child_remove_fork_catchpoint (int tid)
+child_remove_fork_catchpoint(int tid)
 {
   /* Disable reporting of fork events from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_REMOVE_FORK_CATCHPOINT) */
 
-
+/* */
 static void
-hppa_enable_catch_vfork (int tid)
+hppa_enable_catch_vfork(int tid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled.
    */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Add vforks to that set. */
   ttrace_events.tte_events |= TTEVT_VFORK;
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("enable vfork, tid is %d\n", tid);
+    printf(_("enable vfork, tid is %d\n"), tid);
 #endif
 
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
-
+/* */
 static void
-hppa_disable_catch_vfork (int tid)
+hppa_disable_catch_vfork(int tid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled. */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Remove vforks from that set. */
   ttrace_events.tte_events &= ~TTEVT_VFORK;
 
 #ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("disable vfork, tid is %d\n", tid);
+    printf(_("disable vfork, tid is %d\n"), tid);
 #endif
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   tid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, tid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events), TT_NIL);
 
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
 
 #if defined(CHILD_INSERT_VFORK_CATCHPOINT)
 int
-child_insert_vfork_catchpoint (int tid)
+child_insert_vfork_catchpoint(int tid)
 {
   /* Enable reporting of vfork events from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_INSERT_VFORK_CATCHPOINT) */
 
 
 #if defined(CHILD_REMOVE_VFORK_CATCHPOINT)
 int
-child_remove_vfork_catchpoint (int tid)
+child_remove_vfork_catchpoint(int tid)
 {
   /* Disable reporting of vfork events from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_REMOVE_VFORK_CATCHPOINT) */
 
 #if defined(CHILD_HAS_FORKED)
-
 /* Q: Do we need to map the returned process ID to a thread ID?
 
  * A: I don't think so--here we want a _real_ pid.  Any later
@@ -3366,30 +3417,28 @@ child_remove_vfork_catchpoint (int tid)
  *    start the mapping.
  */
 int
-child_has_forked (int tid, int *childpid)
+child_has_forked(int tid, int *childpid)
 {
   int tt_status;
   ttstate_t ttrace_state;
   thread_info *tinfo;
 
   /* Do we have cached thread state that we can consult?  If so, use it. */
-  tinfo = find_thread_info (map_from_gdb_tid (tid));
+  tinfo = find_thread_info(map_from_gdb_tid(tid));
   if (tinfo != NULL)
     {
-      copy_ttstate_t (&ttrace_state, &tinfo->last_stop_state);
+      copy_ttstate_t(&ttrace_state, &tinfo->last_stop_state);
     }
-
   /* Nope, must read the thread's current state */
   else
     {
-      tt_status = call_ttrace (TT_LWP_GET_STATE,
-			       tid,
-			       (TTRACE_ARG_TYPE) & ttrace_state,
-			       (TTRACE_ARG_TYPE) sizeof (ttrace_state),
-			       TT_NIL);
+      tt_status = call_ttrace(TT_LWP_GET_STATE, tid,
+			      (TTRACE_ARG_TYPE)&ttrace_state,
+			      (TTRACE_ARG_TYPE)sizeof(ttrace_state),
+			      TT_NIL);
 
       if (errno)
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
 
       if (tt_status < 0)
 	return 0;
@@ -3403,36 +3452,33 @@ child_has_forked (int tid, int *childpid)
 
   return 0;
 }
-#endif
+#endif /* defined(CHILD_HAS_FORKED) */
 
 
 #if defined(CHILD_HAS_VFORKED)
-
-/* See child_has_forked for pid discussion.
+/* See child_has_forked() for pid discussion.
  */
 int
-child_has_vforked (int tid, int *childpid)
+child_has_vforked(int tid, int *childpid)
 {
   int tt_status;
   ttstate_t ttrace_state;
   thread_info *tinfo;
 
   /* Do we have cached thread state that we can consult?  If so, use it. */
-  tinfo = find_thread_info (map_from_gdb_tid (tid));
+  tinfo = find_thread_info(map_from_gdb_tid(tid));
   if (tinfo != NULL)
-    copy_ttstate_t (&ttrace_state, &tinfo->last_stop_state);
-
+    copy_ttstate_t(&ttrace_state, &tinfo->last_stop_state);
   /* Nope, must read the thread's current state */
   else
     {
-      tt_status = call_ttrace (TT_LWP_GET_STATE,
-			       tid,
-			       (TTRACE_ARG_TYPE) & ttrace_state,
-			       (TTRACE_ARG_TYPE) sizeof (ttrace_state),
-			       TT_NIL);
+      tt_status = call_ttrace(TT_LWP_GET_STATE, tid,
+			      (TTRACE_ARG_TYPE)&ttrace_state,
+			      (TTRACE_ARG_TYPE)sizeof(ttrace_state),
+			      TT_NIL);
 
       if (errno)
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
 
       if (tt_status < 0)
 	return 0;
@@ -3446,74 +3492,72 @@ child_has_vforked (int tid, int *childpid)
 
   return 0;
 }
-#endif
+#endif /* defined(CHILD_HAS_VFORKED) */
 
 
 #if defined(CHILD_CAN_FOLLOW_VFORK_PRIOR_TO_EXEC)
 int
-child_can_follow_vfork_prior_to_exec (void)
+child_can_follow_vfork_prior_to_exec(void)
 {
   /* ttrace does allow this.
 
-     ??rehrauer: However, I had major-league problems trying to
+     ???: rehrauer: However, I had major-league problems trying to
      convince wait_for_inferior to handle that case.  Perhaps when
      it is rewritten to grok multiple processes in an explicit way...
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_CAN_FOLLOW_VFORK_PRIOR_TO_EXEC) */
 
 
 #if defined(CHILD_INSERT_EXEC_CATCHPOINT)
 int
-child_insert_exec_catchpoint (int tid)
+child_insert_exec_catchpoint(int tid)
 {
   /* Enable reporting of exec events from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_INSERT_EXEC_CATCHPOINT) */
 
 
 #if defined(CHILD_REMOVE_EXEC_CATCHPOINT)
 int
-child_remove_exec_catchpoint (int tid)
+child_remove_exec_catchpoint(int tid)
 {
   /* Disable reporting of execevents from the kernel. */
-  /* ??rehrauer: For the moment, we're always enabling these events,
+  /* ???: rehrauer: For the moment, we're always enabling these events,
      and just ignoring them if there's no catchpoint to catch them.
    */
   return 0;
 }
-#endif
+#endif /* defined(CHILD_REMOVE_EXEC_CATCHPOINT) */
 
 
 #if defined(CHILD_HAS_EXECD)
 int
-child_has_execd (int tid, char **execd_pathname)
+child_has_execd(int tid, char **execd_pathname)
 {
   int tt_status;
   ttstate_t ttrace_state;
   thread_info *tinfo;
 
   /* Do we have cached thread state that we can consult?  If so, use it. */
-  tinfo = find_thread_info (map_from_gdb_tid (tid));
+  tinfo = find_thread_info(map_from_gdb_tid(tid));
   if (tinfo != NULL)
-    copy_ttstate_t (&ttrace_state, &tinfo->last_stop_state);
-
+    copy_ttstate_t(&ttrace_state, &tinfo->last_stop_state);
   /* Nope, must read the thread's current state */
   else
     {
-      tt_status = call_ttrace (TT_LWP_GET_STATE,
-			       tid,
-			       (TTRACE_ARG_TYPE) & ttrace_state,
-			       (TTRACE_ARG_TYPE) sizeof (ttrace_state),
-			       TT_NIL);
+      tt_status = call_ttrace(TT_LWP_GET_STATE, tid,
+			      (TTRACE_ARG_TYPE)&ttrace_state,
+			      (TTRACE_ARG_TYPE)sizeof(ttrace_state),
+			      TT_NIL);
 
       if (errno)
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
 
       if (tt_status < 0)
 	return 0;
@@ -3523,41 +3567,39 @@ child_has_execd (int tid, char **execd_pathname)
     {
       /* See child_pid_to_exec_file in this file: this is a macro.
        */
-      char *exec_file = target_pid_to_exec_file (tid);
+      char *exec_file = target_pid_to_exec_file(tid);
 
-      *execd_pathname = savestring (exec_file, strlen (exec_file));
+      *execd_pathname = savestring(exec_file, strlen(exec_file));
       return 1;
     }
 
   return 0;
 }
-#endif
+#endif /* defined(CHILD_HAS_EXECD) */
 
 
 #if defined(CHILD_HAS_SYSCALL_EVENT)
 int
-child_has_syscall_event (int pid, enum target_waitkind *kind, int *syscall_id)
+child_has_syscall_event(int pid, enum target_waitkind *kind, int *syscall_id)
 {
   int tt_status;
   ttstate_t ttrace_state;
   thread_info *tinfo;
 
   /* Do we have cached thread state that we can consult?  If so, use it. */
-  tinfo = find_thread_info (map_from_gdb_tid (pid));
+  tinfo = find_thread_info(map_from_gdb_tid (pid));
   if (tinfo != NULL)
-    copy_ttstate_t (&ttrace_state, &tinfo->last_stop_state);
-
+    copy_ttstate_t(&ttrace_state, &tinfo->last_stop_state);
   /* Nope, must read the thread's current state */
   else
     {
-      tt_status = call_ttrace (TT_LWP_GET_STATE,
-			       pid,
-			       (TTRACE_ARG_TYPE) & ttrace_state,
-			       (TTRACE_ARG_TYPE) sizeof (ttrace_state),
-			       TT_NIL);
+      tt_status = call_ttrace(TT_LWP_GET_STATE, pid,
+			      (TTRACE_ARG_TYPE)&ttrace_state,
+			      (TTRACE_ARG_TYPE)sizeof(ttrace_state),
+			      TT_NIL);
 
       if (errno)
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
 
       if (tt_status < 0)
 	return 0;
@@ -3576,35 +3618,30 @@ child_has_syscall_event (int pid, enum target_waitkind *kind, int *syscall_id)
   *syscall_id = ttrace_state.tts_scno;
   return 1;
 }
-#endif
-
-
+#endif /* defined(CHILD_HAS_SYSCALL_EVENT) */
 
 #if defined(CHILD_THREAD_ALIVE)
-
 /* Check to see if the given thread is alive.
 
  * We'll trust the thread list, as the more correct
  * approach of stopping the process and spinning down
  * the OS's thread list is _very_ expensive.
  *
- * May need a FIXME for that reason.
+ * May need a "FIXME" note for that reason.
  */
 int
-child_thread_alive (ptid_t ptid)
+child_thread_alive(ptid_t ptid)
 {
-  lwpid_t gdb_tid = PIDGET (ptid);
+  lwpid_t gdb_tid = PIDGET(ptid);
   lwpid_t tid;
 
   /* This spins down the lists twice.
    * Possible peformance improvement here!
    */
-  tid = map_from_gdb_tid (gdb_tid);
-  return !is_terminated (tid);
+  tid = map_from_gdb_tid(gdb_tid);
+  return !is_terminated(tid);
 }
-
-#endif
-
+#endif /* defined(CHILD_THREAD_ALIVE) */
 
 
 /* This function attempts to read the specified number of bytes from the
@@ -3618,17 +3655,17 @@ child_thread_alive (ptid_t ptid)
    undefined it this function fails.
  */
 int
-read_from_register_save_state (int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
-			       int sizeof_buf)
+read_from_register_save_state(int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
+			      int sizeof_buf)
 {
   int tt_status;
+#ifdef ALLOW_UNUSED_VARIABLES
   register_value_t register_value = 0;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
-  tt_status = call_ttrace (TT_LWP_RUREGS,
-			   tid,
-			   ss_offset,
-			   (TTRACE_ARG_TYPE) sizeof_buf,
-			   (TTRACE_ARG_TYPE) buf);
+  tt_status = call_ttrace(TT_LWP_RUREGS, tid, ss_offset,
+			  (TTRACE_ARG_TYPE)sizeof_buf,
+			  (TTRACE_ARG_TYPE)buf);
 
   if (tt_status == 1)
     /* Map ttrace's version of success to our version.
@@ -3650,17 +3687,17 @@ read_from_register_save_state (int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
    are undefined it this function fails.
  */
 int
-write_to_register_save_state (int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
-			      int sizeof_buf)
+write_to_register_save_state(int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
+			     int sizeof_buf)
 {
   int tt_status;
+#ifdef ALLOW_UNUSED_VARIABLES
   register_value_t register_value = 0;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
-  tt_status = call_ttrace (TT_LWP_WUREGS,
-			   tid,
-			   ss_offset,
-			   (TTRACE_ARG_TYPE) sizeof_buf,
-			   (TTRACE_ARG_TYPE) buf);
+  tt_status = call_ttrace(TT_LWP_WUREGS, tid, ss_offset,
+			  (TTRACE_ARG_TYPE)sizeof_buf,
+			  (TTRACE_ARG_TYPE)buf);
   return tt_status;
 }
 
@@ -3676,11 +3713,11 @@ write_to_register_save_state (int tid, TTRACE_ARG_TYPE ss_offset, char *buf,
    process-specific, ttrace equivalents.
  */
 int
-call_ptrace (int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
+call_ptrace(int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
 {
   ttreq_t tt_request;
-  TTRACE_ARG_TYPE tt_addr = (TTRACE_ARG_TYPE) addr;
-  TTRACE_ARG_TYPE tt_data = (TTRACE_ARG_TYPE) data;
+  TTRACE_ARG_TYPE tt_addr = (TTRACE_ARG_TYPE)addr;
+  TTRACE_ARG_TYPE tt_data = (TTRACE_ARG_TYPE)data;
   TTRACE_ARG_TYPE tt_addr2 = TT_NIL;
   int tt_status;
   register_value_t register_value;
@@ -3700,42 +3737,38 @@ call_ptrace (int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
          there's no need for any "break" statements.
        */
     case PT_SETTRC:
-      return parent_attach_all ();
+      return parent_attach_all();
 
     case PT_RUREGS:
-      tt_status = read_from_register_save_state (gdb_tid,
-						 tt_addr,
-						 &register_value,
-						 sizeof (register_value));
+      tt_status = read_from_register_save_state(gdb_tid, tt_addr,
+						(char *)&register_value,
+						sizeof(register_value));
       if (tt_status < 0)
 	return tt_status;
       return register_value;
 
     case PT_WUREGS:
-      register_value = (int) tt_data;
-      tt_status = write_to_register_save_state (gdb_tid,
-						tt_addr,
-						&register_value,
-						sizeof (register_value));
+      register_value = (int)tt_data;
+      tt_status = write_to_register_save_state(gdb_tid, tt_addr,
+					       (char *)&register_value,
+					       sizeof(register_value));
       return tt_status;
       break;
 
     case PT_READ_I:
-      tt_status = call_ttrace (TT_PROC_RDTEXT,	/* Implicit 4-byte xfer becomes block-xfer. */
-			       gdb_tid,
-			       tt_addr,
-			       (TTRACE_ARG_TYPE) 4,
-			       (TTRACE_ARG_TYPE) & read_buf);
+      tt_status = call_ttrace(TT_PROC_RDTEXT, /* Implicit 4-byte xfer becomes block-xfer. */
+			      gdb_tid, tt_addr,
+			      (TTRACE_ARG_TYPE)4,
+			      (TTRACE_ARG_TYPE)&read_buf);
       if (tt_status < 0)
 	return tt_status;
       return read_buf;
 
     case PT_READ_D:
-      tt_status = call_ttrace (TT_PROC_RDDATA,	/* Implicit 4-byte xfer becomes block-xfer. */
-			       gdb_tid,
-			       tt_addr,
-			       (TTRACE_ARG_TYPE) 4,
-			       (TTRACE_ARG_TYPE) & read_buf);
+      tt_status = call_ttrace(TT_PROC_RDDATA, /* Implicit 4-byte xfer becomes block-xfer. */
+			      gdb_tid, tt_addr,
+			      (TTRACE_ARG_TYPE)4,
+			      (TTRACE_ARG_TYPE)&read_buf);
       if (tt_status < 0)
 	return tt_status;
       return read_buf;
@@ -3759,15 +3792,15 @@ call_ptrace (int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
       break;
 
     case PT_WRITE_I:
-      tt_request = TT_PROC_WRTEXT;	/* Translates 4-byte xfer to block-xfer. */
+      tt_request = TT_PROC_WRTEXT; /* Translates 4-byte xfer to block-xfer. */
       tt_data = 4;		/* This many bytes. */
-      tt_addr2 = (TTRACE_ARG_TYPE) & data;	/* Address of xfer source. */
+      tt_addr2 = (TTRACE_ARG_TYPE)&data;	/* Address of xfer source. */
       break;
 
     case PT_WRITE_D:
-      tt_request = TT_PROC_WRDATA;	/* Translates 4-byte xfer to block-xfer. */
+      tt_request = TT_PROC_WRDATA; /* Translates 4-byte xfer to block-xfer. */
       tt_data = 4;		/* This many bytes. */
-      tt_addr2 = (TTRACE_ARG_TYPE) & data;	/* Address of xfer source. */
+      tt_addr2 = (TTRACE_ARG_TYPE)&data;	/* Address of xfer source. */
       break;
 
     case PT_RDTEXT:
@@ -3791,7 +3824,7 @@ call_ptrace (int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
       break;
 
     case PT_STEP:
-      tt_request = TT_LWP_SINGLE;	/* Should not be making this request? */
+      tt_request = TT_LWP_SINGLE; /* Should not be making this request? */
       break;
 
     case PT_KILL:
@@ -3807,25 +3840,19 @@ call_ptrace (int pt_request, int gdb_tid, PTRACE_ARG3_TYPE addr, int data)
       break;
     }
 
-  return call_ttrace (tt_request,
-		      gdb_tid,
-		      tt_addr,
-		      tt_data,
-		      tt_addr2);
+  return call_ttrace(tt_request, gdb_tid, tt_addr, tt_data, tt_addr2);
 }
 
 /* Kill that pesky process!
  */
 void
-kill_inferior (void)
+kill_inferior(void)
 {
-  int tid;
-  int wait_status;
   thread_info *t;
   thread_info **paranoia;
   int para_count, i;
 
-  if (PIDGET (inferior_ptid) == 0)
+  if (PIDGET(inferior_ptid) == 0)
     return;
 
   /* Walk the list of "threads", some of which are "pseudo threads",
@@ -3834,60 +3861,49 @@ kill_inferior (void)
 
      You see, we may not have just a single process to kill.  If we're
      restarting or quitting or detaching just after the inferior has
-     forked, then we've actually two processes to clean up.
+     forked, then we have actually two processes to clean up.
 
-     But we can't just call target_mourn_inferior() for each, since that
+     But we cannot just call target_mourn_inferior() for each, since that
      zaps the target vector.
    */
 
-  paranoia = (thread_info **) xmalloc (thread_head.count *
-				       sizeof (thread_info *));
+  paranoia = (thread_info **)xmalloc(thread_head.count * sizeof(thread_info *));
   para_count = 0;
 
   t = thread_head.head;
   while (t)
     {
-
       paranoia[para_count] = t;
       for (i = 0; i < para_count; i++)
 	{
 	  if (t->next == paranoia[i])
 	    {
-	      warning ("Bad data in gdb's thread data; repairing.");
+	      warning(_("Bad data in gdb's thread data; repairing."));
 	      t->next = 0;
 	    }
 	}
       para_count++;
 
-      if (t->am_pseudo && (t->pid != PIDGET (inferior_ptid)))
+      if (t->am_pseudo && (t->pid != PIDGET(inferior_ptid)))
 	{
-	  call_ttrace (TT_PROC_EXIT,
-		       t->pid,
-		       TT_NIL,
-		       TT_NIL,
-		       TT_NIL);
+	  call_ttrace(TT_PROC_EXIT, t->pid, TT_NIL, TT_NIL, TT_NIL);
 	}
       t = t->next;
     }
 
-  xfree (paranoia);
+  xfree(paranoia);
 
-  call_ttrace (TT_PROC_EXIT,
-	       PIDGET (inferior_ptid),
-	       TT_NIL,
-	       TT_NIL,
-	       TT_NIL);
-  target_mourn_inferior ();
-  clear_thread_info ();
+  call_ttrace(TT_PROC_EXIT, PIDGET(inferior_ptid), TT_NIL, TT_NIL, TT_NIL);
+  target_mourn_inferior();
+  clear_thread_info();
 }
 
 
 #ifndef CHILD_RESUME
-
 /* Sanity check a thread about to be continued.
  */
 static void
-thread_dropping_event_check (thread_info *p)
+thread_dropping_event_check(thread_info *p)
 {
   if (!p->handled)
     {
@@ -3898,7 +3914,7 @@ thread_dropping_event_check (thread_info *p)
        * in the unfollowed child, that's ok to--but
        * how can we know that's what's going on?
        *
-       * FIXME!
+       * FIXME: figure it out!
        */
       if (p->have_state)
 	{
@@ -3915,30 +3931,29 @@ thread_dropping_event_check (thread_info *p)
 	    }
 	  else
 	    {
-	      /* This shouldn't happen--we're dropping a
+	      /* This should never happen--we're dropping a
 	       * real event.
 	       */
-	      warning ("About to continue process %d, thread %d with unhandled event %s.",
-		       p->pid, p->tid,
-		       get_printable_name_of_ttrace_event (
-					     p->last_stop_state.tts_event));
+	      warning(_("About to continue process %d, thread %d with unhandled event %s."),
+		      p->pid, p->tid,
+		      get_printable_name_of_ttrace_event(p->last_stop_state.tts_event));
 
-#ifdef PARANOIA
+# ifdef PARANOIA
 	      if (debug_on)
-		print_tthread (p);
-#endif
+		print_tthread(p);
+# endif
 	    }
 	}
       else
 	{
 	  /* No saved state, have to assume it failed.
 	   */
-	  warning ("About to continue process %d, thread %d with unhandled event.",
-		   p->pid, p->tid);
-#ifdef PARANOIA
+	  warning(_("About to continue process %d, thread %d with unhandled event."),
+		  p->pid, p->tid);
+# ifdef PARANOIA
 	  if (debug_on)
-	    print_tthread (p);
-#endif
+	    print_tthread(p);
+# endif
 	}
     }
 
@@ -3948,7 +3963,7 @@ thread_dropping_event_check (thread_info *p)
  * the one specified, which is to be stepped.
  */
 static void
-threads_continue_all_but_one (lwpid_t gdb_tid, int signal)
+threads_continue_all_but_one(lwpid_t gdb_tid, int signal)
 {
   thread_info *p;
   int thread_signal;
@@ -3957,29 +3972,28 @@ threads_continue_all_but_one (lwpid_t gdb_tid, int signal)
   ttstate_t state;
   int real_pid;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Using loop over threads to step/resume with signals\n");
-#endif
+    printf(_("Using loop over threads to step/resume with signals\n"));
+# endif
 
   /* First update the thread list.
    */
-  set_all_unseen ();
-  real_tid = map_from_gdb_tid (gdb_tid);
-  real_pid = get_pid_for (real_tid);
+  set_all_unseen();
+  real_tid = map_from_gdb_tid(gdb_tid);
+  real_pid = get_pid_for(real_tid);
 
-  scan_tid = get_process_first_stopped_thread_id (real_pid, &state);
+  scan_tid = get_process_first_stopped_thread_id(real_pid, &state);
   while (0 != scan_tid)
     {
-
-#ifdef THREAD_DEBUG
-      /* FIX: later should check state is stopped;
+# ifdef THREAD_DEBUG
+      /* FIXME: later should check state is stopped;
        * state.tts_flags & TTS_STATEMASK == TTS_WASSUSPENDED
        */
       if (debug_on)
 	if (state.tts_flags & TTS_STATEMASK != TTS_WASSUSPENDED)
-	  printf ("About to continue non-stopped thread %d\n", scan_tid);
-#endif
+	  printf(_("About to continue non-stopped thread %d\n"), scan_tid);
+# endif /* THREAD_DEBUG */
 
       p = find_thread_info (scan_tid);
       if (NULL == p)
@@ -3997,36 +4011,35 @@ threads_continue_all_but_one (lwpid_t gdb_tid, int signal)
 	    {
 	      /* Oops, do need to worry!
 	       */
-	      warning ("Unexpected thread with \"%s\" event.",
-		       get_printable_name_of_ttrace_event (state.tts_event));
+	      warning(_("Unexpected thread with \"%s\" event."),
+		      get_printable_name_of_ttrace_event(state.tts_event));
 	    }
 	}
       else if (scan_tid != p->tid)
-	error ("Bad data in thread database.");
+	error(_("Bad data in thread database."));
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
       if (debug_on)
 	if (p->terminated)
-	  printf ("Why are we continuing a dead thread?\n");
-#endif
+	  printf(_("Why are we continuing a dead thread?\n"));
+# endif
 
       p->seen = 1;
 
-      scan_tid = get_process_next_stopped_thread_id (real_pid, &state);
+      scan_tid = get_process_next_stopped_thread_id(real_pid, &state);
     }
 
   /* Remove unseen threads.
    */
-  update_thread_list ();
+  update_thread_list();
 
   /* Now run down the thread list and continue or step.
    */
   for (p = thread_head.head; p; p = p->next)
     {
-
       /* Sanity check.
        */
-      thread_dropping_event_check (p);
+      thread_dropping_event_check(p);
 
       /* Pass the correct signals along.
        */
@@ -4048,35 +4061,26 @@ threads_continue_all_but_one (lwpid_t gdb_tid, int signal)
 	    {
 	      /* Just step this thread.
 	       */
-	      call_ttrace (
-			    TT_LWP_SINGLE,
-			    p->tid,
-			    TT_USE_CURRENT_PC,
-			    (TTRACE_ARG_TYPE) target_signal_to_host (signal),
-			    TT_NIL);
+	      call_ttrace(TT_LWP_SINGLE, p->tid, TT_USE_CURRENT_PC,
+			  (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)signal),
+			  TT_NIL);
 	    }
 	  else
 	    {
 	      /* Regular continue (default case).
 	       */
-	      call_ttrace (
-			    TT_LWP_CONTINUE,
-			    p->tid,
-			    TT_USE_CURRENT_PC,
-		    (TTRACE_ARG_TYPE) target_signal_to_host (thread_signal),
-			    TT_NIL);
+	      call_ttrace(TT_LWP_CONTINUE, p->tid, TT_USE_CURRENT_PC,
+		    (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)thread_signal),
+			  TT_NIL);
 	    }
 	}
       else
 	{
 	  /* Step the thread of interest.
 	   */
-	  call_ttrace (
-			TT_LWP_SINGLE,
-			real_tid,
-			TT_USE_CURRENT_PC,
-			(TTRACE_ARG_TYPE) target_signal_to_host (signal),
-			TT_NIL);
+	  call_ttrace(TT_LWP_SINGLE, real_tid, TT_USE_CURRENT_PC,
+		      (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)signal),
+		      TT_NIL);
 	}
     }				/* Loop over threads */
 }				/* End threads_continue_all_but_one */
@@ -4085,7 +4089,7 @@ threads_continue_all_but_one (lwpid_t gdb_tid, int signal)
  * This is done when a signal must be sent to any of the threads.
  */
 static void
-threads_continue_all_with_signals (lwpid_t gdb_tid, int signal)
+threads_continue_all_with_signals(lwpid_t gdb_tid, int signal)
 {
   thread_info *p;
   int thread_signal;
@@ -4094,32 +4098,31 @@ threads_continue_all_with_signals (lwpid_t gdb_tid, int signal)
   ttstate_t state;
   int real_pid;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Using loop over threads to resume with signals\n");
-#endif
+    printf(_("Using loop over threads to resume with signals\n"));
+# endif
 
   /* Scan and update thread list.
    */
-  set_all_unseen ();
-  real_tid = map_from_gdb_tid (gdb_tid);
-  real_pid = get_pid_for (real_tid);
+  set_all_unseen();
+  real_tid = map_from_gdb_tid(gdb_tid);
+  real_pid = get_pid_for(real_tid);
 
-  scan_tid = get_process_first_stopped_thread_id (real_pid, &state);
+  scan_tid = get_process_first_stopped_thread_id(real_pid, &state);
   while (0 != scan_tid)
     {
-
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
       if (debug_on)
 	if (state.tts_flags & TTS_STATEMASK != TTS_WASSUSPENDED)
-	  warning ("About to continue non-stopped thread %d\n", scan_tid);
-#endif
+	  warning(_("About to continue non-stopped thread %d\n"), scan_tid);
+# endif
 
-      p = find_thread_info (scan_tid);
+      p = find_thread_info(scan_tid);
       if (NULL == p)
 	{
-	  add_tthread (real_pid, scan_tid);
-	  p = find_thread_info (scan_tid);
+	  add_tthread(real_pid, scan_tid);
+	  p = find_thread_info(scan_tid);
 
 	  /* This is either a newly-created thread or the
 	   * result of a fork; in either case there's no
@@ -4131,34 +4134,33 @@ threads_continue_all_with_signals (lwpid_t gdb_tid, int signal)
 	    {
 	      /* Oops, do need to worry!
 	       */
-	      warning ("Unexpected thread with \"%s\" event.",
-		       get_printable_name_of_ttrace_event (state.tts_event));
+	      warning(_("Unexpected thread with \"%s\" event."),
+		      get_printable_name_of_ttrace_event(state.tts_event));
 	    }
 	}
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
       if (debug_on)
 	if (p->terminated)
-	  printf ("Why are we continuing a dead thread? (1)\n");
-#endif
+	  printf(_("Why are we continuing a dead thread? (1)\n"));
+# endif
 
       p->seen = 1;
 
-      scan_tid = get_process_next_stopped_thread_id (real_pid, &state);
+      scan_tid = get_process_next_stopped_thread_id(real_pid, &state);
     }
 
   /* Remove unseen threads from our list.
    */
-  update_thread_list ();
+  update_thread_list();
 
   /* Continue the threads.
    */
   for (p = thread_head.head; p; p = p->next)
     {
-
       /* Sanity check.
        */
-      thread_dropping_event_check (p);
+      thread_dropping_event_check(p);
 
       /* Pass the correct signals along.
        */
@@ -4177,23 +4179,17 @@ threads_continue_all_with_signals (lwpid_t gdb_tid, int signal)
 
       if (p->stepping_mode == DO_STEP)
 	{
-	  call_ttrace (
-			TT_LWP_SINGLE,
-			p->tid,
-			TT_USE_CURRENT_PC,
-			(TTRACE_ARG_TYPE) target_signal_to_host (signal),
-			TT_NIL);
+	  call_ttrace(TT_LWP_SINGLE, p->tid, TT_USE_CURRENT_PC,
+		      (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)signal),
+		      TT_NIL);
 	}
       else
 	{
 	  /* Continue this thread (default case).
 	   */
-	  call_ttrace (
-			TT_LWP_CONTINUE,
-			p->tid,
-			TT_USE_CURRENT_PC,
-		    (TTRACE_ARG_TYPE) target_signal_to_host (thread_signal),
-			TT_NIL);
+	  call_ttrace(TT_LWP_CONTINUE, p->tid, TT_USE_CURRENT_PC,
+		      (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)thread_signal),
+		      TT_NIL);
 	}
     }
 }				/* End threads_continue_all_with_signals */
@@ -4201,27 +4197,27 @@ threads_continue_all_with_signals (lwpid_t gdb_tid, int signal)
 /* Step one thread only.
  */
 static void
-thread_fake_step (lwpid_t tid, enum target_signal signal)
+thread_fake_step(lwpid_t tid, enum target_signal signal)
 {
   thread_info *p;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
     {
-      printf ("Doing a fake-step over a bpt, etc. for %d\n", tid);
+      printf(_("Doing a fake-step over a bpt, etc. for %d\n"), tid);
 
-      if (is_terminated (tid))
-	printf ("Why are we continuing a dead thread? (4)\n");
+      if (is_terminated(tid))
+	printf(_("Why are we continuing a dead thread? (4)\n"));
     }
-#endif
+# endif /* THREAD_DEBUG */
 
   if (doing_fake_step)
-    warning ("Step while step already in progress.");
+    warning(_("Step while step already in progress."));
 
   /* See if there's a saved signal value for this
    * thread to be passed on, but no current signal.
    */
-  p = find_thread_info (tid);
+  p = find_thread_info(tid);
   if (p != NULL)
     {
       if (p->have_signal && signal == TARGET_SIGNAL_0)
@@ -4235,66 +4231,59 @@ thread_fake_step (lwpid_t tid, enum target_signal signal)
     }
 
   if (!p->handled)
-    warning ("Internal error: continuing unhandled thread.");
+    warning(_("Internal error: continuing unhandled thread."));
 
-  call_ttrace (TT_LWP_SINGLE,
-	       tid,
-	       TT_USE_CURRENT_PC,
-	       (TTRACE_ARG_TYPE) target_signal_to_host (signal),
-	       TT_NIL);
+  call_ttrace(TT_LWP_SINGLE, tid, TT_USE_CURRENT_PC,
+	      (TTRACE_ARG_TYPE)target_signal_to_host(signal), TT_NIL);
 
   /* Do bookkeeping so "call_ttrace_wait" knows it has to wait
    * for this thread only, and clear any saved signal info.
    */
   doing_fake_step = 1;
   fake_step_tid = tid;
-
 }				/* End thread_fake_step */
 
 /* Continue one thread when a signal must be sent to it.
  */
 static void
-threads_continue_one_with_signal (lwpid_t gdb_tid, int signal)
+threads_continue_one_with_signal(lwpid_t gdb_tid, int signal)
 {
   thread_info *p;
   lwpid_t real_tid;
   int real_pid;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("Continuing one thread with a signal\n");
-#endif
+    printf(_("Continuing one thread with a signal\n"));
+# endif
 
-  real_tid = map_from_gdb_tid (gdb_tid);
-  real_pid = get_pid_for (real_tid);
+  real_tid = map_from_gdb_tid(gdb_tid);
+  real_pid = get_pid_for(real_tid);
 
-  p = find_thread_info (real_tid);
+  p = find_thread_info(real_tid);
   if (NULL == p)
     {
-      add_tthread (real_pid, real_tid);
+      add_tthread(real_pid, real_tid);
     }
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
     if (p->terminated)
-      printf ("Why are we continuing a dead thread? (2)\n");
-#endif
+      printf(_("Why are we continuing a dead thread? (2)\n"));
+# endif
 
   if (!p->handled)
-    warning ("Internal error: continuing unhandled thread.");
+    warning(_("Internal error: continuing unhandled thread."));
 
   p->have_signal = 0;
 
-  call_ttrace (TT_LWP_CONTINUE,
-	       gdb_tid,
-	       TT_USE_CURRENT_PC,
-	       (TTRACE_ARG_TYPE) target_signal_to_host (signal),
-	       TT_NIL);
+  call_ttrace(TT_LWP_CONTINUE, gdb_tid, TT_USE_CURRENT_PC,
+	    (TTRACE_ARG_TYPE)target_signal_to_host((enum target_signal)signal),
+	      TT_NIL);
 }
-#endif
+#endif /* !CHILD_RESUME */
 
 #ifndef CHILD_RESUME
-
 /* Resume execution of the inferior process.
 
  * This routine is in charge of setting the "handled" bits.
@@ -4324,16 +4313,16 @@ threads_continue_one_with_signal (lwpid_t gdb_tid, int signal)
  *       |                           user command.
  */
 void
-child_resume (ptid_t ptid, int step, enum target_signal signal)
+child_resume(ptid_t ptid, int step, enum target_signal signal)
 {
   int resume_all_threads;
   lwpid_t tid;
   process_state_t new_process_state;
-  lwpid_t gdb_tid = PIDGET (ptid);
+  lwpid_t gdb_tid = PIDGET(ptid);
 
   resume_all_threads =
-    (gdb_tid == INFTTRACE_ALL_THREADS) ||
-    (vfork_in_flight);
+    ((gdb_tid == INFTTRACE_ALL_THREADS)
+     || (vfork_in_flight));
 
   if (resume_all_threads)
     {
@@ -4344,79 +4333,76 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
       if (vfork_in_flight)
 	tid = vforking_child_pid;
       else
-	tid = map_from_gdb_tid (PIDGET (inferior_ptid));
+	tid = map_from_gdb_tid(PIDGET(inferior_ptid));
     }
   else
-    tid = map_from_gdb_tid (gdb_tid);
+    tid = map_from_gdb_tid(gdb_tid);
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
   if (debug_on)
     {
       if (more_events_left)
-	printf ("More events; ");
+	printf(_("More events; "));
 
       if (signal != 0)
-	printf ("Sending signal %d; ", signal);
+	printf(_("Sending signal %d; "), signal);
 
       if (resume_all_threads)
 	{
 	  if (step == 0)
-	    printf ("Continue process %d\n", tid);
+	    printf(_("Continue process %d\n"), tid);
 	  else
-	    printf ("Step/continue thread %d\n", tid);
+	    printf(_("Step/continue thread %d\n"), tid);
 	}
       else
 	{
 	  if (step == 0)
-	    printf ("Continue thread %d\n", tid);
+	    printf(_("Continue thread %d\n"), tid);
 	  else
-	    printf ("Step just thread %d\n", tid);
+	    printf(_("Step just thread %d\n"), tid);
 	}
 
       if (vfork_in_flight)
-	printf ("Vfork in flight\n");
+	printf(_("Vfork in flight\n"));
     }
-#endif
+# endif /* THREAD_DEBUG */
 
   if (process_state == RUNNING)
-    warning ("Internal error in resume logic; doing resume or step anyway.");
+    warning(_("Internal error in resume logic; doing resume or step anyway."));
 
   if (!step			/* Asked to continue...       */
-      && resume_all_threads	/* whole process..            */
-      && signal != 0		/* with a signal...           */
-      && more_events_left > 0)
-    {				/* but we can't yet--save it! */
-
+      && resume_all_threads	/* whole process...           */
+      && (signal != 0)		/* with a signal...           */
+      && (more_events_left > 0))
+    {				/* but we cannot yet--save it! */
       /* Continue with signal means we have to set the pending
        * signal value for this thread.
        */
       thread_info *k;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
       if (debug_on)
-	printf ("Saving signal %d for thread %d\n", signal, tid);
-#endif
+	printf(_("Saving signal %d for thread %d\n"), signal, tid);
+# endif
 
-      k = find_thread_info (tid);
+      k = find_thread_info(tid);
       if (k != NULL)
 	{
 	  k->have_signal = 1;
 	  k->signal_value = signal;
 
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	  if (debug_on)
 	    if (k->terminated)
-	      printf ("Why are we continuing a dead thread? (3)\n");
-#endif
-
+	      printf(_("Why are we continuing a dead thread? (3)\n"));
+# endif
 	}
-
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
       else if (debug_on)
 	{
-	  printf ("No thread info for tid %d\n", tid);
+	  printf(_("No thread info for tid %d\n"), tid);
 	}
-#endif
+# endif /* THREAD_DEBUG */
     }
 
   /* Are we faking this "continue" or "step"?
@@ -4430,8 +4416,8 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
    * thread).
    */
   if (resume_all_threads	/* Whole process, therefore user command */
-      && more_events_left > 0)
-    {				/* But we can't do this yet--fake it! */
+      && (more_events_left > 0))
+    {				/* But we cannot do this yet--fake it! */
       thread_info *p;
 
       if (!step)
@@ -4439,41 +4425,41 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
 	  /* No need to do any notes on a per-thread
 	   * basis--we're done!
 	   */
-#ifdef WAIT_BUFFER_DEBUG
+# ifdef WAIT_BUFFER_DEBUG
 	  if (debug_on)
-	    printf ("Faking a process resume.\n");
-#endif
+	    printf(_("Faking a process resume.\n"));
+# endif
 
 	  return;
 	}
       else
 	{
-
-#ifdef WAIT_BUFFER_DEBUG
+# ifdef WAIT_BUFFER_DEBUG
 	  if (debug_on)
-	    printf ("Faking a process step.\n");
-#endif
-
+	    printf(_("Faking a process step.\n"));
+# endif
 	}
 
-      p = find_thread_info (tid);
+      p = find_thread_info(tid);
       if (p == NULL)
 	{
-	  warning ("No thread information for tid %d, 'next' command ignored.\n", tid);
+	  warning(_("No thread information for tid %d, 'next' command ignored.\n"),
+		  tid);
 	  return;
 	}
       else
 	{
-
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	  if (debug_on)
 	    if (p->terminated)
-	      printf ("Why are we continuing a dead thread? (3.5)\n");
-#endif
+	      printf(_("Why are we continuing a dead thread? (3.5)\n"));
+# endif
 
 	  if (p->stepping_mode != DO_DEFAULT)
 	    {
-	      warning ("Step or continue command applied to thread which is already stepping or continuing; command ignored.");
+	      warning(_("\
+Step or continue command applied to thread which is already stepping or continuing;\n\
+command ignored."));
 
 	      return;
 	    }
@@ -4509,11 +4495,10 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
 	  /*
 	   * Regular user step: other threads get a "continue".
 	   */
-	  threads_continue_all_but_one (tid, signal);
-	  clear_all_handled ();
-	  clear_all_stepping_mode ();
+	  threads_continue_all_but_one(tid, signal);
+	  clear_all_handled();
+	  clear_all_stepping_mode();
 	}
-
       else
 	{
 	  /* "Fake step": gdb is stepping one thread over a
@@ -4522,125 +4507,112 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
 	   *
 	   * Also used when there are pending events: we really
 	   * step the current thread, but leave the rest stopped.
-	   * Users can't request this, but "wait_for_inferior"
+	   * Users cannot request this, but "wait_for_inferior"
 	   * does--a lot!
 	   */
-	  thread_fake_step (tid, signal);
+	  thread_fake_step(tid, signal);
 
 	  /* Clear the "handled" state of this thread, because
 	   * we'll soon get a new event for it.  Other events
 	   * stay as they were.
 	   */
-	  clear_handled (tid);
-	  clear_stepping_mode (tid);
+	  clear_handled(tid);
+	  clear_stepping_mode(tid);
 	  new_process_state = FAKE_STEPPING;
 	}
     }
-
   else
     {
       /* TT_LWP_CONTINUE can pass signals to threads,
-       * TT_PROC_CONTINUE can't.  So if there are any
+       * TT_PROC_CONTINUE cannot.  So if there are any
        * signals to pass, we have to use the (slower)
        * loop over the stopped threads.
        *
        * Equally, if we have to not continue some threads,
        * due to saved events, we have to use the loop.
        */
-      if ((signal != 0) || saved_signals_exist ())
+      if ((signal != 0) || saved_signals_exist())
 	{
 	  if (resume_all_threads)
 	    {
-
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	      if (debug_on)
-		printf ("Doing a continue by loop of all threads\n");
-#endif
+		printf(_("Doing a continue by loop of all threads\n"));
+# endif
 
-	      threads_continue_all_with_signals (tid, signal);
+	      threads_continue_all_with_signals(tid, signal);
 
-	      clear_all_handled ();
-	      clear_all_stepping_mode ();
+	      clear_all_handled();
+	      clear_all_stepping_mode();
 	    }
-
 	  else
 	    {
-#ifdef THREAD_DEBUG
-	      printf ("Doing a continue w/signal of just thread %d\n", tid);
-#endif
+# ifdef THREAD_DEBUG
+	      printf(_("Doing a continue w/signal of just thread %d\n"), tid);
+# endif
 
-	      threads_continue_one_with_signal (tid, signal);
+	      threads_continue_one_with_signal(tid, signal);
 
 	      /* Clear the "handled" state of this thread, because
 	       * we'll soon get a new event for it.  Other events
 	       * can stay as they were.
 	       */
-	      clear_handled (tid);
-	      clear_stepping_mode (tid);
+	      clear_handled(tid);
+	      clear_stepping_mode(tid);
 	    }
 	}
-
       else
 	{
 	  /* No signals to send.
 	   */
 	  if (resume_all_threads)
 	    {
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	      if (debug_on)
-		printf ("Doing a continue by process of process %d\n", tid);
-#endif
+		printf(_("Doing a continue by process of process %d\n"), tid);
+# endif
 
 	      if (more_events_left > 0)
 		{
-		  warning ("Losing buffered events on continue.");
+		  warning(_("Losing buffered events on continue."));
 		  more_events_left = 0;
 		}
 
-	      call_ttrace (TT_PROC_CONTINUE,
-			   tid,
-			   TT_NIL,
-			   TT_NIL,
-			   TT_NIL);
+	      call_ttrace(TT_PROC_CONTINUE, tid, TT_NIL, TT_NIL, TT_NIL);
 
-	      clear_all_handled ();
-	      clear_all_stepping_mode ();
+	      clear_all_handled();
+	      clear_all_stepping_mode();
 	    }
-
 	  else
 	    {
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	      if (debug_on)
 		{
-		  printf ("Doing a continue of just thread %d\n", tid);
-		  if (is_terminated (tid))
-		    printf ("Why are we continuing a dead thread? (5)\n");
+		  printf(_("Doing a continue of just thread %d\n"), tid);
+		  if (is_terminated(tid))
+		    printf(_("Why are we continuing a dead thread? (5)\n"));
 		}
-#endif
+# endif /* THREAD_DEBUG */
 
-	      call_ttrace (TT_LWP_CONTINUE,
-			   tid,
-			   TT_NIL,
-			   TT_NIL,
-			   TT_NIL);
+	      call_ttrace(TT_LWP_CONTINUE, tid, TT_NIL, TT_NIL, TT_NIL);
 
 	      /* Clear the "handled" state of this thread, because
 	       * we'll soon get a new event for it.  Other events
 	       * can stay as they were.
 	       */
-	      clear_handled (tid);
-	      clear_stepping_mode (tid);
+	      clear_handled(tid);
+	      clear_stepping_mode(tid);
 	    }
 	}
     }
 
   process_state = new_process_state;
 
-#ifdef WAIT_BUFFER_DEBUG
+# ifdef WAIT_BUFFER_DEBUG
   if (debug_on)
-    printf ("Process set to %s\n",
-	    get_printable_name_of_process_state (process_state));
-#endif
+    printf(_("Process set to %s\n"),
+	   get_printable_name_of_process_state(process_state));
+# endif
 
 }
 #endif /* CHILD_RESUME */
@@ -4655,7 +4627,7 @@ child_resume (ptid_t ptid, int step, enum target_signal signal)
  *
  */
 static void
-update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
+update_thread_state_after_attach(int pid, attach_continue_t kind_of_go)
 {
   int tt_status;
   ttstate_t thread_state;
@@ -4664,9 +4636,8 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
 
   /* The process better be stopped.
    */
-  if (process_state != STOPPED
-      && process_state != VFORKING)
-    warning ("Internal error attaching.");
+  if ((process_state != STOPPED) && (process_state != VFORKING))
+    warning(_("Internal error attaching."));
 
   /* Clear out old tthread info and start over.  This has the
    * side effect of ensuring that the TRAP is reported as being
@@ -4677,23 +4648,22 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
    * "require_notification_of_events" doesn't clear the thread
    * info (it's called later than this routine).
    */
-  clear_thread_info ();
+  clear_thread_info();
   a_thread = 0;
 
-  for (tid = get_process_first_stopped_thread_id (pid, &thread_state);
-       tid != 0;
-       tid = get_process_next_stopped_thread_id (pid, &thread_state))
+  for (tid = get_process_first_stopped_thread_id(pid, &thread_state);
+       tid != 0; tid = get_process_next_stopped_thread_id(pid, &thread_state))
     {
       thread_info *p;
 
       if (a_thread == 0)
 	{
 	  a_thread = tid;
-#ifdef THREAD_DEBUG
+# ifdef THREAD_DEBUG
 	  if (debug_on)
-	    printf ("Attaching to process %d, thread %d\n",
-		    pid, a_thread);
-#endif
+	    printf(_("Attaching to process %d, thread %d\n"),
+		   pid, a_thread);
+# endif
 	}
 
       /* Tell ourselves and the "rest of gdb" that this thread
@@ -4709,10 +4679,10 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
        * NOTE: it probably isn't the originating thread,
        *       but that doesn't matter (we hope!).
        */
-      add_tthread (pid, tid);
-      p = find_thread_info (tid);
+      add_tthread(pid, tid);
+      p = find_thread_info(tid);
       if (NULL == p)		/* ?We just added it! */
-	error ("Internal error adding a thread on attach.");
+	error(_("Internal error adding a thread on attach."));
 
       copy_ttstate_t (&p->last_stop_state, &thread_state);
       p->have_state = 1;
@@ -4726,21 +4696,18 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
 	   */
 	  switch (p->last_stop_state.tts_event)
 	    {
-
 	    case TTEVT_NONE:
 	      /* Ok to set this handled.
 	       */
 	      break;
 
 	    default:
-	      warning ("Internal error; skipping event %s on process %d, thread %d.",
-		       get_printable_name_of_ttrace_event (
-					      p->last_stop_state.tts_event),
-		       p->pid, p->tid);
+	      warning(_("Internal error; skipping event %s on process %d, thread %d."),
+		      get_printable_name_of_ttrace_event(p->last_stop_state.tts_event),
+		      p->pid, p->tid);
 	    }
 
-	  set_handled (pid, tid);
-
+	  set_handled(pid, tid);
 	}
       else
 	{
@@ -4750,11 +4717,10 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
 	   */
 	  switch (p->last_stop_state.tts_event)
 	    {
-
 	    case TTEVT_NONE:
 	      /* Ok to ignore this.
 	       */
-	      set_handled (pid, tid);
+	      set_handled(pid, tid);
 	      break;
 
 	    case TTEVT_EXEC:
@@ -4765,23 +4731,22 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
 	      break;
 
 	    default:
-	      printf ("Internal error: failed to handle event %s on process %d, thread %d.",
-		      get_printable_name_of_ttrace_event (
-					      p->last_stop_state.tts_event),
-		      p->pid, p->tid);
+	      printf(_("Internal error: failed to handle event %s on process %d, thread %d."),
+		     get_printable_name_of_ttrace_event(p->last_stop_state.tts_event),
+		     p->pid, p->tid);
 	    }
 	}
 
-      add_thread (pid_to_ptid (pid));		/* in thread.c */
+      add_thread(pid_to_ptid(pid));		/* in thread.c */
     }
 
-#ifdef PARANOIA
+# ifdef PARANOIA
   if (debug_on)
-    print_tthreads ();
-#endif
+    print_tthreads();
+# endif /* PARANOIA */
 
   /* One mustn't call ttrace_wait() after attaching via ttrace,
-     'cause the process is stopped already.
+     because the process is stopped already.
 
      However, the upper layers of gdb's execution control will
      want to wait after attaching (but not after forks, in
@@ -4793,30 +4758,33 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
 
      Issue: this continues only one thread.  That could be
      dangerous if the thread is blocked--the process won't run
-     and no trap will be raised.  FIX! (check state.tts_flags?
-     need one that's either TTS_WASRUNNING--but we've stopped
+     and no trap will be raised.  FIXME! (check state.tts_flags?
+     need one that's either TTS_WASRUNNING--but we have stopped
      it and made it TTS_WASSUSPENDED.  Hum...FIXME!)
    */
   if (DO_ATTACH_CONTINUE == kind_of_go)
     {
-      tt_status = call_real_ttrace (
-				     TT_LWP_CONTINUE,
-				     pid,
-				     a_thread,
-				     TT_USE_CURRENT_PC,
-	       (TTRACE_ARG_TYPE) target_signal_to_host (TARGET_SIGNAL_TRAP),
-				     TT_NIL);
+      tt_status = call_real_ttrace(TT_LWP_CONTINUE, pid, a_thread,
+				   TT_USE_CURRENT_PC,
+	       (TTRACE_ARG_TYPE)target_signal_to_host(TARGET_SIGNAL_TRAP),
+				   TT_NIL);
       if (errno)
-	perror_with_name ("ttrace");
+	perror_with_name("ttrace");
 
-      clear_handled (a_thread);	/* So TRAP will be reported. */
+      clear_handled(a_thread);	/* So TRAP will be reported. */
 
       /* Now running.
        */
       process_state = RUNNING;
     }
+  else
+    tt_status = 0;
 
   attach_flag = 1;
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 #endif /* ATTACH_DETACH */
 
@@ -4826,19 +4794,18 @@ update_thread_state_after_attach (int pid, attach_continue_t kind_of_go)
  * (A _real_ pid).
  */
 int
-attach (int pid)
+attach(int pid)
 {
   int tt_status;
 
-  tt_status = call_real_ttrace (
-				 TT_PROC_ATTACH,
-				 pid,
-				 (lwpid_t) TT_NIL,
-				 TT_NIL,
-				 (TTRACE_ARG_TYPE) TT_VERSION,
-				 TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_ATTACH, pid, (lwpid_t)TT_NIL, TT_NIL,
+			       (TTRACE_ARG_TYPE)TT_VERSION, TT_NIL);
   if (errno)
-    perror_with_name ("ttrace attach");
+    perror_with_name("ttrace attach");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 
   /* If successful, the process is now stopped.
    */
@@ -4849,24 +4816,24 @@ attach (int pid)
    * the attach, so make sure the inferior is
    * running when we're done.
    */
-  update_thread_state_after_attach (pid, DO_ATTACH_CONTINUE);
+  update_thread_state_after_attach(pid, DO_ATTACH_CONTINUE);
 
   return pid;
 }
 
 
-#if defined(CHILD_POST_ATTACH)
+# if defined(CHILD_POST_ATTACH)
 void
-child_post_attach (int pid)
+child_post_attach(int pid)
 {
-#ifdef THREAD_DEBUG
+#  ifdef THREAD_DEBUG
   if (debug_on)
-    printf ("child-post-attach call\n");
-#endif
+    printf(_("child-post-attach call\n"));
+#  endif
 
-  require_notification_of_events (pid);
+  require_notification_of_events(pid);
 }
-#endif
+# endif /* defined(CHILD_POST_ATTACH) */
 
 
 /* Stop debugging the process whose number is PID
@@ -4874,17 +4841,14 @@ child_post_attach (int pid)
    SIGNAL = 0 means just continue it.
  */
 void
-detach (int signal)
+detach(int signal)
 {
   errno = 0;
-  call_ttrace (TT_PROC_DETACH,
-	       PIDGET (inferior_ptid),
-	       TT_NIL,
-	       (TTRACE_ARG_TYPE) signal,
-	       TT_NIL);
+  call_ttrace(TT_PROC_DETACH, PIDGET(inferior_ptid), TT_NIL,
+	      (TTRACE_ARG_TYPE)signal, TT_NIL);
   attach_flag = 0;
 
-  clear_thread_info ();
+  clear_thread_info();
 
   /* Process-state? */
 }
@@ -4893,15 +4857,17 @@ detach (int signal)
 
 /* Default the type of the ttrace transfer to int.  */
 #ifndef TTRACE_XFER_TYPE
-#define TTRACE_XFER_TYPE int
+# define TTRACE_XFER_TYPE int
 #endif
 
+extern void _initialize_kernel_u_addr(void); /* -Wmissing-prototypes */
 void
-_initialize_kernel_u_addr (void)
+_initialize_kernel_u_addr(void)
 {
+  return;
 }
 
-#if !defined (CHILD_XFER_MEMORY)
+#if !defined(CHILD_XFER_MEMORY)
 /* NOTE! I tried using TTRACE_READDATA, etc., to read and write memory
    in the NEW_SUN_TTRACE case.
    It ought to be straightforward.  But it appears that writing did
@@ -4916,76 +4882,65 @@ _initialize_kernel_u_addr (void)
    This xfer function does not do partial moves, since child_ops
    doesn't allow memory operations to cross below us in the target stack
    anyway.  */
-
 int
-child_xfer_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
-		   struct mem_attrib *attrib,
-		   struct target_ops *target)
+child_xfer_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
+		  struct mem_attrib *attrib,
+		  struct target_ops *target)
 {
   register int i;
   /* Round starting address down to longword boundary.  */
-  register CORE_ADDR addr = memaddr & -(CORE_ADDR) sizeof (TTRACE_XFER_TYPE);
+  register CORE_ADDR addr = (memaddr & -(CORE_ADDR)sizeof(TTRACE_XFER_TYPE));
   /* Round ending address up; get number of longwords that makes.  */
-  register int count
-  = (((memaddr + len) - addr) + sizeof (TTRACE_XFER_TYPE) - 1)
-  / sizeof (TTRACE_XFER_TYPE);
+  register int count =
+    ((((memaddr + len) - addr) + sizeof(TTRACE_XFER_TYPE) - 1)
+     / sizeof(TTRACE_XFER_TYPE));
   /* Allocate buffer of that many longwords.  */
-  /* FIXME (alloca): This code, cloned from infptrace.c, is unsafe
-     because it uses alloca to allocate a buffer of arbitrary size.
-     For very large xfers, this could crash GDB's stack.  */
-  register TTRACE_XFER_TYPE *buffer
-    = (TTRACE_XFER_TYPE *) alloca (count * sizeof (TTRACE_XFER_TYPE));
+  /* FIXME: (alloca): This code, cloned from infptrace.c, is unsafe because it
+   * uses alloca to allocate a buffer of arbitrary size.
+   * For very large xfers, this could crash GDB's stack.  */
+  register TTRACE_XFER_TYPE *buffer =
+    (TTRACE_XFER_TYPE *)alloca(count * sizeof(TTRACE_XFER_TYPE));
 
   if (write)
     {
-      /* Fill start and end extra bytes of buffer with existing memory data.  */
-
-      if (addr != memaddr || len < (int) sizeof (TTRACE_XFER_TYPE))
+      /* Fill start and end extra bytes of buffer with existing memory data: */
+      if ((addr != memaddr) || (len < (int)sizeof(TTRACE_XFER_TYPE)))
 	{
 	  /* Need part of initial word -- fetch it.  */
-	  buffer[0] = call_ttrace (TT_LWP_RDTEXT,
-				   PIDGET (inferior_ptid),
-				   (TTRACE_ARG_TYPE) addr,
-				   TT_NIL,
-				   TT_NIL);
+	  buffer[0] = call_ttrace(TT_LWP_RDTEXT, PIDGET(inferior_ptid),
+				  (TTRACE_ARG_TYPE)addr, TT_NIL, TT_NIL);
 	}
 
-      if (count > 1)		/* FIXME, avoid if even boundary */
+      if (count > 1)		/* FIXME: avoid if even boundary */
 	{
-	  buffer[count - 1] = call_ttrace (TT_LWP_RDTEXT,
-					   PIDGET (inferior_ptid),
-					   ((TTRACE_ARG_TYPE)
-			  (addr + (count - 1) * sizeof (TTRACE_XFER_TYPE))),
-					   TT_NIL,
-					   TT_NIL);
+	  buffer[count - 1] = call_ttrace(TT_LWP_RDTEXT,
+					  PIDGET(inferior_ptid),
+					  ((TTRACE_ARG_TYPE)
+			  (addr + (count - 1) * sizeof(TTRACE_XFER_TYPE))),
+					  TT_NIL, TT_NIL);
 	}
 
       /* Copy data to be written over corresponding part of buffer */
 
-      memcpy ((char *) buffer + (memaddr & (sizeof (TTRACE_XFER_TYPE) - 1)),
-	      myaddr,
-	      len);
+      memcpy((char *)buffer + (memaddr & (sizeof(TTRACE_XFER_TYPE) - 1)),
+	     myaddr, len);
 
       /* Write the entire buffer.  */
 
-      for (i = 0; i < count; i++, addr += sizeof (TTRACE_XFER_TYPE))
+      for (i = 0; i < count; i++, addr += sizeof(TTRACE_XFER_TYPE))
 	{
 	  errno = 0;
-	  call_ttrace (TT_LWP_WRDATA,
-		       PIDGET (inferior_ptid),
-		       (TTRACE_ARG_TYPE) addr,
-		       (TTRACE_ARG_TYPE) buffer[i],
-		       TT_NIL);
+	  call_ttrace(TT_LWP_WRDATA, PIDGET(inferior_ptid),
+		      (TTRACE_ARG_TYPE)addr,
+		      (TTRACE_ARG_TYPE)buffer[i], TT_NIL);
 	  if (errno)
 	    {
 	      /* Using the appropriate one (I or D) is necessary for
 	         Gould NP1, at least.  */
 	      errno = 0;
-	      call_ttrace (TT_LWP_WRTEXT,
-			   PIDGET (inferior_ptid),
-			   (TTRACE_ARG_TYPE) addr,
-			   (TTRACE_ARG_TYPE) buffer[i],
-			   TT_NIL);
+	      call_ttrace(TT_LWP_WRTEXT, PIDGET(inferior_ptid),
+			  (TTRACE_ARG_TYPE)addr,
+			  (TTRACE_ARG_TYPE)buffer[i], TT_NIL);
 	    }
 	  if (errno)
 	    return 0;
@@ -4994,30 +4949,27 @@ child_xfer_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
   else
     {
       /* Read all the longwords */
-      for (i = 0; i < count; i++, addr += sizeof (TTRACE_XFER_TYPE))
+      for (i = 0; i < count; i++, addr += sizeof(TTRACE_XFER_TYPE))
 	{
 	  errno = 0;
-	  buffer[i] = call_ttrace (TT_LWP_RDTEXT,
-				   PIDGET (inferior_ptid),
-				   (TTRACE_ARG_TYPE) addr,
-				   TT_NIL,
-				   TT_NIL);
+	  buffer[i] = call_ttrace(TT_LWP_RDTEXT, PIDGET(inferior_ptid),
+				  (TTRACE_ARG_TYPE)addr, TT_NIL, TT_NIL);
 	  if (errno)
 	    return 0;
 	  QUIT;
 	}
 
       /* Copy appropriate bytes out of the buffer.  */
-      memcpy (myaddr,
-	      (char *) buffer + (memaddr & (sizeof (TTRACE_XFER_TYPE) - 1)),
-	      len);
+      memcpy(myaddr,
+	     ((char *)buffer + (memaddr & (sizeof(TTRACE_XFER_TYPE) - 1))),
+	     len);
     }
   return len;
 }
 
-
+/* */
 static void
-udot_info (void)
+udot_info(void)
 {
   int udot_off;			/* Offset into user struct */
   int udot_val;			/* Value from user struct at udot_off */
@@ -5025,102 +4977,98 @@ udot_info (void)
 
   if (!target_has_execution)
     {
-      error ("The program is not being run.");
+      error(_("The program is not being run."));
     }
 
-#if !defined (KERNEL_U_SIZE)
-
+# if !defined(KERNEL_U_SIZE)
   /* Adding support for this command is easy.  Typically you just add a
      routine, called "kernel_u_size" that returns the size of the user
      struct, to the appropriate *-nat.c file and then add to the native
      config file "#define KERNEL_U_SIZE kernel_u_size()" */
-  error ("Don't know how large ``struct user'' is in this version of gdb.");
-
-#else
-
-  for (udot_off = 0; udot_off < KERNEL_U_SIZE; udot_off += sizeof (udot_val))
+  error(_("Don't know how large ``struct user'' is in this version of gdb."));
+# else
+  for (udot_off = 0; udot_off < KERNEL_U_SIZE; udot_off += sizeof(udot_val))
     {
       if ((udot_off % 24) == 0)
 	{
 	  if (udot_off > 0)
 	    {
-	      printf_filtered ("\n");
+	      printf_filtered("\n");
 	    }
-	  printf_filtered ("%04x:", udot_off);
+	  printf_filtered("%04x:", udot_off);
 	}
-      udot_val = call_ttrace (TT_LWP_RUREGS,
-			      PIDGET (inferior_ptid),
-			      (TTRACE_ARG_TYPE) udot_off,
-			      TT_NIL,
-			      TT_NIL);
+      udot_val = call_ttrace(TT_LWP_RUREGS, PIDGET(inferior_ptid),
+			     (TTRACE_ARG_TYPE)udot_off,
+			     TT_NIL, TT_NIL);
       if (errno != 0)
 	{
-	  sprintf (mess, "\nreading user struct at offset 0x%x", udot_off);
-	  perror_with_name (mess);
+	  snprintf(mess, sizeof(mess), "\nreading user struct at offset 0x%x",
+		   udot_off);
+	  perror_with_name(mess);
 	}
       /* Avoid using nonportable (?) "*" in print specs */
-      printf_filtered (sizeof (int) == 4 ? " 0x%08x" : " 0x%16x", udot_val);
+      printf_filtered((sizeof(int) == 4) ? " 0x%08x" : " 0x%16x", udot_val);
     }
-  printf_filtered ("\n");
-
-#endif
+  printf_filtered("\n");
+# endif /* !KERNEL_U_SIZE */
 }
-#endif /* !defined (CHILD_XFER_MEMORY).  */
-
+#endif /* !defined(CHILD_XFER_MEMORY)  */
 
 /* TTrace version of "target_pid_to_exec_file"
  */
 char *
-child_pid_to_exec_file (int tid)
+child_pid_to_exec_file(int tid)
 {
   int tt_status;
   static char exec_file_buffer[1024];
+#ifdef ALLOW_UNUSED_VARIABLES
   pid_t pid;
+#endif /* ALLOW_UNUSED_VARIABLES */
   static struct pst_status buf;
 
   /* On various versions of hpux11, this may fail due to a supposed
      kernel bug.  We have alternate methods to get this information
      (ie pstat).  */
-  tt_status = call_ttrace (TT_PROC_GET_PATHNAME,
-			   tid,
-			   (uint64_t) exec_file_buffer,
-			   sizeof (exec_file_buffer) - 1,
-			   0);
+  tt_status = call_ttrace(TT_PROC_GET_PATHNAME, tid, (uint64_t)exec_file_buffer,
+			  (sizeof(exec_file_buffer) - 1), 0);
   if (tt_status >= 0)
     return exec_file_buffer;
 
   /* Try to get process information via pstat and extract the filename
      from the pst_cmd field within the pst_status structure.  */
-  if (pstat_getproc (&buf, sizeof (struct pst_status), 0, tid) != -1)
+  if (pstat_getproc(&buf, sizeof(struct pst_status), 0, tid) != -1)
     {
       char *p = buf.pst_cmd;
 
-      while (*p && *p != ' ')
+      while (*p && (*p != ' '))
 	p++;
       *p = 0;
 
       return (buf.pst_cmd);
     }
+  else
+    (void)buf;
 
   return (NULL);
 }
 
+/* */
 void
-pre_fork_inferior (void)
+pre_fork_inferior(void)
 {
   int status;
 
-  status = pipe (startup_semaphore.parent_channel);
+  status = pipe(startup_semaphore.parent_channel);
   if (status < 0)
     {
-      warning ("error getting parent pipe for startup semaphore");
+      warning(_("error getting parent pipe for startup semaphore"));
       return;
     }
 
-  status = pipe (startup_semaphore.child_channel);
+  status = pipe(startup_semaphore.child_channel);
   if (status < 0)
     {
-      warning ("error getting child pipe for startup semaphore");
+      warning(_("error getting child pipe for startup semaphore"));
       return;
     }
 }
@@ -5135,13 +5083,15 @@ pre_fork_inferior (void)
  * seems odd--it always fails in our test system.
  */
 int
-hppa_require_attach (int pid)
+hppa_require_attach(int pid)
 {
   int tt_status;
+#ifdef ALLOW_UNUSED_VARIABLES
   CORE_ADDR pc;
   CORE_ADDR pc_addr;
   unsigned int regs_offset;
   process_state_t old_process_state = process_state;
+#endif /* ALLOW_UNUSED_VARIABLES */
 
   /* Are we already attached?  There appears to be no explicit
    * way to answer this via ttrace, so we try something which
@@ -5150,19 +5100,16 @@ hppa_require_attach (int pid)
    * it so.
    */
   errno = 0;
-  tt_status = call_real_ttrace (TT_PROC_STOP,
-				pid,
-				(lwpid_t) TT_NIL,
-				(TTRACE_ARG_TYPE) TT_NIL,
-				(TTRACE_ARG_TYPE) TT_NIL,
-				TT_NIL);
+  tt_status = call_real_ttrace(TT_PROC_STOP, pid, (lwpid_t)TT_NIL,
+			       (TTRACE_ARG_TYPE)TT_NIL,
+			       (TTRACE_ARG_TYPE)TT_NIL, TT_NIL);
 
   if (errno)
     {
       /* No change to process-state!
        */
       errno = 0;
-      pid = attach (pid);
+      pid = attach(pid);
     }
   else
     {
@@ -5173,8 +5120,8 @@ hppa_require_attach (int pid)
       if (process_state != VFORKING)
 	process_state = STOPPED;
 
-      /* If we were already attached, you'd think that we
-       * would need to start going again--but you'd be wrong,
+      /* If we were already attached, you would think that we
+       * would need to start going again--but you would be wrong,
        * as the fork-following code is actually in the middle
        * of the "resume" routine in in "infrun.c" and so
        * will (almost) immediately do a resume.
@@ -5186,14 +5133,18 @@ hppa_require_attach (int pid)
        * don't want to continue, as the event is already
        * there waiting.
        */
-      update_thread_state_after_attach (pid, DONT_ATTACH_CONTINUE);
+      update_thread_state_after_attach(pid, DONT_ATTACH_CONTINUE);
     }				/* STOP succeeded */
 
+  if (tt_status) {
+    ; /* ??? */
+  }
   return pid;
 }
 
+/* */
 int
-hppa_require_detach (int pid, int signal)
+hppa_require_detach(int pid, int signal)
 {
   int tt_status;
 
@@ -5204,20 +5155,19 @@ hppa_require_detach (int pid, int signal)
   if (signal != 0)
     {
       errno = 0;
-      threads_continue_all_with_signals (pid, signal);
+      threads_continue_all_with_signals(pid, signal);
     }
 
   errno = 0;
-  tt_status = call_ttrace (TT_PROC_DETACH,
-			   pid,
-			   TT_NIL,
-			   TT_NIL,
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_DETACH, pid, TT_NIL, TT_NIL, TT_NIL);
 
   errno = 0;			/* Ignore any errors. */
 
   /* process_state? */
 
+  if (tt_status) {
+    ; /* ??? */
+  }
   return pid;
 }
 
@@ -5225,12 +5175,12 @@ hppa_require_detach (int pid, int signal)
    the memory page dictionary.
  */
 static int
-get_dictionary_bucket_of_page (CORE_ADDR page_start)
+get_dictionary_bucket_of_page(CORE_ADDR page_start)
 {
   int hash;
 
   hash = (page_start / memory_page_dictionary.page_size);
-  hash = hash % MEMORY_PAGE_DICTIONARY_BUCKET_COUNT;
+  hash = (hash % MEMORY_PAGE_DICTIONARY_BUCKET_COUNT);
 
   return hash;
 }
@@ -5242,19 +5192,19 @@ get_dictionary_bucket_of_page (CORE_ADDR page_start)
    count of 0 (if the page was newly-added to the dictionary).
  */
 static memory_page_t *
-get_dictionary_entry_of_page (int pid, CORE_ADDR page_start)
+get_dictionary_entry_of_page(int pid, CORE_ADDR page_start)
 {
   int bucket;
   memory_page_t *page = NULL;
   memory_page_t *previous_page = NULL;
 
   /* We're going to be using the dictionary now, than-kew. */
-  require_memory_page_dictionary ();
+  require_memory_page_dictionary();
 
   /* Try to find an existing dictionary entry for this page.  Hash
      on the page's starting address.
    */
-  bucket = get_dictionary_bucket_of_page (page_start);
+  bucket = get_dictionary_bucket_of_page(page_start);
   page = &memory_page_dictionary.buckets[bucket];
   while (page != NULL)
     {
@@ -5270,14 +5220,14 @@ get_dictionary_entry_of_page (int pid, CORE_ADDR page_start)
   if (page == NULL)
     {
       /* Create a new entry. */
-      page = (memory_page_t *) xmalloc (sizeof (memory_page_t));
+      page = (memory_page_t *)xmalloc(sizeof(memory_page_t));
       page->page_start = page_start;
       page->reference_count = 0;
       page->next = NULL;
       page->previous = NULL;
 
       /* We'll write-protect the page now, if that's allowed. */
-      page->original_permissions = write_protect_page (pid, page_start);
+      page->original_permissions = write_protect_page(pid, page_start);
 
       /* Add the new entry to the dictionary. */
       page->previous = previous_page;
@@ -5289,12 +5239,12 @@ get_dictionary_entry_of_page (int pid, CORE_ADDR page_start)
   return page;
 }
 
-
+/* */
 static void
-remove_dictionary_entry_of_page (int pid, memory_page_t *page)
+remove_dictionary_entry_of_page(int pid, memory_page_t *page)
 {
   /* Restore the page's original permissions. */
-  unwrite_protect_page (pid, page->page_start, page->original_permissions);
+  unwrite_protect_page(pid, page->page_start, page->original_permissions);
 
   /* Kick the page out of the dictionary. */
   if (page->previous != NULL)
@@ -5303,69 +5253,73 @@ remove_dictionary_entry_of_page (int pid, memory_page_t *page)
     page->next->previous = page->previous;
 
   /* Just in case someone retains a handle to this after it's freed. */
-  page->page_start = (CORE_ADDR) 0;
+  page->page_start = (CORE_ADDR)0UL;
 
   memory_page_dictionary.page_count--;
 
-  xfree (page);
+  xfree(page);
 }
 
-
+/* */
 static void
-hppa_enable_syscall_events (int pid)
+hppa_enable_syscall_events(int pid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled. */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   pid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, pid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events),
+			  TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Add syscall events to that set. */
   ttrace_events.tte_events |= TTEVT_SYSCALL_ENTRY;
   ttrace_events.tte_events |= TTEVT_SYSCALL_RETURN;
 
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   pid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, pid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events),
+			  TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
-
+/* */
 static void
-hppa_disable_syscall_events (int pid)
+hppa_disable_syscall_events(int pid)
 {
   int tt_status;
   ttevent_t ttrace_events;
 
   /* Get the set of events that are currently enabled. */
-  tt_status = call_ttrace (TT_PROC_GET_EVENT_MASK,
-			   pid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_GET_EVENT_MASK, pid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events),
+			  TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
 
   /* Remove syscall events from that set. */
   ttrace_events.tte_events &= ~TTEVT_SYSCALL_ENTRY;
   ttrace_events.tte_events &= ~TTEVT_SYSCALL_RETURN;
 
-  tt_status = call_ttrace (TT_PROC_SET_EVENT_MASK,
-			   pid,
-			   (TTRACE_ARG_TYPE) & ttrace_events,
-			   (TTRACE_ARG_TYPE) sizeof (ttrace_events),
-			   TT_NIL);
+  tt_status = call_ttrace(TT_PROC_SET_EVENT_MASK, pid,
+			  (TTRACE_ARG_TYPE)&ttrace_events,
+			  (TTRACE_ARG_TYPE)sizeof(ttrace_events),
+			  TT_NIL);
   if (errno)
-    perror_with_name ("ttrace");
+    perror_with_name("ttrace");
+
+  if (tt_status) {
+    ; /* ??? */
+  }
 }
 
 
@@ -5382,7 +5336,7 @@ hppa_disable_syscall_events (int pid)
    from the TYPE that is passed to hppa_remove_hw_watchpoint.)
  */
 int
-hppa_insert_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len, int type)
+hppa_insert_hw_watchpoint(int pid, CORE_ADDR start, LONGEST len, int type)
 {
   CORE_ADDR page_start;
   int dictionary_was_empty;
@@ -5391,25 +5345,27 @@ hppa_insert_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len, int type)
   LONGEST range_size_in_pages;
 
   if (type != 0)
-    error ("read or access hardware watchpoints not supported on HP-UX");
+    error(_("read or access hardware watchpoints not supported on HP-UX"));
 
   /* Examine all pages in the address range. */
-  require_memory_page_dictionary ();
+  require_memory_page_dictionary();
 
-  dictionary_was_empty = (memory_page_dictionary.page_count == (LONGEST) 0);
+  dictionary_was_empty = (memory_page_dictionary.page_count == (LONGEST)0L);
 
   page_size = memory_page_dictionary.page_size;
-  page_start = (start / page_size) * page_size;
-  range_size_in_pages = ((LONGEST) len + (LONGEST) page_size - 1) / (LONGEST) page_size;
+  page_start = ((start / page_size) * page_size);
+  range_size_in_pages = (((LONGEST)len + (LONGEST)page_size - 1L)
+			 / (LONGEST)page_size);
 
-  for (page_id = 0; page_id < range_size_in_pages; page_id++, page_start += page_size)
+  for (page_id = 0; page_id < range_size_in_pages;
+       page_id++, page_start += page_size)
     {
       memory_page_t *page;
 
       /* This gets the page entered into the dictionary if it was
          not already entered.
        */
-      page = get_dictionary_entry_of_page (pid, page_start);
+      page = get_dictionary_entry_of_page(pid, page_start);
       page->reference_count++;
     }
 
@@ -5442,7 +5398,7 @@ hppa_insert_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len, int type)
      page-protect trap on a watched location.
    */
   if (dictionary_was_empty)
-    hppa_enable_syscall_events (pid);
+    hppa_enable_syscall_events(pid);
 
   return 1;
 }
@@ -5455,8 +5411,8 @@ hppa_insert_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len, int type)
    watchpoints.
  */
 int
-hppa_remove_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len,
-			   enum bptype type)
+hppa_remove_hw_watchpoint(int pid, CORE_ADDR start, LONGEST len,
+			  enum bptype type)
 {
   CORE_ADDR page_start;
   int dictionary_is_empty;
@@ -5465,20 +5421,22 @@ hppa_remove_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len,
   LONGEST range_size_in_pages;
 
   if (type != 0)
-    error ("read or access hardware watchpoints not supported on HP-UX");
+    error(_("read or access hardware watchpoints not supported on HP-UX"));
 
   /* Examine all pages in the address range. */
-  require_memory_page_dictionary ();
+  require_memory_page_dictionary();
 
   page_size = memory_page_dictionary.page_size;
-  page_start = (start / page_size) * page_size;
-  range_size_in_pages = ((LONGEST) len + (LONGEST) page_size - 1) / (LONGEST) page_size;
+  page_start = ((start / page_size) * page_size);
+  range_size_in_pages = (((LONGEST)len + (LONGEST)page_size - 1L)
+			 / (LONGEST)page_size);
 
-  for (page_id = 0; page_id < range_size_in_pages; page_id++, page_start += page_size)
+  for (page_id = 0; page_id < range_size_in_pages;
+       page_id++, page_start += page_size)
     {
       memory_page_t *page;
 
-      page = get_dictionary_entry_of_page (pid, page_start);
+      page = get_dictionary_entry_of_page(pid, page_start);
       page->reference_count--;
 
       /* Was this the last reference of this page?  If so, then we
@@ -5486,21 +5444,21 @@ hppa_remove_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len,
          the page's original permissions.
        */
       if (page->reference_count == 0)
-	remove_dictionary_entry_of_page (pid, page);
+	remove_dictionary_entry_of_page(pid, page);
     }
 
-  dictionary_is_empty = (memory_page_dictionary.page_count == (LONGEST) 0);
+  dictionary_is_empty = (memory_page_dictionary.page_count == (LONGEST)0L);
 
   /* If write protections are currently disallowed, then that implies that
      wait_for_inferior believes that the inferior is within a system call.
      Since we want to see both syscall entry and return, it's clearly not
      good to disable syscall events in this state!
 
-     ??rehrauer: Yeah, it'd be better if we had a specific flag that said,
-     "inferior is between syscall events now".  Oh well.
+     ???: rehrauer: Yeah, it would be better if we had a specific flag that
+     said, "inferior is between syscall events now".  Oh well.
    */
   if (dictionary_is_empty && memory_page_dictionary.page_protections_allowed)
-    hppa_disable_syscall_events (pid);
+    hppa_disable_syscall_events(pid);
 
   return 1;
 }
@@ -5516,7 +5474,7 @@ hppa_remove_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len,
    hardware support.
  */
 int
-hppa_can_use_hw_watchpoint (enum bptype type, int cnt, enum bptype ot)
+hppa_can_use_hw_watchpoint(enum bptype type, int cnt, enum bptype ot)
 {
   return (type == bp_hardware_watchpoint);
 }
@@ -5528,7 +5486,7 @@ hppa_can_use_hw_watchpoint (enum bptype type, int cnt, enum bptype ot)
    on the address...
  */
 int
-hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
+hppa_range_profitable_for_hw_watchpoint(int pid, CORE_ADDR start, LONGEST len)
 {
   int range_is_stack_based;
   int range_is_accessible;
@@ -5537,7 +5495,7 @@ hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
   int page;
   LONGEST range_size_in_pages;
 
-  /* ??rehrauer: For now, say that all addresses are potentially
+  /* ???: rehrauer: For now, say that all addresses are potentially
      profitable.  Possibly later we'll want to test the address
      for "stackness"?
    */
@@ -5553,9 +5511,9 @@ hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
 
   /* Examine all pages in the address range. */
   errno = 0;
-  page_size = sysconf (_SC_PAGE_SIZE);
+  page_size = sysconf(_SC_PAGE_SIZE);
 
-  /* If we can't determine page size, we're hosed.  Tell our
+  /* If we cannot determine page size, we're hosed.  Tell our
      client it's unprofitable to use hw watchpoints for this
      range.
    */
@@ -5565,8 +5523,8 @@ hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
       return 0;
     }
 
-  page_start = (start / page_size) * page_size;
-  range_size_in_pages = len / (LONGEST) page_size;
+  page_start = ((start / page_size) * page_size);
+  range_size_in_pages = (len / (LONGEST)page_size);
 
   for (page = 0; page < range_size_in_pages; page++, page_start += page_size)
     {
@@ -5575,11 +5533,9 @@ hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
 
       /* Is this page accessible? */
       errno = 0;
-      tt_status = call_ttrace (TT_PROC_GET_MPROTECT,
-			       pid,
-			       (TTRACE_ARG_TYPE) page_start,
-			       TT_NIL,
-			       (TTRACE_ARG_TYPE) & page_permissions);
+      tt_status = call_ttrace(TT_PROC_GET_MPROTECT, pid,
+			      (TTRACE_ARG_TYPE)page_start, TT_NIL,
+			      (TTRACE_ARG_TYPE)&page_permissions);
       if (errno || (tt_status < 0))
 	{
 	  errno = 0;
@@ -5593,21 +5549,21 @@ hppa_range_profitable_for_hw_watchpoint (int pid, CORE_ADDR start, LONGEST len)
   return (!range_is_stack_based && range_is_accessible);
 }
 
-
+/* */
 char *
-hppa_pid_or_tid_to_str (ptid_t ptid)
+hppa_pid_or_tid_to_str(ptid_t ptid)
 {
   static char buf[100];		/* Static because address returned. */
-  pid_t id = PIDGET (ptid);
+  pid_t id = PIDGET(ptid);
 
   /* Does this appear to be a process?  If so, print it that way. */
-  if (is_process_id (id))
-    return child_pid_to_str (ptid);
+  if (is_process_id(id))
+    return child_pid_to_str(ptid);
 
   /* Else, print both the GDB thread number and the system thread id. */
-  sprintf (buf, "thread %d (", pid_to_thread_id (ptid));
-  strcat (buf, hppa_tid_to_str (ptid));
-  strcat (buf, ")\0");
+  snprintf(buf, sizeof(buf), "thread %d (", pid_to_thread_id(ptid));
+  strcat(buf, hppa_tid_to_str(ptid));
+  strcat(buf, ")\0");
 
   return buf;
 }
@@ -5621,7 +5577,7 @@ hppa_pid_or_tid_to_str (ptid_t ptid)
  * the old thread id, else return 0.
  */
 pid_t
-hppa_switched_threads (pid_t gdb_pid)
+hppa_switched_threads(pid_t gdb_pid)
 {
   if (gdb_pid == old_gdb_pid)
     {
@@ -5634,7 +5590,7 @@ hppa_switched_threads (pid_t gdb_pid)
        *
        * No thread switch has happened.
        */
-      return (pid_t) 0;
+      return (pid_t)0;
     }
   else if (gdb_pid == reported_pid)
     {
@@ -5644,7 +5600,7 @@ hppa_switched_threads (pid_t gdb_pid)
        * that it needs to step over any hit breakpoints
        * without our (i.e. PREPARE_TO_PROCEED's) help.
        */
-      return (pid_t) 0;
+      return (pid_t)0;
     }
   else if (!reported_bpt)
     {
@@ -5671,19 +5627,21 @@ hppa_switched_threads (pid_t gdb_pid)
   return (pid_t) 0;
 }
 
+/* */
 void
-hppa_ensure_vforking_parent_remains_stopped (int pid)
+hppa_ensure_vforking_parent_remains_stopped(int pid)
 {
   /* Nothing to do when using ttrace.  Only the ptrace-based implementation
      must do real work.
    */
+  (void)pid;
 }
 
-
+/* */
 int
-hppa_resume_execd_vforking_child_to_get_parent_vfork (void)
+hppa_resume_execd_vforking_child_to_get_parent_vfork(void)
 {
-  return 0;			/* No, the parent vfork is available now. */
+  return 0;		/* No, the parent vfork is available now. */
 }
 
 
@@ -5692,24 +5650,19 @@ hppa_resume_execd_vforking_child_to_get_parent_vfork (void)
    be written in 32bit hunks such as hpux11 and the PC queue registers.
 
    This is horribly gross and disgusting.  */
-
 int
-ttrace_write_reg_64 (int gdb_tid, CORE_ADDR dest_addr, CORE_ADDR src_addr)
+ttrace_write_reg_64(int gdb_tid, CORE_ADDR dest_addr, CORE_ADDR src_addr)
 {
-  pid_t 	pid;
-  lwpid_t 	tid;
-  int  		tt_status;
+  pid_t pid;
+  lwpid_t tid;
+  int tt_status;
 
-  tid = map_from_gdb_tid (gdb_tid);
-  pid = get_pid_for (tid);
+  tid = map_from_gdb_tid(gdb_tid);
+  pid = get_pid_for(tid);
 
   errno = 0;
-  tt_status = ttrace (TT_LWP_WUREGS,
-		      pid,
-		      tid,
-		      (TTRACE_ARG_TYPE) dest_addr,
-		      8,
-		      (TTRACE_ARG_TYPE) src_addr );
+  tt_status = ttrace(TT_LWP_WUREGS, pid, tid, (TTRACE_ARG_TYPE)dest_addr,
+		     8, (TTRACE_ARG_TYPE)src_addr);
 
 #ifdef THREAD_DEBUG
   if (errno)
@@ -5720,13 +5673,13 @@ ttrace_write_reg_64 (int gdb_tid, CORE_ADDR dest_addr, CORE_ADDR src_addr)
 
          We have this inside the #ifdef because our caller will do
          this check for real.  */
-      if( request != TT_PROC_GET_FIRST_LWP_STATE
-          ||  errno   != EPROTO )
+      if ((request != TT_PROC_GET_FIRST_LWP_STATE)
+	  || (errno != EPROTO))
         {
-          if( debug_on )
-            printf( "TT fail for %s, with pid %d, tid %d, status %d \n",
-                    get_printable_name_of_ttrace_request (TT_LWP_WUREGS),
-                    pid, tid, tt_status );
+	  if (debug_on)
+	    printf(_("TT fail for %s, with pid %d, tid %d, status %d \n"),
+		   get_printable_name_of_ttrace_request(TT_LWP_WUREGS),
+		   pid, tid, tt_status);
         }
     }
 #endif /* THREAD_DEBUG */
@@ -5734,23 +5687,24 @@ ttrace_write_reg_64 (int gdb_tid, CORE_ADDR dest_addr, CORE_ADDR src_addr)
   return tt_status;
 }
 
+extern void _initialize_infttrace(void); /* -Wmissing-prototypes */
 void
-_initialize_infttrace (void)
+_initialize_infttrace(void)
 {
   /* Initialize the ttrace-based hardware watchpoint implementation. */
-  memory_page_dictionary.page_count = (LONGEST) - 1;
+  memory_page_dictionary.page_count = (LONGEST)-1L;
   memory_page_dictionary.page_protections_allowed = 1;
 
   errno = 0;
-  memory_page_dictionary.page_size = sysconf (_SC_PAGE_SIZE);
+  memory_page_dictionary.page_size = sysconf(_SC_PAGE_SIZE);
 
   /* We do a lot of casts from pointers to TTRACE_ARG_TYPE; make sure
      this is okay.  */
-  if (sizeof (TTRACE_ARG_TYPE) < sizeof (void *))
-    internal_error (__FILE__, __LINE__, "failed internal consistency check");
+  if (sizeof(TTRACE_ARG_TYPE) < sizeof(void *))
+    internal_error(__FILE__, __LINE__, "failed internal consistency check");
 
   if (errno || (memory_page_dictionary.page_size <= 0))
-    perror_with_name ("sysconf");
+    perror_with_name("sysconf");
 }
 
 /* EOF */

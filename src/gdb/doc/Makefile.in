@@ -64,6 +64,16 @@ MAKEINFOFLAGS = @MAKEINFOFLAGS@
 MAKEINFO_EXTRA_FLAGS = @MAKEINFO_EXTRA_FLAGS@
 MAKEINFO_CMD = $(CONFIGURED_MAKEINFO) $(MAKEINFOFLAGS) $(MAKEINFO_EXTRA_FLAGS)
 
+# other tools
+ESLINT = @ESLINT@
+ESPARSE = @ESPARSE@
+ESVALIDATE = @ESVALIDATE@
+TSC = @TSC@
+JSC = @JSC@
+UGLIFYJS = @UGLIFYJS@
+MODERNIZR = @MODERNIZR@
+NODE = @NODE@
+
 ## automake-style verbosity control:
 V = @V@
 AM_V_v = $(am__v_v_@AM_V@)
@@ -278,6 +288,12 @@ Doxyfile-gdb-xref:	$(srcdir)/Doxyfile-gdb-xref.in
 
 Doxyfile-gdbserver:	$(srcdir)/Doxyfile-gdbserver.in
 	$(doxyedit) $(srcdir)/Doxyfile-gdbserver.in > Doxyfile-gdbserver
+
+doxylint:
+	if test "x$(NODE)" != "x"; then \
+	  find . -name '*.js' -print0 | xargs -0 $(NODE) -c; \
+	fi
+.PHONY: doxylint
 
 all-doc: info dvi ps @MAINT@ pdf
 	@echo "$@ target (in `pwd`) just makes its dependencies, '$^'"
@@ -846,4 +862,5 @@ pdf-local:
 	@echo "FIXME: pdfs are broken (in `pwd`)"
 .PHONY: pdf-local
 
-check:
+check: doxylint
+.PHONY: check
