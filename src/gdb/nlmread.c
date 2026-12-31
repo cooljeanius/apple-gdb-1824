@@ -1,7 +1,7 @@
 /* Read NLM (NetWare Loadable Module) format executable files for GDB.
    Copyright 1993, 1994, 1995, 1996, 1998, 1999, 2000
    Free Software Foundation, Inc.
-   Written by Fred Fish at Cygnus Support (fnf@cygnus.com).
+   Written by Fred Fish at Cygnus Support <fnf@cygnus.com>.
 
    This file is part of GDB.
 
@@ -29,17 +29,17 @@
 #include "stabsread.h"
 #include "block.h"
 
-extern void _initialize_nlmread (void);
+extern void _initialize_nlmread(void);
 
-static void nlm_new_init (struct objfile *);
+static void nlm_new_init(struct objfile *);
 
-static void nlm_symfile_init (struct objfile *);
+static void nlm_symfile_init(struct objfile *);
 
-static void nlm_symfile_read (struct objfile *, int);
+static void nlm_symfile_read(struct objfile *, int);
 
-static void nlm_symfile_finish (struct objfile *);
+static void nlm_symfile_finish(struct objfile *);
 
-static void nlm_symtab_read (bfd *, CORE_ADDR, struct objfile *);
+static void nlm_symtab_read(bfd *, CORE_ADDR, struct objfile *);
 
 /* Initialize anything that needs initializing when a completely new symbol
    file is specified (not just adding some symbols from another file, e.g. a
@@ -47,12 +47,11 @@ static void nlm_symtab_read (bfd *, CORE_ADDR, struct objfile *);
 
    We reinitialize buildsym, since gdb will be able to read stabs from an NLM
    file at some point in the near future.  */
-
 static void
-nlm_new_init (struct objfile *ignore)
+nlm_new_init(struct objfile *ignore)
 {
-  stabsread_new_init ();
-  buildsym_new_init ();
+  stabsread_new_init();
+  buildsym_new_init();
 }
 
 
@@ -64,14 +63,13 @@ nlm_new_init (struct objfile *ignore)
 
    For now at least, we have nothing in particular to do, so this function is
    just a stub. */
-
 static void
-nlm_symfile_init (struct objfile *ignore)
+nlm_symfile_init(struct objfile *ignore)
 {
+  (void)ignore;
 }
 
 /*
-
    LOCAL FUNCTION
 
    nlm_symtab_read -- read the symbol table of an NLM file
@@ -88,9 +86,8 @@ nlm_symfile_init (struct objfile *ignore)
    or not (may be shared library for example), add all the global
    function and data symbols to the minimal symbol table.
  */
-
 static void
-nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
+nlm_symtab_read(bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
 {
   long storage_needed;
   asymbol *sym;
@@ -101,18 +98,18 @@ nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
   CORE_ADDR symaddr;
   enum minimal_symbol_type ms_type;
 
-  storage_needed = bfd_get_symtab_upper_bound (abfd);
+  storage_needed = bfd_get_symtab_upper_bound(abfd);
   if (storage_needed < 0)
-    error (_("Can't read symbols from %s: %s"), bfd_get_filename (abfd),
-	   bfd_errmsg (bfd_get_error ()));
+    error(_("Cannot read symbols from %s: %s"), bfd_get_filename(abfd),
+	  bfd_errmsg(bfd_get_error()));
   if (storage_needed > 0)
     {
-      symbol_table = (asymbol **) xmalloc (storage_needed);
-      back_to = make_cleanup (xfree, symbol_table);
-      number_of_symbols = bfd_canonicalize_symtab (abfd, symbol_table);
+      symbol_table = (asymbol **)xmalloc(storage_needed);
+      back_to = make_cleanup(xfree, symbol_table);
+      number_of_symbols = bfd_canonicalize_symtab(abfd, symbol_table);
       if (number_of_symbols < 0)
-	error (_("Can't read symbols from %s: %s"), bfd_get_filename (abfd),
-	       bfd_errmsg (bfd_get_error ()));
+	error(_("Cannot read symbols from %s: %s"), bfd_get_filename(abfd),
+	      bfd_errmsg(bfd_get_error()));
 
       for (i = 0; i < number_of_symbols; i++)
 	{
@@ -120,7 +117,7 @@ nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
 	  if ( /*sym -> flags & BSF_GLOBAL */ 1)
 	    {
 	      /* Bfd symbols are section relative. */
-	      symaddr = sym->value + sym->section->vma;
+	      symaddr = (sym->value + sym->section->vma);
 	      /* Relocate all non-absolute symbols by base address.  */
 	      if (sym->section != &bfd_abs_section)
 		symaddr += addr;
@@ -135,11 +132,11 @@ nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
 	      else
 		ms_type = mst_unknown;
 
-	      prim_record_minimal_symbol (sym->name, symaddr, ms_type,
-					  objfile);
+	      prim_record_minimal_symbol(sym->name, symaddr, ms_type,
+					 objfile);
 	    }
 	}
-      do_cleanups (back_to);
+      do_cleanups(back_to);
     }
 }
 
@@ -150,7 +147,7 @@ nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
 
    SECTION_OFFSETS is a set of offsets to apply to relocate the symbols
    in each section.  We simplify it down to a single offset for all
-   symbols.  FIXME.
+   symbols.  FIXME: do it the right way.
 
    MAINLINE is true if we are reading the main symbol
    table (as opposed to a shared lib or dynamically loaded file).
@@ -170,34 +167,33 @@ nlm_symtab_read (bfd *abfd, CORE_ADDR addr, struct objfile *objfile)
    format which contains additional symbols (and possibly duplicates of
    the publically exported symbols).  The optional native debugging format
    is not currently used. */
-
 static void
-nlm_symfile_read (struct objfile *objfile, int mainline)
+nlm_symfile_read(struct objfile *objfile, int mainline)
 {
   bfd *abfd = objfile->obfd;
   struct cleanup *back_to;
   CORE_ADDR offset;
 
-  init_minimal_symbol_collection ();
-  back_to = make_cleanup_discard_minimal_symbols ();
+  init_minimal_symbol_collection();
+  back_to = make_cleanup_discard_minimal_symbols();
 
-  /* FIXME, should take a section_offsets param, not just an offset.  */
+  /* FIXME: should take a section_offsets param, not just an offset.  */
 
-  offset = objfile_section_offset (objfile, 0);
+  offset = objfile_section_offset(objfile, 0);
 
   /* Process the NLM export records, which become the bfd's canonical symbol
      table. */
 
-  nlm_symtab_read (abfd, offset, objfile);
+  nlm_symtab_read(abfd, offset, objfile);
 
   /* Install any minimal symbols that have been collected as the current
      minimal symbols for this objfile. */
 
-  install_minimal_symbols (objfile);
-  do_cleanups (back_to);
+  install_minimal_symbols(objfile);
+  do_cleanups(back_to);
 
-  stabsect_build_psymtabs (objfile, mainline, ".stab",
-			   ".stabstr", ".text");
+  stabsect_build_psymtabs(objfile, mainline, ".stab",
+			  ".stabstr", ".text");
   /* FIXME:  We could locate and read the optional native debugging format
      here and add the symbols to the minimal symbol table. */
 }
@@ -207,9 +203,8 @@ nlm_symfile_read (struct objfile *objfile, int mainline)
    objfile.  I.E, we are in the process of discarding all symbol information
    for an objfile, freeing up all memory held for it, and unlinking the
    objfile struct from the global list of known objfiles. */
-
 static void
-nlm_symfile_finish (struct objfile *objfile)
+nlm_symfile_finish(struct objfile *objfile)
 {
   if (objfile->deprecated_sym_private != NULL)
     {
@@ -222,16 +217,18 @@ nlm_symfile_finish (struct objfile *objfile)
 static struct sym_fns nlm_sym_fns =
 {
   bfd_target_nlm_flavour,
-  nlm_new_init,			/* sym_new_init: init anything gbl to entire symtab */
-  nlm_symfile_init,		/* sym_init: read initial info, setup for sym_read() */
-  nlm_symfile_read,		/* sym_read: read a symbol file into symtab */
-  nlm_symfile_finish,		/* sym_finish: finished with file, cleanup */
-  default_symfile_offsets,	/* sym_offsets:  Translate ext. to int. relocation */
-  NULL				/* next: pointer to next struct sym_fns */
+  nlm_new_init,		 /* sym_new_init: init anything gbl to entire symtab */
+  nlm_symfile_init,	 /* sym_init: read initial info, setup for sym_read() */
+  nlm_symfile_read,	 /* sym_read: read a symbol file into symtab */
+  nlm_symfile_finish,	 /* sym_finish: finished with file, cleanup */
+  default_symfile_offsets, /* sym_offsets:  Translate ext. to int. relocation */
+  NULL			 /* next: pointer to next struct sym_fns */
 };
 
 void
-_initialize_nlmread (void)
+_initialize_nlmread(void)
 {
-  add_symtab_fns (&nlm_sym_fns);
+  add_symtab_fns(&nlm_sym_fns);
 }
+
+/* EOF */

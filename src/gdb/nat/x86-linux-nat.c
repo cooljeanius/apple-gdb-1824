@@ -23,18 +23,24 @@
 #include "gdb_proc_service.h"
 #include <sys/ptrace.h>
 #include <sys/user.h>
-#include <sys/procfs.h>
+#ifdef HAVE_SYS_PROCFS_H
+# include <sys/procfs.h>
+#else
+# if defined(__GNUC__) && !defined(__STRICT_ANSI__)
+#  warning "x86-linux-nat.c expects <sys/procfs.h> to be included."
+# endif /* __GNUC__ && !__STRICT_ANSI__ */
+#endif /* HAVE_SYS_PROCFS_H */
 #include <sys/uio.h>
 
 #include "x86-nat.h"
 #include "linux-nat.h"
 #ifndef __x86_64__
-#include "i386-linux-nat.h"
+# include "i386-linux-nat.h"
 #endif
 #include "x86-linux-nat.h"
 #include "i386-linux-tdep.h"
 #ifdef __x86_64__
-#include "amd64-linux-tdep.h"
+# include "amd64-linux-tdep.h"
 #endif
 #include "x86-xstate.h"
 #include "nat/linux-btrace.h"
@@ -278,13 +284,13 @@ x86_linux_child_post_startup_inferior (struct target_ops *self, ptid_t ptid)
 /* Value of CS segment register:
      64bit process: 0x33
      32bit process: 0x23  */
-#define AMD64_LINUX_USER64_CS 0x33
+# define AMD64_LINUX_USER64_CS 0x33
 
 /* Value of DS segment register:
      LP64 process: 0x0
      X32 process: 0x2b  */
-#define AMD64_LINUX_X32_DS 0x2b
-#endif
+# define AMD64_LINUX_X32_DS 0x2b
+#endif /* __x86_64__ */
 
 /* Get Linux/x86 target description from running target.  */
 
@@ -402,7 +408,7 @@ x86_linux_read_description (struct target_ops *ops)
 	  else
 	    return tdesc_amd64_linux;
 	}
-#endif
+#endif /* __x86_64__ */
     }
   else
     {
@@ -509,7 +515,7 @@ x86_linux_get_thread_area (pid_t pid, void *addr, unsigned int *base_addr)
   gdb_assert (sizeof (int) == 4);
 
 #ifndef PTRACE_GET_THREAD_AREA
-#define PTRACE_GET_THREAD_AREA 25
+# define PTRACE_GET_THREAD_AREA 25
 #endif
 
   if (ptrace (PTRACE_GET_THREAD_AREA, pid, addr, &desc) < 0)

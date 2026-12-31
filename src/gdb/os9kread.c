@@ -51,7 +51,7 @@
 #include "command.h"
 #include "target.h"
 #include "gdbcore.h"		/* for bfd stuff */
-#include "libaout.h"		/* FIXME Secret internal BFD stuff for a.out */
+#include "libaout.h"		/* FIXME: Secret internal BFD stuff for a.out */
 #include "symfile.h"
 #include "objfiles.h"
 #include "buildsym.h"
@@ -62,7 +62,7 @@
 #include "os9k.h"
 #include "stabsread.h"
 
-extern void _initialize_os9kread (void);
+extern void _initialize_os9kread(void);
 
 /* Each partial symbol table entry contains a pointer to private data for the
    read_symtab() function to use when expanding a partial symbol table entry
@@ -120,7 +120,7 @@ static struct complaint lbrac_unmatched_complaint =
 
 static struct complaint lbrac_mismatch_complaint =
 {"IBE/IDE symbol mismatch at symtab pos %d", 0, 0};
-#endif
+#endif /* 0 */
 
 /* Local function prototypes */
 
@@ -308,51 +308,52 @@ read_minimal_symbols (struct objfile *objfile)
 
    MAINLINE is true if we are reading the main symbol
    table (as opposed to a shared lib or dynamically loaded file).  */
-
 static void
-os9k_symfile_read (struct objfile *objfile, int mainline)
+os9k_symfile_read(struct objfile *objfile, int mainline)
 {
   bfd *sym_bfd;
   struct cleanup *back_to;
 
   sym_bfd = objfile->obfd;
+  if (sym_bfd == NULL) {
+    ; /* ??? */
+  }
   /* If we are reinitializing, or if we have never loaded syms yet, init */
   if (mainline
       || (objfile->global_psymbols.size == 0
 	  && objfile->static_psymbols.size == 0))
-    init_psymbol_list (objfile, DBX_SYMCOUNT (objfile));
+    init_psymbol_list(objfile, DBX_SYMCOUNT(objfile));
 
-  free_pending_blocks ();
-  back_to = make_cleanup (really_free_pendings, 0);
+  free_pending_blocks();
+  back_to = make_cleanup(really_free_pendings, 0);
 
-  make_cleanup_discard_minimal_symbols ();
-  read_minimal_symbols (objfile);
+  make_cleanup_discard_minimal_symbols();
+  read_minimal_symbols(objfile);
 
   /* Now that the symbol table data of the executable file are all in core,
      process them and define symbols accordingly.  */
-  read_os9k_psymtab (objfile,
-		     DBX_TEXT_ADDR (objfile),
-		     DBX_TEXT_SIZE (objfile));
+  read_os9k_psymtab(objfile,
+		    DBX_TEXT_ADDR(objfile),
+		    DBX_TEXT_SIZE(objfile));
 
-  do_cleanups (back_to);
+  do_cleanups(back_to);
 }
 
 /* Initialize anything that needs initializing when a completely new
    symbol file is specified (not just adding some symbols from another
    file, e.g. a shared library).  */
-
 static void
-os9k_new_init (struct objfile *ignore)
+os9k_new_init(struct objfile *ignore)
 {
-  stabsread_new_init ();
-  buildsym_new_init ();
+  stabsread_new_init();
+  buildsym_new_init();
   psymfile_depth = 0;
-/*
-   init_header_files ();
- */
+#if 0
+  init_header_files();
+#endif /* 0 */
 }
 
-/* os9k_symfile_init ()
+/* os9k_symfile_init()
    It is passed a struct objfile which contains, among other things,
    the BFD for the file whose symbols are being read, and a slot for a pointer
    to "private data" which we fill with goodies.
@@ -360,10 +361,9 @@ os9k_new_init (struct objfile *ignore)
    Since BFD doesn't know how to read debug symbols in a format-independent
    way (and may never do so...), we have to do it ourselves.  We will never
    be called unless this is an a.out (or very similar) file.
-   FIXME, there should be a cleaner peephole into the BFD environment here.  */
-
+   FIXME: there should be a cleaner peephole into the BFD environment here.  */
 static void
-os9k_symfile_init (struct objfile *objfile)
+os9k_symfile_init(struct objfile *objfile)
 {
   bfd *sym_bfd = objfile->obfd;
   char *name = bfd_get_filename (sym_bfd);
@@ -417,9 +417,9 @@ os9k_symfile_finish (struct objfile *objfile)
     {
       xmfree (objfile->md, objfile->sym_stab_info);
     }
-/*
-   free_header_files ();
- */
+#if 0
+  free_header_files();
+#endif /* 0 */
 }
 
 
@@ -502,14 +502,12 @@ fill_sym (FILE *dbg_file, bfd *abfd)
       fread (&li, sizeof (li), 1, dbg_file);
       symbuf->n_value = bfd_get_32 (abfd, (unsigned char *) &li);
       si = 0;
-      do
-	{
-	  ii = getc (dbg_file);
-	  strbuf[si++] = (char) ii;
-	}
-      while (ii != 0 || si % 2 != 0);
+      do {
+	ii = getc(dbg_file);
+	strbuf[si++] = (char)ii;
+      } while ((ii != 0) || ((si % 2) != 0));
       symbuf->n_strx = strbuf;
-      p = (char *) strchr (strbuf, ':');
+      p = (char *)strchr(strbuf, ':');
       if (!p)
 	break;
       if ((p[1] == 'F' || p[1] == 'f') && cmplrid == VER_PRE_ULTRAC)
@@ -529,6 +527,8 @@ fill_sym (FILE *dbg_file, bfd *abfd)
       symbuf->n_value = bfd_get_32 (abfd, (unsigned char *) &li);
       break;
     case N_SYM_SE:
+      break;
+    default:
       break;
     }
   return 1;
@@ -583,8 +583,9 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 #ifdef END_OF_TEXT_DEFAULT
   end_of_text_addr = END_OF_TEXT_DEFAULT;
 #else
-  end_of_text_addr = text_addr + ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile))
-    + text_size;		/* Relocate */
+  end_of_text_addr =
+    (text_addr + ANOFFSET(objfile->section_offsets, SECT_OFF_TEXT(objfile))
+     + text_size);		/* Relocate */
 #endif
 
   abfd = objfile->obfd;
@@ -630,7 +631,8 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 	  continue;
 
 	case N_SYM_SE:
-	  CUR_SYMBOL_VALUE += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+	  CUR_SYMBOL_VALUE += ANOFFSET(objfile->section_offsets,
+				       ECT_OFF_TEXT(objfile));
 	  if (psymfile_depth == 1 && pst)
 	    {
 	      os9k_end_psymtab (pst, psymtab_include_list, includes_used,
@@ -667,27 +669,26 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 
 		valu = CUR_SYMBOL_VALUE;
 		if (valu)
-		  valu += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+		  valu += ANOFFSET(objfile->section_offsets,
+				   SECT_OFF_TEXT(objfile));
 		past_first_source_file = 1;
 
-		p = strchr (namestring, ':');
+		p = strchr(namestring, ':');
 		if (p)
-		  n = p - namestring;
+		  n = (p - namestring);
 		else
-		  n = strlen (namestring);
-		str = alloca (n + 1);
-		strncpy (str, namestring, n);
+		  n = strlen(namestring);
+		str = (char *)alloca(n + 1UL);
+		strncpy(str, namestring, n);
 		str[n] = '\0';
 
 		if (psymfile_depth == 0)
 		  {
 		    if (!pst)
-		      pst = os9k_start_psymtab (objfile,
-						str, valu,
-						cursymoffset,
-						symnum - 1,
-					      objfile->global_psymbols.next,
-					     objfile->static_psymbols.next);
+		      pst = os9k_start_psymtab(objfile, str, valu, cursymoffset,
+					       (symnum - 1),
+					       objfile->global_psymbols.next,
+					       objfile->static_psymbols.next);
 		  }
 		else
 		  {		/* this is a include file */
@@ -697,21 +698,21 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 			    || psymtab_language != language_cplus))
 		      psymtab_language = tmp_language;
 
-/*
-   if (pst && STREQ (str, pst->filename))
-   continue;
-   {
-   register int i;
-   for (i = 0; i < includes_used; i++)
-   if (STREQ (str, psymtab_include_list[i]))
-   {
-   i = -1;
-   break;
-   }
-   if (i == -1)
-   continue;
-   }
- */
+#if 0
+		    if (pst && STREQ(str, pst->filename))
+		      continue;
+		    {
+		      register int i;
+		      for (i = 0; i < includes_used; i++)
+			if (STREQ(str, psymtab_include_list[i]))
+			{
+			  i = -1;
+			  break;
+			}
+		      if (i == -1)
+			continue;
+		    }
+#endif /* 0 */
 
 		    psymtab_include_list[includes_used++] = str;
 		    if (includes_used >= includes_allocated)
@@ -824,10 +825,11 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 		      char *q;
 
 		      /* Check for and handle cretinous dbx symbol name
-		         continuation!
-		         if (*p == '\\')
-		         p = next_symbol_text (objfile);
-		       */
+		       * continuation! */
+#if 0
+		      if (*p == '\\')
+			p = next_symbol_text(objfile);
+#endif /* 0 */
 
 		      /* Point to the character after the name
 		         of the enum constant.  */
@@ -859,25 +861,27 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 	      continue;
 
 	    case 'f':
-	      CUR_SYMBOL_VALUE += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+	      CUR_SYMBOL_VALUE += ANOFFSET(objfile->section_offsets,
+					   SECT_OFF_TEXT(objfile));
 	      if (pst && pst->textlow == 0)
 		pst->textlow = CUR_SYMBOL_VALUE;
 
-	      add_psymbol_to_list (namestring, p - namestring,
-				   VAR_NAMESPACE, LOC_BLOCK,
-				&objfile->static_psymbols, CUR_SYMBOL_VALUE,
-				   0, psymtab_language, objfile);
+	      add_psymbol_to_list(namestring, (p - namestring), VAR_NAMESPACE,
+				  LOC_BLOCK, &objfile->static_psymbols,
+				  CUR_SYMBOL_VALUE, 0, psymtab_language,
+				  objfile);
 	      continue;
 
 	    case 'F':
-	      CUR_SYMBOL_VALUE += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+	      CUR_SYMBOL_VALUE += ANOFFSET(objfile->section_offsets,
+					   SECT_OFF_TEXT(objfile));
 	      if (pst && pst->textlow == 0)
 		pst->textlow = CUR_SYMBOL_VALUE;
 
-	      add_psymbol_to_list (namestring, p - namestring,
-				   VAR_NAMESPACE, LOC_BLOCK,
-				&objfile->global_psymbols, CUR_SYMBOL_VALUE,
-				   0, psymtab_language, objfile);
+	      add_psymbol_to_list(namestring, (p - namestring), VAR_NAMESPACE,
+				  LOC_BLOCK, &objfile->global_psymbols,
+				  CUR_SYMBOL_VALUE, 0, psymtab_language,
+				  objfile);
 	      continue;
 
 	    case 'p':
@@ -908,7 +912,8 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 	    }
 
 	case N_SYM_RBRAC:
-	  CUR_SYMBOL_VALUE += ANOFFSET (objfile->section_offsets, SECT_OFF_TEXT (objfile));
+	  CUR_SYMBOL_VALUE += ANOFFSET(objfile->section_offsets,
+				       SECT_OFF_TEXT(objfile));
 #ifdef HANDLE_RBRAC
 	  HANDLE_RBRAC (CUR_SYMBOL_VALUE);
 	  continue;
@@ -919,20 +924,20 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 	default:
 	  /* If we haven't found it yet, ignore it.  It's probably some
 	     new type we don't know about yet.  */
-	  complain (&unknown_symtype_complaint,
-		    local_hex_string ((unsigned long) bufp->n_type));
+	  complain(&unknown_symtype_complaint,
+		   local_hex_string((unsigned long)bufp->n_type));
 	  continue;
 	}
     }
 
-  DBX_SYMCOUNT (objfile) = symnum;
+  DBX_SYMCOUNT(objfile) = symnum;
 
   /* If there's stuff to be cleaned up, clean it up.  */
-  if (DBX_SYMCOUNT (objfile) > 0
-/*FIXME, does this have a bug at start address 0? */
+  if ((DBX_SYMCOUNT(objfile) > 0)
+  /* FIXME: does this have a bug at start address 0? */
       && last_o_file_start
-      && objfile->ei.entry_point < bufp->n_value
-      && objfile->ei.entry_point >= last_o_file_start)
+      && (objfile->ei.entry_point < bufp->n_value)
+      && (objfile->ei.entry_point >= last_o_file_start))
     {
       objfile->ei.entry_file_lowpc = last_o_file_start;
       objfile->ei.entry_file_highpc = bufp->n_value;
@@ -940,13 +945,16 @@ read_os9k_psymtab (struct objfile *objfile, CORE_ADDR text_addr, int text_size)
 
   if (pst)
     {
-      os9k_end_psymtab (pst, psymtab_include_list, includes_used,
-			symnum, end_of_text_addr,
-			dependency_list, dependencies_used);
+      os9k_end_psymtab(pst, psymtab_include_list, includes_used, symnum,
+		       end_of_text_addr, dependency_list, dependencies_used);
     }
-/*
-   do_cleanups (back_to);
- */
+
+  if (past_first_source_file) {
+    ; /* ??? */
+  }
+#if 0
+  do_cleanups(back_to);
+#endif /* 0 */
 }
 
 /* Allocate and partially fill a partial symtab.  It will be
@@ -982,7 +990,6 @@ os9k_start_psymtab (struct objfile *objfile, char *filename, CORE_ADDR textlow,
 /* Close off the current usage of PST.
    Returns PST or NULL if the partial symtab was empty and thrown away.
    FIXME:  List variables and peculiarities of same.  */
-
 static struct partial_symtab *
 os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
 		  int num_includes, int capping_symbol_cnt,
@@ -1026,19 +1033,20 @@ os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
       int n;
       struct minimal_symbol *minsym;
 
-      p = strchr (last_function_name, ':');
+      p = strchr(last_function_name, ':');
       if (p == NULL)
 	p = last_function_name;
-      n = p - last_function_name;
-      p = alloca (n + 1);
-      strncpy (p, last_function_name, n);
+      n = (p - last_function_name);
+      p = (char *)alloca(n + 1UL);
+      strncpy(p, last_function_name, n);
       p[n] = 0;
 
-      minsym = lookup_minimal_symbol (p, NULL, objfile);
+      minsym = lookup_minimal_symbol(p, NULL, objfile);
 
       if (minsym)
 	{
-	  pst->texthigh = SYMBOL_VALUE_ADDRESS (minsym) + (long) MSYMBOL_INFO (minsym);
+	  pst->texthigh = (SYMBOL_VALUE_ADDRESS(minsym)
+			   + (long)MSYMBOL_INFO(minsym));
 	}
       else
 	{
@@ -1059,7 +1067,8 @@ os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
 	     pretty slow, but at least it doesn't fail.
 
 	     We can fix this with a fairly big change to bfd, but we need
-	     to coordinate better with Cygnus if we want to do that.  FIXME.  */
+	     to coordinate better with Cygnus if we want to do that.
+	     FIXME: do that.  */
 	}
       last_function_name = NULL;
     }
@@ -1090,9 +1099,11 @@ os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
   /* End of kludge for patching Solaris textlow and texthigh.  */
 
   pst->n_global_syms =
-    objfile->global_psymbols.next - (objfile->global_psymbols.list + pst->globals_offset);
+    (objfile->global_psymbols.next
+     - (objfile->global_psymbols.list + pst->globals_offset));
   pst->n_static_syms =
-    objfile->static_psymbols.next - (objfile->static_psymbols.list + pst->statics_offset);
+    (objfile->static_psymbols.next
+     - (objfile->static_psymbols.list + pst->statics_offset));
 
   pst->number_of_dependencies = number_dependencies;
   if (number_dependencies)
@@ -1151,7 +1162,7 @@ os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
       && pst->n_global_syms == 0
       && pst->n_static_syms == 0)
     {
-      /* Throw away this psymtab, it's empty.  We can't deallocate it, since
+      /* Throw away this psymtab, it's empty.  We cannot deallocate it, since
          it is on the obstack, but we can forget to chain it on the list.  */
       /* Indicate that psymtab was thrown away.  */
 
@@ -1162,8 +1173,9 @@ os9k_end_psymtab (struct partial_symtab *pst, char **include_list,
   return pst;
 }
 
+/* */
 static void
-os9k_psymtab_to_symtab_1 (struct partial_symtab *pst)
+os9k_psymtab_to_symtab_1(struct partial_symtab *pst)
 {
   struct cleanup *old_chain;
   int i;
@@ -1173,8 +1185,9 @@ os9k_psymtab_to_symtab_1 (struct partial_symtab *pst)
 
   if (pst->readin)
     {
-      fprintf_unfiltered (gdb_stderr, "Psymtab for %s already read in.  Shouldn't happen.\n",
-			  pst->filename);
+      fprintf_unfiltered(gdb_stderr, _("\
+Psymtab for %s already read in.  Should never happen.\n"),
+			 pst->filename);
       return;
     }
 
@@ -1214,9 +1227,8 @@ os9k_psymtab_to_symtab_1 (struct partial_symtab *pst)
 
 /* Read in all of the symbols for a given psymtab for real.
    Be verbose about it if the user wants that.  */
-
 static void
-os9k_psymtab_to_symtab (struct partial_symtab *pst)
+os9k_psymtab_to_symtab(struct partial_symtab *pst)
 {
   bfd *sym_bfd;
 
@@ -1225,31 +1237,35 @@ os9k_psymtab_to_symtab (struct partial_symtab *pst)
 
   if (pst->readin)
     {
-      fprintf_unfiltered (gdb_stderr, "Psymtab for %s already read in.  Shouldn't happen.\n",
-			  pst->filename);
+      fprintf_unfiltered(gdb_stderr, _("\
+Psymtab for %s already read in.  Should never happen.\n"),
+			 pst->filename);
       return;
     }
 
-  if (LDSYMCNT (pst) || pst->number_of_dependencies)
+  if (LDSYMCNT(pst) || pst->number_of_dependencies)
     {
       /* Print the message now, before reading the string table,
          to avoid disconcerting pauses.  */
       if (info_verbose)
 	{
-	  printf_filtered ("Reading in symbols for %s...", pst->filename);
-	  gdb_flush (gdb_stdout);
+	  printf_filtered(_("Reading in symbols for %s..."), pst->filename);
+	  gdb_flush(gdb_stdout);
 	}
 
       sym_bfd = pst->objfile->obfd;
-      os9k_psymtab_to_symtab_1 (pst);
+      if (sym_bfd == NULL) {
+	; /* ??? */
+      }
+      os9k_psymtab_to_symtab_1(pst);
 
       /* Match with global symbols.  This only needs to be done once,
          after all of the symtabs and dependencies have been read in.   */
-      scan_file_globals (pst->objfile);
+      scan_file_globals(pst->objfile);
 
       /* Finish up the debug error message.  */
       if (info_verbose)
-	printf_filtered ("done.\n");
+	printf_filtered(_("done.\n"));
     }
 }
 
@@ -1308,35 +1324,35 @@ os9k_read_ofile_symtab (struct partial_symtab *pst)
 	{
 	  if (AUTO_DEMANGLING)
 	    {
-	      set_demangling_style (GNU_DEMANGLING_STYLE_STRING);
+	      set_demangling_style(GNU_DEMANGLING_STYLE_STRING);
 	    }
 	}
     }
   else
     {
-      /* The N_SO starting this symtab is the first symbol, so we
-         better not check the symbol before it.  I'm not this can
-         happen, but it doesn't hurt to check for it.  */
-      bfd_seek (symfile_bfd, sym_offset, SEEK_CUR);
+      /* The N_SO starting this symtab is the first symbol, so we better not
+       * check the symbol before it.  I am not sure this can happen, but it
+       * doesn't hurt to check for it.  */
+      bfd_seek(symfile_bfd, sym_offset, SEEK_CUR);
       processing_gcc_compilation = 0;
     }
 #endif /* 0 */
 
-  fseek (dbg_file, (long) sym_offset, 0);
-/*
+  fseek(dbg_file, (long)sym_offset, 0);
+#if 0
    if (bufp->n_type != (unsigned char)N_SYM_SYM)
-   error("First symbol in segment of executable not a source symbol");
- */
+     error(_("First symbol in segment of executable not a source symbol"));
+#endif /* 0 */
 
   for (symnum = 0; symnum < max_symnum; symnum++)
     {
       QUIT;			/* Allow this to be interruptable */
-      fill_sym (dbg_file, abfd);
+      fill_sym(dbg_file, abfd);
       bufp = symbuf;
       type = bufp->n_type;
 
-      os9k_process_one_symbol ((int) type, (int) bufp->n_desc,
-	 (CORE_ADDR) bufp->n_value, bufp->n_strx, pst->section_offsets, objfile);
+      os9k_process_one_symbol((int)type, (int)bufp->n_desc,
+	 (CORE_ADDR)bufp->n_value, bufp->n_strx, pst->section_offsets, objfile);
 
       /* We skip checking for a new .o or -l file; that should never
          happen in this routine. */
@@ -1385,8 +1401,9 @@ os9k_read_ofile_symtab (struct partial_symtab *pst)
      which comes from pst->textlow is correct. */
   if (last_source_start_addr == 0)
     last_source_start_addr = text_offset;
-  pst->symtab = end_symtab (text_offset + text_size, objfile, SECT_OFF_TEXT (objfile));
-  end_stabs ();
+  pst->symtab = end_symtab((text_offset + text_size), objfile,
+			   SECT_OFF_TEXT(objfile));
+  end_stabs();
 }
 
 
@@ -1403,13 +1420,12 @@ os9k_read_ofile_symtab (struct partial_symtab *pst)
    to memory locations need to be offset by these amounts.
    OBJFILE is the object file from which we are reading symbols.
    It is used in end_symtab.  */
-
 static void
-os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
-			 struct section_offsets *section_offsets,
-			 struct objfile *objfile)
+os9k_process_one_symbol(int type, int desc, CORE_ADDR valu, char *name,
+			struct section_offsets *section_offsets,
+			struct objfile *objfile)
 {
-  register struct context_stack *new;
+  register struct context_stack *newstack;
   /* The stab type used for the definition of the last function.
      N_STSYM or N_GSYM for SunOS4 acc; N_FUN for other compilers.  */
   static int function_stab_type = 0;
@@ -1433,19 +1449,19 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
       /* On most machines, the block addresses are relative to the
          N_SO, the linker did not relocate them (sigh).  */
       valu += ANOFFSET (section_offsets, SECT_OFF_TEXT (objfile));
-      new = push_context (desc, valu);
+      newstack = push_context (desc, valu);
       break;
 
     case N_SYM_RBRAC:
       valu += ANOFFSET (section_offsets, SECT_OFF_TEXT (objfile));
-      new = pop_context ();
+      newstack = pop_context ();
 
-#if !defined (OS9K_VARIABLES_INSIDE_BLOCK)
-#define OS9K_VARIABLES_INSIDE_BLOCK(desc, gcc_p) 1
+#if !defined(OS9K_VARIABLES_INSIDE_BLOCK)
+# define OS9K_VARIABLES_INSIDE_BLOCK(desc, gcc_p) 1
 #endif
 
       if (!OS9K_VARIABLES_INSIDE_BLOCK (desc, processing_gcc_compilation))
-	local_symbols = new->locals;
+	local_symbols = newstack->locals;
 
       if (context_stack_depth > 1)
 	{
@@ -1453,20 +1469,20 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 	     its local symbols preceded it, and are the ones just recovered
 	     from the context stack.  Define the block for them (but don't
 	     bother if the block contains no symbols.  Should we complain
-	     on blocks without symbols?  I can't think of any useful purpose
+	     on blocks without symbols?  I cannot think of any useful purpose
 	     for them).  */
 	  if (local_symbols != NULL)
 	    {
 	      /* Muzzle a compiler bug that makes end < start.  (which
 	         compilers?  Is this ever harmful?).  */
-	      if (new->start_addr > valu)
+	      if (newstack->start_addr > valu)
 		{
 		  complain (&lbrac_rbrac_complaint);
-		  new->start_addr = valu;
+		  newstack->start_addr = valu;
 		}
 	      /* Make a block for the local symbols within.  */
-	      finish_block (0, &local_symbols, new->old_blocks,
-			    new->start_addr, valu, objfile);
+	      finish_block(0, &local_symbols, newstack->old_blocks,
+			   newstack->start_addr, valu, NULL, objfile);
 	    }
 	}
       else
@@ -1475,19 +1491,19 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 	    {
 	      within_function = 0;
 	      /* Make a block for the local symbols within.  */
-	      finish_block (new->name, &local_symbols, new->old_blocks,
-			    new->start_addr, valu, objfile);
+	      finish_block(newstack->name, &local_symbols, newstack->old_blocks,
+			   newstack->start_addr, valu, NULL, objfile);
 	    }
 	  else
 	    {
-	      /* attach local_symbols to the end of new->locals */
-	      if (!new->locals)
-		new->locals = local_symbols;
+	      /* attach local_symbols to the end of newstack->locals */
+	      if (!newstack->locals)
+		newstack->locals = local_symbols;
 	      else
 		{
 		  struct pending *p;
 
-		  p = new->locals;
+		  p = newstack->locals;
 		  while (p->next)
 		    p = p->next;
 		  p->next = local_symbols;
@@ -1497,7 +1513,7 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 
       if (OS9K_VARIABLES_INSIDE_BLOCK (desc, processing_gcc_compilation))
 	/* Now pop locals of block just finished.  */
-	local_symbols = new->locals;
+	local_symbols = newstack->locals;
       break;
 
 
@@ -1506,10 +1522,11 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
          one line-number -- core-address correspondence.
          Enter it in the line list for this symbol table. */
       /* Relocate for dynamic loading and for ELF acc fn-relative syms.  */
-      valu += ANOFFSET (section_offsets, SECT_OFF_TEXT (objfile));
-      /* FIXME: loses if sizeof (char *) > sizeof (int) */
-      gdb_assert (sizeof (name) <= sizeof (int));
-      record_line (current_subfile, (int) name, valu);
+      valu += ANOFFSET(section_offsets, SECT_OFF_TEXT(objfile));
+      /* FIXME: loses if sizeof(char *) > sizeof(int) */
+      gdb_assert(sizeof(name) <= sizeof(int));
+      record_line(current_subfile, (int)(intptr_t)name, valu, 0UL,
+		  NORMAL_LT_ENTRY);
       break;
 
       /* The following symbol types need to have the appropriate offset added
@@ -1520,7 +1537,7 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 	{
 	  char deftype;
 	  char *dirn, *n;
-	  char *p = strchr (name, ':');
+	  char *p = strchr(name, ':');
 	  if (p == NULL)
 	    deftype = '\0';
 	  else
@@ -1530,8 +1547,8 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 	  switch (deftype)
 	    {
 	    case 'S':
-	      valu += ANOFFSET (section_offsets, SECT_OFF_TEXT (objfile));
-	      n = strrchr (name, '/');
+	      valu += ANOFFSET(section_offsets, SECT_OFF_TEXT(objfile));
+	      n = strrchr(name, '/');
 	      if (n != NULL)
 		{
 		  *n = '\0';
@@ -1558,8 +1575,9 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 		}
 	      else
 		{
-		  push_subfile ();
-		  start_subfile (n, dirn != NULL ? dirn : current_subfile->dirname);
+		  push_subfile();
+		  start_subfile(n, ((dirn != NULL)
+				    ? dirn : current_subfile->dirname));
 		}
 	      break;
 
@@ -1569,8 +1587,9 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
 	      function_stab_type = type;
 
 	      within_function = 1;
-	      new = push_context (0, valu);
-	      new->name = define_symbol (valu, name, NULL, desc, type, objfile);
+	      newstack = push_context (0, valu);
+	      newstack->name = define_symbol(valu, name, NULL, desc, type,
+					     objfile);
 	      break;
 
 	    case 'V':
@@ -1594,30 +1613,33 @@ os9k_process_one_symbol (int type, int desc, CORE_ADDR valu, char *name,
     default:
       complain (&unknown_symtype_complaint,
 		local_hex_string ((unsigned long) type));
-      /* FALLTHROUGH */
       break;
 
     case N_SYM_CMPLR:
       break;
     }
   previous_stab_code = type;
+
+  if (function_stab_type > 0) {
+    ; /* ??? */
+  }
 }
 
 static struct sym_fns os9k_sym_fns =
 {
   bfd_target_os9k_flavour,
-  os9k_new_init,		/* sym_new_init: init anything gbl to entire symtab */
-  os9k_symfile_init,		/* sym_init: read initial info, setup for sym_read() */
-  os9k_symfile_read,		/* sym_read: read a symbol file into symtab */
-  os9k_symfile_finish,		/* sym_finish: finished with file, cleanup */
-  default_symfile_offsets,	/* sym_offsets: parse user's offsets to internal form */
-  NULL				/* next: pointer to next struct sym_fns */
+  os9k_new_init,	 /* sym_new_init: init anything gbl to entire symtab */
+  os9k_symfile_init,	 /* sym_init: read initial info, setup for sym_read() */
+  os9k_symfile_read,	 /* sym_read: read a symbol file into symtab */
+  os9k_symfile_finish,	 /* sym_finish: finished with file, cleanup */
+  default_symfile_offsets, /* sym_offsets: parse user's offsets to internal form */
+  NULL			 /* next: pointer to next struct sym_fns */
 };
 
 void
-_initialize_os9kread (void)
+_initialize_os9kread(void)
 {
-  add_symtab_fns (&os9k_sym_fns);
+  add_symtab_fns(&os9k_sym_fns);
 }
 
 /* EOF */

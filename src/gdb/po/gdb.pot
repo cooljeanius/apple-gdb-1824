@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 02:43-0500\n"
+"POT-Creation-Date: 2026-12-30 23:45-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5141,11 +5141,11 @@ msgstr ""
 msgid "Invalid register number %d."
 msgstr ""
 
-#: core-regset.c:72 nat/m68klinux-nat.c:574
+#: core-regset.c:72 nat/x86-64-linux-nat.c:508 nat/m68klinux-nat.c:574
 msgid "Wrong size gregset in core file."
 msgstr ""
 
-#: core-regset.c:82 nat/m68klinux-nat.c:584
+#: core-regset.c:82 nat/x86-64-linux-nat.c:518 nat/m68klinux-nat.c:584
 msgid "Wrong size fpregset in core file."
 msgstr ""
 
@@ -6496,7 +6496,7 @@ msgstr ""
 msgid "Possible issue with objfile"
 msgstr ""
 
-#: dbxread.c:4490
+#: dbxread.c:4490 os9kread.c:1344
 msgid "First symbol in segment of executable not a source symbol"
 msgstr ""
 
@@ -7103,13 +7103,13 @@ msgid "bug: psymtab for %s is already read in."
 msgstr ""
 
 #: dwarf2read.c:3001 dwarf2read.c:3860 dwarf2read.c:4005 dwarfread.c:2429
-#: hpread.c:2777 mdebugread.c:314
+#: hpread.c:2777 mdebugread.c:314 os9kread.c:1252
 #, possible-c-format
 msgid "Reading in symbols for %s..."
 msgstr ""
 
 #: dwarf2read.c:3015 dwarf2read.c:4069 dwarfread.c:2448 hpread.c:2789
-#: mdebugread.c:327 psymtab.c:102 symfile.c:1725
+#: mdebugread.c:327 os9kread.c:1268 psymtab.c:102 symfile.c:1725
 msgid "done.\n"
 msgstr ""
 
@@ -7547,6 +7547,7 @@ msgid "DIE @ 0x%x \"%s\", no bfd support for %d byte data object"
 msgstr ""
 
 #: elfread.c:177 elfread.c:192 machoread_bad.c:582 machoread_bad.c:596
+#: nlmread.c:103 nlmread.c:111
 #, possible-c-format
 msgid "Cannot read symbols from %s: %s"
 msgstr ""
@@ -9797,86 +9798,86 @@ msgid ""
 "In object file \"%s\":\n"
 msgstr ""
 
-#: hp-psymtab-read.c:518 hpread.c:733
+#: hp-psymtab-read.c:521 hpread.c:733
 #, c-format
 msgid "Scan_procs called, addresses %x to %x, proc %x\n"
 msgstr ""
 
-#: hp-psymtab-read.c:550
+#: hp-psymtab-read.c:553
 #, c-format
 msgid "..add %s (demangled %s), index %x to this psymtab\n"
 msgstr ""
 
-#: hp-psymtab-read.c:559 hpread.c:774
+#: hp-psymtab-read.c:562 hpread.c:774
 #, possible-c-format
 msgid "Procedure \"%s\" [0x%x] spans file or module boundaries."
 msgstr ""
 
-#: hp-psymtab-read.c:605 hpread.c:818
+#: hp-psymtab-read.c:608 hpread.c:818
 #, c-format
 msgid "Scan_procs: no symbols found!\n"
 msgstr ""
 
-#: hp-psymtab-read.c:689 hpread.c:902
+#: hp-psymtab-read.c:692 hpread.c:902
 #, c-format
 msgid ""
 "\n"
 " Printing routines as we see them\n"
 msgstr ""
 
-#: hp-psymtab-read.c:705 hpread.c:918
+#: hp-psymtab-read.c:708 hpread.c:918
 #, c-format
 msgid ""
 "\n"
 " Printing files as we see them\n"
 msgstr ""
 
-#: hp-psymtab-read.c:721 hpread.c:934
+#: hp-psymtab-read.c:724 hpread.c:934
 #, c-format
 msgid ""
 "\n"
 " Printing modules as we see them\n"
 msgstr ""
 
-#: hp-psymtab-read.c:736 hpread.c:949
+#: hp-psymtab-read.c:739 hpread.c:949
 #, c-format
 msgid ""
 "\n"
 " Printing classes as we see them\n"
 msgstr ""
 
-#: hp-psymtab-read.c:743 hpread.c:956
+#: hp-psymtab-read.c:746 hpread.c:956
 #, c-format
 msgid ""
 "\n"
 " Done with dump, on to build!\n"
 msgstr ""
 
-#: hp-psymtab-read.c:828 hpread.c:1042
+#: hp-psymtab-read.c:831 hpread.c:1042
 #, c-format
 msgid "Module with data only %s\n"
 msgstr ""
 
-#: hp-psymtab-read.c:865 hpread.c:1079
+#: hp-psymtab-read.c:868 hpread.c:1079
 #, possible-c-format
 msgid ""
 "Module \"%s\" [0x%s] has non-standard addresses.\n"
 "It starts at 0x%s, ends at 0x%s, and will be skipped."
 msgstr ""
 
-#: hp-psymtab-read.c:898 hp-psymtab-read.c:1169 hpread.c:1109 hpread.c:1382
+#: hp-psymtab-read.c:901 hp-psymtab-read.c:1172 hpread.c:1109 hpread.c:1382
 #, possible-c-format
 msgid "Found procedure \"%s\" [0x%x] that is not in any file or module."
 msgstr ""
 
-#: hp-psymtab-read.c:913 hpread.c:1124
+#: hp-psymtab-read.c:916 hpread.c:1124
 #, possible-c-format
 msgid ""
 "File \"%s\" [0x%x] has ending address after starting address of next file;\n"
 "adjusting ending address down."
 msgstr ""
 
-#: hp-psymtab-read.c:922 hpread.c:1133
+#: hp-psymtab-read.c:925 hpread.c:1133
 #, possible-c-format
 msgid ""
 "File \"%s\" [0x%x] has ending address after starting address of next "
@@ -9884,42 +9885,42 @@ msgid ""
 "adjusting ending address down."
 msgstr ""
 
-#: hp-psymtab-read.c:933 hpread.c:1144
+#: hp-psymtab-read.c:936 hpread.c:1144
 #, c-format
 msgid "Make new psymtab for file %s (%x to %x).\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1012 hpread.c:1224
+#: hp-psymtab-read.c:1015 hpread.c:1224
 #, c-format
 msgid "File psymtab indices: %x to %x\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1031 hpread.c:1243
+#: hp-psymtab-read.c:1034 hpread.c:1243
 #, possible-c-format
 msgid "No symbols in psymtab for file \"%s\" [0x%x]."
 msgstr ""
 
-#: hp-psymtab-read.c:1037 hpread.c:1249
+#: hp-psymtab-read.c:1040 hpread.c:1249
 #, c-format
 msgid "Made new psymtab for file %s (%x to %x), sym %x to %x.\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1066 hpread.c:1278
+#: hp-psymtab-read.c:1069 hpread.c:1278
 #, possible-c-format
 msgid "File \"%s\" [0x%x] crosses beginning of module \"%s\"."
 msgstr ""
 
-#: hp-psymtab-read.c:1095 hpread.c:1307
+#: hp-psymtab-read.c:1098 hpread.c:1307
 #, c-format
 msgid "Maybe skipping file %s which overlaps with module %s\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1101 hpread.c:1314
+#: hp-psymtab-read.c:1104 hpread.c:1314
 #, possible-c-format
 msgid "File \"%s\" [0x%x] crosses end of module \"%s\"."
 msgstr ""
 
-#: hp-psymtab-read.c:1119 hpread.c:1332
+#: hp-psymtab-read.c:1122 hpread.c:1332
 #, possible-c-format
 msgid ""
 "Module \"%s\" [0x%x] has ending address after starting address of next "
@@ -9927,7 +9928,7 @@ msgid ""
 "adjusting ending address down."
 msgstr ""
 
-#: hp-psymtab-read.c:1129 hpread.c:1342
+#: hp-psymtab-read.c:1132 hpread.c:1342
 #, possible-c-format
 msgid ""
 "Module \"%s\" [0x%x] has ending address after starting address of next "
@@ -9935,68 +9936,68 @@ msgid ""
 "adjusting ending address down."
 msgstr ""
 
-#: hp-psymtab-read.c:1179 hpread.c:1392
+#: hp-psymtab-read.c:1182 hpread.c:1392
 #, c-format
 msgid "Make new psymtab for module %s (%x to %x), using file %s\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1258 hpread.c:1472
+#: hp-psymtab-read.c:1261 hpread.c:1472
 #, c-format
 msgid "Module psymtab indices: %x to %x\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1277 hpread.c:1491
+#: hp-psymtab-read.c:1280 hpread.c:1491
 #, possible-c-format
 msgid "No symbols in psymtab for module \"%s\" [0x%x]."
 msgstr ""
 
-#: hp-psymtab-read.c:1283 hpread.c:1497
+#: hp-psymtab-read.c:1286 hpread.c:1497
 #, c-format
 msgid "Made new psymtab for module %s (%x to %x), sym %x to %x.\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1307 hpread.c:1521
+#: hp-psymtab-read.c:1310 hpread.c:1521
 #, possible-c-format
 msgid "Found functions beyond end of all files and modules [0x%x]."
 msgstr ""
 
-#: hp-psymtab-read.c:1312 hpread.c:1526
+#: hp-psymtab-read.c:1315 hpread.c:1526
 #, c-format
 msgid "Orphan functions at end, PD %d and beyond (%x to %x)\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1386 hp-psymtab-read.c:1458 hpread.c:1602 hpread.c:1672
+#: hp-psymtab-read.c:1389 hp-psymtab-read.c:1459 hpread.c:1602 hpread.c:1672
 #, c-format
 msgid "==No debug info at all for %s.\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1419
+#: hp-psymtab-read.c:1422
 #, c-format
 msgid "==OOps, PINFO, let us try to handle this, %s.\n"
 msgstr ""
 
 #. This should NOT happen if we check in "symfile.c".
 #. This should never happen if we check in "symfile.c".
-#: hp-psymtab-read.c:1432 hpread.c:1646
+#: hp-psymtab-read.c:1433 hpread.c:1646
 #, possible-c-format
 msgid "File \"%s\" not processed by pxdb!"
 msgstr ""
 
-#: hp-psymtab-read.c:1652 hpread.c:1869
+#: hp-psymtab-read.c:1653 hpread.c:1869
 #, c-format
 msgid ""
 "\n"
 "New method for %s\n"
 msgstr ""
 
-#: hp-psymtab-read.c:1692 hpread.c:1909
+#: hp-psymtab-read.c:1693 hpread.c:1909
 #, c-format
 msgid ""
 "\n"
 "Going on to old method for %s\n"
 msgstr ""
 
-#: hp-psymtab-read.c:2258 hpread.c:2473
+#: hp-psymtab-read.c:2259 hpread.c:2473
 #, c-format
 msgid ""
 "\n"
@@ -10061,7 +10062,7 @@ msgstr ""
 msgid "==OOps, PINFO, let's try to handle this, %s.\n"
 msgstr ""
 
-#: hpread.c:2703 hpread.c:2757
+#: hpread.c:2703 hpread.c:2757 os9kread.c:1188 os9kread.c:1240
 #, possible-c-format
 msgid "Psymtab for %s already read in.  Should never happen.\n"
 msgstr ""
@@ -15799,6 +15800,44 @@ msgstr ""
 msgid "Couldn't write AltiVec registers"
 msgstr ""
 
+#: nat/x86-64-linux-nat.c:59
+msgid "Could NOT read debug register"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:82
+msgid "Failed to write debug register"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:166 nat/x86-64-linux-nat.c:179 nat/i386bsd-nat.c:143
+#: nat/i386bsd-nat.c:193
+msgid "Failed to get registers"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:184 nat/i386bsd-nat.c:199
+msgid "Failed to write registers"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:215 nat/x86-64-linux-nat.c:228 nat/i386bsd-nat.c:167
+#: nat/i386bsd-nat.c:174 nat/i386bsd-nat.c:229
+msgid "Failed to get floating point status"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:233 nat/i386bsd-nat.c:235
+msgid "Failed to write floating point status"
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:271 nat/m32r-linux-nat.c:210 nat/m68klinux-nat.c:495
+#: nat/i386-linux-nat.c:568
+#, possible-c-format
+msgid "Got request for bad register number %d."
+msgstr ""
+
+#: nat/x86-64-linux-nat.c:306 nat/m32r-linux-nat.c:234 nat/m68klinux-nat.c:542
+#: nat/i386-linux-nat.c:628
+#, possible-c-format
+msgid "Got request to store bad register number %d."
+msgstr ""
+
 #: nat/spu-linux-nat.c:459 nat/linux-nat.c:1778
 #, possible-c-format
 msgid "Child process unexpectedly missing: %s"
@@ -15849,32 +15888,32 @@ msgstr ""
 msgid "Status of loaded DLLs."
 msgstr ""
 
-#: nat/x86-linux-nat.c:71 nat/amd64-linux-nat.c:263 nat/i386-linux-nat.c:655
+#: nat/x86-linux-nat.c:77 nat/amd64-linux-nat.c:263 nat/i386-linux-nat.c:655
 msgid "Couldn't read debug register"
 msgstr ""
 
-#: nat/x86-linux-nat.c:90 nat/amd64-linux-nat.c:284 nat/i386-linux-nat.c:677
+#: nat/x86-linux-nat.c:96 nat/amd64-linux-nat.c:284 nat/i386-linux-nat.c:677
 msgid "Couldn't write debug register"
 msgstr ""
 
-#: nat/x86-linux-nat.c:317
+#: nat/x86-linux-nat.c:323
 msgid "Couldn't get CS register"
 msgstr ""
 
-#: nat/x86-linux-nat.c:326
+#: nat/x86-linux-nat.c:332
 msgid "Couldn't get DS register"
 msgstr ""
 
-#: nat/x86-linux-nat.c:331
+#: nat/x86-linux-nat.c:337
 msgid "Can't debug 64-bit process with 32-bit GDB"
 msgstr ""
 
-#: nat/x86-linux-nat.c:439
+#: nat/x86-linux-nat.c:445
 #, possible-c-format
 msgid "Could not enable branch tracing for %s: %s."
 msgstr ""
 
-#: nat/x86-linux-nat.c:458
+#: nat/x86-linux-nat.c:464
 msgid "Could not disable branch tracing."
 msgstr ""
 
@@ -16296,24 +16335,8 @@ msgstr ""
 msgid "Failed to read value of register number %d."
 msgstr ""
 
-#: nat/i386bsd-nat.c:143 nat/i386bsd-nat.c:193
-msgid "Failed to get registers"
-msgstr ""
-
-#: nat/i386bsd-nat.c:167 nat/i386bsd-nat.c:174 nat/i386bsd-nat.c:229
-msgid "Failed to get floating point status"
-msgstr ""
-
-#: nat/i386bsd-nat.c:199
-msgid "Failed to write registers"
-msgstr ""
-
 #: nat/i386bsd-nat.c:221
 msgid "Failed to write XMM registers"
-msgstr ""
-
-#: nat/i386bsd-nat.c:235
-msgid "Failed to write floating point status"
 msgstr ""
 
 #: nat/i386bsd-nat.c:274
@@ -16511,16 +16534,6 @@ msgstr ""
 msgid ""
 "offsetof (struct sigcontext, sc_rbp) yields %d instead of %d.\n"
 "Please report this to <%s>."
-msgstr ""
-
-#: nat/m32r-linux-nat.c:210 nat/m68klinux-nat.c:495 nat/i386-linux-nat.c:568
-#, possible-c-format
-msgid "Got request for bad register number %d."
-msgstr ""
-
-#: nat/m32r-linux-nat.c:234 nat/m68klinux-nat.c:542 nat/i386-linux-nat.c:628
-#, possible-c-format
-msgid "Got request to store bad register number %d."
 msgstr ""
 
 #: nat/i386gnu-nat.c:78 nat/i386gnu-nat.c:182
@@ -17335,11 +17348,6 @@ msgstr ""
 
 #: nat/i386-linux-nat.c:464
 msgid "Couldn't write floating-point and SSE registers"
-msgstr ""
-
-#: nlmread.c:106 nlmread.c:114
-#, possible-c-format
-msgid "Can't read symbols from %s: %s"
 msgstr ""
 
 #: nto-procfs.c:110

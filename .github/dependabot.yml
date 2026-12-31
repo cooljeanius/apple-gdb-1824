@@ -102,3 +102,15 @@ updates:
           - "*"
     cooldown:
       default-days: 9
+  - package-ecosystem: "pre-commit"
+    directory: "/src"
+    schedule:
+      interval: "monthly"
+    labels:
+      - enhancement
+    groups:
+      npm:
+        patterns:
+          - "*"
+    cooldown:
+      default-days: 9
