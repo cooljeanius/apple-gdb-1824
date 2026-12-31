@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:45-0500\n"
+"POT-Creation-Date: 2026-12-31 13:56-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15409,9 +15409,10 @@ msgstr ""
 msgid "Invalid hex digit %d"
 msgstr ""
 
+#. Polls should never generate timeout errors
 #. Polls shouldn't generate timeout errors
-#: monitor.c:460 monitor.c:535 remote-e7000.c:215 remote-eb.c:118
-#: remote-eb.c:126 remote-st.c:117 remote-utils.c:243
+#: monitor.c:460 monitor.c:535 remote-array.c:345 remote-e7000.c:215
+#: remote-eb.c:118 remote-eb.c:126 remote-st.c:117 remote-utils.c:243
 msgid "Timeout reading from remote system."
 msgstr ""
 
@@ -15432,19 +15433,19 @@ msgstr ""
 msgid "Magic number of monitor_ops struct wrong."
 msgstr ""
 
-#: monitor.c:781 remote-array.c:562
+#: monitor.c:781 remote-array.c:585
 #, possible-c-format
 msgid ""
 "Use `target %s DEVICE-NAME' to use a serial port, or \n"
 "`target %s HOST-NAME:PORT-NUMBER' to use a network connection."
 msgstr ""
 
-#: monitor.c:881
+#: monitor.c:881 remote-array.c:646
 #, possible-c-format
 msgid "Remote target %s connected to %s\n"
 msgstr ""
 
-#: monitor.c:921
+#: monitor.c:921 remote-array.c:687
 #, possible-c-format
 msgid "Ending remote %s debugging\n"
 msgstr ""
@@ -15463,7 +15464,7 @@ msgstr ""
 msgid "Bad value returned from monitor while fetching register %x."
 msgstr ""
 
-#: monitor.c:1451
+#: monitor.c:1451 remote-array.c:917
 #, possible-c-format
 msgid "\tAttached to %s at %d baud.\n"
 msgstr ""
@@ -15489,11 +15490,11 @@ msgstr ""
 msgid "No clr_break defined for this monitor"
 msgstr ""
 
-#: monitor.c:2258 remote-os9k.c:1019
+#: monitor.c:2258 remote-array.c:1159 remote-os9k.c:1019
 msgid "monitor target not open."
 msgstr ""
 
-#: monitor.c:2289 remote-array.c:1451
+#: monitor.c:2289 remote-array.c:1479
 #, possible-c-format
 msgid "Reply contains invalid hex digit 0x%x"
 msgstr ""
@@ -19667,8 +19668,9 @@ msgstr ""
 msgid "Cannot pass arguments to remote adapt process."
 msgstr ""
 
-#: remote-adapt.c:479 remote-e7000.c:385 remote-eb.c:281 remote-es.c:1405
-#: remote-m32r-sdi.c:320 remote-nindy.c:588 remote-st.c:250 remote-utils.c:499
+#: remote-adapt.c:479 remote-array.c:533 remote-e7000.c:385 remote-eb.c:281
+#: remote-es.c:1405 remote-m32r-sdi.c:320 remote-nindy.c:588 remote-st.c:250
+#: remote-utils.c:499
 msgid "No executable file specified"
 msgstr ""
 
@@ -19676,25 +19678,151 @@ msgstr ""
 msgid "Hex digit expected from remote system."
 msgstr ""
 
-#: remote-array.c:230
+#: remote-array.c:214
+msgid "printf_monitor(): string too long"
+msgstr ""
+
+#: remote-array.c:250
 msgid "Bad argument passed to debuglogs(), needs valid debug level"
 msgstr ""
 
-#: remote-array.c:617 remote-array.c:804 remote-array.c:861 remote-array.c:934
-#: remote-array.c:994
+#: remote-array.c:262
+msgid "Debug message too long"
+msgstr ""
+
+#: remote-array.c:347
+msgid "ERROR: Timeout reading from remote system"
+msgstr ""
+
+#: remote-array.c:530
+msgid "Cannot pass arguments to remote MONITOR process"
+msgstr ""
+
+#. see if the target is alive. For a ROM monitor, we can just try to force the
+#. expect_prompt to print a few times. For the GDB remote protocol, the application
+#. being debugged is sitting at a breakpoint and waiting for GDB to initialize
+#. the connection. We force it to give us an empty packet to see if it's alive.
+#.
+#: remote-array.c:631
+msgid "Trying to ACK the target's debug stub"
+msgstr ""
+
+#: remote-array.c:640 remote-array.c:828 remote-array.c:885 remote-array.c:958
+#: remote-array.c:1018
 msgid "Failed to transmit packet\n"
 msgstr ""
 
-#: remote-array.c:806 remote-array.c:863 remote-array.c:936 remote-array.c:998
+#: remote-array.c:667
+msgid "Error writing log file.\n"
+msgstr ""
+
+#: remote-array.c:669
+msgid "Error closing log file.\n"
+msgstr ""
+
+#: remote-array.c:697
+#, c-format
+msgid "Starting remote %s debugging\n"
+msgstr ""
+
+#: remote-array.c:830 remote-array.c:887 remote-array.c:960 remote-array.c:1022
 msgid "Failed to receive packet\n"
 msgstr ""
 
-#: remote-array.c:1002
+#: remote-array.c:1026
 msgid "Got no data in the GDB packet\n"
 msgstr ""
 
-#: remote-array.c:1170
+#: remote-array.c:1101
+#, c-format
+msgid "Breakpoint at %s\n"
+msgstr ""
+
+#: remote-array.c:1109
+#, c-format
+msgid "Too many breakpoints (> 16) for monitor\n"
+msgstr ""
+
+#: remote-array.c:1134
+#, c-format
+msgid "Cannot find breakpoint associated with 0x%s\n"
+msgstr ""
+
+#: remote-array.c:1162 remote-st.c:670
+msgid "Missing command."
+msgstr ""
+
+#: remote-array.c:1195
 msgid "make_gdb_packet(): too much data\n"
+msgstr ""
+
+#: remote-array.c:1252
+#, possible-c-format
+msgid "array_send_packet(): Found a non-ascii digit '%c' in the packet.\n"
+msgstr ""
+
+#: remote-array.c:1260
+#, possible-c-format
+msgid "Cannot send packet, found %d non-ascii characters"
+msgstr ""
+
+#: remote-array.c:1272
+#, possible-c-format
+msgid "Reading a GDB protocol packet... Got a '%c'\n"
+msgstr ""
+
+#: remote-array.c:1279
+msgid "Timed out reading serial port\n"
+msgstr ""
+
+#: remote-array.c:1303
+#, possible-c-format
+msgid "Reading a junk packet, got a \"%s\"\n"
+msgstr ""
+
+#: remote-array.c:1309
+#, possible-c-format
+msgid "Retransmitting packet \"%s\"\n"
+msgstr ""
+
+#: remote-array.c:1355
+msgid "Timeout in mid-packet, retrying\n"
+msgstr ""
+
+#: remote-array.c:1358
+msgid "Saw new packet start in middle of old one\n"
+msgstr ""
+
+#: remote-array.c:1365
+msgid ""
+"\n"
+"GDB packet checksum zero, must be a bogus packet\n"
+msgstr ""
+
+#: remote-array.c:1368
+#, possible-c-format
+msgid ""
+"\n"
+"GDB packet checksum correct, packet data is \"%s\",\n"
+msgstr ""
+
+#. Run length encoding
+#: remote-array.c:1378
+msgid "Run length encoding in packet\n"
+msgstr ""
+
+#: remote-array.c:1392
+#, possible-c-format
+msgid "Repeat count %d too large for buffer.\n"
+msgstr ""
+
+#: remote-array.c:1397
+#, possible-c-format
+msgid "Got a non-ascii digit '%c'.\\n"
+msgstr ""
+
+#: remote-array.c:1406
+msgid "Remote packet too long.\n"
 msgstr ""
 
 #. bonk
@@ -20291,10 +20419,6 @@ msgstr ""
 
 #: remote-st.c:667 remote-st.c:703
 msgid "st2000 target not open."
-msgstr ""
-
-#: remote-st.c:670
-msgid "Missing command."
 msgstr ""
 
 #: remote-st.c:813

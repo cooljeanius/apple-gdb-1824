@@ -16,7 +16,7 @@
 
    You should have received a copy of the GNU General Public License
    along with this program; if not, write to the Free Software
-   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
+   Foundation, Inc., 59 Temple Pl., Suite 330, Boston, MA 02111-1307, USA.  */
 
 /* This file is derived from c-valprint.c */
 
@@ -388,7 +388,7 @@ pascal_val_print(struct type *type, const gdb_byte *valaddr,
 	  print_scalar_formatted (valaddr + embedded_offset, type, format, 0, stream);
 	  break;
 	}
-      /* FIXME, we should consider, at least for ANSI C language, eliminating
+      /* FIXME: we should consider, at least for ANSI C language, eliminating
          the distinction made between FUNCs and POINTERs to FUNCs.  */
       fprintf_filtered (stream, "{");
       type_print (type, "", stream, -1);
@@ -1023,7 +1023,7 @@ pascal_object_print_value(struct type *type, const gdb_byte *valaddr,
 	  size_t buflen = (size_t)TYPE_LENGTH(baseclass);
 	  if (buflen > (size_t)INT_MAX)
 	    warning("baseclass is really really big.");
-	  /* FIXME (alloca): not safe is baseclass is really really big: */
+	  /* FIXME: (alloca): not safe is baseclass is really really big: */
 	  buf = (gdb_byte *)alloca(buflen);
 	  base_valaddr = buf;
 	  if (target_read_memory((address + boffset), buf,

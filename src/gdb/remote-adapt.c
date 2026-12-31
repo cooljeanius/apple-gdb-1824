@@ -808,24 +808,24 @@ adapt_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   if (step)
     {
-      write (adapt_desc, "t 1,s\r", 6);
+      write(adapt_desc, "t 1,s\r", 6);
       /* Wait for the echo.  */
-      expect ("t 1,s\r\n");
+      expect("t 1,s\r\n");
       /* Then comes a line containing the instruction we stepped to.  */
-      expect ("@");
+      expect("@");
       /* Then we get the prompt.  */
-      expect_prompt ();
+      expect_prompt();
 
-      /* Force the next adapt_wait to return a trap. Not doing anything
-         about I/O from the target means that the user has to type
-         "continue" to see any. FIXME, this should be fixed.  */
+      /* Force the next adapt_wait to return a trap. Not doing anything about
+       * I/O from the target means that the user has to type "continue" to see
+       * any. FIXME: this should be fixed.  */
       need_artificial_trap = 1;
     }
   else
     {
-      write (adapt_desc, "G\r", 2);
+      write(adapt_desc, "G\r", 2);
       /* Swallow the echo.  */
-      expect_prompt ();
+      expect_prompt();
     }
 }
 
@@ -1504,7 +1504,7 @@ adapt_com(const char *args, int fromtty)
 struct target_ops adapt_ops;
 
 static void
-init_adapt_ops (void)
+init_adapt_ops(void)
 {
   adapt_ops.to_shortname = "adapt";
   adapt_ops.to_longname = "Remote AMD `Adapt' target";

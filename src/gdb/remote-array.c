@@ -50,7 +50,7 @@ extern int baud_rate;
 static void debuglogs(int, const char *, ...);
 static void array_open(const char *, char *, int);
 static void array_close(int);
-static void array_detach(int);
+static void array_detach(const char *, int);
 static void array_attach(char *, int);
 static void array_resume(ptid_t ptid, int step, enum target_signal sig);
 static void array_fetch_register(int);
@@ -59,15 +59,15 @@ static void array_fetch_registers(int);
 static void array_store_registers(int);
 static void array_prepare_to_store(void);
 static void array_files_info(struct target_ops *);
-static void array_kill(const char *, int);
-static void array_create_inferior(char *, char *, char **);
+static void array_kill(void);
+static void array_create_inferior(char *, char *, char **, int);
 static void array_mourn_inferior(void);
 static void make_gdb_packet(char *, const char *);
 static int array_xfer_memory(CORE_ADDR, const char *, int, int,
 			     struct mem_attrib *, struct target_ops *);
-static ptid_t array_wait(ptid_t, struct target_waitstatus *);
-static int array_insert_breakpoint(CORE_ADDR, const char *);
-static int array_remove_breakpoint(CORE_ADDR, const char *);
+static ptid_t array_wait(ptid_t, struct target_waitstatus *, void *);
+static int array_insert_breakpoint(CORE_ADDR, gdb_byte *);
+static int array_remove_breakpoint(CORE_ADDR, gdb_byte *);
 static int tohex(int);
 static int to_hex(int);
 static int from_hex(int);
@@ -118,16 +118,28 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   array_ops.to_close = array_close;
   array_ops.to_attach = NULL;
   array_ops.to_post_attach = NULL;
+#ifndef TARGET_H
   array_ops.to_require_attach = NULL;
+#endif /* !TARGET_H */
   array_ops.to_detach = array_detach;
+#ifndef TARGET_H
   array_ops.to_require_detach = NULL;
+#endif /* !TARGET_H */
   array_ops.to_resume = array_resume;
   array_ops.to_wait = array_wait;
   array_ops.to_post_wait = NULL;
   array_ops.to_fetch_registers = array_fetch_registers;
   array_ops.to_store_registers = array_store_registers;
   array_ops.to_prepare_to_store = array_prepare_to_store;
+#ifndef TARGET_H
   array_ops.to_xfer_memory = array_xfer_memory;
+#else
+# ifdef USE_DEPRECATED
+  array_ops.deprecated_xfer_memory = array_xfer_memory;
+# else
+  (void)array_xfer_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   array_ops.to_files_info = array_files_info;
   array_ops.to_insert_breakpoint = array_insert_breakpoint;
   array_ops.to_remove_breakpoint = array_remove_breakpoint;
@@ -142,19 +154,25 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   array_ops.to_create_inferior = array_create_inferior;
   array_ops.to_post_startup_inferior = NULL;
   array_ops.to_acknowledge_created_inferior = NULL;
+#ifndef TARGET_H
   array_ops.to_clone_and_follow_inferior = NULL;
   array_ops.to_post_follow_inferior_by_clone = NULL;
+#endif /* !TARGET_H */
   array_ops.to_insert_fork_catchpoint = NULL;
   array_ops.to_remove_fork_catchpoint = NULL;
   array_ops.to_insert_vfork_catchpoint = NULL;
   array_ops.to_remove_vfork_catchpoint = NULL;
+#ifndef TARGET_H
   array_ops.to_has_forked = NULL;
   array_ops.to_has_vforked = NULL;
   array_ops.to_can_follow_vfork_prior_to_exec = NULL;
   array_ops.to_post_follow_vfork = NULL;
+#endif /* !TARGET_H */
   array_ops.to_insert_exec_catchpoint = NULL;
   array_ops.to_remove_exec_catchpoint = NULL;
+#ifndef TARGET_H
   array_ops.to_has_execd = NULL;
+#endif /* !TARGET_H */
   array_ops.to_reported_exec_events_per_exec_call = NULL;
   array_ops.to_has_exited = NULL;
   array_ops.to_mourn_inferior = array_mourn_inferior;
@@ -164,7 +182,9 @@ Specify the serial device it is connected to (e.g. /dev/ttya).";
   array_ops.to_stop = 0;
   array_ops.to_pid_to_exec_file = NULL;
   array_ops.to_stratum = process_stratum;
+#ifndef TARGET_H
   array_ops.DONT_USE = 0;
+#endif /* !TARGET_H */
   array_ops.to_has_all_memory = 1;
   array_ops.to_has_memory = 1;
   array_ops.to_has_stack = 1;
@@ -191,7 +211,7 @@ printf_monitor(const char *pattern, ...)
   debuglogs(1, "printf_monitor(), Sending: \"%s\".", buf);
 
   if (strlen(buf) > PBUFSIZ)
-    error("printf_monitor(): string too long");
+    error(_("printf_monitor(): string too long"));
   if (serial_write(array_desc, buf, strlen(buf)))
     fprintf(stderr, "serial_write failed: %s\n", safe_strerror(errno));
 }
@@ -239,7 +259,7 @@ debuglogs(int level, const char *pattern, ...)
   for (i = 0; buf[i] != '\0'; i++)
     {
       if (i > PBUFSIZ)
-	error ("Debug message too long");
+	error(_("Debug message too long"));
       switch (buf[i])
 	{
 	case '\n':		/* newlines */
@@ -269,27 +289,27 @@ debuglogs(int level, const char *pattern, ...)
       if (buf[i] < 26)
 	{			/* modify control characters */
 	  *p++ = '^';
-	  *p++ = buf[i] + 'A';
+	  *p++ = (buf[i] + 'A');
 	  continue;
 	}
       if (buf[i] >= 128)
 	{			/* modify control characters */
 	  *p++ = '!';
-	  *p++ = buf[i] + 'A';
+	  *p++ = (buf[i] + 'A');
 	  continue;
 	}
     }
   *p = '\0';			/* terminate the string */
 
-  if (sr_get_debug () > level)
-    printf_unfiltered ("%s\n", newbuf);
+  if (sr_get_debug() > level)
+    printf_unfiltered("%s\n", newbuf);
 
 #ifdef LOG_FILE			/* write to the monitor log */
   if (log_file != 0x0)
     {
-      fputs (newbuf, log_file);
-      fputc ('\n', log_file);
-      fflush (log_file);
+      fputs(newbuf, log_file);
+      fputc('\n', log_file);
+      fflush(log_file);
     }
 #endif /* LOG_FILE */
 }
@@ -298,36 +318,36 @@ debuglogs(int level, const char *pattern, ...)
  *    timeout stuff.
  */
 static int
-readchar (int timeout)
+readchar(int timeout)
 {
   int c;
 
-  c = serial_readchar (array_desc, abs (timeout));
+  c = serial_readchar(array_desc, abs(timeout));
 
-  if (sr_get_debug () > 5)
+  if (sr_get_debug() > 5)
     {
-      putchar (c & 0x7f);
-      debuglogs (5, "readchar: timeout = %d\n", timeout);
+      putchar(c & 0x7f);
+      debuglogs(5, "readchar: timeout = %d\n", timeout);
     }
 
 #ifdef LOG_FILE
-  if (isascii (c))
-    putc (c & 0x7f, log_file);
+  if (isascii(c))
+    putc((c & 0x7f), log_file);
 #endif /* LOG_FILE */
 
   if (c >= 0)
-    return c & 0x7f;
+    return (c & 0x7f);
 
   if (c == SERIAL_TIMEOUT)
     {
       if (timeout <= 0)
-	return c;		/* Polls shouldn't generate timeout errors */
-      error ("Timeout reading from remote system.");
+	return c;	/* Polls should never generate timeout errors */
+      error(_("Timeout reading from remote system."));
 #ifdef LOG_FILE
-      fputs ("ERROR: Timeout reading from remote system", log_file);
+      fputs(_("ERROR: Timeout reading from remote system"), log_file);
 #endif /* LOG_FILE */
     }
-  perror_with_name ("readchar");
+  perror_with_name("readchar");
 }
 
 /*
@@ -501,37 +521,40 @@ get_hex_word(void)
 /* This is called not only when we first attach, but also when the
    user types "run" after having attached.  */
 static void
-array_create_inferior(char *execfile, char *args, char **env)
+array_create_inferior(char *execfile, char *args, char **env,
+		      int unused ATTRIBUTE_UNUSED)
 {
   int entry_pt;
 
   if (args && *args)
-    error ("Can't pass arguments to remote MONITOR process");
+    error(_("Cannot pass arguments to remote MONITOR process"));
 
   if (execfile == 0 || exec_bfd == 0)
-    error ("No executable file specified");
+    error(_("No executable file specified"));
 
-  entry_pt = (int) bfd_get_start_address (exec_bfd);
+  entry_pt = (int)bfd_get_start_address(exec_bfd);
 
 /* The "process" (board) is already stopped awaiting our commands, and
    the program is already downloaded.  We just set its PC and go.  */
 
-  clear_proceed_status ();
+  clear_proceed_status();
 
   /* Tell wait_for_inferior that we've started a new process.  */
-  init_wait_for_inferior ();
+  init_wait_for_inferior();
 
   /* Set up the "saved terminal modes" of the inferior
      based on what modes we are starting it with.  */
-  target_terminal_init ();
+  target_terminal_init();
 
   /* Install inferior's terminal modes.  */
-  target_terminal_inferior ();
+  target_terminal_inferior();
 
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
+#ifdef WE_NEED_THIS
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* WE_NEED_THIS */
 
   /* Let 'er rip... */
-  proceed ((CORE_ADDR) entry_pt, TARGET_SIGNAL_DEFAULT, 0);
+  proceed((CORE_ADDR)entry_pt, TARGET_SIGNAL_DEFAULT, 0);
 }
 
 
@@ -605,7 +628,7 @@ array_open(const char *args, char *name, int from_tty)
      being debugged is sitting at a breakpoint and waiting for GDB to initialize
      the connection. We force it to give us an empty packet to see if it's alive.
    */
-  debuglogs(3, "Trying to ACK the target's debug stub");
+  debuglogs(3, _("Trying to ACK the target's debug stub"));
   /* unless your are on the new hardware, the old board won't initialize
      because the '@' doesn't flush output like it does on the new ROMS.
    */
@@ -620,7 +643,7 @@ array_open(const char *args, char *name, int from_tty)
 #endif /* TEST_ARRAY */
   push_target(&array_ops);
   if (from_tty)
-    printf("Remote target %s connected to %s\n", array_ops.to_shortname,
+    printf(_("Remote target %s connected to %s\n"), array_ops.to_shortname,
 	   dev_name);
 }
 
@@ -641,9 +664,9 @@ array_close(int quitting)
   if (log_file)
     {
       if (ferror(log_file))
-	printf_filtered("Error writing log file.\n");
+	printf_filtered(_("Error writing log file.\n"));
       if (fclose(log_file) != 0)
-	printf_filtered("Error closing log file.\n");
+	printf_filtered(_("Error closing log file.\n"));
     }
 #endif /* LOG_FILE */
 }
@@ -654,14 +677,14 @@ array_close(int quitting)
  *      else with your gdb.
  */
 static void
-array_detach(int from_tty)
+array_detach(const char *unused ATTRIBUTE_UNUSED, int from_tty)
 {
 
   debuglogs(1, "array_detach()");
 
   pop_target();		/* calls array_close to do the real work */
   if (from_tty)
-    printf("Ending remote %s debugging\n", target_shortname);
+    printf(_("Ending remote %s debugging\n"), target_shortname);
 }
 
 /*
@@ -671,7 +694,7 @@ static ATTRIBUTE_USED void
 array_attach(char *args, int from_tty)
 {
   if (from_tty)
-    printf("Starting remote %s debugging\n", target_shortname);
+    printf(_("Starting remote %s debugging\n"), target_shortname);
 
   debuglogs(1, "array_attach (args=%s)", args);
 
@@ -684,17 +707,17 @@ array_attach(char *args, int from_tty)
  * array_resume -- Tell the remote machine to resume.
  */
 static void
-array_resume (ptid_t ptid, int step, enum target_signal sig)
+array_resume(ptid_t ptid, int step, enum target_signal sig)
 {
-  debuglogs (1, "array_resume (step=%d, sig=%d)", step, sig);
+  debuglogs(1, "array_resume (step=%d, sig=%d)", step, sig);
 
   if (step)
     {
-      printf_monitor ("s\n");
+      printf_monitor("s\n");
     }
   else
     {
-      printf_monitor ("go\n");
+      printf_monitor("go\n");
     }
 }
 
@@ -705,7 +728,8 @@ array_resume (ptid_t ptid, int step, enum target_signal sig)
  *          storing status in status just as `wait' would.
  */
 static ptid_t
-array_wait(ptid_t ptid, struct target_waitstatus *status)
+array_wait(ptid_t ptid, struct target_waitstatus *status,
+	   void *unused ATTRIBUTE_UNUSED)
 {
   int old_timeout = timeout;
   int i;
@@ -890,7 +914,7 @@ array_prepare_to_store(void)
 static void
 array_files_info(struct target_ops *unused_targops ATTRIBUTE_UNUSED)
 {
-  printf("\tAttached to %s at %d baud.\n",
+  printf(_("\tAttached to %s at %d baud.\n"),
 	 dev_name, baudrate);
 }
 
@@ -908,7 +932,7 @@ array_write_inferior_memory(CORE_ADDR memaddr, unsigned char *myaddr, int len)
   char *p;
 
   debuglogs(1, "array_write_inferior_memory(memaddr=0x%x, myaddr=0x%x, len=%d)",
-	    (unsigned int)memaddr, (unsigned int)myaddr, len);
+	    (unsigned int)memaddr, (unsigned int)(uintptr_t)myaddr, len);
   memset(buf, '\0', PBUFSIZ);	/* this also sets the string terminator */
   p = buf;
 
@@ -954,7 +978,7 @@ array_read_inferior_memory(CORE_ADDR memaddr, char *myaddr, int len)
   int len_this_pass;		/* Number of bytes to read in this pass.  */
 
   debuglogs(1, "array_read_inferior_memory (memaddr=0x%x, myaddr=0x%x, len=%d)",
-	    (unsigned int)memaddr, (unsigned int)myaddr, len);
+	    (unsigned int)memaddr, (unsigned int)(uintptr_t)myaddr, len);
 
   /* Note that this code works correctly if startaddr is just less
      than UINT_MAX (well, really CORE_ADDR_MAX if there was such a
@@ -1031,8 +1055,9 @@ array_xfer_memory(CORE_ADDR memaddr, const char *myaddr, int len, int write,
     return array_read_inferior_memory(memaddr, (char *)myaddr, len);
 }
 
+/* */
 static void
-array_kill(const char *args ATTRIBUTE_UNUSED, int from_tty ATTRIBUTE_UNUSED)
+array_kill(void)
 {
   return;			/* ignore attempts to kill target system */
 }
@@ -1058,7 +1083,7 @@ static CORE_ADDR breakaddr[MAX_ARRAY_BREAKPOINTS] =
  * array_insert_breakpoint -- add a breakpoint
  */
 static int
-array_insert_breakpoint(CORE_ADDR addr, const char *shadow)
+array_insert_breakpoint(CORE_ADDR addr, gdb_byte *shadow)
 {
   int i;
   int bp_size = 0;
@@ -1073,7 +1098,7 @@ array_insert_breakpoint(CORE_ADDR addr, const char *shadow)
 	{
 	  breakaddr[i] = addr;
 	  if (sr_get_debug() > 4)
-	    printf("Breakpoint at %s\n", paddr_nz(addr));
+	    printf(_("Breakpoint at %s\n"), paddr_nz(addr));
 	  array_read_inferior_memory(bp_addr, (char *)shadow, bp_size);
 	  printf_monitor("b 0x%x\n", (unsigned int)addr);
 	  expect_prompt(1);
@@ -1081,7 +1106,7 @@ array_insert_breakpoint(CORE_ADDR addr, const char *shadow)
 	}
     }
 
-  fprintf(stderr, "Too many breakpoints (> 16) for monitor\n");
+  fprintf(stderr, _("Too many breakpoints (> 16) for monitor\n"));
   return 1;
 }
 
@@ -1089,7 +1114,7 @@ array_insert_breakpoint(CORE_ADDR addr, const char *shadow)
  * _remove_breakpoint -- Tell the monitor to remove a breakpoint
  */
 static int
-array_remove_breakpoint(CORE_ADDR addr, const char *shadow)
+array_remove_breakpoint(CORE_ADDR addr, gdb_byte *shadow)
 {
   int i;
 
@@ -1106,7 +1131,7 @@ array_remove_breakpoint(CORE_ADDR addr, const char *shadow)
 	  return 0;
 	}
     }
-  fprintf(stderr, "Cannot find breakpoint associated with 0x%s\n",
+  fprintf(stderr, _("Cannot find breakpoint associated with 0x%s\n"),
 	  paddr_nz(addr));
   return 1;
 }
@@ -1128,16 +1153,16 @@ array_stop(void)
 static void
 monitor_command(const char *args, int fromtty)
 {
-  debuglogs (1, "monitor_command (args=%s)", args);
+  debuglogs(1, "monitor_command (args=%s)", args);
 
   if (array_desc == NULL)
-    error ("monitor target not open.");
+    error(_("monitor target not open."));
 
   if (!args)
-    error ("Missing command.");
+    error(_("Missing command."));
 
-  printf_monitor ("%s\n", args);
-  expect_prompt (0);
+  printf_monitor("%s\n", args);
+  expect_prompt(0);
 }
 
 /*
@@ -1224,64 +1249,64 @@ array_send_packet (char *packet)
 	  continue;
 	default:		/* bogus character */
 	  retries++;
-	  debuglogs (4, "array_send_packet(): Found a non-ascii digit \'%c\' in the packet.\n", packet[i]);
+	  debuglogs(4, _("\
+array_send_packet(): Found a non-ascii digit \'%c\' in the packet.\n"),
+		    packet[i]);
 	}
     }
 #endif /* HAVE_STRLEN && HAVE_ISXDIGIT && HAVE_ISALPHA */
 
   if (retries > 0)
-    error ("Cannot send packet, found %d non-ascii characters", retries);
+    error(_("Cannot send packet, found %d non-ascii characters"), retries);
 
   /* ok, try to send the packet */
   retries = 0;
   while (retries++ <= 10)
     {
-      printf_monitor ("%s", packet);
+      printf_monitor("%s", packet);
 
       /* read until either a timeout occurs (-2) or '+' is read */
       while (retries <= 10)
 	{
-	  c = readchar (-timeout);
-	  debuglogs (3, "Reading a GDB protocol packet... Got a '%c'\n", c);
+	  c = readchar(-timeout);
+	  debuglogs(3, _("Reading a GDB protocol packet... Got a '%c'\n"), c);
 	  switch (c)
 	    {
 	    case '+':
-	      debuglogs (3, "Got Ack\n");
+	      debuglogs(3, "Got Ack\n");
 	      return 1;
 	    case SERIAL_TIMEOUT:
-	      debuglogs (3, "Timed out reading serial port\n");
-	      printf_monitor ("@");	/* resync with the monitor */
-	      expect_prompt (1);	/* See if we get a expect_prompt */
+	      debuglogs(3, _("Timed out reading serial port\n"));
+	      printf_monitor("@");	/* resync with the monitor */
+	      expect_prompt(1);	/* See if we get a expect_prompt */
 	      break;		/* Retransmit buffer */
 	    case '-':
-	      debuglogs (3, "Got NAK\n");
-	      printf_monitor ("@");	/* resync with the monitor */
-	      expect_prompt (1);	/* See if we get a expect_prompt */
+	      debuglogs(3, "Got NAK\n");
+	      printf_monitor("@");	/* resync with the monitor */
+	      expect_prompt(1);	/* See if we get a expect_prompt */
 	      break;
 	    case '$':
 	      /* it's probably an old response, or the echo of our command.
 	       * just gobble up the packet and ignore it.
 	       */
-	      debuglogs (3, "Got a junk packet\n");
+	      debuglogs(3, "Got a junk packet\n");
 	      i = 0;
-	      do
-		{
-		  c = readchar (timeout);
-		  junk[i++] = c;
-		}
-	      while (c != '#');
+	      do {
+		c = readchar(timeout);
+		junk[i++] = c;
+	      } while (c != '#');
 	      c = readchar (timeout);
 	      junk[i++] = c;
 	      c = readchar (timeout);
 	      junk[i++] = c;
 	      junk[i++] = '\0';
-	      debuglogs (3, "Reading a junk packet, got a \"%s\"\n", junk);
+	      debuglogs(3, _("Reading a junk packet, got a \"%s\"\n"), junk);
 	      continue;		/* Now, go look for next packet */
 	    default:
 	      continue;
 	    }
 	  retries++;
-	  debuglogs (3, "Retransmitting packet \"%s\"\n", packet);
+	  debuglogs(3, _("Retransmitting packet \"%s\"\n"), packet);
 	  break;		/* Here to retransmit */
 	}
     }				/* outer while */
@@ -1289,12 +1314,13 @@ array_send_packet (char *packet)
 }
 
 /*
- * array_get_packet -- get a GDB packet from the target. Basically we read till we
- *              see a '#', then check the checksum. It returns a 1 if it's gotten a
- *              packet, or a 0 it the packet wasn't transmitted correctly.
+ * array_get_packet -- get a GDB packet from the target. Basically we read till
+ *              we see a '#', then check the checksum. It returns a 1 if it has
+ *              gotten a packet, or a 0 it the packet failed to transmit
+ *              correctly.
  */
 static int
-array_get_packet (char *packet)
+array_get_packet(char *packet)
 {
   int c;
   int retries;
@@ -1305,70 +1331,71 @@ array_get_packet (char *packet)
   csum = 0;
   bp = packet;
 
-  memset (packet, 1, PBUFSIZ);
+  memset(packet, 1, PBUFSIZ);
   retries = 0;
   while (retries <= 10)
     {
-      do
-	{
-	  c = readchar (timeout);
-	  if (c == SERIAL_TIMEOUT)
-	    {
-	      debuglogs (3, "array_get_packet: got time out from serial port.\n");
-	    }
-	  debuglogs (3, "Waiting for a '$', got a %c\n", c);
-	}
-      while (c != '$');
+      do {
+	c = readchar(timeout);
+	if (c == SERIAL_TIMEOUT)
+	  {
+	    debuglogs(3, "array_get_packet: got time out from serial port.\n");
+	  }
+	debuglogs(3, "Waiting for a '$', got a %c\n", c);
+      } while (c != '$');
 
       retries = 0;
       while (retries <= 10)
 	{
-	  c = readchar (timeout);
-	  debuglogs (3, "array_get_packet: got a '%c'\n", c);
+	  c = readchar(timeout);
+	  debuglogs(3, "array_get_packet: got a '%c'\n", c);
 	  switch (c)
 	    {
 	    case SERIAL_TIMEOUT:
-	      debuglogs (3, "Timeout in mid-packet, retrying\n");
+	      debuglogs(3, _("Timeout in mid-packet, retrying\n"));
 	      return 0;
 	    case '$':
-	      debuglogs (3, "Saw new packet start in middle of old one\n");
+	      debuglogs(3, _("Saw new packet start in middle of old one\n"));
 	      return 0;		/* Start a new packet, count retries */
 	    case '#':
 	      *bp = '\0';
-	      pktcsum = from_hex (readchar (timeout)) << 4;
-	      pktcsum |= from_hex (readchar (timeout));
+	      pktcsum = (from_hex(readchar(timeout)) << 4);
+	      pktcsum |= from_hex(readchar(timeout));
 	      if (csum == 0)
-		debuglogs (3, "\nGDB packet checksum zero, must be a bogus packet\n");
+		debuglogs(3, _("\nGDB packet checksum zero, must be a bogus packet\n"));
 	      if (csum == pktcsum)
 		{
-		  debuglogs (3, "\nGDB packet checksum correct, packet data is \"%s\",\n", packet);
-		  printf_monitor ("@");
-		  expect_prompt (1);
+		  debuglogs(3, _("\nGDB packet checksum correct, packet data is \"%s\",\n"),
+			    packet);
+		  printf_monitor("@");
+		  expect_prompt(1);
 		  return 1;
 		}
-	      debuglogs (3, "Bad checksum, sentsum=0x%x, csum=0x%x\n", pktcsum, csum);
+	      debuglogs(3, "Bad checksum, sentsum=0x%x, csum=0x%x\n", pktcsum,
+			csum);
 	      return 0;
 	    case '*':		/* Run length encoding */
-	      debuglogs (5, "Run length encoding in packet\n");
+	      debuglogs(5, _("Run length encoding in packet\n"));
 	      csum += c;
-	      c = readchar (timeout);
+	      c = readchar(timeout);
 	      csum += c;
-	      c = c - ' ' + 3;	/* Compute repeat count */
+	      c = (c - ' ' + 3);	/* Compute repeat count */
 
-	      if (c > 0 && c < 255 && bp + c - 1 < packet + PBUFSIZ - 1)
+	      if ((c > 0) && (c < 255)
+		  && ((bp + c - 1) < (packet + PBUFSIZ - 1)))
 		{
-		  memset (bp, *(bp - 1), c);
+		  memset(bp, *(bp - 1), c);
 		  bp += c;
 		  continue;
 		}
 	      *bp = '\0';
-	      printf_filtered ("Repeat count %d too large for buffer.\n", c);
+	      printf_filtered(_("Repeat count %d too large for buffer.\n"), c);
 	      return 0;
 
 	    default:
-	      if ((!isxdigit (c)) && (!ispunct (c)))
-		debuglogs (4, "Got a non-ascii digit \'%c\'.\\n", c);
-	      if (bp < packet + PBUFSIZ - 1)
+	      if ((!isxdigit(c)) && (!ispunct(c)))
+		debuglogs(4, _("Got a non-ascii digit \'%c\'.\\n"), c);
+	      if (bp < (packet + PBUFSIZ - 1))
 		{
 		  *bp++ = c;
 		  csum += c;
@@ -1376,7 +1403,7 @@ array_get_packet (char *packet)
 		}
 
 	      *bp = '\0';
-	      puts_filtered ("Remote packet too long.\n");
+	      puts_filtered(_("Remote packet too long.\n"));
 	      return 0;
 	    }
 	}
@@ -1385,7 +1412,8 @@ array_get_packet (char *packet)
 }
 
 /*
- * ascii2hexword -- convert an ascii number represented by 8 digits to a hex value.
+ * ascii2hexword -- convert an ascii number represented by 8 digits to a hex
+ * value.
  */
 static unsigned long
 ascii2hexword(unsigned char *mem)
@@ -1408,7 +1436,7 @@ ascii2hexword(unsigned char *mem)
     }
   buf[8] = '\0';
   debuglogs(4, "ascii2hexword() got a 0x%x from %s(%x).\n", (unsigned int)val,
-	    buf, (unsigned int)mem);
+	    buf, (unsigned int)(uintptr_t)mem);
   return val;
 }
 

@@ -11044,6 +11044,46 @@
 		A5D6C3361AD460A500E04E36 /* gomp-constants.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "gomp-constants.h"; sourceTree = "<group>"; };
 		A5D6C3D51AD59D2A00E04E36 /* rlcompat.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = rlcompat.h; sourceTree = "<group>"; };
 		A5D6C4BA1ADB410200E04E36 /* libefence.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libefence.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5DF13A430E6A3A700B23188 /* i386_flavors.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = i386_flavors.txt; sourceTree = "<group>"; };
+		A5DF13A530E6A3A700B23188 /* ppc_flavors.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = ppc_flavors.txt; sourceTree = "<group>"; };
+		A5DF13A730E6A3A700B23188 /* analyze */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = analyze; sourceTree = "<group>"; };
+		A5DF13A830E6A3A700B23188 /* getSysInfo */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = getSysInfo; sourceTree = "<group>"; };
+		A5DF13A930E6A3A700B23188 /* getToolsInfo */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = getToolsInfo; sourceTree = "<group>"; };
+		A5DF13AA30E6A3A700B23188 /* ignore_tests */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = ignore_tests; sourceTree = "<group>"; };
+		A5DF13AB30E6A3A700B23188 /* Makefile */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.make; path = Makefile; sourceTree = "<group>"; };
+		A5DF13AC30E6A3A700B23188 /* update_preferences */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = update_preferences; sourceTree = "<group>"; };
+		A5DF13AE30E6A3A700B23188 /* TestHelper.pm */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = TestHelper.pm; sourceTree = "<group>"; };
+		A5DF13B030E6A3A700B23188 /* getInfo */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = getInfo; sourceTree = "<group>"; };
+		A5DF13B130E6A3A700B23188 /* Makefile */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.make; path = Makefile; sourceTree = "<group>"; };
+		A5DF13B230E6A3A700B23188 /* mv_logs */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = mv_logs; sourceTree = "<group>"; };
+		A5DF13B330E6A3A700B23188 /* README */ = {isa = PBXFileReference; lastKnownFileType = text; path = README; sourceTree = "<group>"; };
+		A5DF13B430E6A3A700B23188 /* report */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = report; sourceTree = "<group>"; };
+		A5DF13B530E6A3A700B23188 /* start_tests */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; path = start_tests; sourceTree = "<group>"; };
+		A5DF13B730E6A3CC00B23188 /* codeql-pack.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = "codeql-pack.yml"; sourceTree = "<group>"; };
+		A5DF13B830E6A3CC00B23188 /* codeql-pack.lock.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = "codeql-pack.lock.yml"; sourceTree = "<group>"; };
+		A5DF13BB30E6A3E800B23188 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = CONTRIBUTING.md; path = "/Users/ericgallager/apple-gdb-1824/CONTRIBUTING.md"; sourceTree = "<absolute>"; };
+		A5DF13BC30E6A3FB00B23188 /* cxxfilt.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; name = cxxfilt.plist; path = "/Users/ericgallager/apple-gdb-1824/cxxfilt.plist"; sourceTree = "<absolute>"; };
+		A5DF13BD30E6A40600B23188 /* gdb.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = gdb.plist; sourceTree = "<group>"; };
+		A5DF13BE30E6A40600B23188 /* Readme.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Readme.md; sourceTree = "<group>"; };
+		A5DF13C030E6BF7800B23188 /* gdb.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; name = gdb.sh; path = "/Users/ericgallager/apple-gdb-1824/gdb.sh"; sourceTree = "<absolute>"; };
+		A5DF13C130E6BFA800B23188 /* GNUSource.make */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.make; name = GNUSource.make; path = "/Users/ericgallager/apple-gdb-1824/GNUSource.make"; sourceTree = "<absolute>"; };
+		A5DF13C230E6BFD300B23188 /* binutils.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = binutils.html; sourceTree = "<group>"; };
+		A5DF13C330E6BFD300B23188 /* binutils_toc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = binutils_toc.html; sourceTree = "<group>"; };
+		A5DF13C530E6BFD300B23188 /* gdb.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = gdb.html; sourceTree = "<group>"; };
+		A5DF13C630E6BFD300B23188 /* gdb_foot.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = gdb_foot.html; sourceTree = "<group>"; };
+		A5DF13C730E6BFD300B23188 /* gdb_toc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = gdb_toc.html; sourceTree = "<group>"; };
+		A5DF13C930E6BFD300B23188 /* gdbint.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = gdbint.html; sourceTree = "<group>"; };
+		A5DF13CA30E6BFD300B23188 /* gdbint_toc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = gdbint_toc.html; sourceTree = "<group>"; };
+		A5DF13CC30E6BFD300B23188 /* stabs.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = stabs.html; sourceTree = "<group>"; };
+		A5DF13CD30E6BFD300B23188 /* stabs_toc.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = stabs_toc.html; sourceTree = "<group>"; };
+		A5DF13D030E6BFD300B23188 /* README */ = {isa = PBXFileReference; lastKnownFileType = text; path = README; sourceTree = "<group>"; };
+		A5DF13D230E6C00200B23188 /* merge-lipo */ = {isa = PBXFileReference; lastKnownFileType = text.script.perl; name = "merge-lipo"; path = "/Users/ericgallager/apple-gdb-1824/merge-lipo"; sourceTree = "<absolute>"; };
+		A5DF13D330E6C01700B23188 /* gdb.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = gdb.txt; sourceTree = "<group>"; };
+		A5DF13D630E6C05B00B23188 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = "/Users/ericgallager/apple-gdb-1824/README.md"; sourceTree = "<absolute>"; };
+		A5DF13D730E6C05B00B23188 /* refcard.pdf */ = {isa = PBXFileReference; lastKnownFileType = image.pdf; name = refcard.pdf; path = "/Users/ericgallager/apple-gdb-1824/refcard.pdf"; sourceTree = "<absolute>"; };
+		A5DF13D830E6C05B00B23188 /* refcard.ps */ = {isa = PBXFileReference; lastKnownFileType = text; name = refcard.ps; path = "/Users/ericgallager/apple-gdb-1824/refcard.ps"; sourceTree = "<absolute>"; };
+		A5DF13D930E6C05B00B23188 /* rename-configure.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; name = "rename-configure.sh"; path = "/Users/ericgallager/apple-gdb-1824/rename-configure.sh"; sourceTree = "<absolute>"; };
+		A5DF13DA30E6C05B00B23188 /* SECURITY.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = SECURITY.md; path = "/Users/ericgallager/apple-gdb-1824/SECURITY.md"; sourceTree = "<absolute>"; };
 		A5FC729E30C4BF980070866A /* nm-fbsd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "nm-fbsd.h"; sourceTree = "<group>"; };
 		A5FC72AF30C4BFA60070866A /* nm-nbsd.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "nm-nbsd.h"; sourceTree = "<group>"; };
 		A5FC72B030C4BFA60070866A /* nm-nbsdaout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "nm-nbsdaout.h"; sourceTree = "<group>"; };
@@ -24292,22 +24332,37 @@
 				A50558F82AEB12BD00DFAB6C /* .github */,
 				A53D6E2C2C49F40500A3E712 /* .profile.d */,
 				A590CA052CCB45D3000FEB87 /* .yamllint.yml */,
+				A5DF13B630E6A3A700B23188 /* bin */,
 				A589C8E21A30EC7500E717B9 /* build.xml */,
 				A589C8E31A30EC8600E717B9 /* cache-symfiles.sh */,
 				A589C8E41A30ED2200E717B9 /* ChangeLog_just_me.txt */,
 				A503DF802F5133D3005FD7BB /* CLAUDE.md */,
+				A5DF13BA30E6A3CC00B23188 /* codeql-custom-queries-cpp */,
+				A5DF13BB30E6A3E800B23188 /* CONTRIBUTING.md */,
+				A5DF13BC30E6A3FB00B23188 /* cxxfilt.plist */,
+				A5DF13BF30E6A40600B23188 /* darwinbuild-OpenSourceVersions */,
 				A589C8E81A30ED5F00E717B9 /* doc */,
 				A589C93B1A30EDF400E717B9 /* gdb.plist */,
+				A5DF13C030E6BF7800B23188 /* gdb.sh */,
 				A589C93D1A30EDF400E717B9 /* gdb.txt */,
 				A589C93E1A30EE1400E717B9 /* gdbadmin */,
 				A589C9521A30EE3D00E717B9 /* git_hooks */,
+				A5DF13C130E6BFA800B23188 /* GNUSource.make */,
 				A589C95C1A30EE7100E717B9 /* htdocs */,
+				A5DF13D130E6BFD300B23188 /* html */,
 				A589CA3E1A30EF3B00E717B9 /* Info-macos.template */,
 				A589CB4C1A30EF6400E717B9 /* libcheckpoint */,
 				A589D77D1A31386400E717B9 /* macsbug */,
 				A589D79B1A313A5E00E717B9 /* Makefile */,
+				A5DF13D230E6C00200B23188 /* merge-lipo */,
 				A589D79C1A313A5E00E717B9 /* ntbuild.sh */,
 				A589D79D1A313A5E00E717B9 /* ntconfig.sh */,
+				A5DF13D430E6C01700B23188 /* OpenSourceLicenses */,
+				A5DF13D630E6C05B00B23188 /* README.md */,
+				A5DF13D730E6C05B00B23188 /* refcard.pdf */,
+				A5DF13D830E6C05B00B23188 /* refcard.ps */,
+				A5DF13D930E6C05B00B23188 /* rename-configure.sh */,
+				A5DF13DA30E6C05B00B23188 /* SECURITY.md */,
 				A589D79F1A313AAF00E717B9 /* Special_Versions */,
 				A589D79E1A313AA000E717B9 /* template.h */,
 				A589D7A01A313AB900E717B9 /* texi2html */,
@@ -25671,6 +25726,132 @@
 			);
 			path = rhabout;
 			sourceTree = "<group>";
+		};
+		A5DF13A630E6A3A700B23188 /* config */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13A430E6A3A700B23188 /* i386_flavors.txt */,
+				A5DF13A530E6A3A700B23188 /* ppc_flavors.txt */,
+			);
+			path = config;
+			sourceTree = "<group>";
+		};
+		A5DF13AD30E6A3A700B23188 /* tools */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13A730E6A3A700B23188 /* analyze */,
+				A5DF13A830E6A3A700B23188 /* getSysInfo */,
+				A5DF13A930E6A3A700B23188 /* getToolsInfo */,
+				A5DF13AA30E6A3A700B23188 /* ignore_tests */,
+				A5DF13AB30E6A3A700B23188 /* Makefile */,
+				A5DF13AC30E6A3A700B23188 /* update_preferences */,
+			);
+			path = tools;
+			sourceTree = "<group>";
+		};
+		A5DF13AF30E6A3A700B23188 /* lib */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13AD30E6A3A700B23188 /* tools */,
+				A5DF13AE30E6A3A700B23188 /* TestHelper.pm */,
+			);
+			path = lib;
+			sourceTree = "<group>";
+		};
+		A5DF13B630E6A3A700B23188 /* bin */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13A630E6A3A700B23188 /* config */,
+				A5DF13AF30E6A3A700B23188 /* lib */,
+				A5DF13B030E6A3A700B23188 /* getInfo */,
+				A5DF13B130E6A3A700B23188 /* Makefile */,
+				A5DF13B230E6A3A700B23188 /* mv_logs */,
+				A5DF13B330E6A3A700B23188 /* README */,
+				A5DF13B430E6A3A700B23188 /* report */,
+				A5DF13B530E6A3A700B23188 /* start_tests */,
+			);
+			name = bin;
+			path = "/Users/ericgallager/apple-gdb-1824/bin";
+			sourceTree = "<absolute>";
+		};
+		A5DF13BA30E6A3CC00B23188 /* codeql-custom-queries-cpp */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13B730E6A3CC00B23188 /* codeql-pack.yml */,
+				A5DF13B830E6A3CC00B23188 /* codeql-pack.lock.yml */,
+			);
+			name = "codeql-custom-queries-cpp";
+			path = "/Users/ericgallager/apple-gdb-1824/codeql-custom-queries-cpp";
+			sourceTree = "<absolute>";
+		};
+		A5DF13BF30E6A40600B23188 /* darwinbuild-OpenSourceVersions */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13BD30E6A40600B23188 /* gdb.plist */,
+				A5DF13BE30E6A40600B23188 /* Readme.md */,
+			);
+			name = "darwinbuild-OpenSourceVersions";
+			path = "/Users/ericgallager/apple-gdb-1824/darwinbuild-OpenSourceVersions";
+			sourceTree = "<absolute>";
+		};
+		A5DF13C430E6BFD300B23188 /* binutils */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13C230E6BFD300B23188 /* binutils.html */,
+				A5DF13C330E6BFD300B23188 /* binutils_toc.html */,
+			);
+			path = binutils;
+			sourceTree = "<group>";
+		};
+		A5DF13C830E6BFD300B23188 /* gdb */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13C530E6BFD300B23188 /* gdb.html */,
+				A5DF13C630E6BFD300B23188 /* gdb_foot.html */,
+				A5DF13C730E6BFD300B23188 /* gdb_toc.html */,
+			);
+			path = gdb;
+			sourceTree = "<group>";
+		};
+		A5DF13CB30E6BFD300B23188 /* gdbint */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13C930E6BFD300B23188 /* gdbint.html */,
+				A5DF13CA30E6BFD300B23188 /* gdbint_toc.html */,
+			);
+			path = gdbint;
+			sourceTree = "<group>";
+		};
+		A5DF13CE30E6BFD300B23188 /* stabs */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13CC30E6BFD300B23188 /* stabs.html */,
+				A5DF13CD30E6BFD300B23188 /* stabs_toc.html */,
+			);
+			path = stabs;
+			sourceTree = "<group>";
+		};
+		A5DF13D130E6BFD300B23188 /* html */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13C430E6BFD300B23188 /* binutils */,
+				A5DF13C830E6BFD300B23188 /* gdb */,
+				A5DF13CB30E6BFD300B23188 /* gdbint */,
+				A5DF13CE30E6BFD300B23188 /* stabs */,
+				A5DF13D030E6BFD300B23188 /* README */,
+			);
+			name = html;
+			path = "/Users/ericgallager/apple-gdb-1824/html";
+			sourceTree = "<absolute>";
+		};
+		A5DF13D430E6C01700B23188 /* OpenSourceLicenses */ = {
+			isa = PBXGroup;
+			children = (
+				A5DF13D330E6C01700B23188 /* gdb.txt */,
+			);
+			name = OpenSourceLicenses;
+			path = "/Users/ericgallager/apple-gdb-1824/OpenSourceLicenses";
+			sourceTree = "<absolute>";
 		};
 		A5FC737B30C4C2430070866A /* common */ = {
 			isa = PBXGroup;

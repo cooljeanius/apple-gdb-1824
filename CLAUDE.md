@@ -55,7 +55,10 @@ For the purposes of this repository, this is acceptable.
 As an exception to the general prohibition on legally significant contributions from LLMs,
 the GDB maintainers are free to accept [legally significant](https://www.gnu.org/prep/maintain/maintain.html#Legally-Significant)
 contributions to test cases, generated in whole or in part by an LLM, although test cases
-are not usually run in this particular fork, as the testsuite is largely broken here.
+specifically for gdb are not usually run in this particular fork, as the testsuite
+(in `src/gdb/testsuite`) is largely broken here. Yes, there are CI workflows set up that often
+pass, but they are carefully tailored to avoid anything broken, which means skipping actually
+running the main testsuite in `src/gdb/testsuite` that upstream developers are supposed to run.
 
 This policy does not apply to code which does not primarily belong to the GDB project,
 but is imported from other projects for convenience, or to satisfy prerequisites

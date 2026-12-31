@@ -57,7 +57,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 	case N_BSS:
 	case N_BSS | N_EXT:
 	case N_NBBSS | N_EXT:
-        case N_SETV | N_EXT:		/* FIXME, is this in BSS? */
+	case N_SETV | N_EXT:		/* FIXME: is this in BSS? */
 	  CUR_SYMBOL_VALUE += ANOFFSET (section_offsets, SECT_OFF_BSS);
 	  goto record_it;
 
@@ -67,8 +67,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 	  SET_NAMESTRING();
 
 	bss_ext_symbol:
-	  record_minimal_symbol (namestring, CUR_SYMBOL_VALUE,
-				 CUR_SYMBOL_TYPE, objfile); /* Always */
+	  record_minimal_symbol(namestring, CUR_SYMBOL_VALUE,
+				CUR_SYMBOL_TYPE, objfile); /* Always */
 #endif /* DBXREAD_ONLY */
 	  continue;
 
@@ -85,29 +85,30 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 	case N_FN_SEQ:
 	case N_TEXT:
 #ifdef DBXREAD_ONLY
-	  CUR_SYMBOL_VALUE += ANOFFSET (section_offsets, SECT_OFF_TEXT);
+	  CUR_SYMBOL_VALUE += ANOFFSET(section_offsets, SECT_OFF_TEXT);
 	  SET_NAMESTRING();
 	  if ((namestring[0] == '-' && namestring[1] == 'l')
-	      || (namestring [(nsl = strlen (namestring)) - 1] == 'o'
-		  && namestring [nsl - 2] == '.'))
+	      || (namestring[(nsl = strlen(namestring)) - 1] == 'o'
+		  && namestring[nsl - 2] == '.'))
 	    {
-	      if (objfile -> ei.entry_point <  CUR_SYMBOL_VALUE &&
-		  objfile -> ei.entry_point >= last_o_file_start)
+	      if (objfile->ei.entry_point <  CUR_SYMBOL_VALUE &&
+		  objfile->ei.entry_point >= last_o_file_start)
 		{
-		  objfile -> ei.entry_file_lowpc = last_o_file_start;
-		  objfile -> ei.entry_file_highpc = CUR_SYMBOL_VALUE;
+		  objfile->ei.entry_file_lowpc = last_o_file_start;
+		  objfile->ei.entry_file_highpc = CUR_SYMBOL_VALUE;
 		}
 	      if (past_first_source_file && pst
 		  /* The gould NP1 uses low values for .o and -l symbols
 		     which are not the address.  */
-		  && CUR_SYMBOL_VALUE >= pst->textlow)
+		  && (CUR_SYMBOL_VALUE >= pst->textlow))
 		{
-		  END_PSYMTAB (pst, psymtab_include_list, includes_used,
-			       symnum * symbol_size,
-			       CUR_SYMBOL_VALUE > pst->texthigh
-				 ? CUR_SYMBOL_VALUE : pst->texthigh, 
-			       dependency_list, dependencies_used, textlow_not_set);
-		  pst = (struct partial_symtab *) 0;
+		  END_PSYMTAB(pst, psymtab_include_list, includes_used,
+			      (symnum * symbol_size),
+			      ((CUR_SYMBOL_VALUE > pst->texthigh)
+			       ? CUR_SYMBOL_VALUE : pst->texthigh),
+			      dependency_list, dependencies_used,
+			      textlow_not_set);
+		  pst = (struct partial_symtab *)0;
 		  includes_used = 0;
 		  dependencies_used = 0;
 		}
@@ -157,7 +158,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 	      file_string_table_offset + CUR_SYMBOL_VALUE;
 	    if (next_file_string_table_offset < file_string_table_offset)
 	      error ("string table offset backs up at %d", symnum);
-  /* FIXME -- replace error() with complaint.  */
+  /* FIXME: replace error() with complaint.  */
 	    continue;
 	  }
 #endif /* DBXREAD_ONLY */
@@ -375,7 +376,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 	case N_NBLCS:           /* symbols.  */
 	case N_FUN:
 	case N_GSYM:		/* Global (extern) variable; can be
-				   data or bss (sigh FIXME).  */
+				   data or bss (sigh, FIXME).  */
 
 	/* Following may probably be ignored; I'll leave them here
 	   for now (until I do Pascal and Modula 2 extensions).  */
