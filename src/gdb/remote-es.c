@@ -1433,9 +1433,11 @@ es1800_create_inferior(char *execfile, char *args, char **env,
 
   target_terminal_inferior ();
 
-  /* remote_start (args); */
-  /* trap_expected = 0; */
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
+#ifdef WE_NEED_THIS
+  remote_start(args);
+  trap_expected = 0;
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* WE_NEED_THIS */
 
   /* Let 'er rip... */
   proceed ((CORE_ADDR) entry_pt, TARGET_SIGNAL_DEFAULT, 0);

@@ -1025,23 +1025,22 @@ translate_addr (CORE_ADDR addr)
 static void
 mm_files_info(struct target_ops *t_ops ATTRIBUTE_UNUSED)
 {
-  printf("\tAttached to %s at %d baud and running program %s.\n",
+  printf(_("\tAttached to %s at %d baud and running program %s.\n"),
 	 dev_name, baudrate, prog_name);
 }
 
 /************************************************* REMOTE_INSERT_BREAKPOINT */
 static int
-mm_insert_breakpoint (CORE_ADDR addr, int dummy_arg1 ATTRIBUTE_UNUSED,
-		      int dummy_arg2 ATTRIBUTE_UNUSED)
+mm_insert_breakpoint(CORE_ADDR addr, gdb_byte *dummy_arg1 ATTRIBUTE_UNUSED)
 {
   out_msg_buf->bkpt_set_msg.code = BKPT_SET;
-  out_msg_buf->bkpt_set_msg.length = 4 * 4;
+  out_msg_buf->bkpt_set_msg.length = (4 * 4);
   out_msg_buf->bkpt_set_msg.memory_space = I_MEM;
-  out_msg_buf->bkpt_set_msg.bkpt_addr = (ADDR32) addr;
+  out_msg_buf->bkpt_set_msg.bkpt_addr = (ADDR32)addr;
   out_msg_buf->bkpt_set_msg.pass_count = 1;
   out_msg_buf->bkpt_set_msg.bkpt_type = -1;	/* use illop for 29000 */
-  msg_send_serial (out_msg_buf);
-  if (expect_msg (BKPT_SET_ACK, in_msg_buf, 1))
+  msg_send_serial(out_msg_buf);
+  if (expect_msg(BKPT_SET_ACK, in_msg_buf, 1))
     {
       return 0;			/* Success */
     }
@@ -1053,15 +1052,14 @@ mm_insert_breakpoint (CORE_ADDR addr, int dummy_arg1 ATTRIBUTE_UNUSED,
 
 /************************************************* REMOTE_DELETE_BREAKPOINT */
 static int
-mm_remove_breakpoint(CORE_ADDR addr, int dummy_arg1 ATTRIBUTE_UNUSED,
-		     int dummy_arg2 ATTRIBUTE_UNUSED)
+mm_remove_breakpoint(CORE_ADDR addr, gdb_byte *dummy_arg1 ATTRIBUTE_UNUSED)
 {
   out_msg_buf->bkpt_rm_msg.code = BKPT_RM;
-  out_msg_buf->bkpt_rm_msg.length = 4 * 3;
+  out_msg_buf->bkpt_rm_msg.length = (4 * 3);
   out_msg_buf->bkpt_rm_msg.memory_space = I_MEM;
-  out_msg_buf->bkpt_rm_msg.bkpt_addr = (ADDR32) addr;
-  msg_send_serial (out_msg_buf);
-  if (expect_msg (BKPT_RM_ACK, in_msg_buf, 1))
+  out_msg_buf->bkpt_rm_msg.bkpt_addr = (ADDR32)addr;
+  msg_send_serial(out_msg_buf);
+  if (expect_msg(BKPT_RM_ACK, in_msg_buf, 1))
     {
       return 0;			/* Success */
     }
@@ -1118,17 +1116,17 @@ mm_load(const char *arg_string, int from_tty)
   dont_repeat();
 
 #if defined(KERNEL_DEBUGGING)
-  printf ("The kernel had better be loaded already!  Loading not done.\n");
+  printf(_("The kernel had better be loaded already!  Loading not done.\n"));
 #else
   if (arg_string == 0)
-    error ("The load command takes a file name");
+    error(_("The load command takes a file name"));
 
   arg_string = tilde_expand (arg_string);
   make_cleanup(xfree, (void *)arg_string);
   QUIT;
   immediate_quit++;
-  error ("File loading is not yet supported for MiniMon.");
-  /* FIXME, code to load your file here... */
+  error(_("File loading is not yet supported for MiniMon."));
+  /* FIXME: code to load your file here... */
   /* You may need to do an init_target_mm() */
   /* init_target_mm(?,?,?,?,?,?,?,?); */
   immediate_quit--;

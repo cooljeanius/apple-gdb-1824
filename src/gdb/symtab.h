@@ -845,8 +845,8 @@ struct symtab
      free_contents => do a tree walk and free each object.
      free_nothing => do nothing; some other symtab will free
      the data this one uses.
-     free_linetable => free just the linetable.  FIXME: Is this redundant
-     with the primary field?  */
+     free_linetable => free just the linetable.
+     FIXME: Is this redundant with the primary field?  */
   enum free_codes free_code;
 
   /* A function to call to free space, if necessary.  This is IN
@@ -987,8 +987,9 @@ struct equiv_psym_list {
 
    Even after the source file has been read into a symtab, the
    partial_symtab remains around.  They are allocated on an obstack,
-   objfile_obstack.  FIXME, this is bad for dynamic linking or VxWorks-
-   style execution of a bunch of .o's.  */
+   objfile_obstack.
+   FIXME: this is bad for dynamic linking or VxWorks-style execution
+   of a bunch of .o's.  */
 
 /* APPLE LOCAL begin differentiate between arm & thumb.  */
 #define DW_ISA_UNKNOWN         0
@@ -1082,7 +1083,7 @@ struct partial_symtab
      that this psymtab corresponds to.  This information is private to the
      format-dependent symbol reading routines.  For further detail examine
      the various symbol reading modules.  Should really be (void *) but is
-     (char *) as with other such gdb variables.  (FIXME) */
+     (char *) as with other such gdb variables.  (FIXME: fix this) */
 
   char *read_symtab_private;
 
@@ -1146,7 +1147,7 @@ struct partial_symtab
    virtual function should be applied.
    PFN is a pointer to the virtual function.
 
-   Note that this macro is g++ specific (FIXME). */
+   Note that this macro is g++ specific (FIXME: fix this). */
 
 #define VTBL_FNADDR_OFFSET 2
 

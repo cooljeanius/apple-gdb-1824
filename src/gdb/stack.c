@@ -311,15 +311,15 @@ print_frame_args (struct symbol *func, struct frame_info *fi, int num,
 	     float).  */
 	  /* But if the parameter name is null, don't try it.
 	     Null parameter names occur on the RS/6000, for traceback tables.
-	     FIXME, should we even print them?  */
+	     FIXME: should we even print them?  */
 
-	  if (*DEPRECATED_SYMBOL_NAME (sym))
+	  if (*DEPRECATED_SYMBOL_NAME(sym))
 	    {
 	      struct symbol *nsym;
 	      nsym = lookup_symbol
-		(DEPRECATED_SYMBOL_NAME (sym),
-		 b, VAR_DOMAIN, (int *) NULL, (struct symtab **) NULL);
-	      if (SYMBOL_CLASS (nsym) == LOC_REGISTER)
+		(DEPRECATED_SYMBOL_NAME(sym),
+		 b, VAR_DOMAIN, (int *)NULL, (struct symtab **)NULL);
+	      if (SYMBOL_CLASS(nsym) == LOC_REGISTER)
 		{
 		  /* There is a LOC_ARG/LOC_REGISTER pair.  This means that
 		     it was passed on the stack and loaded into a register,
@@ -1103,8 +1103,8 @@ frame_info(const char *addr_exp, int from_tty)
 
   find_frame_sal (fi, &sal);
   func = get_frame_function (fi);
-  /* FIXME: cagney/2002-11-28: Why bother?  Won't sal.symtab contain
-     the same value.  */
+  /* FIXME: cagney/2002-11-28: Why bother?  Won't sal.symtab contain the same
+   * value? */
   s = find_pc_symtab (get_frame_pc (fi));
   if (func)
     {

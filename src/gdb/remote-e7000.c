@@ -406,7 +406,7 @@ e7000_create_inferior(char *execfile, char *args, char **env,
   target_terminal_inferior();
 
 #if defined(insert_step_breakpoint) && defined(WE_NEED_THIS)
-  insert_step_breakpoint(); /* FIXME, do we need this?  */
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
 #endif /* insert_step_breakpoint && WE_NEED_THIS */
   proceed((CORE_ADDR)entry_pt, (enum target_signal)-1, 0); /* Let 'er rip... */
 }

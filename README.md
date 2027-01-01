@@ -2,9 +2,10 @@ Apple-gdb-1824
 ==============
 
 A fork from the gdb tarball(s) from [opensource.apple.com](https://opensource.apple.com/), in an attempt to merge them back with the upstream FSF gdb sources from [sourceware.org/gdb](https://sourceware.org/gdb/). To be more specific, the goal is:
-- Update the C-language sources to the last gdb release that supported building as plain-C, i.e., [gdb 7.12](https://forge.sourceware.org/binutils-gdb/binutils-gdb-mirror/src/branch/gdb-7.12-branch), since releases after that started being written in C++. (C code here should be compilable as both C and C++, but I don't want to drop C support)
-- Update any auxiliary tools to whatever the newest versions are that support use with gdb's C sources from 7.12
-- Keep any files noted in `Special_versions` available and working
+
+- Update the C-language sources to the last gdb release that supported building as plain-C, i.e., [gdb 7.12](https://forge.sourceware.org/binutils-gdb/binutils-gdb-mirror/src/branch/gdb-7.12-branch), since releases after that started being written in C++. (C code here should be compilable as both C and C++, but I don't want to drop C support.)
+- Update any auxiliary tools to whatever the newest versions are that support use with gdb's C sources from the 7.12 release.
+- Keep any files noted in `Special_Versions` available and working. `Special_Versions` is a handwritten document describing historical Apple release provenance meant primarily for archaeological purposes.
 
 Build instructions:
 ===================
@@ -19,6 +20,9 @@ Most of these do not actually work, but it is always worth a shot.
 The CI workflows in `.github/workflows` try a combination of these that at least *usually*
 works, but with certain parts disabled, to avoid failures. You can try replicating the steps
 written in them locally if you need inspiration for something to try next.
+`.github/workflows/apple-gdb-1824.yml` contains steps for the GNU/Linux (Ubuntu) build,
+`.github/workflows/apple-gdb-1824-macos.yml` contains steps for the macOS build, and
+`.github/workflows/codeql.yml` also contains steps for GNU/Linux (Ubuntu) builds.
 
 CI status:
 ==========

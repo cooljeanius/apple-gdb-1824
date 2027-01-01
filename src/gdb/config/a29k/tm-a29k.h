@@ -21,6 +21,9 @@
    Foundation, Inc., 59 Temple Place - Suite 330,
    Boston, MA 02111-1307, USA.  */
 
+#ifndef CONFIG_A29K_TM_A29K_H
+#define CONFIG_A29K_TM_A29K_H 1
+
 #include "regcache.h"
 
 /* Parameters for an EB29K (a board which plugs into a PC and is
@@ -32,6 +35,7 @@
    la tm-m68k.h).  */
 
 /* Byte order is configurable, but this machine runs big-endian.  */
+#undef TARGET_BYTE_ORDER
 #define TARGET_BYTE_ORDER BFD_ENDIAN_BIG
 
 /* Floating point uses IEEE representations.  */
@@ -47,9 +51,9 @@
 
 /* Advance PC across any function entry prologue instructions
    to reach some "real" code.  */
-
-#define SKIP_PROLOGUE(pc) (a29k_skip_prologue (pc))
-CORE_ADDR a29k_skip_prologue ();
+#undef SKIP_PROLOGUE
+#define SKIP_PROLOGUE(pc) (a29k_skip_prologue(pc))
+extern CORE_ADDR a29k_skip_prologue(CORE_ADDR);
 
 /* Immediately after a function call, return the saved pc.
    Cannot go through the frames for this because on some machines
@@ -57,11 +61,11 @@ CORE_ADDR a29k_skip_prologue ();
    some instructions.  */
 
 #define SAVED_PC_AFTER_CALL(frame) ((frame->flags & TRANSPARENT_FRAME) \
-				    ? read_register (TPC_REGNUM) \
-				    : read_register (LR0_REGNUM))
+				    ? read_register(TPC_REGNUM) \
+				    : read_register(LR0_REGNUM))
 
 /* Stack grows downward.  */
-
+#undef INNER_THAN
 #define INNER_THAN(lhs,rhs) ((lhs) < (rhs))
 
 /* Stack must be aligned on 32-bit boundaries when synthesizing
@@ -85,7 +89,7 @@ CORE_ADDR a29k_skip_prologue ();
 /* Amount PC must be decremented by after a breakpoint.
    This is often the number of bytes in BREAKPOINT
    but not always.  */
-
+#undef DECR_PC_AFTER_BREAK
 #define DECR_PC_AFTER_BREAK 0
 
 /* Say how long (ordinary) registers are.  This is a piece of bogosity
@@ -96,10 +100,10 @@ CORE_ADDR a29k_skip_prologue ();
 
 /* Allow the register declarations here to be overridden for remote
    kernel debugging.  */
-#if !defined (REGISTER_NAMES)
+#if !defined(REGISTER_NAMES)
 
 /* Number of machine registers */
-
+#undef NUM_REGS
 #define NUM_REGS 205
 
 /* Initializer for an array of names of registers.
@@ -142,6 +146,7 @@ CORE_ADDR a29k_skip_prologue ();
  * Currently under epi, gr96->0...gr127->31...lr0->32...lr127->159, or...
  *                      gr64->0...gr95->31, lr0->32...lr127->159.
  */
+#undef SDB_REG_TO_REGNUM
 #define SDB_REG_TO_REGNUM(value) \
   (((value) >= 96 && (value) <= 127) ? ((value) - 96) : \
    ((value) >= 128 && (value) <=  255) ? ((value) - 128 + LR0_REGNUM) : \
@@ -158,14 +163,14 @@ CORE_ADDR a29k_skip_prologue ();
 
 /* Convert Processor Special register #x to REGISTER_NAMES register # */
 #define SR_REGNUM(x) \
-  ((x) < 15  ? VAB_REGNUM + (x)					 \
-   : (x) >= 128 && (x) < 131 ? IPC_REGNUM + (x) - 128		 \
-   : (x) == 131 ? Q_REGNUM					 \
-   : (x) == 132 ? ALU_REGNUM					 \
-   : (x) >= 133 && (x) < 136 ? BP_REGNUM + (x) - 133		 \
-   : (x) >= 160 && (x) < 163 ? FPE_REGNUM + (x) - 160		 \
-   : (x) == 164 ? EXO_REGNUM                                     \
-   : (error ("Internal error in SR_REGNUM"), 0))
+  (((x) < 15) ? (VAB_REGNUM + (x))					 \
+   : ((x) >= 128) && ((x) < 131) ? (IPC_REGNUM + (x) - 128)		 \
+   : (x) == 131 ? Q_REGNUM						 \
+   : (x) == 132 ? ALU_REGNUM						 \
+   : ((x) >= 133) && ((x) < 136) ? (BP_REGNUM + (x) - 133)		 \
+   : ((x) >= 160) && ((x) < 163) ? (FPE_REGNUM + (x) - 160)		 \
+   : (x) == 164 ? EXO_REGNUM           	                          \
+   : (error(_("Internal error in SR_REGNUM")), 0))
 #define GR96_REGNUM 0
 
 /* Define the return register separately, so it can be overridden for
@@ -174,6 +179,7 @@ CORE_ADDR a29k_skip_prologue ();
 #define GR1_REGNUM 200
 /* This needs to be the memory stack pointer, not the register stack pointer,
    to make call_function work right.  */
+#undef SP_REGNUM
 #define SP_REGNUM MSP_REGNUM
 #define FP_REGNUM 33		/* lr1 */
 
@@ -213,6 +219,7 @@ CORE_ADDR a29k_skip_prologue ();
 #define TMC_REGNUM (VAB_REGNUM + 8)
 #define TMR_REGNUM (VAB_REGNUM + 9)
 #define NPC_REGNUM (VAB_REGNUM + 10)	/* pc0 */
+#undef PC_REGNUM
 #define PC_REGNUM  (VAB_REGNUM + 11)	/* pc1 */
 #define PC2_REGNUM (VAB_REGNUM + 12)
 #define MMU_REGNUM (VAB_REGNUM + 13)
@@ -223,6 +230,7 @@ CORE_ADDR a29k_skip_prologue ();
 #define EXO_REGNUM (VAB_REGNUM + 18)
 /* gr1 is defined above as 200 = VAB_REGNUM + 19 */
 #define ALU_REGNUM (VAB_REGNUM + 20)
+#undef PS_REGNUM
 #define PS_REGNUM  ALU_REGNUM
 #define IPC_REGNUM (VAB_REGNUM + 21)
 #define IPA_REGNUM (VAB_REGNUM + 22)
@@ -236,7 +244,7 @@ CORE_ADDR a29k_skip_prologue ();
 
 /* Index within `registers' of the first byte of the space for
    register N.  */
-#define REGISTER_BYTE(N)  ((N)*4)
+#define REGISTER_BYTE(N)  ((N) * 4)
 
 /* Number of bytes of storage in the actual machine representation
    for register N.  */
@@ -268,51 +276,51 @@ CORE_ADDR a29k_skip_prologue ();
     || (N) == MSP_REGNUM || (N) == RAB_REGNUM || (N) == RFB_REGNUM     \
     || (N) == GR1_REGNUM || (N) == FP_REGNUM || (N) == LR0_REGNUM       \
     || (N) == NPC_REGNUM || (N) == PC2_REGNUM)                           \
-   ? lookup_pointer_type (builtin_type_void) : builtin_type_int)
+   ? lookup_pointer_type(builtin_type_void) : builtin_type_int)
 
 /* Store the address of the place in which to copy the structure the
    subroutine will return.  This is called from call_function. */
 /* On the a29k the LRP points to the part of the structure beyond the first
    16 words.  */
 #define STORE_STRUCT_RETURN(ADDR, SP) \
-  write_register (LRP_REGNUM, (ADDR) + 16 * 4);
+  write_register(LRP_REGNUM, ((ADDR) + (16 * 4)));
 
 /* Should call_function allocate stack space for a struct return?  */
 /* On the a29k objects over 16 words require the caller to allocate space.  */
 extern use_struct_convention_fn a29k_use_struct_convention;
-#define USE_STRUCT_CONVENTION(gcc_p, type) a29k_use_struct_convention (gcc_p, type)
+#define USE_STRUCT_CONVENTION(gcc_p, type) a29k_use_struct_convention(gcc_p, type)
 
 /* Extract from an array REGBUF containing the (raw) register state
    a function return value of type TYPE, and copy that, in virtual format,
    into VALBUF.  */
-
+#undef EXTRACT_RETURN_VALUE
 #define EXTRACT_RETURN_VALUE(TYPE,REGBUF,VALBUF)	      \
   {    	       	       	       	       	       	       	       	       	   \
-    int reg_length = TYPE_LENGTH (TYPE);				   \
-    if (reg_length > 16 * 4)						   \
+    int reg_length = TYPE_LENGTH(TYPE); 				   \
+    if (reg_length > (16 * 4))						   \
       {									   \
-	reg_length = 16 * 4;						   \
-	read_memory (*((int *)(REGBUF) + LRP_REGNUM), (VALBUF) + 16 * 4,   \
-		     TYPE_LENGTH (TYPE) - 16 * 4);			   \
+	reg_length = (16 * 4);						   \
+	read_memory(*((int *)(REGBUF) + LRP_REGNUM), ((VALBUF) + (16 * 4)), \
+		    (TYPE_LENGTH(TYPE) - (16 * 4)));			   \
       }									   \
-    memcpy ((VALBUF), ((int *)(REGBUF))+RETURN_REGNUM, reg_length);	   \
+    memcpy((VALBUF), ((int *)(REGBUF))+RETURN_REGNUM, reg_length);	   \
   }
 
 /* Write into appropriate registers a function return value
    of type TYPE, given in virtual format.  */
-
+#undef STORE_RETURN_VALUE
 #define STORE_RETURN_VALUE(TYPE,VALBUF) \
   {									  \
-    int reg_length = TYPE_LENGTH (TYPE);				  \
-    if (reg_length > 16 * 4)						  \
+    int reg_length = TYPE_LENGTH(TYPE); 				  \
+    if (reg_length > (16 * 4))						  \
       {									  \
-        reg_length = 16 * 4;						  \
-        write_memory (read_register (LRP_REGNUM),			  \
-		      (char *)(VALBUF) + 16 * 4,			  \
-		      TYPE_LENGTH (TYPE) - 16 * 4);			  \
+	reg_length = (16 * 4);						  \
+	write_memory(read_register(LRP_REGNUM), 			  \
+		     (char *)(VALBUF) + (16 * 4),			  \
+		     (TYPE_LENGTH(TYPE) - (16 * 4)));			  \
       }									  \
-    write_register_bytes (REGISTER_BYTE (RETURN_REGNUM), (char *)(VALBUF),  \
-			  TYPE_LENGTH (TYPE));				  \
+    write_register_bytes(REGISTER_BYTE(RETURN_REGNUM), (char *)(VALBUF),  \
+			 TYPE_LENGTH(TYPE));				  \
   }
 /* *INDENT-OFF* */
 /* The a29k user's guide documents well what the stacks look like.
@@ -420,8 +428,9 @@ extern use_struct_convention_fn a29k_use_struct_convention;
 /* *INDENT-ON* */
 
 
-void read_register_stack ();
-long read_register_stack_integer ();
+extern void read_register_stack(CORE_ADDR, char *, CORE_ADDR *,
+				enum lval_type *);
+extern long read_register_stack_integer(CORE_ADDR, int);
 
 #define FRAME_INIT_SAVED_REGS(fi)	/*no-op */
 
@@ -439,10 +448,10 @@ long read_register_stack_integer ();
    not only ->pc and ->frame, but all the extra stuff, when called from
    get_prev_frame, that is.  */
 #define INIT_EXTRA_FRAME_INFO(fromleaf, fci)  init_extra_frame_info(fci)
-void init_extra_frame_info ();
+extern void init_extra_frame_info(struct frame_info *);
 
 #define INIT_FRAME_PC(fromleaf, fci) init_frame_pc(fromleaf, fci)
-void init_frame_pc ();
+extern void init_frame_pc(int, struct frame_info *);
 
 
 /* FRAME_CHAIN takes a FRAME
@@ -493,8 +502,8 @@ void init_frame_pc ();
    offsets being relative to the memory stack pointer (high C) or
    saved_msp (gcc).  */
 
-#define FRAME_LOCALS_ADDRESS(fi) frame_locals_address (fi)
-extern CORE_ADDR frame_locals_address ();
+#define FRAME_LOCALS_ADDRESS(fi) frame_locals_address(fi)
+extern CORE_ADDR frame_locals_address(struct frame_info *);
 
 /* Return number of args passed to a frame.
    Can return -1, meaning no way to tell.  */
@@ -502,21 +511,20 @@ extern CORE_ADDR frame_locals_address ();
    the argcount field from it, to support debugging assembler code.
    Problem was, the "argcount" field never did hold the argument
    count.  */
+#undef FRAME_NUM_ARGS
 #define	FRAME_NUM_ARGS(fi) (-1)
 
 #define FRAME_ARGS_ADDRESS(fi) FRAME_LOCALS_ADDRESS (fi)
 
 /* Return number of bytes at start of arglist that are not really args.  */
-
+#undef FRAME_ARGS_SKIP
 #define FRAME_ARGS_SKIP 0
 
 /* Provide our own get_saved_register.  HAVE_REGISTER_WINDOWS is insufficient
    because registers get renumbered on the a29k without getting saved.  */
-
 struct frame_info;
-void a29k_get_saved_register (char *raw_buffer, int *optimized,
-			      CORE_ADDR * addrp, struct frame_info *frame,
-			      int regnum, enum lval_type *lvalp);
+extern void a29k_get_saved_register(char *, int *, CORE_ADDR *,
+				    struct frame_info *, int, enum lval_type *);
 #define GET_SAVED_REGISTER(raw_buffer, optimized, addrp, frame, regnum, lval) \
       a29k_get_saved_register (raw_buffer, optimized, addrp, frame, regnum, lval)
 
@@ -579,7 +587,7 @@ void a29k_get_saved_register (char *raw_buffer, int *optimized,
 /* Rsize for dummy frame, in bytes.  */
 
 /* Bytes for outgoing args, lr1, and retaddr.  */
-#define DUMMY_ARG (2 * 4 + 16 * 4)
+#define DUMMY_ARG ((2 * 4) + (16 * 4))
 
 /* Number of special registers (sr128-) to save.  */
 #define DUMMY_SAVE_SR128 8
@@ -590,23 +598,23 @@ void a29k_get_saved_register (char *raw_buffer, int *optimized,
 
 #define DUMMY_FRAME_RSIZE \
 (4 /* mfp_dummy */     	  \
- + 4 * 4  /* pc0, pc1, pc2, lr0 */  \
- + DUMMY_SAVE_GREGS * 4   \
- + DUMMY_SAVE_SR160 * 4	  \
- + DUMMY_SAVE_SR128 * 4	  \
+ + (4 * 4)  /* pc0, pc1, pc2, lr0 */  \
+ + (DUMMY_SAVE_GREGS * 4) \
+ + (DUMMY_SAVE_SR160 * 4) \
+ + (DUMMY_SAVE_SR128 * 4) \
  + DUMMY_ARG		  \
  + 4 /* pad to doubleword */ )
 
 /* Push an empty stack frame, to record the current PC, etc.  */
 
 #define PUSH_DUMMY_FRAME push_dummy_frame()
-extern void push_dummy_frame ();
+extern void push_dummy_frame(void);
 
 /* Discard from the stack the innermost frame,
    restoring all saved registers.  */
 
 #define POP_FRAME pop_frame()
-extern void pop_frame ();
+extern void pop_frame(void);
 
 /* This sequence of words is the instructions
    mtsrim cr, 15
@@ -620,12 +628,13 @@ extern void pop_frame ();
    BREAKPT_INSN:
    asneq 0x50,gr1,gr1  ; breakpoint     (replaced by local breakpoint insn)
  */
-
-#error "This file is broken.  GDB does not define HOST_BYTE_ORDER."
+#ifndef HOST_BYTE_ORDER
+# error "config/a29k/tm-a29k.h is broken; GDB does not define HOST_BYTE_ORDER."
+#endif /* !HOST_BYTE_ORDER */
 #if TARGET_BYTE_ORDER == HOST_BYTE_ORDER
 # define BS(const)	const
 #else
-#define	BS(const)	(((const) & 0xff) << 24) |	\
+# define BS(const)	(((const) & 0xff) << 24) |	\
 			(((const) & 0xff00) << 8) |	\
 			(((const) & 0xff0000) >> 8) |	\
 			(((const) & 0xff000000) >> 24)
@@ -652,17 +661,17 @@ extern void pop_frame ();
    bits 0-7 and 8-15 of DATA (which is in host byte order).  */
 
 #if TARGET_BYTE_ORDER == BFD_ENDIAN_BIG
-#define STUFF_I16(WORDP, DATA) \
+# define STUFF_I16(WORDP, DATA) \
   { \
     *((char *)(WORDP) + 3) = ((DATA) & 0xff);\
     *((char *)(WORDP) + 1) = (((DATA) >> 8) & 0xff);\
   }
 #else /* Target is little endian.  */
-#define STUFF_I16(WORDP, DATA) \
-  {
-*(char *) (WORDP) = ((DATA) & 0xff);
-*((char *) (WORDP) + 2) = (((DATA) >> 8) & 0xff);
-}
+# define STUFF_I16(WORDP, DATA) \
+  { \
+    *(char *)(WORDP) = ((DATA) & 0xff); \
+    *((char *)(WORDP) + 2) = (((DATA) >> 8) & 0xff); \
+  }
 #endif /* Target is little endian.  */
 
 /* Insert the specified number of args and function address
@@ -677,14 +686,14 @@ extern void pop_frame ();
   {\
     STUFF_I16((char *)dummyname + CONST_INSN, fun);		\
     STUFF_I16((char *)dummyname + CONST_INSN + 4, fun >> 16);	\
-  /* FIXME  memcpy ((char *)(dummyname) + BREAKPT_INSN, break_insn, 4); */ \
+  /* FIXME: memcpy((char *)(dummyname) + BREAKPT_INSN, break_insn, 4); */ \
   }
 
 /* a29k architecture has separate data & instruction memories -- wired to
    different pins on the chip -- and cannot execute the data memory.
    Also, there should be space after text_end;
    we will NOT get a SIGSEGV or scribble on data space.  */
-
+#undef CALL_DUMMY_LOCATION
 #define CALL_DUMMY_LOCATION AFTER_TEXT_END
 
 /* Because of this, we need (as a kludge) to know the addresses of the
@@ -698,13 +707,13 @@ extern void pop_frame ();
    argument in printing the error message.  It happens to be available where
    this macro is used.  (This macro definition appeared in a late revision
    of gdb-3.91.6 and is not well tested.  Also, it should be a "complaint".) */
-
+#undef STAB_REG_TO_REGNUM
 #define	STAB_REG_TO_REGNUM(num) \
-	(((num) > LR0_REGNUM + 127) \
-	   ? fprintf(stderr, 	\
-		"Invalid register number %d in symbol table entry for %s\n", \
-	         (num), SYMBOL_SOURCE_NAME (sym)), (num)	\
-	   : (num))
+  (((num) > (LR0_REGNUM + 127)) \
+   ? fprintf(stderr, 	\
+	     _("Invalid register number %d in symbol table entry for %s\n"), \
+	     (num), SYMBOL_SOURCE_NAME(sym)), (num)	\
+   : (num))
 
 extern enum a29k_processor_types
 {
@@ -722,7 +731,9 @@ processor_type;
 /* We need three arguments for a general frame specification for the
    "frame" or "info frame" command.  */
 
-#define SETUP_ARBITRARY_FRAME(argc, argv) setup_arbitrary_frame (argc, argv)
-extern struct frame_info *setup_arbitrary_frame (int, CORE_ADDR *);
+#define SETUP_ARBITRARY_FRAME(argc, argv) setup_arbitrary_frame(argc, argv)
+extern struct frame_info *setup_arbitrary_frame(int, CORE_ADDR *);
+
+#endif /* !CONFIG_A29K_TM_A29K_H */
 
 /* EOF */

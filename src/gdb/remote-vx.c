@@ -98,10 +98,8 @@ extern int close(int);
 # endif /* REGCACHE_H */
 #endif /* !read_register_bytes */
 
-#ifndef SIZEOF_SECTION_OFFSETS
-/* FIXME: arbitrarily made-up default: */
-# define SIZEOF_SECTION_OFFSETS 1
-#endif /* !SIZEOF_SECTION_OFFSETS */
+/* (removed the define for SIZEOF_SECTION_OFFSETS that was here, because the
+ * two uses of it differ in pointerness) */
 
 extern void vx_read_register(int);
 extern void vx_write_register(int);
@@ -224,19 +222,19 @@ net_break (int addr, u_long procnum)
 
   if (break_status == -1)
     return ENOMEM;
-  return break_status;		/* probably (FIXME) zero */
+  return break_status;		/* probably zero... FIXME: be sure */
 }
 
 /* returns 0 if successful, errno otherwise: */
 static int
-vx_insert_breakpoint(int addr)
+vx_insert_breakpoint(CORE_ADDR addr, gdb_byte *unused ATTRIBUTE_UNUSED)
 {
   return net_break(addr, VX_BREAK_ADD);
 }
 
 /* returns 0 if successful, errno otherwise: */
 static int
-vx_remove_breakpoint(int addr)
+vx_remove_breakpoint(CORE_ADDR addr, gdb_byte *unused ATTRIBUTE_UNUSED)
 {
   return net_break(addr, VX_BREAK_DELETE);
 }
@@ -248,7 +246,8 @@ vx_remove_breakpoint(int addr)
    Returns process id.  Errors reported with error().
    On VxWorks, we ignore exec_file.  */
 static void
-vx_create_inferior(char *exec_file, char *args, char **env)
+vx_create_inferior(char *exec_file, char *args, char **env,
+		   int unused ATTRIBUTE_UNUSED)
 {
   enum clnt_stat status;
   arg_array passArgs;
@@ -294,7 +293,9 @@ vx_create_inferior(char *exec_file, char *args, char **env)
   wait_for_inferior ();		/* Get the task spawn event */
   stop_soon_quietly = 0;
 
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
+#ifdef WE_NEED_THIS
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* WE_NEED_THIS */
   proceed (-1, TARGET_SIGNAL_DEFAULT, 0);
 }
 
@@ -505,25 +506,23 @@ net_write_registers(char *reg_buf, int len, u_long procnum)
 
 /* Prepare to store registers.  Since we will store all of them,
    read out their current values now.  */
-
 static void
-vx_prepare_to_store (void)
+vx_prepare_to_store(void)
 {
   /* Fetch all registers, if any of them are not yet fetched.  */
-  read_register_bytes (0, NULL, REGISTER_BYTES);
+  read_register_bytes(0, NULL, REGISTER_BYTES);
 }
 
 /* Copy LEN bytes to or from remote inferior's memory starting at MEMADDR
    to debugger memory starting at MYADDR.  WRITE is true if writing to the
    inferior.  TARGET is unused.
    Result is the number of bytes written or read (zero if error).  The
-   protocol allows us to return a negative count, indicating that we can't
+   protocol allows us to return a negative count, indicating that we cannot
    handle the current address but can handle one N bytes further, but
    vxworks doesn't give us that information.  */
-
 static int
-vx_xfer_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
-		struct mem_attrib *attrib, struct target_ops *target)
+vx_xfer_memory(CORE_ADDR memaddr, char *myaddr, int len, int write,
+	       struct mem_attrib *attrib, struct target_ops *target)
 {
   int status;
   Rptrace ptrace_in;
@@ -532,11 +531,11 @@ vx_xfer_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
   enum ptracereq request;
   int nleft, nxfer;
 
-  memset ((char *) &ptrace_in, '\0', sizeof (ptrace_in));
-  memset ((char *) &ptrace_out, '\0', sizeof (ptrace_out));
+  memset((char *)&ptrace_in, '\0', sizeof(ptrace_in));
+  memset((char *)&ptrace_out, '\0', sizeof(ptrace_out));
 
-  ptrace_in.pid = PIDGET (inferior_ptid); /* XXX pid unnecessary for READDATA */
-  ptrace_in.addr = (int) memaddr;	/* Where from */
+  ptrace_in.pid = PIDGET(inferior_ptid); /* XXX: pid unnecessary for READDATA */
+  ptrace_in.addr = (int)memaddr;	/* Where from */
   ptrace_in.data = len;		/* How many bytes */
 
   if (write)
@@ -598,7 +597,7 @@ vx_xfer_memory (CORE_ADDR memaddr, char *myaddr, int len, int write,
 
 /* */
 static void
-vx_files_info(void)
+vx_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
   printf_unfiltered("\tAttached to host `%s'", vx_host);
   printf_unfiltered(", which has %sfloating point", target_has_fp ? "" : "no ");
@@ -607,7 +606,7 @@ vx_files_info(void)
 
 /* */
 static void
-vx_run_files_info(void)
+vx_run_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
   printf_unfiltered("\tRunning %s VxWorks process %s",
 		    (vx_running ? "child" : "attached"),
@@ -716,26 +715,26 @@ vx_add_symbols(const char *name, int from_tty, CORE_ADDR text_addr,
 
   /* It might be nice to suppress the breakpoint_re_set which happens here
      because we are going to do one again after the objfile_relocate.  */
-  objfile = symbol_file_add (name, from_tty, NULL, 0, 0);
+  objfile = symbol_file_add(name, from_tty, NULL, 0, 0);
 
   /* This is a (slightly cheesy) way of superceding the old symbols.  A less
      cheesy way would be to find the objfile with the same name and
      free_objfile it.  */
-  objfile_to_front (objfile);
+  objfile_to_front(objfile);
 
-  offs = (struct section_offsets *) alloca (SIZEOF_SECTION_OFFSETS);
-  memcpy (offs, objfile->section_offsets, SIZEOF_SECTION_OFFSETS);
+  offs = (struct section_offsets *)alloca(sizeof(struct section_offsets *));
+  memcpy(offs, objfile->section_offsets, sizeof(struct section_offsets));
 
   ss.text_start = 0;
   ss.data_start = 0;
   ss.bss_start = 0;
-  bfd_map_over_sections (objfile->obfd, find_sect, &ss);
+  bfd_map_over_sections(objfile->obfd, find_sect, &ss);
 
   /* Both COFF and b.out frontends use these SECT_OFF_* values.  */
-  offs->offsets[SECT_OFF_TEXT (objfile)]  = text_addr - ss.text_start;
-  offs->offsets[SECT_OFF_DATA (objfile)] = data_addr - ss.data_start;
-  offs->offsets[SECT_OFF_BSS (objfile)] = bss_addr - ss.bss_start;
-  objfile_relocate (objfile, offs);
+  offs->offsets[SECT_OFF_TEXT(objfile)] = (text_addr - ss.text_start);
+  offs->offsets[SECT_OFF_DATA(objfile)] = (data_addr - ss.data_start);
+  offs->offsets[SECT_OFF_BSS(objfile)] = (bss_addr - ss.bss_start);
+  objfile_relocate(objfile, offs);
 }
 
 /* This function allows the addition of incrementally linked object files: */
@@ -950,16 +949,14 @@ net_connect(const char *host)
 
   destAddr.sin_addr.s_addr = addr;
   destAddr.sin_family = AF_INET;
-  destAddr.sin_port = 0;	/* set to actual port that remote
-				   ptrace is listening on.  */
+  destAddr.sin_port = 0; /* set to actual port remote ptrace listens on.  */
 
   /* Create a tcp client transport on which to issue
      calls to the remote ptrace server.  */
 
   ptraceSock = RPC_ANYSOCK;
   pClient = clnttcp_create(&destAddr, RDBPROG, RDBVERS, &ptraceSock, 0, 0);
-  /* FIXME: here is where we deal with different version numbers of the
-     proto */
+  /* FIXME: here is where we deal w/different version numbers of the proto */
 
   if (pClient == NULL)
     {
@@ -980,53 +977,52 @@ sleep_ms(long ms)
   int status;
 
   select_timeout.tv_sec = 0;
-  select_timeout.tv_usec = ms * 1000;
+  select_timeout.tv_usec = (ms * 1000);
 
-  status = select (0, (fd_set *) 0, (fd_set *) 0, (fd_set *) 0,
-		   &select_timeout);
+  status = select(0, (fd_set *)0, (fd_set *)0, (fd_set *)0,
+		  &select_timeout);
 
-  if (status < 0 && errno != EINTR)
-    perror_with_name ("select");
+  if ((status < 0) && (errno != EINTR))
+    perror_with_name("select");
 }
 
+/* */
 static ptid_t
-vx_wait (ptid_t ptid_to_wait_for, struct target_waitstatus *status)
+vx_wait(ptid_t ptid_to_wait_for, struct target_waitstatus *status,
+	void *unused ATTRIBUTE_UNUSED)
 {
   register int pid;
   RDB_EVENT rdbEvent;
   int quit_failed;
 
-  do
-    {
+  do {
       /* If CTRL-C is hit during this loop,
          suspend the inferior process.  */
 
       quit_failed = 0;
       if (quit_flag)
 	{
-	  quit_failed = (net_quit () == -1);
+	  quit_failed = (net_quit() == -1);
 	  quit_flag = 0;
 	}
 
-      /* If a net_quit () or net_wait () call has failed,
-         allow the user to break the connection with the target.
-         We can't simply error () out of this loop, since the
-         data structures representing the state of the inferior
-         are in an inconsistent state.  */
-
-      if (quit_failed || net_wait (&rdbEvent) == -1)
+      /* If a net_quit() or net_wait() call has failed, allow the user to break
+       * the connection with the target.
+       * We cannot simply error() out of this loop, since the data structures
+       * representing the state of the inferior are in an inconsistent state: */
+      if (quit_failed || net_wait(&rdbEvent) == -1)
 	{
-	  terminal_ours ();
-	  if (query ("Can't %s.  Disconnect from target system? ",
-		     (quit_failed) ? "suspend remote task"
-		     : "get status of remote task"))
+	  terminal_ours();
+	  if (query("Cannot %s.  Disconnect from target system? ",
+		    (quit_failed) ? "suspend remote task"
+		    : "get status of remote task"))
 	    {
-	      target_mourn_inferior ();
-	      error ("Use the \"target\" command to reconnect.");
+	      target_mourn_inferior();
+	      error(_("Use the \"target\" command to reconnect."));
 	    }
 	  else
 	    {
-	      terminal_inferior ();
+	      terminal_inferior();
 	      continue;
 	    }
 	}
@@ -1034,14 +1030,13 @@ vx_wait (ptid_t ptid_to_wait_for, struct target_waitstatus *status)
       pid = rdbEvent.taskId;
       if (pid == 0)
 	{
-	  sleep_ms (200);	/* FIXME Don't kill the network too badly */
+	  sleep_ms(200); /* FIXME: Avoid killing the network too badly */
 	}
-      else if (pid != PIDGET (inferior_ptid))
-	internal_error (__FILE__, __LINE__,
-			"Bad pid for debugged task: %s\n",
-			local_hex_string ((unsigned long) pid));
-    }
-  while (pid == 0);
+      else if (pid != PIDGET(inferior_ptid))
+	internal_error(__FILE__, __LINE__,
+		       _("Bad pid for debugged task: %s\n"),
+		       local_hex_string((unsigned long)pid));
+  } while (pid == 0);
 
   /* The mostly likely kind.  */
   status->kind = TARGET_WAITKIND_STOPPED;
@@ -1050,8 +1045,8 @@ vx_wait (ptid_t ptid_to_wait_for, struct target_waitstatus *status)
     {
     case EVENT_EXIT:
       status->kind = TARGET_WAITKIND_EXITED;
-      /* FIXME is it possible to distinguish between a
-         normal vs abnormal exit in VxWorks? */
+      /* FIXME: is it possible to distinguish between a normal vs abnormal exit
+       * in VxWorks? */
       status->value.integer = 0;
       break;
 
@@ -1062,7 +1057,7 @@ vx_wait (ptid_t ptid_to_wait_for, struct target_waitstatus *status)
 
     case EVENT_STOP:
       status->value.sig = TARGET_SIGNAL_TRAP;
-      /* XXX was it stopped by a signal?  act accordingly */
+      /* XXX: was it stopped by a signal?  act accordingly */
       break;
 
     case EVENT_BREAK:		/* Breakpoint was hit. */
@@ -1097,11 +1092,12 @@ vx_wait (ptid_t ptid_to_wait_for, struct target_waitstatus *status)
     default:
       break;
     }				/* switch */
-  return pid_to_ptid (pid);
+  return pid_to_ptid(pid);
 }
 
+/* */
 static int
-symbol_stub (char *arg)
+symbol_stub(char *arg)
 {
   symbol_file_add_main (arg, 0);
   return 1;
@@ -1212,9 +1208,9 @@ vx_open(const char *args, int from_tty)
 	do_cleanups (old_chain);
       }
 #else
-      /* FIXME: Is there something better to search than the PATH? (probably
-         not the source path, since source might be in different directories
-         than objects.  */
+      /* FIXME: Is there something better to search than the PATH?
+       * (probably not the source path, since source might be in different
+       * directories than objects.)  */
 
       if (catch_errors((int (*)(void *))add_symbol_stub, (char *)pLoadFile,
 		       (char *)0, RETURN_MASK_ALL))
@@ -1414,7 +1410,14 @@ Specify the name of the machine to connect to.";
   vx_ops.to_open = vx_open;
   vx_ops.to_close = vx_close;
   vx_ops.to_attach = vx_attach;
+#ifndef TARGET_H
   vx_ops.to_xfer_memory = vx_xfer_memory;
+#else
+# ifdef USE_DEPRECATED
+  vx_ops.deprecated_xfer_memory = vx_xfer_memory;
+  (void)vx_xfer_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   vx_ops.to_files_info = vx_files_info;
   vx_ops.to_load = vx_load_command;
   vx_ops.to_lookup_symbol = vx_lookup_symbol;
@@ -1425,8 +1428,9 @@ Specify the name of the machine to connect to.";
   vx_ops.to_magic = OPS_MAGIC;	/* Always the last thing */
 };
 
+/* */
 static void
-init_vx_run_ops (void)
+init_vx_run_ops(void)
 {
   vx_run_ops.to_shortname = "vxprocess";
   vx_run_ops.to_longname = "VxWorks process";
@@ -1439,7 +1443,15 @@ init_vx_run_ops (void)
   vx_run_ops.to_fetch_registers = vx_read_register;
   vx_run_ops.to_store_registers = vx_write_register;
   vx_run_ops.to_prepare_to_store = vx_prepare_to_store;
+#ifndef TARGET_H
   vx_run_ops.to_xfer_memory = vx_xfer_memory;
+#else
+# ifdef USE_DEPRECATED
+  vx_run_ops.deprecated_xfer_memory = vx_xfer_memory;
+# else
+  (void)vx_xfer_memory;
+# endif /* USE_DEPRECATED */
+#endif /* !TARGET_H */
   vx_run_ops.to_files_info = vx_run_files_info;
   vx_run_ops.to_insert_breakpoint = vx_insert_breakpoint;
   vx_run_ops.to_remove_breakpoint = vx_remove_breakpoint;

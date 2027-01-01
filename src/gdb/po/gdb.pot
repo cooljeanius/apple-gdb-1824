@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:56-0500\n"
+"POT-Creation-Date: 2027-01-01 11:25-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3007,11 +3007,11 @@ msgstr ""
 #: common/print-utils.c:129 common/print-utils.c:297 dbxread.c:5549 exec.c:524
 #: exec.c:612 inflow.c:723 inflow.c:730 language.c:586 language.c:1016
 #: mdebugread.c:3590 monitor.c:380 monitor.c:408 monitor.c:1342 printcmd.c:273
-#: printcmd.c:522 psymtab.c:698 psymtab.c:716 remote-e7000.c:899
-#: remote-e7000.c:2173 remote-mips.c:2569 remote-rdp.c:498 remote-rdp.c:504
-#: remote-sds.c:739 symtab.c:2557 symtab.c:2573 target/target.c:704
-#: target/target.c:790 utils.c:2282 utils.c:3168 utils.c:3210 utils.c:3398
-#: valprint.c:382
+#: printcmd.c:522 psymtab.c:698 psymtab.c:716 remote-bug.c:251
+#: remote-e7000.c:899 remote-e7000.c:2173 remote-mips.c:2569 remote-rdp.c:498
+#: remote-rdp.c:504 remote-sds.c:739 symtab.c:2557 symtab.c:2573
+#: target/target.c:704 target/target.c:790 utils.c:2282 utils.c:3168
+#: utils.c:3210 utils.c:3398 valprint.c:382
 msgid "failed internal consistency check"
 msgstr ""
 
@@ -5129,6 +5129,24 @@ msgstr ""
 
 #: complaints.c:323
 msgid "Show max number of complaints about incorrect symbols."
+msgstr ""
+
+#.
+#. * Provide the processor register numbers of some registers that are
+#. * expected/written in instructions that might change under different
+#. * register sets.  Namely, gcc can compile (-mkernel-registers) so that
+#. * it uses gr64-gr95 in stead of gr96-gr127.
+#.
+#. gr125
+#. gr126
+#. Convert Processor Special register #x to REGISTER_NAMES register #
+#: config/a29k/tm-a29k.h:173
+msgid "Internal error in SR_REGNUM"
+msgstr ""
+
+#: config/a29k/tm-a29k.h:714
+#, c-format
+msgid "Invalid register number %d in symbol table entry for %s\n"
 msgstr ""
 
 #: core-aout.c:104 nat/alpha-nat.c:124
@@ -8249,6 +8267,7 @@ msgstr ""
 
 #: frame.c:894 libunwind-frame.c:298 target/ia64-tdep.c:1598
 #: target/ia64-tdep.c:2006 target/ia64-libunwind-tdep.c:335
+#: target/a29k-tdep.c:665
 msgid "No registers."
 msgstr ""
 
@@ -10188,7 +10207,7 @@ msgstr ""
 #: macosx/macosx-nat-inferior.c:1882 nat/windows-nat.c:1674
 #: nat/win32-nat.c:1590 nat/m3-nat.c:4178 nat/gnu-nat.c:2116
 #: nat/darwin-nat.c:1520 nat/mac-nat.c:146 nto-procfs.c:521 procfs.c:3530
-#: remote-vx.c:1246
+#: remote-vx.c:1242
 msgid "process-id to attach"
 msgstr ""
 
@@ -15445,7 +15464,7 @@ msgstr ""
 msgid "Remote target %s connected to %s\n"
 msgstr ""
 
-#: monitor.c:921 remote-array.c:687
+#: monitor.c:921 remote-array.c:687 remote-st.c:354
 #, possible-c-format
 msgid "Ending remote %s debugging\n"
 msgstr ""
@@ -15464,7 +15483,7 @@ msgstr ""
 msgid "Bad value returned from monitor while fetching register %x."
 msgstr ""
 
-#: monitor.c:1451 remote-array.c:917
+#: monitor.c:1451 remote-array.c:917 remote-st.c:497
 #, possible-c-format
 msgid "\tAttached to %s at %d baud.\n"
 msgstr ""
@@ -17568,7 +17587,7 @@ msgstr ""
 msgid "Failed to connect to OCD."
 msgstr ""
 
-#: ocd.c:328 remote-es.c:482 remote-es.c:1948 remote-mips.c:1682
+#: ocd.c:328 remote-es.c:482 remote-es.c:1950 remote-mips.c:1682
 #: remote-utils.c:438 remote.c:3156
 msgid "Argument given to \"detach\" when remotely debugging."
 msgstr ""
@@ -19712,11 +19731,11 @@ msgstr ""
 msgid "Failed to transmit packet\n"
 msgstr ""
 
-#: remote-array.c:667
+#: remote-array.c:667 remote-st.c:339
 msgid "Error writing log file.\n"
 msgstr ""
 
-#: remote-array.c:669
+#: remote-array.c:669 remote-st.c:341
 msgid "Error closing log file.\n"
 msgstr ""
 
@@ -19826,55 +19845,55 @@ msgid "Remote packet too long.\n"
 msgstr ""
 
 #. bonk
-#: remote-bug.c:848
+#: remote-bug.c:849
 msgid "reading s-records."
 msgstr ""
 
-#: remote-bug.c:853
+#: remote-bug.c:854
 msgid "srec out of memory range."
 msgstr ""
 
-#: remote-bug.c:856
+#: remote-bug.c:857
 msgid "srec out of sequence."
 msgstr ""
 
-#: remote-bug.c:866
+#: remote-bug.c:867
 msgid "bad s-rec checksum"
 msgstr ""
 
-#: remote-bug.c:1021
+#: remote-bug.c:1022
 msgid ""
 "Set the number of bytes represented in each S-record.\n"
 "This affects the communication protocol with the remote target."
 msgstr ""
 
-#: remote-bug.c:1027
+#: remote-bug.c:1028
 msgid ""
 "Set the number of retries for shipping S-records.\n"
 "This affects the communication protocol with the remote target."
 msgstr ""
 
-#: remote-bug.c:1036
+#: remote-bug.c:1037
 msgid ""
 "Set the number of bytes in an S-record frame.\n"
 "This affects the communication protocol with the remote target."
 msgstr ""
 
-#: remote-bug.c:1043
+#: remote-bug.c:1044
 msgid ""
 "Set number of S-record to send before deliberately flubbing a checksum.\n"
 "Zero means flub none at all.  This affects the communication protocol\n"
 "with the remote target."
 msgstr ""
 
-#: remote-bug.c:1049
+#: remote-bug.c:1050
 msgid ""
 "Set number of seconds to sleep after an S-record for a possible error "
 "message to arrive.\n"
 "This affects the communication protocol with the remote target."
 msgstr ""
 
-#: remote-bug.c:1055
+#: remote-bug.c:1056
 msgid ""
 "Set echo-verification.\n"
 "When on, use verification by echo when downloading S-records.  This is\n"
@@ -20010,15 +20029,15 @@ msgstr ""
 msgid "Cannot pass arguments to remote ES1800 process"
 msgstr ""
 
-#: remote-es.c:1635
+#: remote-es.c:1637
 msgid "input buffer overrun\n"
 msgstr ""
 
-#: remote-es.c:1879
+#: remote-es.c:1881
 msgid "a trap vector"
 msgstr ""
 
-#: remote-es.c:1939 wince.c:1571
+#: remote-es.c:1941 wince.c:1571
 msgid "Use the \"run\" command to start a child process."
 msgstr ""
 
@@ -20210,6 +20229,24 @@ msgstr ""
 
 #: remote-mips.c:3464
 msgid "Use \"on\" to enable the masking and \"off\" to disable it."
+msgstr ""
+
+#: remote-mm.c:1028
+#, c-format
+msgid "\tAttached to %s at %d baud and running program %s.\n"
+msgstr ""
+
+#: remote-mm.c:1119
+#, c-format
+msgid "The kernel had better be loaded already!  Loading not done.\n"
+msgstr ""
+
+#: remote-mm.c:1122 remote-vx.c:749
+msgid "The load command takes a file name"
+msgstr ""
+
+#: remote-mm.c:1128
+msgid "File loading is not yet supported for MiniMon."
 msgstr ""
 
 #: remote-nindy.c:281
@@ -20411,21 +20448,30 @@ msgstr ""
 msgid "Can't pass arguments to remote STDEBUG process"
 msgstr ""
 
-#: remote-st.c:291
+#: remote-st.c:293
 msgid ""
 "Bad arguments.  Usage: target st2000 <device> <speed>\n"
 "or target st2000 <host> <port>\n"
+msgstr ""
+
+#: remote-st.c:633
+msgid "Too many breakpoints (> 16) for STDBUG\n"
+msgstr ""
+
+#: remote-st.c:654
+#, possible-c-format
+msgid "Cannot find breakpoint associated with 0x%x\n"
 msgstr ""
 
 #: remote-st.c:667 remote-st.c:703
 msgid "st2000 target not open."
 msgstr ""
 
-#: remote-st.c:813
+#: remote-st.c:817
 msgid "Send a command to the STDBUG monitor."
 msgstr ""
 
-#: remote-st.c:814
+#: remote-st.c:818
 msgid ""
 "Connect the terminal directly up to the STDBUG command monitor.\n"
 "Use <CR>~. or <CR>~^D to break out."
@@ -20646,46 +20692,51 @@ msgstr ""
 msgid "Remote device not open"
 msgstr ""
 
-#: remote-vx.c:265
+#: remote-vx.c:264
 msgid "You must specify a function name to run, and arguments if any"
 msgstr ""
 
-#: remote-vx.c:272
+#: remote-vx.c:271
 msgid "Cannot create process on remote target machine"
-msgstr ""
-
-#: remote-vx.c:750
-msgid "The load command takes a file name"
 msgstr ""
 
 #. FIXME: Probably should include hostname here in quotes.
 #. For example if the user types "target vxworks vx960 " it should
 #. say "Invalid host `vx960 '." not just "Invalid hostname".
-#: remote-vx.c:945
+#: remote-vx.c:944
 msgid "Invalid hostname.  Failed to find remote host address."
 msgstr ""
 
-#: remote-vx.c:967
+#: remote-vx.c:964
 msgid "Failed to connect to remote target."
 msgstr ""
 
-#: remote-vx.c:1141
+#: remote-vx.c:1021
+msgid "Use the \"target\" command to reconnect."
+msgstr ""
+
+#: remote-vx.c:1037
+#, possible-c-format
+msgid "Bad pid for debugged task: %s\n"
+msgstr ""
+
+#: remote-vx.c:1137
 msgid "target machine name"
 msgstr ""
 
-#: remote-vx.c:1188
+#: remote-vx.c:1184
 msgid "Cannot retrieve boot file name from target machine."
 msgstr ""
 
-#: remote-vx.c:1193
+#: remote-vx.c:1189
 msgid "Cannot read loaded modules from target machine"
 msgstr ""
 
-#: remote-vx.c:1296
+#: remote-vx.c:1292
 msgid "Argument given to VxWorks \"detach\"."
 msgstr ""
 
-#: remote-vx.c:1403
+#: remote-vx.c:1399
 msgid "Use the \"run\" command to start a VxWorks process."
 msgstr ""
 
@@ -24865,6 +24916,59 @@ msgstr ""
 
 #: target/sh-tdep.c:2723
 msgid "Print all registers"
+msgstr ""
+
+#: target/a29k-tdep.c:582 target/a29k-tdep.c:633
+msgid "Attempt to read register stack out of range."
+msgstr ""
+
+#: target/a29k-tdep.c:887
+msgid "AMD 29k frame specs require three arguments: rsp pc msp"
+msgstr ""
+
+#: target/a29k-tdep.c:892
+msgid "internal: create_new_frame returned invalid frame id"
+msgstr ""
+
+#: target/a29k-tdep.c:931
+msgid "Remote debugging an Am29000"
+msgstr ""
+
+#: target/a29k-tdep.c:934
+msgid "Remote debugging an Am29005"
+msgstr ""
+
+#: target/a29k-tdep.c:937
+msgid "Remote debugging an Am29050"
+msgstr ""
+
+#: target/a29k-tdep.c:941
+msgid "Remote debugging an Am29035"
+msgstr ""
+
+#: target/a29k-tdep.c:944
+msgid "Remote debugging an Am29030"
+msgstr ""
+
+#: target/a29k-tdep.c:947
+msgid "Remote debugging an Am2920*"
+msgstr ""
+
+#: target/a29k-tdep.c:950
+msgid "Remote debugging an Am2924*"
+msgstr ""
+
+#: target/a29k-tdep.c:953
+msgid "Remote debugging an Am29040"
+msgstr ""
+
+#: target/a29k-tdep.c:956
+msgid "Remote debugging an unknown Am29k\n"
+msgstr ""
+
+#: target/a29k-tdep.c:960
+#, possible-c-format
+msgid " revision %c\n"
 msgstr ""
 
 #: target/moxie-tdep.c:497

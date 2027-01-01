@@ -266,7 +266,9 @@ st2000_create_inferior (char *execfile, char *args, char **env,
   /* Install inferior's terminal modes.  */
   target_terminal_inferior ();
 
-  /* insert_step_breakpoint ();  FIXME, do we need this?  */
+#ifdef WE_NEED_THIS
+  insert_step_breakpoint(); /* FIXME: do we need this?  */
+#endif /* wE_NEED_THIS */
   /* Let 'er rip... */
   proceed ((CORE_ADDR) entry_pt, TARGET_SIGNAL_DEFAULT, 0);
 }
@@ -325,19 +327,18 @@ or target st2000 <host> <port>\n"));
 }
 
 /* Close out all files and local state before this target loses control. */
-
 static void
-st2000_close (int quitting)
+st2000_close(int quitting)
 {
-  serial_close (st2000_desc);
+  serial_close(st2000_desc);
 
 #if defined (LOG_FILE)
   if (log_file)
     {
       if (ferror(log_file))
-	fprintf_unfiltered(gdb_stderr, "Error writing log file.\n");
+	fprintf_unfiltered(gdb_stderr, _("Error writing log file.\n"));
       if (fclose(log_file) != 0)
-	fprintf_unfiltered(gdb_stderr, "Error closing log file.\n");
+	fprintf_unfiltered(gdb_stderr, _("Error closing log file.\n"));
     }
 #endif /* LOG_FILE */
 }
@@ -346,36 +347,36 @@ st2000_close (int quitting)
    Use this when you want to detach and do something else
    with your gdb.  */
 static void
-st2000_detach(int from_tty)
+st2000_detach(const char *unused ATTRIBUTE_UNUSED, int from_tty)
 {
   pop_target();		/* calls st2000_close to do the real work */
   if (from_tty)
-    printf("Ending remote %s debugging\n", target_shortname);
+    printf(_("Ending remote %s debugging\n"), target_shortname);
 }
 
 /* Tell the remote machine to resume.  */
-
 static void
-st2000_resume (ptid_t ptid, int step, enum target_signal sig)
+st2000_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   if (step)
     {
-      printf_stdebug ("ST\r");
+      printf_stdebug("ST\r");
       /* Wait for the echo.  */
-      expect ("ST\r", 1);
+      expect("ST\r", 1);
     }
   else
     {
-      printf_stdebug ("GO\r");
+      printf_stdebug("GO\r");
       /* Swallow the echo.  */
-      expect ("GO\r", 1);
+      expect("GO\r", 1);
     }
 }
 
 /* Wait until the remote machine stops, then return,
    storing status in STATUS just as `wait' would.  */
 static ptid_t
-st2000_wait(ptid_t ptid, struct target_waitstatus *status)
+st2000_wait(ptid_t ptid, struct target_waitstatus *status,
+	    void *unused ATTRIBUTE_UNUSED)
 {
   int old_timeout = timeout;
 
@@ -491,9 +492,9 @@ st2000_prepare_to_store(void)
 
 /* */
 static void
-st2000_files_info(void)
+st2000_files_info(struct target_ops *unused ATTRIBUTE_UNUSED)
 {
-  printf("\tAttached to %s at %d baud.\n",
+  printf(_("\tAttached to %s at %d baud.\n"),
 	 dev_name, baudrate);
 }
 
@@ -571,7 +572,6 @@ st2000_read_inferior_memory(CORE_ADDR memaddr, const char *myaddr, int len)
    otherwise transfer them from the target.  TARGET is unused.
 
    Returns the number of bytes transferred. */
-
 static int
 st2000_xfer_inferior_memory(CORE_ADDR memaddr, const char *myaddr, int len,
 			    int write, struct mem_attrib *attrib,
@@ -585,7 +585,7 @@ st2000_xfer_inferior_memory(CORE_ADDR memaddr, const char *myaddr, int len,
 
 /* */
 static void
-st2000_kill(const char *args ATTRIBUTE_UNUSED, int from_tty ATTRIBUTE_UNUSED)
+st2000_kill(void)
 {
   return;			/* Ignore attempts to kill target system */
 }
@@ -595,13 +595,12 @@ st2000_kill(const char *args ATTRIBUTE_UNUSED, int from_tty ATTRIBUTE_UNUSED)
    The program actually lives on in the remote processor's RAM, and may be
    run again without a download.  Don't leave it full of breakpoint
    instructions.  */
-
 static void
-st2000_mourn_inferior (void)
+st2000_mourn_inferior(void)
 {
-  remove_breakpoints ();
-  unpush_target (&st2000_ops);
-  generic_mourn_inferior ();	/* Do all the proper things now */
+  remove_breakpoints();
+  unpush_target(&st2000_ops);
+  generic_mourn_inferior();	/* Do all the proper things now */
 }
 
 #define MAX_STDEBUG_BREAKPOINTS 16
@@ -611,7 +610,7 @@ static CORE_ADDR breakaddr[MAX_STDEBUG_BREAKPOINTS] =
 
 /* */
 static int
-st2000_insert_breakpoint(CORE_ADDR addr, const char *shadow)
+st2000_insert_breakpoint(CORE_ADDR addr, gdb_byte *shadow)
 {
   int i;
   CORE_ADDR bp_addr = addr;
@@ -624,19 +623,20 @@ st2000_insert_breakpoint(CORE_ADDR addr, const char *shadow)
       {
 	breakaddr[i] = addr;
 
-	st2000_read_inferior_memory(bp_addr, shadow, bp_size);
+	st2000_read_inferior_memory(bp_addr, (const char *)shadow, bp_size);
 	printf_stdebug("BR %x H\r", (unsigned int)addr);
 	expect_prompt(1);
 	return 0;
       }
 
-  fprintf_unfiltered(gdb_stderr, "Too many breakpoints (> 16) for STDBUG\n");
+  fprintf_unfiltered(gdb_stderr,
+		     _("Too many breakpoints (> 16) for STDBUG\n"));
   return 1;
 }
 
 /* */
 static int
-st2000_remove_breakpoint(CORE_ADDR addr, const char *shadow)
+st2000_remove_breakpoint(CORE_ADDR addr, gdb_byte *shadow)
 {
   int i;
 
@@ -651,7 +651,7 @@ st2000_remove_breakpoint(CORE_ADDR addr, const char *shadow)
       }
 
   fprintf_unfiltered(gdb_stderr,
-		     "Cannot find breakpoint associated with 0x%x\n",
+		     _("Cannot find breakpoint associated with 0x%x\n"),
 		     (unsigned int)addr);
   return 1;
 }
@@ -787,7 +787,11 @@ the speed to connect at in bits per second.";
   st2000_ops.to_fetch_registers = st2000_fetch_register;
   st2000_ops.to_store_registers = st2000_store_register;
   st2000_ops.to_prepare_to_store = st2000_prepare_to_store;
+#ifdef USE_DEPRECATED
   st2000_ops.deprecated_xfer_memory = st2000_xfer_inferior_memory;
+#else
+  (void)st2000_xfer_inferior_memory;
+#endif /* USE_DEPRECATED */
   st2000_ops.to_files_info = st2000_files_info;
   st2000_ops.to_insert_breakpoint = st2000_insert_breakpoint;
   st2000_ops.to_remove_breakpoint = st2000_remove_breakpoint; /* Breakpoints */

@@ -1,3 +1,35 @@
+About
+=====
+See `README.md`.
+
+Terminology
+===========
+Try to follow the GNU Project's recommendations for
+["Words to Avoid"](https://www.gnu.org/philosophy/words-to-avoid.html),
+except in cases when using such terminology sounds stilted or unnatural.
+
+Coding Style
+============
+GDB has generally been written according to the GNU Coding Standards.
+However, there are certain style rules among the GNU Coding Standards
+that I just cannot stand, and thus am choosing to ignore for the purposes
+of this fork. By perusing this repository's commit history, you can
+probably figure out what my preferred deviations from upstream coding
+style guidelines are. I should probably write them up at some point,
+but still need to get around to that.
+Also, certain subdirectories contain code imported from other projects
+that have their own coding style guidelines. You can figure it out.
+
+Links to relevant documents, many of which I still need to read myself:
+
+- [GNU Coding Standards](http://www.gnu.org/prep/standards/standards.html)
+- [GDB C/C++ Coding Standards](https://sourceware.org/gdb/wiki/Internals%20GDB-C-Coding-Standards)
+- [GDB Python Coding Standards](https://sourceware.org/gdb/wiki/Internals%20GDB-Python-Coding-Standards)
+- [GDB Testsuite Coding Standards](https://sourceware.org/gdb/wiki/Internals%20GDB-Testsuite-Coding-Standards)
+- [Rules for writing GDB documentation](https://sourceware.org/gdb/wiki/Internals%20GDB-Doc-Standards)
+- [GCC Coding Conventions](https://gcc.gnu.org/codingconventions.html)
+- [libstdc++ Coding Style](https://gcc.gnu.org/onlinedocs/libstdc++/manual/source_code_style.html)
+
 License
 =======
 

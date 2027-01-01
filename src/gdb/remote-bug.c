@@ -247,7 +247,8 @@ bug_open(const char *args, int from_tty)
       target_is_m88110 = 1;
       break;
     default:
-      internal_error(__FILE__, __LINE__, "failed internal consistency check");
+      internal_error(__FILE__, __LINE__,
+		     _("failed internal consistency check"));
     }
 }
 
@@ -257,15 +258,15 @@ bug_resume(ptid_t ptid, int step, enum target_signal sig)
 {
   if (step)
     {
-      sr_write_cr ("t");
+      sr_write_cr("t");
 
-      /* Force the next bug_wait to return a trap.  Not doing anything
-         about I/O from the target means that the user has to type
-         "continue" to see any.  FIXME, this should be fixed.  */
+      /* Force the next bug_wait to return a trap.  Not doing anything about
+       * I/O from the target means the user has to type "continue" to see any.
+       * FIXME: this should be fixed.  */
       need_artificial_trap = 1;
     }
   else
-    sr_write_cr ("g");
+    sr_write_cr("g");
 
   return;
 }
